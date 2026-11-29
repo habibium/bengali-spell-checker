@@ -1,14 +1,16 @@
 {
   "name": "api",
+  "private": true,
   "type": "module",
   "scripts": {
-    "start": "vercel dev",
-    "deploy": "vercel"
+    "dev": "pnpm --filter bengali-spell-checker build:dictionary && tsx watch src/server.ts",
+    "start": "pnpm --filter bengali-spell-checker build:dictionary && tsx src/server.ts",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "bengali-spell-checker": "workspace:*",
     "hono": "^4.8.9"
-  },
-  "devDependencies": {
-    "vercel": "^32.4.1"
   }
 }
