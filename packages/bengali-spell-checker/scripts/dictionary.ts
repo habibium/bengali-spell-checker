@@ -1,0 +1,322 @@
+import { normalize } from "../src/normalize.ts";
+
+export interface BuildStats {
+  entriesIn: number;
+  entriesOut: number;
+  rejected: string[];
+  duplicatesMerged: number;
+  unknownFlagsDropped: number;
+  affixRulesIn: number;
+  affixRulesOut: number;
+  affixGroupsMerged: string[];
+  flagAliases: Record<string, string>;
+  repIn: number;
+  repOut: number;
+}
+
+export interface BuildResult {
+  aff: string;
+  dic: string;
+  stats: BuildStats;
+}
+
+type AffixType = "SFX" | "PFX";
+
+interface AffixRule {
+  strip: string;
+  add: string;
+  continuation: string;
+  condition: string;
+}
+
+interface AffixGroup {
+  type: AffixType;
+  flag: string;
+  cross: string;
+  rules: AffixRule[];
+}
+
+type Position =
+  | { kind: "any" }
+  | { kind: "char"; ch: string }
+  | { kind: "class"; negated: boolean; members: string[] };
+
+const WS = /\s+/;
+// Must start with a Bengali letter; '.', '-' and '’' occur in abbreviations, compounds and loanwords.
+const VALID_WORD = /^[\u0985-\u09B9\u09CE\u09DC-\u09DF\u09F0\u09F1][\u0980-\u09FF.\-\u2019]*$/u;
+const ALIAS_POOL = [..."ABDFHKQY123456789"];
+
+function parseCondition(condition: string): Position[] {
+  const chars = [...condition];
+  const out: Position[] = [];
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    if (c === ".") {
+      out.push({ kind: "any" });
+    } else if (c === "[") {
+      const close = chars.indexOf("]", i + 1);
+      if (close < 0) throw new Error(`Unclosed [ in affix condition "${condition}"`);
+      let members = chars.slice(i + 1, close);
+      const negated = members[0] === "^";
+      if (negated) members = members.slice(1);
+      out.push({ kind: "class", negated, members });
+      i = close;
+    } else {
+      out.push({ kind: "char", ch: c });
+    }
+  }
+  return out;
+}
+
+function charClass(negated: boolean, members: Iterable<string>): Position {
+  const list = [...new Set(members)];
+  if (negated && list.length === 0) return { kind: "any" };
+  if (!negated && list.length === 1) return { kind: "char", ch: list[0] };
+  return { kind: "class", negated, members: list };
+}
+
+// A bracket member like U+09DF normalizes to two code points, so one class
+// position becomes alternatives of one or two positions.
+function expandPosition(p: Position): Position[][] {
+  if (p.kind === "any") return [[p]];
+  if (p.kind === "char") {
+    return [[...normalize(p.ch)].map((ch) => ({ kind: "char" as const, ch }))];
+  }
+
+  const singles = new Set<string>();
+  const basesByMark = new Map<string, Set<string>>();
+  for (const m of p.members) {
+    const n = [...normalize(m)];
+    if (n.length === 1) {
+      singles.add(n[0]);
+    } else if (n.length === 2) {
+      const bases = basesByMark.get(n[1]) ?? new Set<string>();
+      bases.add(n[0]);
+      basesByMark.set(n[1], bases);
+    } else if (n.length > 2) {
+      throw new Error(`Unexpected normalization of condition member "${m}"`);
+    }
+  }
+
+  const pairAlternatives = [...basesByMark].map(([mark, bases]) => [
+    charClass(p.negated, bases),
+    { kind: "char" as const, ch: mark },
+  ]);
+
+  if (!p.negated) {
+    return [...(singles.size ? [[charClass(false, singles)]] : []), ...pairAlternatives];
+  }
+  if (!basesByMark.size) return [[charClass(true, singles)]];
+  // "Not য়" = a single char that is not a nukta, or a nukta whose base is not য.
+  return [[charClass(true, [...singles, ...basesByMark.keys()])], ...pairAlternatives];
+}
+
+function formatPosition(p: Position): string {
+  if (p.kind === "any") return ".";
+  if (p.kind === "char") return p.ch;
+  return `[${p.negated ? "^" : ""}${p.members.join("")}]`;
+}
+
+export function rewriteCondition(condition: string): string[] {
+  let sequences: Position[][] = [[]];
+  for (const p of parseCondition(condition)) {
+    const alternatives = expandPosition(p);
+    sequences = sequences.flatMap((s) => alternatives.map((a) => [...s, ...a]));
+  }
+  const out = sequences.map((s) => (s.length ? s.map(formatPosition).join("") : "."));
+  return [...new Set(out)];
+}
+
+function affixText(field: string): string {
+  // "." as an affix is the author's shorthand for "nothing"; Hunspell would add a literal dot.
+  return field === "0" || field === "." ? "" : normalize(field);
+}
+
+function parseRule(fields: string[]): AffixRule {
+  let [, , strip, addField, condition] = fields;
+  if (condition === undefined) {
+    condition = ".";
+    if (addField.length > 1 && addField.endsWith(".")) addField = addField.slice(0, -1);
+  }
+  const slash = addField.indexOf("/");
+  return {
+    strip: affixText(strip),
+    add: affixText(slash < 0 ? addField : addField.slice(0, slash)),
+    continuation: slash < 0 ? "" : addField.slice(slash + 1),
+    condition,
+  };
+}
+
+function parseMapItems(line: string): string[] {
+  return [...line.matchAll(/\([^)]*\)|[^\s()]/gu)].map((m) =>
+    normalize(m[0].startsWith("(") ? m[0].slice(1, -1) : m[0]),
+  );
+}
+
+function flagsOf(dicLine: string): string {
+  const slash = dicLine.indexOf("/");
+  return slash < 0 ? "" : dicLine.slice(slash + 1).split(WS)[0];
+}
+
+export function buildDictionary(affSource: string, dicSource: string): BuildResult {
+  const affLines = affSource.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const dicLines = dicSource.replace(/^\uFEFF/, "").split(/\r?\n/).slice(1).filter((l) => l.trim());
+
+  const head: string[] = [];
+  const tail: string[] = [];
+  const reps: [string, string][] = [];
+  const maps: string[][] = [];
+  const groups = new Map<string, AffixGroup>();
+  const affixGroupsMerged: string[] = [];
+  let affixRulesIn = 0;
+
+  for (let i = 0; i < affLines.length; i++) {
+    const line = affLines[i];
+    const fields = line.trim().split(WS);
+    const directive = fields[0];
+
+    if (!line.trim()) continue;
+    if (directive.startsWith("#")) {
+      if (/copyright/i.test(line)) head.push(line.trim());
+      continue;
+    }
+
+    if (directive === "SET" || directive === "FLAG") continue;
+    if (directive === "TRY") {
+      tail.push(`TRY ${[...new Set(normalize(fields[1] ?? ""))].join("")}`);
+    } else if (directive === "REP" || directive === "MAP") {
+      const count = Number(fields[1]);
+      for (let k = 0; k < count; k++) {
+        const entry = affLines[++i].trim().split(WS);
+        if (directive === "REP") reps.push([normalize(entry[1]), normalize(entry[2])]);
+        else maps.push(parseMapItems(entry.slice(1).join(" ")));
+      }
+    } else if (directive === "SFX" || directive === "PFX") {
+      const [type, flag, cross, countField] = fields as [AffixType, string, string, string];
+      const key = `${type} ${flag}`;
+      let group = groups.get(key);
+      if (group) {
+        if (group.cross !== cross) throw new Error(`${key} declared with both Y and N`);
+        affixGroupsMerged.push(key);
+      } else {
+        group = { type, flag, cross, rules: [] };
+        groups.set(key, group);
+      }
+      const count = Number(countField);
+      for (let k = 0; k < count; k++) {
+        const ruleFields = affLines[++i].trim().split(WS);
+        if (ruleFields[0] !== type || ruleFields[1] !== flag) {
+          throw new Error(`Line ${i + 1}: expected a ${key} rule, got "${affLines[i]}"`);
+        }
+        group.rules.push(parseRule(ruleFields));
+        affixRulesIn++;
+      }
+    } else {
+      tail.push(normalize(line.trim()));
+    }
+  }
+
+  const defined = new Set([...groups.values()].map((g) => g.flag));
+  const usedAnywhere = new Set([...defined, ...dicLines.flatMap((l) => [...flagsOf(l)])]);
+  const pool = ALIAS_POOL.filter((c) => !usedAnywhere.has(c));
+
+  // nspell keys affix groups by flag alone, so a flag that is both SFX and PFX
+  // loses one of them. Give the PFX group its own flag and add it wherever the old one appears.
+  const aliases = new Map<string, string>();
+  for (const g of groups.values()) {
+    if (g.type === "PFX" && groups.has(`SFX ${g.flag}`)) {
+      const alias = pool.shift();
+      if (!alias) throw new Error("Ran out of alias flags");
+      aliases.set(g.flag, alias);
+      g.flag = alias;
+    }
+  }
+
+  const expandFlags = (flags: string): string => {
+    const out = new Set<string>();
+    for (const f of flags) {
+      if (!defined.has(f)) continue;
+      out.add(f);
+      const alias = aliases.get(f);
+      if (alias) out.add(alias);
+    }
+    return [...out].join("");
+  };
+
+  const affOut = ["SET UTF-8", "FLAG UTF-8", ...head, ...tail];
+
+  const seenReps = new Set<string>();
+  const repOut = reps.filter(([from, to]) => {
+    const key = `${from}\t${to}`;
+    if (from === to || seenReps.has(key)) return false;
+    seenReps.add(key);
+    return true;
+  });
+  affOut.push(`REP ${repOut.length}`, ...repOut.map(([f, t]) => `REP ${f} ${t}`));
+
+  const mapOut = maps.map((items) => [...new Set(items)]).filter((items) => items.length > 1);
+  if (mapOut.length) {
+    affOut.push(
+      `MAP ${mapOut.length}`,
+      ...mapOut.map((items) => `MAP ${items.map((s) => ([...s].length > 1 ? `(${s})` : s)).join("")}`),
+    );
+  }
+
+  let affixRulesOut = 0;
+  for (const g of groups.values()) {
+    const lines = new Set<string>();
+    for (const r of g.rules) {
+      const cont = expandFlags(r.continuation);
+      const add = (r.add || "0") + (cont ? `/${cont}` : "");
+      for (const condition of rewriteCondition(r.condition)) {
+        lines.add(`${g.type} ${g.flag} ${r.strip || "0"} ${add} ${condition}`);
+      }
+    }
+    if (!lines.size) continue;
+    affixRulesOut += lines.size;
+    affOut.push("", `${g.type} ${g.flag} ${g.cross} ${lines.size}`, ...lines);
+  }
+
+  const words = new Map<string, Set<string>>();
+  const rejected: string[] = [];
+  let duplicatesMerged = 0;
+  let unknownFlagsDropped = 0;
+  for (const line of dicLines) {
+    const slash = line.indexOf("/");
+    const word = normalize(slash < 0 ? line : line.slice(0, slash)).trim();
+    if (!VALID_WORD.test(word)) {
+      rejected.push(line);
+      continue;
+    }
+    const flags = words.get(word);
+    if (flags) duplicatesMerged++;
+    const merged = flags ?? new Set<string>();
+    const rawFlags = flagsOf(line);
+    unknownFlagsDropped += [...rawFlags].filter((f) => !defined.has(f)).length;
+    for (const f of expandFlags(rawFlags)) merged.add(f);
+    words.set(word, merged);
+  }
+
+  const dicOut = [String(words.size)];
+  for (const [word, flags] of words) {
+    dicOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
+  }
+
+  return {
+    aff: affOut.join("\n") + "\n",
+    dic: dicOut.join("\n") + "\n",
+    stats: {
+      entriesIn: dicLines.length,
+      entriesOut: words.size,
+      rejected,
+      duplicatesMerged,
+      unknownFlagsDropped,
+      affixRulesIn,
+      affixRulesOut,
+      affixGroupsMerged,
+      flagAliases: Object.fromEntries(aliases),
+      repIn: reps.length,
+      repOut: repOut.length,
+    },
+  };
+}
