@@ -57,6 +57,9 @@ importers:
       '@radix-ui/react-slot':
         specifier: ^1.2.3
         version: 1.2.3(@types/react@19.1.8)(react@19.1.0)
+      bengali-spell-checker:
+        specifier: workspace:*
+        version: link:../../packages/bengali-spell-checker
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -72,9 +75,6 @@ importers:
       next-themes:
         specifier: ^0.4.6
         version: 0.4.6(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
-      nspell:
-        specifier: ^2.1.5
-        version: 2.1.5
       react:
         specifier: 19.1.0
         version: 19.1.0
@@ -103,9 +103,6 @@ importers:
       '@types/node':
         specifier: ^20
         version: 20.19.9
-      '@types/nspell':
-        specifier: ^2.1.6
-        version: 2.1.6
       '@types/react':
         specifier: ^19
         version: 19.1.8
