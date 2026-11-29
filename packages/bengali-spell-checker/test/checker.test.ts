@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createSpellChecker } from "../src/index.ts";
+
+const checker = createSpellChecker({
+  aff: "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 য় .\nREP 1\nREP স শ\n",
+  dic: "2\nঢাকা/ক\nবাংলাদেশ\n",
+});
+
+test("accepts both nukta encodings and affixed forms", () => {
+  assert.ok(checker.correct("ঢাকা"));
+  assert.ok(checker.correct("ঢাকায়"));
+  assert.ok(checker.correct("ঢাকা\u09DF"));
+});
+
+test("check reports misspellings with original offsets", () => {
+  const text = "ঢাকা\u09DF বাংলাদেস।";
+  const [miss, ...rest] = checker.check(text);
+  assert.equal(rest.length, 0);
+  assert.equal(text.slice(miss.start, miss.end), "বাংলাদেস");
+  assert.deepEqual(checker.suggest(miss.word), ["বাংলাদেশ"]);
+});
+
+test("added words are accepted", () => {
+  assert.ok(!checker.correct("হাবিব"));
+  checker.add("হাবিব");
+  assert.ok(checker.correct("হাবিব"));
+});
