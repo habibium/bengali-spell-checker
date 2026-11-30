@@ -183,6 +183,9 @@ function flagsOf(dicLine: string): string {
 
 const PLURAL_MARKERS = ["গুলোর", "গুলির", "গুলার"];
 const PLURAL_LOCATIVES = ["টাতে", "টাতেই", "টাতেও", "টিতে", "টিতেই", "টিতেও", "গুলোতে", "গুলোতেই", "গুলোতেও", "গুলোয়"];
+// ৎ and nukta sit outside the ক–হ block; ড় ঢ় য় stems end in nukta after NFC.
+const CONSONANT = `[কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ${"\u09BC"}]`;
+const PERSON_PLURAL = ["রা", "রাও", "রাই", "দের", "দেরও", "দেরই", "দেরকে"];
 
 interface NounCaseFlags {
   pluralFlag: string;
@@ -206,15 +209,26 @@ function findPluralGroup(groups: Iterable<AffixGroup>): AffixGroup | undefined {
 }
 
 function nounCaseRules(): AffixRule[] {
-  // ৎ and nukta sit outside the ক–হ block; ড় ঢ় য় stems end in nukta after NFC.
-  const consonant = `[কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ${"\u09BC"}]`;
   const endings: [string, string[]][] = [
-    [consonant, ["ে", "েই", "েও", "ের", "েরই", "েরও", "কে", "কেই", "কেও"]],
-    ["[াোুূৃেৈৌ]", ["য়", "তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও"]],
-    ["[িী]", ["তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও"]],
-    ["[অআইঈউঊএঐওঔ]", ["য়ে", "য়ের", "য়েরই", "য়েরও", "তে", "তেই", "তেও", "কে", "কেই", "কেও"]],
+    [CONSONANT, ["ে", "েই", "েও", "ের", "েরই", "েরও", "কে", "কেই", "কেও", ...PERSON_PLURAL, "েরা", "েরাও", "েরাই"]],
+    ["[াোুূৃেৈৌ]", ["য়", "তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
+    ["[িী]", ["তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
+    ["[অআইঈউঊএঐওঔ]", ["য়ে", "য়ের", "য়েরই", "য়েরও", "তে", "তেই", "তেও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
   ];
   return endings.flatMap(([condition, adds]) => adds.map((add) => suffixRule(add, condition)));
+}
+
+// Flag h (human nouns such as চিকিৎসক) already has দের and েরা, but রা skips most consonants.
+function addHumanPersonPlurals(groups: Map<string, AffixGroup>) {
+  const human = groups.get("SFX h");
+  if (!human) return;
+  for (const add of ["রা", "রাও", "রাই"]) human.rules.push(suffixRule(add, CONSONANT));
+  for (const add of ["দেরও", "দেরই", "দেরকে"]) human.rules.push(suffixRule(add, "."));
+  const era = normalize("েরা");
+  const conditions = [...new Set(human.rules.filter((r) => r.add === era).map((r) => r.condition))];
+  for (const condition of conditions) {
+    for (const add of ["েরাও", "েরাই"]) human.rules.push(suffixRule(add, condition));
+  }
 }
 
 // nspell's continuation classes are unreliable, so case endings are a flat flag on the stem.
@@ -357,6 +371,7 @@ export function buildDictionary(affSource: string, dicSource: string, extraWords
 
   addColloquialDiFuture(groups);
   const nounCase = addNounCaseEndings(groups, pool);
+  addHumanPersonPlurals(groups);
 
   const expandFlags = (flags: string): string => {
     const out = new Set<string>();

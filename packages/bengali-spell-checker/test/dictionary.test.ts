@@ -111,8 +111,22 @@ test("extra-words lines grant noun flags", () => {
   assert.ok(checker.correct("ফেসবুক"));
   assert.ok(checker.correct("ফেসবুকে"));
   assert.ok(checker.correct("ফেসবুকের"));
+  assert.ok(checker.correct("ফেসবুকরা"));
+  assert.ok(checker.correct("ফেসবুকদের"));
+  assert.ok(checker.correct("ফেসবুকেরা"));
+  assert.ok(!checker.correct("ফেসবুকর"));
   assert.ok(checker.correct("গুগল"));
   assert.ok(!checker.correct("গুগলের"));
+});
+
+test("consonant-final human nouns take person plurals", () => {
+  const aff = ["SFX h Y 1", "SFX h 0 দের ."].join("\n");
+  const { aff: built, dic } = buildDictionary(aff, "1\nশ্রমিক/h\n");
+  const checker = createSpellChecker({ aff: built, dic });
+  assert.ok(checker.correct("শ্রমিকরা"));
+  assert.ok(checker.correct("শ্রমিকদের"));
+  assert.ok(checker.correct("শ্রমিকদেরকে"));
+  assert.ok(!checker.correct("শ্রমিকর"));
 });
 
 test("a malformed extra-words line throws", () => {
@@ -128,10 +142,25 @@ test("built dictionary accepts noun case endings", async () => {
   ]);
   const checker = createSpellChecker({ aff, dic });
 
-  for (const word of ["সাইটে", "সাইটের", "অয়েলগুলোর", "বইগুলোতে", "অয়েলের", "ফোনটাতে", "খেলাগুলোতে", "ছেলেগুলোকে"]) {
+  for (const word of [
+    "সাইটে",
+    "সাইটের",
+    "অয়েলগুলোর",
+    "বইগুলোতে",
+    "অয়েলের",
+    "ফোনটাতে",
+    "খেলাগুলোতে",
+    "ছেলেগুলোকে",
+    "চিকিৎসকরা",
+    "শ্রমিকরা",
+    "গবেষকরা",
+    "সাংবাদিকরা",
+    "বিশ্লেষকরা",
+    "নেতাকর্মীদের",
+  ]) {
     assert.ok(checker.correct(word), word);
   }
-  for (const word of ["সাইটর", "অয়েলর", "সাইটএর"]) {
+  for (const word of ["সাইটর", "অয়েলর", "সাইটএর", "সাংবাদিকর"]) {
     assert.ok(!checker.correct(word), word);
   }
 });
