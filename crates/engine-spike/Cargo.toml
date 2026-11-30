@@ -1,0 +1,12 @@
+[package]
+name = "engine-spike"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+fst = { version = "0.4.7", features = ["levenshtein"] }
+memmap2 = "0.9.12"
+spellbook = "0.4.2"
+unicode-normalization = "0.1.26"
