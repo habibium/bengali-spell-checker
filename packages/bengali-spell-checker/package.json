@@ -28,6 +28,7 @@
   "scripts": {
     "build": "pnpm build:dictionary && tsc -p tsconfig.build.json",
     "build:dictionary": "tsx scripts/build-dictionary.ts",
+    "dump:forms": "tsx scripts/dump-forms.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
     "eval": "pnpm build:dictionary && node --expose-gc --import tsx eval/run.ts",
