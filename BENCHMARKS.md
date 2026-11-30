@@ -5,7 +5,7 @@
 Run with `pnpm eval` from the repo root (`pnpm eval --verbose` from `packages/bengali-spell-checker` also lists the failing words). It builds the dictionary, then compares:
 
 - **Source dictionary, raw input**: `dictionaries/bn_BD.Jacob-Thomas…` loaded into nspell as-is, the way the web demo worked before normalization.
-- **Built dictionary, normalized input**: the output of `build:dictionary`, queried through `createSpellChecker`.
+- **Built dictionary, Rust engine**: the output of `build:dictionary`, queried through `createSpellChecker`. That function runs the Rust core (spellbook) compiled to WebAssembly.
 
 Test data:
 
@@ -15,26 +15,28 @@ Test data:
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়.
 
-Results from 2026-11-30 (nspell 2.1.5, Node 24.20, Linux):
+Results from 2026-11-30 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built column, Node 24.20, Linux). This `build:dictionary` run wrote 80,932 stems.
 
-| Metric | Source dictionary, raw input | Built dictionary, normalized input |
+| Metric | Source dictionary, raw input | Built dictionary, Rust engine |
 |---|---|---|
-| Correct spelling accepted (626 pairs) | 81.5% | 91.9% |
-| Misspelling caught | 88.7% | 87.5% |
-| Right fix is the first suggestion | 57.5% | 60.7% |
-| Right fix in the top 5 | 63.9% | 66.1% |
-| False positives on formal text (294 words) | 17.0% (50) | 0.3% (1) |
+| Correct spelling accepted (626 pairs) | 81.5% | 92.7% |
+| Misspelling caught | 88.7% | 85.8% |
+| Right fix is the first suggestion | 57.5% | 62.3% |
+| Right fix in the top 5 | 63.9% | 70.6% |
+| False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) |
-| Dictionary load | 3.6 s | 7.7 s |
-| Heap after load | 379 MB | 432 MB |
-| Check, per word | 0.3 µs | 0.2 µs |
-| Suggest, median / p95 | 3 / 394 ms | 2 / 313 ms |
+| Dictionary load | 3.5 s | 0.1 s |
+| Heap after load | 379 MB | 0 MB |
+| Check, per word | 0.1 µs | 3.5 µs |
+| Suggest, median / p95 | 2 / 296 ms | 31 / 98 ms |
 
 Ten future-tense conditions in the source affix file are missing an opening bracket (`^য়া]া` instead of `[^য়া]া`); the dictionary build repairs that typo before rewriting conditions.
 
-The system `hunspell` binary (1.7.5) on the formal text: 45 words flagged with the source dictionary, 1 (কিনে) with the built one.
+The system `hunspell` binary (1.7.5) on the formal text: 45 words flagged with the source dictionary, 1 (কিনে) with an earlier built dictionary. This run flagged none.
 
-Known weaknesses: about 12% of misspellings are accepted (affix overgeneration, or the misspelling is itself a dictionary entry), suggestion ranking ignores word frequency, and nspell expands every affixed form at load time, which costs seconds and hundreds of MB.
+The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory (about 8.1 MiB after loading this dictionary), so that delta rounds to 0. The WebAssembly module is 566,168 bytes, 194,072 bytes gzipped, before `wasm-opt` (binaryen was not installed). Instantiating it in Node took about 4 ms; parsing this dictionary took about 28 ms. Suggestion order can move by a pair or two between processes: spellbook's n-gram pass walks a hash table whose seed changes each run. `bnspell eval` on the same dictionary scored the first suggestion at 62.5% and the top 5 at 70.8%.
+
+Known weaknesses: about 14% of misspellings are accepted (affix overgeneration, or the misspelling is itself a dictionary entry), and suggestion ranking ignores word frequency. The runtime engine does not expand every affixed form at load time.
 
 ## Engine comparison (not measured yet)
 
