@@ -1,0 +1,15 @@
+[package]
+name = "bengali-spell-checker"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Bengali spell checker"
+
+[lib]
+name = "bengali_spell_checker"
+
+[dependencies]
+spellbook = "=0.4.2"
+thiserror = "2.0.21"
+unicode-normalization = "0.1.26"
