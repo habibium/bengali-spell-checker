@@ -1,0 +1,396 @@
+use std::collections::HashSet;
+use std::path::Path;
+use std::time::Instant;
+
+use bengali_spell_checker::{SpellChecker, normalize, tokenize};
+
+use crate::dict;
+
+/// `eval/run.ts` asks for 10 suggestions.
+const SUGGEST_LIMIT: usize = 10;
+/// Repeated checks of the formal list, same as `eval/run.ts`.
+const CHECK_REPEATS: u32 = 200;
+
+struct Inputs {
+    pairs: Vec<(String, String)>,
+    formal: Vec<String>,
+    informal: Vec<String>,
+}
+
+struct Report {
+    pairs: usize,
+    correct_accepted: usize,
+    caught: usize,
+    top1: usize,
+    top5: usize,
+    formal_words: usize,
+    formal_fp: Vec<String>,
+    informal_words: usize,
+    informal_fp: Vec<String>,
+    rejected_correct: Vec<String>,
+    accepted_misspelling: Vec<String>,
+    load_s: f64,
+    rss_delta: u64,
+    hwm: u64,
+    check_us: f64,
+    suggest_median_ms: Option<f64>,
+    suggest_p95_ms: Option<f64>,
+}
+
+struct Mem {
+    rss: u64,
+    hwm: u64,
+}
+
+pub fn run(dict_dir: &Path, package: &Path, verbose: bool) -> Result<(), String> {
+    let inputs = load_inputs(package)?;
+    // Baseline is after the eval inputs are loaded and before the dictionary.
+    let baseline = mem();
+    let aff_path = dict_dir.join("bn_BD.aff");
+    let dic_path = dict_dir.join("bn_BD.dic");
+    let aff = dict::read_file(&aff_path)?;
+    let dic = dict::read_file(&dic_path)?;
+    let started = Instant::now();
+    let checker = SpellChecker::new(&aff, &dic).map_err(|err| err.to_string())?;
+    let load_s = started.elapsed().as_secs_f64();
+    drop(aff);
+    drop(dic);
+    let after = mem();
+    let mut report = evaluate(&checker, &inputs)?;
+    report.load_s = load_s;
+    report.rss_delta = after.rss.saturating_sub(baseline.rss);
+    report.hwm = after.hwm;
+    print_table(&report);
+    print_footer(&report, verbose);
+    Ok(())
+}
+
+fn load_inputs(package: &Path) -> Result<Inputs, String> {
+    let pairs = read_pairs(&dict::read_file(&package.join("complex-words.txt"))?);
+    let formal = prose_words(&dict::read_file(
+        &package.join("eval/data/correct-text.txt"),
+    )?);
+    let informal = prose_words(&dict::read_file(
+        &package.join("eval/data/informal-text.txt"),
+    )?);
+    if pairs.is_empty() || formal.is_empty() || informal.is_empty() {
+        return Err("eval inputs produced no pairs or no tokens".to_string());
+    }
+    Ok(Inputs {
+        pairs,
+        formal,
+        informal,
+    })
+}
+
+fn evaluate(checker: &SpellChecker, inputs: &Inputs) -> Result<Report, String> {
+    let mut formal_fp = Vec::new();
+    for word in &inputs.formal {
+        if !checker.correct(word) {
+            formal_fp.push(word.clone());
+        }
+    }
+    let mut informal_fp = Vec::new();
+    for word in &inputs.informal {
+        if !checker.correct(word) {
+            informal_fp.push(word.clone());
+        }
+    }
+
+    let mut correct_accepted = 0usize;
+    let mut caught = 0usize;
+    let mut top1 = 0usize;
+    let mut top5 = 0usize;
+    let mut suggest_ms = Vec::new();
+    let mut rejected_correct = Vec::new();
+    let mut accepted_misspelling = Vec::new();
+
+    for (wrong, right) in &inputs.pairs {
+        if checker.correct(right) {
+            correct_accepted += 1;
+        } else {
+            rejected_correct.push(right.clone());
+        }
+        if checker.correct(wrong) {
+            accepted_misspelling.push(wrong.clone());
+            continue;
+        }
+        caught += 1;
+        let started = Instant::now();
+        let suggestions = checker.suggest(wrong, SUGGEST_LIMIT);
+        let elapsed_ms = started.elapsed().as_secs_f64() * 1_000.0;
+        suggest_ms.push(elapsed_ms);
+        let target = normalize(right);
+        if suggestions.first().is_some_and(|word| word == &target) {
+            top1 += 1;
+        }
+        if suggestions.iter().take(5).any(|word| word == &target) {
+            top5 += 1;
+        }
+        if caught.is_multiple_of(25) {
+            eprintln!("suggest {caught} last_ms {elapsed_ms:.1}");
+        }
+    }
+
+    suggest_ms.sort_by(f64::total_cmp);
+    let suggest_median_ms = suggest_ms.first().map(|_| percentile(&suggest_ms, 0.5));
+    let suggest_p95_ms = suggest_ms.first().map(|_| percentile(&suggest_ms, 0.95));
+    let check_us = check_micros(checker, &inputs.formal);
+    Ok(Report {
+        pairs: inputs.pairs.len(),
+        correct_accepted,
+        caught,
+        top1,
+        top5,
+        formal_words: inputs.formal.len(),
+        formal_fp,
+        informal_words: inputs.informal.len(),
+        informal_fp,
+        rejected_correct,
+        accepted_misspelling,
+        load_s: 0.0,
+        rss_delta: 0,
+        hwm: 0,
+        check_us,
+        suggest_median_ms,
+        suggest_p95_ms,
+    })
+}
+
+fn check_micros(checker: &SpellChecker, words: &[String]) -> f64 {
+    let mut accepted = 0u64;
+    let started = Instant::now();
+    for _ in 0..CHECK_REPEATS {
+        for word in words {
+            if checker.correct(std::hint::black_box(word)) {
+                accepted += 1;
+            }
+        }
+    }
+    std::hint::black_box(accepted);
+    let ops = f64::from(CHECK_REPEATS) * words.len() as f64;
+    started.elapsed().as_secs_f64() * 1e6 / ops
+}
+
+fn print_table(report: &Report) {
+    let suggest = match (report.suggest_median_ms, report.suggest_p95_ms) {
+        (Some(median), Some(p95)) => format!("{median:.3} / {p95:.3} ms"),
+        _ => "n/a".to_string(),
+    };
+    let rows = [
+        (
+            format!("Correct spelling accepted ({} pairs)", report.pairs),
+            pct(report.correct_accepted, report.pairs),
+        ),
+        (
+            "Misspelling caught".to_string(),
+            pct(report.caught, report.pairs),
+        ),
+        (
+            "Right fix is the first suggestion".to_string(),
+            pct(report.top1, report.pairs),
+        ),
+        (
+            "Right fix in the top 5".to_string(),
+            pct(report.top5, report.pairs),
+        ),
+        (
+            format!(
+                "False positives on formal text ({} words)",
+                report.formal_words
+            ),
+            pct_count(report.formal_fp.len(), report.formal_words),
+        ),
+        (
+            format!(
+                "False positives on informal text ({} words)",
+                report.informal_words
+            ),
+            pct_count(report.informal_fp.len(), report.informal_words),
+        ),
+        (
+            "Dictionary load".to_string(),
+            format!("{:.6} s", report.load_s),
+        ),
+        (
+            "Heap after load".to_string(),
+            format!("RSS +{} (HWM {})", report.rss_delta, report.hwm),
+        ),
+        (
+            "Check, per word".to_string(),
+            format!("{:.3} µs", report.check_us),
+        ),
+        ("Suggest, median / p95".to_string(), suggest),
+    ];
+    println!("| Metric | Built dictionary, normalized input |");
+    println!("|---|---|");
+    for (label, value) in rows {
+        println!("| {label} | {value} |");
+    }
+}
+
+fn print_footer(report: &Report, verbose: bool) {
+    for (label, words) in [
+        ("formal text", report.formal_fp.as_slice()),
+        ("informal text", report.informal_fp.as_slice()),
+    ] {
+        let unique = unique_words(words);
+        let list = if unique.is_empty() {
+            "none".to_string()
+        } else {
+            unique.join(" ")
+        };
+        println!("\nFalse positives on {label} (built): {list}");
+    }
+    if !verbose {
+        return;
+    }
+    for (label, words) in [
+        ("formal text", report.formal_fp.as_slice()),
+        ("informal text", report.informal_fp.as_slice()),
+    ] {
+        println!(
+            "\nFalse positives on {label} (built, {}):\n{}",
+            words.len(),
+            false_positive_counts(words)
+        );
+    }
+    println!(
+        "\nCorrect words rejected (built, {}):\n{}",
+        report.rejected_correct.len(),
+        report.rejected_correct.join(" ")
+    );
+    println!(
+        "\nMisspellings accepted (built, {}):\n{}",
+        report.accepted_misspelling.len(),
+        report.accepted_misspelling.join(" ")
+    );
+}
+
+fn pct(num: usize, den: usize) -> String {
+    if den == 0 {
+        return "0.0%".to_string();
+    }
+    format!("{:.1}%", (num as f64 / den as f64) * 100.0)
+}
+
+fn pct_count(num: usize, den: usize) -> String {
+    format!("{} ({num})", pct(num, den))
+}
+
+fn unique_words(words: &[String]) -> Vec<&str> {
+    let mut seen = HashSet::new();
+    let mut out = Vec::new();
+    for word in words {
+        if seen.insert(word.as_str()) {
+            out.push(word.as_str());
+        }
+    }
+    out
+}
+
+fn false_positive_counts(words: &[String]) -> String {
+    let mut counts: Vec<(&str, usize)> = Vec::new();
+    for word in words {
+        if let Some(slot) = counts.iter_mut().find(|(seen, _)| *seen == word.as_str()) {
+            slot.1 += 1;
+        } else {
+            counts.push((word.as_str(), 1));
+        }
+    }
+    if counts.is_empty() {
+        "none".to_string()
+    } else {
+        counts
+            .iter()
+            .map(|(word, count)| format!("{word} ({count})"))
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
+}
+
+/// Same index as `eval/run.ts`: `sorted[min(len - 1, floor(len * p))]`.
+fn percentile(sorted: &[f64], p: f64) -> f64 {
+    let idx = (sorted.len() as f64 * p).floor() as usize;
+    sorted[idx.min(sorted.len() - 1)]
+}
+
+fn read_pairs(text: &str) -> Vec<(String, String)> {
+    let mut seen = HashSet::new();
+    let mut pairs = Vec::new();
+    for line in text.split('\n') {
+        let Some((wrong, right)) = line.split_once(" - ") else {
+            continue;
+        };
+        let wrong = wrong.trim();
+        let right = right.trim();
+        if wrong.is_empty() || right.is_empty() || wrong.contains(' ') || right.contains(' ') {
+            continue;
+        }
+        if seen.insert(format!("{wrong}\t{right}")) {
+            pairs.push((wrong.to_string(), right.to_string()));
+        }
+    }
+    pairs
+}
+
+fn prose_words(text: &str) -> Vec<String> {
+    let body = text
+        .split('\n')
+        .filter(|line| !line.trim().is_empty() && !line.starts_with('#'))
+        .collect::<Vec<_>>()
+        .join("\n");
+    tokenize(&body)
+        .into_iter()
+        .map(|token| token.word)
+        .collect()
+}
+
+fn mem() -> Mem {
+    let text = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
+    let mut rss = 0u64;
+    let mut hwm = 0u64;
+    for line in text.lines() {
+        if let Some(rest) = line.strip_prefix("VmRSS:") {
+            rss = kib(rest);
+        } else if let Some(rest) = line.strip_prefix("VmHWM:") {
+            hwm = kib(rest);
+        }
+    }
+    Mem { rss, hwm }
+}
+
+fn kib(rest: &str) -> u64 {
+    rest.split_whitespace()
+        .next()
+        .unwrap_or("0")
+        .parse::<u64>()
+        .unwrap_or(0)
+        .saturating_mul(1024)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{percentile, prose_words, read_pairs};
+
+    #[test]
+    fn pairs_skip_phrases_and_keep_the_first_duplicate() {
+        let pairs = read_pairs("a - b\nক - খ খ\na - b\nno separator\n");
+        assert_eq!(pairs, vec![("a".to_string(), "b".to_string())]);
+    }
+
+    #[test]
+    fn prose_skips_comments_and_blank_lines() {
+        assert_eq!(
+            prose_words("# comment\n\nআমি যাই।\n"),
+            vec!["আমি".to_string(), "যাই".to_string()]
+        );
+    }
+
+    #[test]
+    fn percentile_matches_the_eval_script() {
+        let values = [0.0, 10.0, 20.0, 30.0];
+        assert_eq!(percentile(&values, 0.5), 20.0);
+        assert_eq!(percentile(&values, 0.95), 30.0);
+    }
+}
