@@ -4,7 +4,7 @@ import { createSpellChecker } from "../src/index.ts";
 
 const checker = createSpellChecker({
   aff: "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 য় .\nREP 1\nREP স শ\n",
-  dic: "2\nঢাকা/ক\nবাংলাদেশ\n",
+  dic: "3\nঢাকা/ক\nবাংলাদেশ\nডা.\n",
 });
 
 test("accepts both nukta encodings and affixed forms", () => {
@@ -25,4 +25,24 @@ test("added words are accepted", () => {
   assert.ok(!checker.correct("হাবিব"));
   checker.add("হাবিব");
   assert.ok(checker.correct("হাবিব"));
+});
+
+test("a dotted abbreviation is not a misspelling", () => {
+  assert.ok(checker.correct("ডা."));
+  assert.ok(!checker.correct("ডা"));
+  const dotted = "ডা. রহমান";
+  assert.deepEqual(
+    checker.check(dotted).map((m) => dotted.slice(m.start, m.end)),
+    ["রহমান"],
+  );
+  const bare = "ডা রহমান";
+  assert.deepEqual(
+    checker.check(bare).map((m) => m.word),
+    ["ডা", "রহমান"],
+  );
+  const notAbbreviation = "বাংলাদেস. ঢাকা";
+  assert.deepEqual(
+    checker.check(notAbbreviation).map((m) => m.word),
+    ["বাংলাদেস"],
+  );
 });

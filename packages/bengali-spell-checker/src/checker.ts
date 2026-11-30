@@ -42,7 +42,13 @@ export function createSpellChecker(dictionary: DictionaryData): SpellChecker {
       }
       return suggestions.slice(0, limit);
     },
-    check: (text) => tokenize(text).filter((token) => !correct(token.word)),
+    check(text) {
+      return tokenize(text).filter((token) => {
+        if (correct(token.word)) return false;
+        // The tokenizer drops ASCII ".", so the dictionary form of ডা. is the token plus that dot.
+        return text[token.end] !== "." || !correct(token.word + ".");
+      });
+    },
     add(word) {
       engine.add(normalize(word));
       suggestionCache.clear();
