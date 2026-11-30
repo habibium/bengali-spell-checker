@@ -30,7 +30,8 @@
     "build:dictionary": "tsx scripts/build-dictionary.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test test/*.test.ts",
-    "eval": "pnpm build:dictionary && node --expose-gc --import tsx eval/run.ts"
+    "eval": "pnpm build:dictionary && node --expose-gc --import tsx eval/run.ts",
+    "corpus": "tsx eval/corpus.ts"
   },
   "keywords": [
     "bengali",
