@@ -6,7 +6,7 @@ From the repo root:
 pnpm --filter api dev
 ```
 
-That builds the dictionary, then listens on port 8787. Set `PORT` to use another port. Loading the dictionary takes a few seconds after the process is listening. `GET /api/health` returns `{ "ready": true }` when loading has finished.
+That builds the dictionary, then listens on port 8787. Set `PORT` to use another port. `GET /api/health` returns `{ "ready": true }` when the dictionary has loaded.
 
 Health:
 

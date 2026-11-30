@@ -20,10 +20,15 @@ export function useSpellChecker() {
 
     (async () => {
       try {
-        const responses = await Promise.all([fetch("/bn_BD/bn_BD.aff"), fetch("/bn_BD/bn_BD.dic")]);
+        const responses = await Promise.all([
+          fetch("/bn_BD/bn_BD.aff"),
+          fetch("/bn_BD/bn_BD.dic"),
+          fetch("/bn_BD/bengali_spell_checker_wasm_bg.wasm"),
+        ]);
         if (responses.some((r) => !r.ok)) throw new Error("Failed to load dictionary files");
-        const [aff, dic] = await Promise.all(responses.map((r) => r.text()));
-        if (mounted) setChecker(createSpellChecker({ aff, dic }));
+        const [aff, dic] = await Promise.all([responses[0].text(), responses[1].text()]);
+        const loaded = await createSpellChecker({ aff, dic }, { wasm: responses[2] });
+        if (mounted) setChecker(loaded);
       } catch (err) {
         console.error("Error loading dictionary:", err);
         if (mounted) setError(err instanceof Error ? err.message : "Unknown error");

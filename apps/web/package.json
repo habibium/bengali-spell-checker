@@ -7,7 +7,7 @@
     "build": "pnpm dictionary && next build",
     "start": "next start",
     "lint": "next lint",
-    "dictionary": "pnpm --filter bengali-spell-checker build:dictionary --out ../../apps/web/public/bn_BD"
+    "dictionary": "pnpm --filter bengali-spell-checker build:dictionary --out ../../apps/web/public/bn_BD && pnpm --filter bengali-spell-checker build:wasm && cp ../../packages/bengali-spell-checker/wasm/bengali_spell_checker_wasm_bg.wasm public/bn_BD/bengali_spell_checker_wasm_bg.wasm"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.0",

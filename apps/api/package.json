@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "pnpm --filter bengali-spell-checker build:dictionary && tsx watch src/server.ts",
-    "start": "pnpm --filter bengali-spell-checker build:dictionary && tsx src/server.ts",
-    "test": "tsx --test test/*.test.ts",
+    "dev": "pnpm --filter bengali-spell-checker build:dictionary && pnpm --filter bengali-spell-checker build:wasm && tsx watch src/server.ts",
+    "start": "pnpm --filter bengali-spell-checker build:dictionary && pnpm --filter bengali-spell-checker build:wasm && tsx src/server.ts",
+    "test": "pnpm --filter bengali-spell-checker build:wasm && tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

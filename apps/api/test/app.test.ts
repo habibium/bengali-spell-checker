@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { createSpellChecker, type SpellChecker } from "bengali-spell-checker";
 import { createApp } from "../src/app.ts";
 
-const checker = createSpellChecker({
+const checker = await createSpellChecker({
   aff: "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 য় .\nREP 1\nREP স শ\n",
   dic: "2\nঢাকা/ক\nবাংলাদেশ\n",
 });
