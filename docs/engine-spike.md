@@ -6,18 +6,16 @@ The dictionary is the built `packages/bengali-spell-checker/dictionary/bn_BD.{af
 
 ## Setup
 
-Workspace root `Cargo.toml`, `members = ["crates/*"]`, resolver 3, edition 2024. The spike is the binary crate `crates/engine-spike` (`publish = false`). `target/` is gitignored. Dictionary output, `forms.txt`, and the FST files live in the gitignored `dictionary/` directory.
+Workspace root `Cargo.toml`, `members = ["crates/*"]`, resolver 3, edition 2024. The spike crate `crates/engine-spike` was removed in favor of `crates/bengali-spell-checker` and `bnspell eval`. `target/` is gitignored. Dictionary output, `forms.txt`, and the FST files live in the gitignored `dictionary/` directory.
 
 ```sh
 pnpm --filter bengali-spell-checker build:dictionary
 pnpm --filter bengali-spell-checker dump:forms
-cargo build --release -p engine-spike
-./target/release/engine-spike spellbook
-./target/release/engine-spike fst-build
-./target/release/engine-spike fst
-./target/release/engine-spike fst-mmap
+cargo run --release -p bnspell-cli -- eval
 pnpm eval
 ```
+
+The measurements below were taken with `crates/engine-spike` before that crate was removed. `bnspell eval` reruns the spellbook column.
 
 `dump:forms` loads the built aff/dic with nspell the same way `src/checker.ts` does and writes every key of nspell's word map, normalized, sorted, one per line, to `dictionary/forms.txt`. This run wrote 5,377,658 forms in 13.7 s. `nspell.correct` rejected 0 of those keys. None of the keys contained a surrogate. For these BMP strings, JavaScript's default sort is UTF-8 byte order, which is what `fst::SetBuilder` requires.
 
