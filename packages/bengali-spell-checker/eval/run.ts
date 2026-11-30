@@ -10,6 +10,11 @@ interface Engine {
   suggest(word: string): string[];
 }
 
+interface TextSetResult {
+  textWords: number;
+  falsePositives: string[];
+}
+
 interface Report {
   loadMs: number;
   heapMb: number | null;
@@ -20,8 +25,7 @@ interface Report {
   top5: number;
   suggestMedianMs: number;
   suggestP95Ms: number;
-  textWords: number;
-  falsePositives: string[];
+  texts: Record<TextSetId, TextSetResult>;
   checkMicrosPerWord: number;
   misses: { rejectedCorrect: string[]; acceptedMisspelling: string[] };
 }
@@ -30,7 +34,12 @@ const packageDir = resolve(import.meta.dirname, "..");
 const SOURCE_DIR = resolve(packageDir, "../../dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01");
 const BUILT_DIR = join(packageDir, "dictionary");
 const PAIRS_FILE = join(packageDir, "complex-words.txt");
-const TEXT_FILE = join(import.meta.dirname, "data/correct-text.txt");
+const TEXT_SETS = [
+  { id: "formal", label: "formal text", file: join(import.meta.dirname, "data/correct-text.txt") },
+  { id: "informal", label: "informal text", file: join(import.meta.dirname, "data/informal-text.txt") },
+] as const;
+
+type TextSetId = (typeof TEXT_SETS)[number]["id"];
 
 const { values } = parseArgs({ options: { verbose: { type: "boolean", default: false } } });
 
@@ -72,9 +81,16 @@ async function readPairs(): Promise<[string, string][]> {
   return [...unique.values()];
 }
 
-async function readText(): Promise<string> {
-  const lines = (await readFile(TEXT_FILE, "utf8")).split("\n").filter((l) => l.trim() && !l.startsWith("#"));
-  return lines.join("\n");
+async function evaluateTextFile(engine: Engine, file: string): Promise<TextSetResult & { words: string[] }> {
+  const lines = (await readFile(file, "utf8")).split("\n").filter((l) => l.trim() && !l.startsWith("#"));
+  const words = tokenize(lines.join("\n")).map((t) => t.word);
+  return { words, textWords: words.length, falsePositives: words.filter((w) => !engine.correct(w)) };
+}
+
+function falsePositiveCounts(words: string[]): string {
+  const counts = new Map<string, number>();
+  for (const word of words) counts.set(word, (counts.get(word) ?? 0) + 1);
+  return [...counts.entries()].map(([word, count]) => `${word} (${count})`).join(" ") || "none";
 }
 
 function percentile(sorted: number[], p: number) {
@@ -84,7 +100,13 @@ function percentile(sorted: number[], p: number) {
 async function evaluate(kind: "source" | "built"): Promise<Report> {
   const { engine, loadMs, heapMb } = await loadEngine(kind);
   const pairs = await readPairs();
-  const words = tokenize(await readText()).map((t) => t.word);
+  const texts = {} as Record<TextSetId, TextSetResult>;
+  let formalWords: string[] = [];
+  for (const set of TEXT_SETS) {
+    const result = await evaluateTextFile(engine, set.file);
+    if (set.id === "formal") formalWords = result.words;
+    texts[set.id] = { textWords: result.textWords, falsePositives: result.falsePositives };
+  }
 
   let caught = 0;
   let correctAccepted = 0;
@@ -113,12 +135,10 @@ async function evaluate(kind: "source" | "built"): Promise<Report> {
   }
   timings.sort((a, b) => a - b);
 
-  const falsePositives = words.filter((w) => !engine.correct(w));
-
   const repeats = 200;
   const started = performance.now();
-  for (let i = 0; i < repeats; i++) for (const w of words) engine.correct(w);
-  const checkMicrosPerWord = ((performance.now() - started) * 1000) / (repeats * words.length);
+  for (let i = 0; i < repeats; i++) for (const w of formalWords) engine.correct(w);
+  const checkMicrosPerWord = ((performance.now() - started) * 1000) / (repeats * formalWords.length);
 
   return {
     loadMs,
@@ -130,8 +150,7 @@ async function evaluate(kind: "source" | "built"): Promise<Report> {
     top5: top5 / pairs.length,
     suggestMedianMs: percentile(timings, 0.5),
     suggestP95Ms: percentile(timings, 0.95),
-    textWords: words.length,
-    falsePositives,
+    texts,
     checkMicrosPerWord,
     misses: { rejectedCorrect, acceptedMisspelling },
   };
@@ -147,10 +166,13 @@ const rows: [string, (r: Report) => string][] = [
   ["Misspelling caught", (r) => pct(r.caught)],
   ["Right fix is the first suggestion", (r) => pct(r.top1)],
   ["Right fix in the top 5", (r) => pct(r.top5)],
-  [
-    `False positives in correct text (${built.textWords} words)`,
-    (r) => `${pct(r.falsePositives.length / r.textWords)} (${r.falsePositives.length})`,
-  ],
+  ...TEXT_SETS.map((set): [string, (r: Report) => string] => [
+    `False positives on ${set.label} (${built.texts[set.id].textWords} words)`,
+    (r) => {
+      const text = r.texts[set.id];
+      return `${pct(text.falsePositives.length / text.textWords)} (${text.falsePositives.length})`;
+    },
+  ]),
   ["Dictionary load", (r) => `${(r.loadMs / 1000).toFixed(1)} s`],
   ["Heap after load", (r) => (r.heapMb === null ? "n/a (run with --expose-gc)" : `${Math.round(r.heapMb)} MB`)],
   ["Check, per word", (r) => `${r.checkMicrosPerWord.toFixed(1)} µs`],
@@ -162,8 +184,16 @@ console.log("| Metric | Source dictionary, raw input | Built dictionary, normali
 console.log("|---|---|---|");
 for (const [label, f] of rows) console.log(`| ${label} | ${f(source)} | ${f(built)} |`);
 
-console.log(`\nFalse positives (built): ${[...new Set(built.falsePositives)].join(" ") || "none"}`);
+for (const set of TEXT_SETS) {
+  const words = [...new Set(built.texts[set.id].falsePositives)];
+  console.log(`\nFalse positives on ${set.label} (built): ${words.join(" ") || "none"}`);
+}
 if (values.verbose) {
+  for (const set of TEXT_SETS) {
+    const words = built.texts[set.id].falsePositives;
+    console.log(`\nFalse positives on ${set.label} (built, ${words.length}):`);
+    console.log(falsePositiveCounts(words));
+  }
   console.log(`\nCorrect words rejected (built, ${built.misses.rejectedCorrect.length}):`);
   console.log(built.misses.rejectedCorrect.join(" "));
   console.log(`\nMisspellings accepted (built, ${built.misses.acceptedMisspelling.length}):`);
