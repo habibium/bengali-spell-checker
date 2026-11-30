@@ -4,15 +4,24 @@
   "description": "Offline Bengali (Bangla) spell checker with a normalized Hunspell dictionary",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "browser": "./src/browser.ts",
+      "default": "./src/index.ts"
+    },
     "./node": "./src/node.ts",
     "./dictionary/*": "./dictionary/*"
   },
   "publishConfig": {
     "exports": {
       ".": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
+        "browser": {
+          "types": "./dist/browser.d.ts",
+          "default": "./dist/browser.js"
+        },
+        "default": {
+          "types": "./dist/index.d.ts",
+          "default": "./dist/index.js"
+        }
       },
       "./node": {
         "types": "./dist/node.d.ts",
@@ -23,15 +32,17 @@
   },
   "files": [
     "dist",
-    "dictionary"
+    "dictionary",
+    "wasm"
   ],
   "scripts": {
-    "build": "pnpm build:dictionary && tsc -p tsconfig.build.json",
+    "build": "pnpm build:dictionary && pnpm build:wasm && tsc -p tsconfig.build.json",
     "build:dictionary": "tsx scripts/build-dictionary.ts",
+    "build:wasm": "cargo build --release --target wasm32-unknown-unknown -p bengali-spell-checker-wasm --manifest-path ../../Cargo.toml && wasm-bindgen --target web --omit-default-module-path --out-dir wasm ../../target/wasm32-unknown-unknown/release/bengali_spell_checker_wasm.wasm && sh -c 'if command -v wasm-opt >/dev/null 2>&1; then wasm-opt -Oz wasm/bengali_spell_checker_wasm_bg.wasm -o wasm/bengali_spell_checker_wasm_bg.opt.wasm && mv wasm/bengali_spell_checker_wasm_bg.opt.wasm wasm/bengali_spell_checker_wasm_bg.wasm; else echo \"wasm-opt not installed; skipping\" >&2; fi'",
     "dump:forms": "tsx scripts/dump-forms.ts",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test test/*.test.ts",
-    "eval": "pnpm build:dictionary && node --expose-gc --import tsx eval/run.ts",
+    "test": "pnpm build:wasm && tsx --test test/*.test.ts",
+    "eval": "pnpm build:dictionary && pnpm build:wasm && node --expose-gc --import tsx eval/run.ts",
     "corpus": "tsx eval/corpus.ts"
   },
   "keywords": [
@@ -44,10 +55,8 @@
   ],
   "author": "habibium",
   "license": "GPL-3.0-only",
-  "dependencies": {
-    "nspell": "^2.1.5"
-  },
   "devDependencies": {
-    "@types/nspell": "^2.1.6"
+    "@types/nspell": "^2.1.6",
+    "nspell": "^2.1.5"
   }
 }

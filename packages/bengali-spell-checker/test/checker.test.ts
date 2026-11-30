@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createSpellChecker } from "../src/index.ts";
 
-const checker = createSpellChecker({
+const checker = await createSpellChecker({
   aff: "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 য় .\nREP 1\nREP স শ\n",
   dic: "3\nঢাকা/ক\nবাংলাদেশ\nডা.\n",
 });
@@ -21,10 +21,12 @@ test("check reports misspellings with original offsets", () => {
   assert.deepEqual(checker.suggest(miss.word), ["বাংলাদেশ"]);
 });
 
-test("added words are accepted", () => {
+test("added words are accepted until removed", () => {
   assert.ok(!checker.correct("হাবিব"));
   checker.add("হাবিব");
   assert.ok(checker.correct("হাবিব"));
+  checker.remove("হাবিব");
+  assert.ok(!checker.correct("হাবিব"));
 });
 
 test("a dotted abbreviation is not a misspelling", () => {
@@ -45,4 +47,8 @@ test("a dotted abbreviation is not a misspelling", () => {
     checker.check(notAbbreviation).map((m) => m.word),
     ["বাংলাদেস"],
   );
+});
+
+test("a dictionary spellbook cannot parse rejects", async () => {
+  await assert.rejects(() => createSpellChecker({ aff: "", dic: "" }), Error);
 });

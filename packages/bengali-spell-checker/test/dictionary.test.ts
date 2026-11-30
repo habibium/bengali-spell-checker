@@ -107,7 +107,7 @@ const NOUN_AFF = [
   "SFX L 0 গুলো .",
 ].join("\n");
 
-test("extra-words lines grant noun flags", () => {
+test("extra-words lines grant noun flags", async () => {
   const extra = "# comment\n\nফেসবুক/noun\nগুগল\n";
   const { aff, dic } = buildDictionary(NOUN_AFF, "1\nবই\n", extra);
   const line = dic.trim().split("\n").find((l) => l.startsWith("ফেসবুক/"));
@@ -121,7 +121,7 @@ test("extra-words lines grant noun flags", () => {
   assert.match(dic, /^গুগল$/m);
   assert.doesNotMatch(dic, /comment/);
 
-  const checker = createSpellChecker({ aff, dic });
+  const checker = await createSpellChecker({ aff, dic });
   assert.ok(checker.correct("ফেসবুক"));
   assert.ok(checker.correct("ফেসবুকে"));
   assert.ok(checker.correct("ফেসবুকের"));
@@ -133,10 +133,10 @@ test("extra-words lines grant noun flags", () => {
   assert.ok(!checker.correct("গুগলের"));
 });
 
-test("consonant-final human nouns take person plurals", () => {
+test("consonant-final human nouns take person plurals", async () => {
   const aff = ["SFX h Y 1", "SFX h 0 দের ."].join("\n");
   const { aff: built, dic } = buildDictionary(aff, "1\nশ্রমিক/h\n");
-  const checker = createSpellChecker({ aff: built, dic });
+  const checker = await createSpellChecker({ aff: built, dic });
   assert.ok(checker.correct("শ্রমিকরা"));
   assert.ok(checker.correct("শ্রমিকদের"));
   assert.ok(checker.correct("শ্রমিকদেরকে"));
@@ -154,7 +154,7 @@ test("built dictionary accepts noun case endings", async () => {
     readFile(new URL("bn_BD.aff", dir), "utf8"),
     readFile(new URL("bn_BD.dic", dir), "utf8"),
   ]);
-  const checker = createSpellChecker({ aff, dic });
+  const checker = await createSpellChecker({ aff, dic });
 
   for (const word of [
     "সাইটে",
@@ -185,7 +185,7 @@ test("built dictionary accepts colloquial futures and extra words", async () => 
     readFile(new URL("bn_BD.aff", dir), "utf8"),
     readFile(new URL("bn_BD.dic", dir), "utf8"),
   ]);
-  const checker = createSpellChecker({ aff, dic });
+  const checker = await createSpellChecker({ aff, dic });
 
   for (const word of [
     "করবো",

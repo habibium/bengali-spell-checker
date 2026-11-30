@@ -1,6 +1,17 @@
-import nspell from "nspell";
-import { normalize } from "./normalize.ts";
-import { tokenize, type Token } from "./tokenize.ts";
+import init, {
+  initSync,
+  SpellChecker as WasmSpellChecker,
+} from "../wasm/bengali_spell_checker_wasm.js";
+import type { Token } from "./tokenize.ts";
+
+// The package tsconfig has no DOM lib. Node and browsers still provide this global.
+declare const WebAssembly: {
+  Module: abstract new (...args: never[]) => WasmModule;
+};
+
+interface WasmModule {
+  readonly __brand?: "WebAssembly.Module";
+}
 
 export interface DictionaryData {
   aff: string;
@@ -21,41 +32,71 @@ export interface SpellChecker {
   remove(word: string): void;
 }
 
-const SUGGESTION_CACHE_LIMIT = 1000;
+/** Where to load the WebAssembly module from. Node reads the packaged file when this is omitted. */
+export type WasmSource = string | URL | Response | ArrayBuffer | ArrayBufferView | WasmModule;
 
-/** Build a checker from a dictionary produced by `build:dictionary`. */
-export function createSpellChecker(dictionary: DictionaryData): SpellChecker {
-  const engine = nspell(dictionary.aff, dictionary.dic);
-  const suggestionCache = new Map<string, string[]>();
+export interface SpellCheckerOptions {
+  wasm?: WasmSource;
+}
 
-  const correct = (word: string) => engine.correct(normalize(word));
+// First successful init wins; a later `wasm` option is ignored.
+let wasmReady: Promise<void> | undefined;
 
+/** Node calls this after `initSync` so `createSpellChecker` does not load the module again. */
+export function noteWasmInitialized(): void {
+  wasmReady ??= Promise.resolve();
+}
+
+function isSyncSource(source: WasmSource): source is ArrayBuffer | ArrayBufferView | WasmModule {
+  if (typeof source === "string" || source instanceof URL) return false;
+  if (typeof Response !== "undefined" && source instanceof Response) return false;
+  return source instanceof WebAssembly.Module || source instanceof ArrayBuffer || ArrayBuffer.isView(source);
+}
+
+async function initFrom(source: WasmSource | undefined): Promise<void> {
+  if (source === undefined) {
+    // The generated glue has no default module path, so a caller must pass one
+    // or initialize the module (Node does this with initSync) beforehand.
+    throw new Error("WebAssembly module is not initialized");
+  }
+  if (isSyncSource(source)) {
+    initSync({ module: source });
+    return;
+  }
+  await init({ module_or_path: source });
+}
+
+function wrap(engine: WasmSpellChecker): SpellChecker {
   return {
-    correct,
+    correct(word) {
+      return engine.correct(word);
+    },
     suggest(word, limit = 8) {
-      const key = normalize(word);
-      let suggestions = suggestionCache.get(key);
-      if (!suggestions) {
-        if (suggestionCache.size >= SUGGESTION_CACHE_LIMIT) suggestionCache.clear();
-        suggestions = engine.suggest(key);
-        suggestionCache.set(key, suggestions);
-      }
-      return suggestions.slice(0, limit);
+      return engine.suggest(word, limit) as string[];
     },
     check(text) {
-      return tokenize(text).filter((token) => {
-        if (correct(token.word)) return false;
-        // The tokenizer drops ASCII ".", so the dictionary form of ডা. is the token plus that dot.
-        return text[token.end] !== "." || !correct(token.word + ".");
-      });
+      return engine.check(text) as Misspelling[];
     },
     add(word) {
-      engine.add(normalize(word));
-      suggestionCache.clear();
+      engine.add(word);
     },
     remove(word) {
-      engine.remove(normalize(word));
-      suggestionCache.clear();
+      engine.remove(word);
     },
   };
+}
+
+/** Build a checker from a dictionary produced by `build:dictionary`. */
+export async function createSpellChecker(
+  dictionary: DictionaryData,
+  options?: SpellCheckerOptions,
+): Promise<SpellChecker> {
+  if (!wasmReady) {
+    wasmReady = initFrom(options?.wasm).catch((error: unknown) => {
+      wasmReady = undefined;
+      throw error;
+    });
+  }
+  await wasmReady;
+  return wrap(new WasmSpellChecker(dictionary.aff, dictionary.dic));
 }

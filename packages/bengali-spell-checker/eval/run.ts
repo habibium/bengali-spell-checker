@@ -61,7 +61,7 @@ async function loadEngine(kind: "source" | "built") {
     const raw = nspell(data.aff, data.dic);
     engine = { correct: (w) => raw.correct(w), suggest: (w) => raw.suggest(w) };
   } else {
-    const checker = createSpellChecker(data);
+    const checker = await createSpellChecker(data);
     engine = { correct: (w) => checker.correct(w), suggest: (w) => checker.suggest(w, 10) };
   }
   const loadMs = performance.now() - started;
@@ -180,7 +180,7 @@ const rows: [string, (r: Report) => string][] = [
 ];
 
 console.log(`Node ${process.version}, ${new Date().toISOString().slice(0, 10)}\n`);
-console.log("| Metric | Source dictionary, raw input | Built dictionary, normalized input |");
+console.log("| Metric | Source dictionary, raw input | Built dictionary, Rust engine |");
 console.log("|---|---|---|");
 for (const [label, f] of rows) console.log(`| ${label} | ${f(source)} | ${f(built)} |`);
 
