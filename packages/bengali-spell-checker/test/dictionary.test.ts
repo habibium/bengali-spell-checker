@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { createSpellChecker } from "../src/index.ts";
 import { buildDictionary, rewriteCondition } from "../scripts/dictionary.ts";
 
 const YA = "য";
@@ -62,4 +64,20 @@ test("buildDictionary normalizes, merges and cleans entries", () => {
   assert.match(aff, /^PFX A Y 1\nPFX A 0 অ \.$/m);
   assert.match(aff, /^REP 1\nREP শ স$/m);
   assert.doesNotMatch(aff, /MAP/);
+});
+
+test("built dictionary accepts noun case endings", async () => {
+  const dir = new URL("../dictionary/", import.meta.url);
+  const [aff, dic] = await Promise.all([
+    readFile(new URL("bn_BD.aff", dir), "utf8"),
+    readFile(new URL("bn_BD.dic", dir), "utf8"),
+  ]);
+  const checker = createSpellChecker({ aff, dic });
+
+  for (const word of ["সাইটে", "সাইটের", "অয়েলগুলোর", "বইগুলোতে", "অয়েলের", "ফোনটাতে", "খেলাগুলোতে", "ছেলেগুলোকে"]) {
+    assert.ok(checker.correct(word), word);
+  }
+  for (const word of ["সাইটর", "অয়েলর", "সাইটএর"]) {
+    assert.ok(!checker.correct(word), word);
+  }
 });

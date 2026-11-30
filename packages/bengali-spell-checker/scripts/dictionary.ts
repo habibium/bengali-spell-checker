@@ -12,6 +12,8 @@ export interface BuildStats {
   flagAliases: Record<string, string>;
   repIn: number;
   repOut: number;
+  nounPluralFlagsAdded: number;
+  nounCaseFlagsAdded: number;
 }
 
 export interface BuildResult {
@@ -158,6 +160,73 @@ function flagsOf(dicLine: string): string {
   return slash < 0 ? "" : dicLine.slice(slash + 1).split(WS)[0];
 }
 
+const PLURAL_MARKERS = ["গুলোর", "গুলির", "গুলার"];
+const PLURAL_LOCATIVES = ["টাতে", "টাতেই", "টাতেও", "টিতে", "টিতেই", "টিতেও", "গুলোতে", "গুলোতেই", "গুলোতেও", "গুলোয়"];
+
+interface NounCaseFlags {
+  pluralFlag: string;
+  caseFlag: string;
+}
+
+function suffixRule(add: string, condition: string): AffixRule {
+  return { strip: "", add: normalize(add), continuation: "", condition };
+}
+
+function findPluralGroup(groups: Iterable<AffixGroup>): AffixGroup | undefined {
+  const markers = new Set(PLURAL_MARKERS.map((add) => normalize(add)));
+  const found = [...groups].filter((g) => {
+    if (g.type !== "SFX") return false;
+    const adds = new Set(g.rules.map((r) => r.add));
+    for (const marker of markers) if (!adds.has(marker)) return false;
+    return true;
+  });
+  if (found.length > 1) throw new Error("More than one plural affix group");
+  return found[0];
+}
+
+function nounCaseRules(): AffixRule[] {
+  // ৎ and nukta sit outside the ক–হ block; ড় ঢ় য় stems end in nukta after NFC.
+  const consonant = `[কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ${"\u09BC"}]`;
+  const endings: [string, string[]][] = [
+    [consonant, ["ে", "েই", "েও", "ের", "েরই", "েরও", "কে", "কেই", "কেও"]],
+    ["[াোুূৃেৈৌ]", ["য়", "তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও"]],
+    ["[িী]", ["তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও"]],
+    ["[অআইঈউঊএঐওঔ]", ["য়ে", "য়ের", "য়েরই", "য়েরও", "তে", "তেই", "তেও", "কে", "কেই", "কেও"]],
+  ];
+  return endings.flatMap(([condition, adds]) => adds.map((add) => suffixRule(add, condition)));
+}
+
+// nspell's continuation classes are unreliable, so case endings are a flat flag on the stem.
+function addNounCaseEndings(groups: Map<string, AffixGroup>, pool: string[]): NounCaseFlags | undefined {
+  const plural = findPluralGroup(groups.values());
+  if (!plural) return undefined;
+
+  for (const add of PLURAL_LOCATIVES) plural.rules.push(suffixRule(add, "."));
+
+  const caseFlag = pool.shift();
+  if (!caseFlag) throw new Error("Ran out of flags for noun case endings");
+  groups.set(`SFX ${caseFlag}`, { type: "SFX", flag: caseFlag, cross: "Y", rules: nounCaseRules() });
+  return { pluralFlag: plural.flag, caseFlag };
+}
+
+function grantNounFlags(words: Map<string, Set<string>>, noun: NounCaseFlags): { plural: number; case: number } {
+  let plural = 0;
+  let caseAdded = 0;
+  for (const flags of words.values()) {
+    const hadPlural = flags.has(noun.pluralFlag);
+    if (!flags.has("L") && !hadPlural) continue;
+    if (flags.has("L") && !hadPlural) {
+      flags.add(noun.pluralFlag);
+      plural++;
+    }
+    if (!flags.has(noun.caseFlag)) {
+      flags.add(noun.caseFlag);
+      caseAdded++;
+    }
+  }
+  return { plural, case: caseAdded };
+}
+
 export function buildDictionary(affSource: string, dicSource: string): BuildResult {
   const affLines = affSource.replace(/^\uFEFF/, "").split(/\r?\n/);
   const dicLines = dicSource.replace(/^\uFEFF/, "").split(/\r?\n/).slice(1).filter((l) => l.trim());
@@ -232,6 +301,8 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
     }
   }
 
+  const nounCase = addNounCaseEndings(groups, pool);
+
   const expandFlags = (flags: string): string => {
     const out = new Set<string>();
     for (const f of flags) {
@@ -297,6 +368,8 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
     words.set(word, merged);
   }
 
+  const nounFlags = nounCase ? grantNounFlags(words, nounCase) : { plural: 0, case: 0 };
+
   const dicOut = [String(words.size)];
   for (const [word, flags] of words) {
     dicOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
@@ -317,6 +390,8 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
       flagAliases: Object.fromEntries(aliases),
       repIn: reps.length,
       repOut: repOut.length,
+      nounPluralFlagsAdded: nounFlags.plural,
+      nounCaseFlagsAdded: nounFlags.case,
     },
   };
 }
