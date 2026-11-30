@@ -64,7 +64,7 @@ const AFF = [
   `REP ${YYA_PRECOMPOSED} ${YA}${NUKTA}`,
   "REP শ স",
   "MAP 1",
-  `MAP ${YYA_PRECOMPOSED}(${YA}${NUKTA})`,
+  `MAP ${YYA_PRECOMPOSED}(${YA}${NUKTA}) (character sequence)`,
 ].join("\n");
 
 test("buildDictionary normalizes, merges and cleans entries", () => {
@@ -82,6 +82,20 @@ test("buildDictionary normalizes, merges and cleans entries", () => {
   assert.match(aff, /^PFX A Y 1\nPFX A 0 অ \.$/m);
   assert.match(aff, /^REP 1\nREP শ স$/m);
   assert.doesNotMatch(aff, /MAP/);
+});
+
+test("MAP notes are dropped and only real differences are kept", () => {
+  const aff = [
+    "MAP 4",
+    `MAP ${YA}${NUKTA}\t(${YYA_PRECOMPOSED})  (character sequence)`,
+    `MAP ${"ড"}${NUKTA}\t(\u09DC)  ("fi" compatibility characters for Unicode fi ligature)`,
+    `MAP\t${"ঢ"}${NUKTA}\t(\u09DD)  ("fi" compatibility characters for Unicode fi ligature)`,
+    "MAP কখ (kept pair)",
+  ].join("\n");
+  const { aff: out } = buildDictionary(aff, "1\nবই\n");
+  assert.equal(out.match(/^MAP /gm)?.length, 2);
+  assert.match(out, /^MAP 1\nMAP কখ$/m);
+  assert.doesNotMatch(out, /character sequence|compatibility|kept pair/);
 });
 
 const NOUN_AFF = [

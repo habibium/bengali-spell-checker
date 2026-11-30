@@ -171,9 +171,26 @@ function parseRule(fields: string[]): AffixRule {
 }
 
 function parseMapItems(line: string): string[] {
-  return [...line.matchAll(/\([^)]*\)|[^\s()]/gu)].map((m) =>
-    normalize(m[0].startsWith("(") ? m[0].slice(1, -1) : m[0]),
-  );
+  // A base plus U+09BC is one letter. Parenthetical English notes in the source aff are not groups.
+  const chars = [...line.split("#")[0]];
+  const items: string[] = [];
+  for (let i = 0; i < chars.length; i++) {
+    const c = chars[i];
+    if (/\s/u.test(c) || c === ")") continue;
+    if (c === "(") {
+      const close = chars.indexOf(")", i + 1);
+      if (close < 0) break;
+      const inner = chars.slice(i + 1, close).join("");
+      i = close;
+      if (!inner || /\s|[A-Za-z]/u.test(inner)) continue;
+      items.push(normalize(inner));
+      continue;
+    }
+    let cluster = c;
+    if (chars[i + 1] === "\u09BC") cluster += chars[++i];
+    items.push(normalize(cluster));
+  }
+  return items;
 }
 
 function flagsOf(dicLine: string): string {
