@@ -1,0 +1,6 @@
+# Common words missing from the source dictionary
+অফিসিয়াল/noun
+র্যাংকিং/noun
+শিট/noun
+ডেটাশিট/noun
+ডেটাবেস/noun

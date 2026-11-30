@@ -16,11 +16,12 @@ const { values } = parseArgs({
 });
 const outDirs = (values.out?.length ? values.out : [join(packageDir, "dictionary")]).map((d) => resolve(d));
 
-const [aff, dic] = await Promise.all([
+const [aff, dic, extraWords] = await Promise.all([
   readFile(join(sourceDir, "bn_BD.aff"), "utf8"),
   readFile(join(sourceDir, "bn_BD.dic"), "utf8"),
+  readFile(join(packageDir, "data/extra-words.txt"), "utf8"),
 ]);
-const result = buildDictionary(aff, dic);
+const result = buildDictionary(aff, dic, extraWords);
 
 for (const dir of outDirs) {
   await mkdir(dir, { recursive: true });

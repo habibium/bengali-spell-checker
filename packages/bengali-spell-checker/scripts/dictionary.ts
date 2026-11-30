@@ -48,6 +48,27 @@ const WS = /\s+/;
 const VALID_WORD = /^[\u0985-\u09B9\u09CE\u09DC-\u09DF\u09F0\u09F1][\u0980-\u09FF.\-\u2019]*$/u;
 const ALIAS_POOL = [..."ABDFHKQY123456789"];
 
+function conditionBalanced(condition: string): boolean {
+  let depth = 0;
+  for (const c of condition) {
+    if (c === "[") {
+      depth++;
+    } else if (c === "]") {
+      if (depth === 0) return false;
+      depth--;
+    }
+  }
+  return depth === 0;
+}
+
+// Source .aff drops the "[" of some negated classes, e.g. "^য়া]া" for "[^য়া]া".
+function repairCondition(condition: string): string {
+  if (conditionBalanced(condition)) return condition;
+  const repaired = `[${condition}`;
+  if (condition.startsWith("^") && conditionBalanced(repaired)) return repaired;
+  throw new Error(`Unbalanced affix condition "${condition}"`);
+}
+
 function parseCondition(condition: string): Position[] {
   const chars = [...condition];
   const out: Position[] = [];
@@ -145,7 +166,7 @@ function parseRule(fields: string[]): AffixRule {
     strip: affixText(strip),
     add: affixText(slash < 0 ? addField : addField.slice(0, slash)),
     continuation: slash < 0 ? "" : addField.slice(slash + 1),
-    condition,
+    condition: repairCondition(condition),
   };
 }
 
@@ -227,7 +248,40 @@ function grantNounFlags(words: Map<string, Set<string>>, noun: NounCaseFlags): {
   return { plural, case: caseAdded };
 }
 
-export function buildDictionary(affSource: string, dicSource: string): BuildResult {
+function parseExtraWords(source: string): { word: string; noun: boolean }[] {
+  const entries: { word: string; noun: boolean }[] = [];
+  for (const raw of source.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    let word = line;
+    let noun = false;
+    const slash = line.indexOf("/");
+    if (slash >= 0) {
+      word = line.slice(0, slash);
+      if (!word || line.slice(slash + 1) !== "noun") {
+        throw new Error(`Malformed extra-words line: ${JSON.stringify(raw)}`);
+      }
+      noun = true;
+    }
+    word = normalize(word);
+    if (!VALID_WORD.test(word)) throw new Error(`Malformed extra-words line: ${JSON.stringify(raw)}`);
+    entries.push({ word, noun });
+  }
+  return entries;
+}
+
+// γ only rewrites দেওয়া's cholito future, and its দে→দে rule keeps দেব. দিবো is the same future with দি.
+function addColloquialDiFuture(groups: Map<string, AffixGroup>) {
+  const group = groups.get("PFX \u03B3");
+  if (!group) return;
+  const de = normalize("দে");
+  const di = normalize("দি");
+  const keep = group.rules.find((r) => r.strip === de && r.add === de);
+  if (!keep || group.rules.some((r) => r.strip === de && r.add === di)) return;
+  group.rules.push({ ...keep, add: di });
+}
+
+export function buildDictionary(affSource: string, dicSource: string, extraWords = ""): BuildResult {
   const affLines = affSource.replace(/^\uFEFF/, "").split(/\r?\n/);
   const dicLines = dicSource.replace(/^\uFEFF/, "").split(/\r?\n/).slice(1).filter((l) => l.trim());
 
@@ -301,6 +355,7 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
     }
   }
 
+  addColloquialDiFuture(groups);
   const nounCase = addNounCaseEndings(groups, pool);
 
   const expandFlags = (flags: string): string => {
@@ -314,7 +369,7 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
     return [...out].join("");
   };
 
-  const affOut = ["SET UTF-8", "FLAG UTF-8", ...head, ...tail];
+  const affBody = ["SET UTF-8", "FLAG UTF-8", ...head, ...tail];
 
   const seenReps = new Set<string>();
   const repOut = reps.filter(([from, to]) => {
@@ -323,11 +378,11 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
     seenReps.add(key);
     return true;
   });
-  affOut.push(`REP ${repOut.length}`, ...repOut.map(([f, t]) => `REP ${f} ${t}`));
+  affBody.push(`REP ${repOut.length}`, ...repOut.map(([f, t]) => `REP ${f} ${t}`));
 
   const mapOut = maps.map((items) => [...new Set(items)]).filter((items) => items.length > 1);
   if (mapOut.length) {
-    affOut.push(
+    affBody.push(
       `MAP ${mapOut.length}`,
       ...mapOut.map((items) => `MAP ${items.map((s) => ([...s].length > 1 ? `(${s})` : s)).join("")}`),
     );
@@ -345,8 +400,9 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
     }
     if (!lines.size) continue;
     affixRulesOut += lines.size;
-    affOut.push("", `${g.type} ${g.flag} ${g.cross} ${lines.size}`, ...lines);
+    affBody.push("", `${g.type} ${g.flag} ${g.cross} ${lines.size}`, ...lines);
   }
+  const aff = affBody.join("\n") + "\n";
 
   const words = new Map<string, Set<string>>();
   const rejected: string[] = [];
@@ -368,16 +424,18 @@ export function buildDictionary(affSource: string, dicSource: string): BuildResu
     words.set(word, merged);
   }
 
-  const nounFlags = nounCase ? grantNounFlags(words, nounCase) : { plural: 0, case: 0 };
-
-  const dicOut = [String(words.size)];
-  for (const [word, flags] of words) {
-    dicOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
+  for (const { word, noun } of parseExtraWords(extraWords)) {
+    const flags = words.get(word) ?? new Set<string>();
+    if (noun && defined.has("L")) flags.add("L");
+    words.set(word, flags);
   }
+  const nounFlags = nounCase ? grantNounFlags(words, nounCase) : { plural: 0, case: 0 };
+  const dicLinesOut = [String(words.size)];
+  for (const [word, flags] of words) dicLinesOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
 
   return {
-    aff: affOut.join("\n") + "\n",
-    dic: dicOut.join("\n") + "\n",
+    aff,
+    dic: dicLinesOut.join("\n") + "\n",
     stats: {
       entriesIn: dicLines.length,
       entriesOut: words.size,
