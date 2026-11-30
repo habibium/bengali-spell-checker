@@ -16,11 +16,15 @@ const { values } = parseArgs({
 });
 const outDirs = (values.out?.length ? values.out : [join(packageDir, "dictionary")]).map((d) => resolve(d));
 
-const [aff, dic, extraWords] = await Promise.all([
+const WORD_LISTS = ["extra-words.txt", "wiki-standard.txt", "names.txt", "variants.txt"];
+
+const [aff, dic, ...lists] = await Promise.all([
   readFile(join(sourceDir, "bn_BD.aff"), "utf8"),
   readFile(join(sourceDir, "bn_BD.dic"), "utf8"),
-  readFile(join(packageDir, "data/extra-words.txt"), "utf8"),
+  ...WORD_LISTS.map((name) => readFile(join(packageDir, "data", name), "utf8")),
 ]);
+// variants.txt lines are "variant<TAB>standard"; only the variant is a dictionary word.
+const extraWords = lists.map((text) => text.replace(/\t.*$/gm, "")).join("\n");
 const result = buildDictionary(aff, dic, extraWords);
 
 for (const dir of outDirs) {
