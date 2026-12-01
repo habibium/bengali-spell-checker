@@ -35,12 +35,29 @@ pub struct SpellChecker {
 #[wasm_bindgen]
 impl SpellChecker {
     #[wasm_bindgen(constructor)]
-    pub fn new(aff: &str, dic: &str, freq: Option<String>) -> Result<SpellChecker, JsError> {
+    pub fn new(
+        aff: &str,
+        dic: &str,
+        freq: Option<String>,
+        variants: Option<String>,
+        removals: Option<String>,
+    ) -> Result<SpellChecker, JsError> {
         let mut inner = Core::new(aff, dic)?;
-        if let Some(freq) = freq {
+        if let Some(freq) = freq.filter(|text| !text.is_empty()) {
             inner = inner.with_frequencies(&freq);
         }
+        if let Some(variants) = variants.filter(|text| !text.is_empty()) {
+            inner = inner.with_variants(&variants);
+        }
+        if let Some(removals) = removals.filter(|text| !text.is_empty()) {
+            inner = inner.with_removals(&removals);
+        }
         Ok(SpellChecker { inner })
+    }
+
+    #[wasm_bindgen(js_name = "setStrict")]
+    pub fn set_strict(&mut self, strict: bool) {
+        self.inner.set_strict(strict);
     }
 
     pub fn correct(&self, word: &str) -> bool {

@@ -48,16 +48,19 @@ pub fn run(dict_dir: &Path, package: &Path, verbose: bool) -> Result<(), String>
     let baseline = mem();
     let files = dict::read_resources(dict_dir)?;
     let started = Instant::now();
-    let checker = dict::checker_from(&files)?;
+    let mut checker = dict::checker_from(&files)?;
     let load_s = started.elapsed().as_secs_f64();
     drop(files);
     let after = mem();
-    let mut report = evaluate(&checker, &inputs)?;
+    let mut report = evaluate(&checker, &inputs, "default")?;
     report.load_s = load_s;
     report.rss_delta = after.rss.saturating_sub(baseline.rss);
     report.hwm = after.hwm;
-    print_table(&report);
-    print_footer(&report, verbose);
+    checker.set_strict(true);
+    let strict = evaluate(&checker, &inputs, "strict")?;
+    print_table(&report, &strict);
+    print_footer("default", &report, verbose);
+    print_footer("strict", &strict, verbose);
     Ok(())
 }
 
@@ -79,7 +82,7 @@ fn load_inputs(package: &Path) -> Result<Inputs, String> {
     })
 }
 
-fn evaluate(checker: &SpellChecker, inputs: &Inputs) -> Result<Report, String> {
+fn evaluate(checker: &SpellChecker, inputs: &Inputs, label: &str) -> Result<Report, String> {
     let mut formal_fp = Vec::new();
     for word in &inputs.formal {
         if !checker.correct(word) {
@@ -124,7 +127,7 @@ fn evaluate(checker: &SpellChecker, inputs: &Inputs) -> Result<Report, String> {
             top5 += 1;
         }
         if caught.is_multiple_of(25) {
-            eprintln!("suggest {caught} last_ms {elapsed_ms:.1}");
+            eprintln!("suggest {label} {caught} last_ms {elapsed_ms:.1}");
         }
     }
 
@@ -168,65 +171,81 @@ fn check_micros(checker: &SpellChecker, words: &[String]) -> f64 {
     started.elapsed().as_secs_f64() * 1e6 / ops
 }
 
-fn print_table(report: &Report) {
-    let suggest = match (report.suggest_median_ms, report.suggest_p95_ms) {
-        (Some(median), Some(p95)) => format!("{median:.3} / {p95:.3} ms"),
-        _ => "n/a".to_string(),
-    };
+fn print_table(default: &Report, strict: &Report) {
     let rows = [
         (
-            format!("Correct spelling accepted ({} pairs)", report.pairs),
-            pct(report.correct_accepted, report.pairs),
+            format!("Correct spelling accepted ({} pairs)", default.pairs),
+            pct(default.correct_accepted, default.pairs),
+            pct(strict.correct_accepted, strict.pairs),
         ),
         (
             "Misspelling caught".to_string(),
-            pct(report.caught, report.pairs),
+            pct(default.caught, default.pairs),
+            pct(strict.caught, strict.pairs),
         ),
         (
             "Right fix is the first suggestion".to_string(),
-            pct(report.top1, report.pairs),
+            pct(default.top1, default.pairs),
+            pct(strict.top1, strict.pairs),
         ),
         (
             "Right fix in the top 5".to_string(),
-            pct(report.top5, report.pairs),
+            pct(default.top5, default.pairs),
+            pct(strict.top5, strict.pairs),
         ),
         (
             format!(
                 "False positives on formal text ({} words)",
-                report.formal_words
+                default.formal_words
             ),
-            pct_count(report.formal_fp.len(), report.formal_words),
+            pct_count(default.formal_fp.len(), default.formal_words),
+            pct_count(strict.formal_fp.len(), strict.formal_words),
         ),
         (
             format!(
                 "False positives on informal text ({} words)",
-                report.informal_words
+                default.informal_words
             ),
-            pct_count(report.informal_fp.len(), report.informal_words),
+            pct_count(default.informal_fp.len(), default.informal_words),
+            pct_count(strict.informal_fp.len(), strict.informal_words),
         ),
         (
             "Dictionary load".to_string(),
-            format!("{:.6} s", report.load_s),
+            format!("{:.6} s", default.load_s),
+            "—".to_string(),
         ),
         (
             "Heap after load".to_string(),
-            format!("RSS +{} (HWM {})", report.rss_delta, report.hwm),
+            format!("RSS +{} (HWM {})", default.rss_delta, default.hwm),
+            "—".to_string(),
         ),
         (
             "Check, per word".to_string(),
-            format!("{:.3} µs", report.check_us),
+            format!("{:.3} µs", default.check_us),
+            format!("{:.3} µs", strict.check_us),
         ),
-        ("Suggest, median / p95".to_string(), suggest),
+        (
+            "Suggest, median / p95".to_string(),
+            suggest_cell(default),
+            suggest_cell(strict),
+        ),
     ];
-    println!("| Metric | Built dictionary, normalized input |");
-    println!("|---|---|");
-    for (label, value) in rows {
-        println!("| {label} | {value} |");
+    println!("| Metric | Default | Strict |");
+    println!("|---|---|---|");
+    for (label, left, right) in rows {
+        println!("| {label} | {left} | {right} |");
     }
 }
 
-fn print_footer(report: &Report, verbose: bool) {
-    for (label, words) in [
+fn suggest_cell(report: &Report) -> String {
+    match (report.suggest_median_ms, report.suggest_p95_ms) {
+        (Some(median), Some(p95)) => format!("{median:.3} / {p95:.3} ms"),
+        _ => "n/a".to_string(),
+    }
+}
+
+fn print_footer(mode: &str, report: &Report, verbose: bool) {
+    for (kind, words) in [
         ("formal text", report.formal_fp.as_slice()),
         ("informal text", report.informal_fp.as_slice()),
     ] {
@@ -236,28 +255,28 @@ fn print_footer(report: &Report, verbose: bool) {
         } else {
             unique.join(" ")
         };
-        println!("\nFalse positives on {label} (built): {list}");
+        println!("\nFalse positives on {kind} ({mode}): {list}");
     }
     if !verbose {
         return;
     }
-    for (label, words) in [
+    for (kind, words) in [
         ("formal text", report.formal_fp.as_slice()),
         ("informal text", report.informal_fp.as_slice()),
     ] {
         println!(
-            "\nFalse positives on {label} (built, {}):\n{}",
+            "\nFalse positives on {kind} ({mode}, {}):\n{}",
             words.len(),
             false_positive_counts(words)
         );
     }
     println!(
-        "\nCorrect words rejected (built, {}):\n{}",
+        "\nCorrect words rejected ({mode}, {}):\n{}",
         report.rejected_correct.len(),
         report.rejected_correct.join(" ")
     );
     println!(
-        "\nMisspellings accepted (built, {}):\n{}",
+        "\nMisspellings accepted ({mode}, {}):\n{}",
         report.accepted_misspelling.len(),
         report.accepted_misspelling.join(" ")
     );

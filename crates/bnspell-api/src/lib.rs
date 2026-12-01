@@ -98,6 +98,7 @@ struct SuggestResponse {
 struct SuggestQuery {
     word: Option<String>,
     limit: Option<String>,
+    strict: Option<String>,
 }
 
 async fn health() -> Json<Health> {
@@ -128,6 +129,9 @@ async fn check(State(state): State<AppState>, body: Bytes) -> Response {
         Some(Value::Bool(value)) => *value,
         Some(_) => return error(StatusCode::BAD_REQUEST, "suggestions must be a boolean"),
     };
+    let Ok(strict) = json_bool(body, "strict") else {
+        return error(StatusCode::BAD_REQUEST, "strict must be a boolean");
+    };
     let Ok(limit) = json_limit(body) else {
         return error(StatusCode::BAD_REQUEST, LIMIT_ERROR);
     };
@@ -136,7 +140,7 @@ async fn check(State(state): State<AppState>, body: Bytes) -> Response {
     let misspellings = if lengths.chars > BLOCKING_CHARS {
         let checker = Arc::clone(&state.checker);
         match tokio::task::spawn_blocking(move || {
-            misspellings_for(&checker, &text, include_suggestions, limit)
+            misspellings_for(&checker, &text, include_suggestions, limit, strict)
         })
         .await
         {
@@ -144,7 +148,7 @@ async fn check(State(state): State<AppState>, body: Bytes) -> Response {
             Err(_) => return error(StatusCode::INTERNAL_SERVER_ERROR, "internal error"),
         }
     } else {
-        misspellings_for(&state.checker, &text, include_suggestions, limit)
+        misspellings_for(&state.checker, &text, include_suggestions, limit, strict)
     };
     Json(CheckResponse { misspellings }).into_response()
 }
@@ -156,11 +160,14 @@ async fn suggest(State(state): State<AppState>, Query(params): Query<SuggestQuer
     let Ok(limit) = query_limit(params.limit.as_deref()) else {
         return error(StatusCode::BAD_REQUEST, LIMIT_ERROR);
     };
-    let correct = state.checker.correct(&word);
+    let Ok(strict) = query_bool(params.strict.as_deref()) else {
+        return error(StatusCode::BAD_REQUEST, "strict must be a boolean");
+    };
+    let correct = state.checker.correct_with(&word, strict);
     let suggestions = if correct {
         Vec::new()
     } else {
-        state.checker.suggest(&word, limit)
+        state.checker.suggest_with(&word, limit, strict)
     };
     Json(SuggestResponse {
         word,
@@ -175,12 +182,14 @@ fn misspellings_for(
     text: &str,
     include_suggestions: bool,
     limit: usize,
+    strict: bool,
 ) -> Vec<Misspelling> {
     checker
-        .check(text)
+        .check_with(text, strict)
         .into_iter()
         .map(|token| {
-            let suggestions = include_suggestions.then(|| checker.suggest(&token.word, limit));
+            let suggestions =
+                include_suggestions.then(|| checker.suggest_with(&token.word, limit, strict));
             Misspelling {
                 word: token.word,
                 start: token.start_utf16,
@@ -204,6 +213,23 @@ fn text_lengths(text: &str) -> TextLengths {
 struct TextLengths {
     chars: usize,
     utf16: usize,
+}
+
+fn json_bool(body: &Map<String, Value>, key: &str) -> Result<bool, ()> {
+    match body.get(key) {
+        None => Ok(false),
+        Some(Value::Bool(value)) => Ok(*value),
+        Some(_) => Err(()),
+    }
+}
+
+fn query_bool(value: Option<&str>) -> Result<bool, ()> {
+    match value {
+        None => Ok(false),
+        Some("true") => Ok(true),
+        Some("false") => Ok(false),
+        Some(_) => Err(()),
+    }
 }
 
 fn json_limit(body: &Map<String, Value>) -> Result<usize, ()> {

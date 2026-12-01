@@ -27,6 +27,9 @@ enum Command {
         /// Print one JSON object per misspelling.
         #[arg(long)]
         json: bool,
+        /// Flag variants and suggest the Bangla Academy form.
+        #[arg(long)]
+        strict: bool,
     },
     /// Print suggestions for one word.
     Suggest {
@@ -35,8 +38,11 @@ enum Command {
         limit: usize,
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
+        /// Flag variants and suggest the Bangla Academy form.
+        #[arg(long)]
+        strict: bool,
     },
-    /// Score the dictionary and print a markdown table.
+    /// Score the dictionary and print a markdown table for default and strict mode.
     Eval {
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
@@ -54,6 +60,9 @@ enum Command {
         suggest: usize,
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
+        /// Flag variants and suggest the Bangla Academy form.
+        #[arg(long)]
+        strict: bool,
     },
 }
 
@@ -69,8 +78,14 @@ fn main() -> ExitCode {
 
 fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
-        Command::Check { file, dict, json } => {
-            let checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
+        Command::Check {
+            file,
+            dict,
+            json,
+            strict,
+        } => {
+            let mut checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
+            checker.set_strict(strict);
             let text = dict::read_input(file.as_deref())?;
             for token in checker.check(&text) {
                 let suggestions = checker.suggest(&token.word, 5);
@@ -81,8 +96,14 @@ fn run(cli: Cli) -> Result<(), String> {
                 }
             }
         }
-        Command::Suggest { word, limit, dict } => {
-            let checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
+        Command::Suggest {
+            word,
+            limit,
+            dict,
+            strict,
+        } => {
+            let mut checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
+            checker.set_strict(strict);
             for suggestion in checker.suggest(&word, limit) {
                 println!("{suggestion}");
             }
@@ -101,8 +122,10 @@ fn run(cli: Cli) -> Result<(), String> {
             out,
             suggest,
             dict,
+            strict,
         } => {
-            let checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
+            let mut checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
+            checker.set_strict(strict);
             corpus::run(&checker, &dir, out.as_deref(), suggest)?;
         }
     }

@@ -21,20 +21,13 @@ pub fn load_checker(dir: &Path) -> Result<SpellChecker, String> {
     if let Some(freq) = read_if_file(&dir.join("bn_BD.freq"))? {
         checker = checker.with_frequencies(&freq);
     }
-    if let Some(variants) = variants_text(dir)? {
+    if let Some(variants) = read_if_file(&dir.join("bn_BD.variants"))? {
         checker = checker.with_variants(&variants);
     }
-    Ok(checker)
-}
-
-fn variants_text(dict_dir: &Path) -> Result<Option<String>, String> {
-    if let Some(text) = read_if_file(&dict_dir.join("variants.txt"))? {
-        return Ok(Some(text));
+    if let Some(removals) = read_if_file(&dir.join("bn_BD.removals"))? {
+        checker = checker.with_removals(&removals);
     }
-    let Ok(root) = workspace_root_from(dict_dir) else {
-        return Ok(None);
-    };
-    read_if_file(&root.join("packages/bengali-spell-checker/data/variants.txt"))
+    Ok(checker)
 }
 
 fn read_if_file(path: &Path) -> Result<Option<String>, String> {

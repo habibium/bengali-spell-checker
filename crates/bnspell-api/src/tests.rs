@@ -31,6 +31,13 @@ fn app() -> Router {
     router(Arc::new(checker))
 }
 
+fn strict_app() -> Router {
+    let checker = SpellChecker::new("SET UTF-8\nFLAG UTF-8\n", "2\nকলকাতা\nক্যালকাটা\n")
+        .expect("dictionary")
+        .with_variants("ক্যালকাটা\tকলকাতা\n");
+    router(Arc::new(checker))
+}
+
 fn utf16_span(text: &str, word: &str) -> (usize, usize) {
     let byte_start = text.find(word).expect("word");
     let start = text[..byte_start].encode_utf16().count();
@@ -296,6 +303,62 @@ async fn check_accepts_the_limit_boundaries() {
             })
         );
     }
+}
+
+#[tokio::test]
+async fn check_strict_flags_a_variant_and_rejects_a_non_boolean() {
+    let app = strict_app();
+    let (status, body) = call(
+        &app,
+        check_request(&json!({ "text": "ক্যালকাটা", "strict": true }).to_string()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["misspellings"][0]["word"], json!("ক্যালকাটা"));
+    assert_eq!(body["misspellings"][0]["suggestions"][0], json!("কলকাতা"));
+
+    let (status, body) = call(
+        &app,
+        check_request(&json!({ "text": "ক্যালকাটা", "strict": false }).to_string()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, json!({ "misspellings": [] }));
+
+    let (status, body) = call(
+        &app,
+        check_request(&json!({ "text": "ক্যালকাটা", "strict": "true" }).to_string()),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body, json!({ "error": "strict must be a boolean" }));
+}
+
+#[tokio::test]
+async fn suggest_strict_is_a_boolean_query() {
+    let app = strict_app();
+    let (status, body) = call(
+        &app,
+        Request::builder()
+            .uri(format!("{}&strict=true", suggest_uri("ক্যালকাটা", None)))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["correct"], json!(false));
+    assert_eq!(body["suggestions"][0], json!("কলকাতা"));
+
+    let (status, body) = call(
+        &app,
+        Request::builder()
+            .uri(format!("{}&strict=yes", suggest_uri("ক্যালকাটা", None)))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+    assert_eq!(body, json!({ "error": "strict must be a boolean" }));
 }
 
 #[tokio::test]

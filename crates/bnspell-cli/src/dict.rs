@@ -42,6 +42,7 @@ pub struct DictText {
     pub dic: String,
     pub freq: Option<String>,
     pub variants: Option<String>,
+    pub removals: Option<String>,
 }
 
 pub fn read_resources(dir: &Path) -> Result<DictText, String> {
@@ -49,7 +50,8 @@ pub fn read_resources(dir: &Path) -> Result<DictText, String> {
         aff: read_file(&dir.join("bn_BD.aff"))?,
         dic: read_file(&dir.join("bn_BD.dic"))?,
         freq: read_if_file(&dir.join("bn_BD.freq"))?,
-        variants: variants_text(dir)?,
+        variants: read_if_file(&dir.join("bn_BD.variants"))?,
+        removals: read_if_file(&dir.join("bn_BD.removals"))?,
     })
 }
 
@@ -61,21 +63,14 @@ pub fn checker_from(files: &DictText) -> Result<SpellChecker, String> {
     if let Some(variants) = files.variants.as_deref() {
         checker = checker.with_variants(variants);
     }
+    if let Some(removals) = files.removals.as_deref() {
+        checker = checker.with_removals(removals);
+    }
     Ok(checker)
 }
 
 pub fn load_checker(dir: &Path) -> Result<SpellChecker, String> {
     checker_from(&read_resources(dir)?)
-}
-
-fn variants_text(dict_dir: &Path) -> Result<Option<String>, String> {
-    if let Some(text) = read_if_file(&dict_dir.join("variants.txt"))? {
-        return Ok(Some(text));
-    }
-    let Ok(root) = workspace_root_from(dict_dir) else {
-        return Ok(None);
-    };
-    read_if_file(&root.join("packages/bengali-spell-checker/data/variants.txt"))
 }
 
 fn read_if_file(path: &Path) -> Result<Option<String>, String> {
