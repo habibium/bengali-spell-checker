@@ -39,8 +39,20 @@ jobs:
           version="$(python3 -c 'import pathlib; lines=pathlib.Path("Cargo.lock").read_text().splitlines(); print(next(lines[i+1].split(chr(34))[1] for i,line in enumerate(lines) if line=="name = "+chr(34)+"wasm-bindgen"+chr(34)))')"
           asset="wasm-bindgen-${version}-x86_64-unknown-linux-musl"
           base="https://github.com/rustwasm/wasm-bindgen/releases/download/${version}"
-          curl -fsSL "${base}/${asset}.tar.gz" -o "/tmp/${asset}.tar.gz"
-          curl -fsSL "${base}/${asset}.tar.gz.sha256sum" -o "/tmp/${asset}.sha256"
+          # The release URL redirects to a signed asset URL. A stale token is HTTP 618, which curl does not retry.
+          download() {
+            local url="$1" dest="$2" attempt
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSL "$url" -o "$dest"; then
+                return 0
+              fi
+              echo "download failed (attempt ${attempt}): ${url}" >&2
+              sleep "$attempt"
+            done
+            return 1
+          }
+          download "${base}/${asset}.tar.gz" "/tmp/${asset}.tar.gz"
+          download "${base}/${asset}.tar.gz.sha256sum" "/tmp/${asset}.sha256"
           expected="$(awk 'NR==1 {print $1}' "/tmp/${asset}.sha256")"
           actual="$(sha256sum "/tmp/${asset}.tar.gz" | awk '{print $1}')"
           test "$expected" = "$actual"
