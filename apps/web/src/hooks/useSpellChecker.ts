@@ -11,7 +11,13 @@ export interface SpellCheckResult {
   end: number;
 }
 
-export function useSpellChecker() {
+async function optionalText(url: string): Promise<string | undefined> {
+  const response = await fetch(url);
+  if (!response.ok) return undefined;
+  return response.text();
+}
+
+export function useSpellChecker(strict: boolean) {
   const [checker, setChecker] = useState<SpellChecker | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -20,14 +26,17 @@ export function useSpellChecker() {
 
     (async () => {
       try {
-        const responses = await Promise.all([
+        const [affRes, dicRes, wasmRes, freq, variants, removals] = await Promise.all([
           fetch("/bn_BD/bn_BD.aff"),
           fetch("/bn_BD/bn_BD.dic"),
           fetch("/bn_BD/bengali_spell_checker_wasm_bg.wasm"),
+          optionalText("/bn_BD/bn_BD.freq"),
+          optionalText("/bn_BD/bn_BD.variants"),
+          optionalText("/bn_BD/bn_BD.removals"),
         ]);
-        if (responses.some((r) => !r.ok)) throw new Error("Failed to load dictionary files");
-        const [aff, dic] = await Promise.all([responses[0].text(), responses[1].text()]);
-        const loaded = await createSpellChecker({ aff, dic }, { wasm: responses[2] });
+        if (!affRes.ok || !dicRes.ok || !wasmRes.ok) throw new Error("Failed to load dictionary files");
+        const [aff, dic] = await Promise.all([affRes.text(), dicRes.text()]);
+        const loaded = await createSpellChecker({ aff, dic, freq, variants, removals }, { wasm: wasmRes });
         if (mounted) setChecker(loaded);
       } catch (err) {
         console.error("Error loading dictionary:", err);
@@ -43,19 +52,24 @@ export function useSpellChecker() {
   const checkText = useCallback(
     (text: string): SpellCheckResult[] => {
       if (!checker) return [];
+      checker.setStrict(strict);
       return tokenize(text).map((token) => {
         const isCorrect = checker.correct(token.word);
         return { ...token, isCorrect, suggestions: isCorrect ? [] : checker.suggest(token.word) };
       });
     },
-    [checker],
+    [checker, strict],
   );
 
   const getWordCount = useCallback((text: string) => tokenize(text).length, []);
 
   const getErrorCount = useCallback(
-    (text: string) => (checker ? checker.check(text).length : 0),
-    [checker],
+    (text: string) => {
+      if (!checker) return 0;
+      checker.setStrict(strict);
+      return checker.check(text).length;
+    },
+    [checker, strict],
   );
 
   return {

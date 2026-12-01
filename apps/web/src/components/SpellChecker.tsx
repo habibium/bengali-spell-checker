@@ -2,6 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Card,
   CardContent,
@@ -165,6 +166,7 @@ const SuggestionDialog: React.FC<SuggestionDialogProps> = ({
 
 export default function SpellChecker() {
   const [text, setText] = useState("");
+  const [strict, setStrict] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedWord, setSelectedWord] = useState({
     word: "",
@@ -177,7 +179,7 @@ export default function SpellChecker() {
   const debouncedText = useDebounce(text, 300);
 
   const { isLoading, error, checkText, getWordCount, getErrorCount, isReady } =
-    useSpellChecker();
+    useSpellChecker(strict);
 
   // Use debounced text for spell checking to reduce computation
   const spellCheckResults = useMemo(() => {
@@ -275,7 +277,15 @@ export default function SpellChecker() {
       <div className="space-y-6">
         {/* Input Section */}
         <Card>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="bangla-academy-strict"
+                checked={strict}
+                onCheckedChange={(checked) => setStrict(checked === true)}
+              />
+              <Label htmlFor="bangla-academy-strict">Bangla Academy strict mode</Label>
+            </div>
             <Textarea
               placeholder="Type your Bengali text here... / এখানে আপনার বাংলা টেক্সট টাইপ করুন..."
               value={text}
