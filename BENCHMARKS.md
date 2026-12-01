@@ -18,30 +18,30 @@ Test data:
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়.
 
-Results from 2026-12-01 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 24.20.0, Linux). This `build:dictionary` run wrote 80,943 stems.
+Results from 2026-12-01 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 24.20.0, Linux). This `build:dictionary` run wrote 80,979 stems.
 
 | Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |
 |---|---|---|---|
-| Correct spelling accepted (626 pairs) | 81.5% | 92.7% | 92.3% |
-| Misspelling caught | 88.7% | 86.1% | 87.9% |
-| Right fix is the first suggestion | 57.5% | 66.3% | 68.1% |
-| Right fix in the top 5 | 63.9% | 73.3% | 74.9% |
+| Correct spelling accepted (626 pairs) | 81.5% | 92.7% | 92.5% |
+| Misspelling caught | 88.7% | 85.9% | 88.0% |
+| Right fix is the first suggestion | 57.5% | 67.4% | 69.6% |
+| Right fix in the top 5 | 63.9% | 73.6% | 75.7% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
 | Dictionary load | 3.4 s | 0.1 s | — |
 | Heap after load | 379 MB | 0 MB | — |
-| Check, per word | 0.1 µs | 3.7 µs | 4.3 µs |
-| Suggest, median / p95 | 2 / 302 ms | 34 / 105 ms | 34 / 107 ms |
+| Check, per word | 0.1 µs | 3.3 µs | 3.4 µs |
+| Suggest, median / p95 | 2 / 294 ms | 35 / 110 ms | 34 / 107 ms |
 
 Ten future-tense conditions in the source affix file are missing an opening bracket (`^য়া]া` instead of `[^য়া]া`); the dictionary build repairs that typo before rewriting conditions.
 
 The system `hunspell` binary (1.7.5) on the formal text: 45 words flagged with the source dictionary, 1 (কিনে) with an earlier built dictionary. This eval flagged none.
 
-The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 612,922 bytes, 204,080 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 66.3% (strict 68.1%) and the top 5 at 73.3% (strict 74.9%). Native suggest was 30.2 ms median and 77.1 ms p95 in default mode, and 29.5 ms median and 75.3 ms p95 in strict mode. Dictionary load was 0.061 s, and RSS grew by 17,272,832 bytes (high-water mark 26,099,712).
+The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 612,922 bytes, 203,604 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 67.4% (strict 69.6%) and the top 5 at 73.6% (strict 75.7%). Native suggest was 30.4 ms median and 76.7 ms p95 in default mode, and 29.7 ms median and 75.6 ms p95 in strict mode. Dictionary load was 0.062 s, and RSS grew by 17,276,928 bytes (high-water mark 26,243,072).
 
-Strict mode caught 11 misspellings the default policy accepts (গরীব, গাড়ী, গীর্জা, গ্রীক, গ্রীস, জানুয়ারী, দরকারী, ফেব্রুয়ারী, বাড়ী, লাইব্রেরী, সম্বলিত), so misspelling-caught rises from 86.1% to 87.9%. Two listed corrections, প্রণালী and মহামারী, are variants, so the share of listed corrections accepted falls from 92.7% to 92.3%.
+Strict mode caught 13 misspellings the default policy accepts, so misspelling-caught rises from 85.9% to 88.0%. The listed correction মহামারী is a variant, so the share of listed corrections accepted falls from 92.7% to 92.5%.
 
-Known weaknesses: 13.9% of the misspellings are accepted by default (affix overgeneration, or the misspelling is itself a dictionary entry). Strict mode still accepts 12.1%. Ranking uses a Wikipedia frequency table, but a frequent wrong one-edit can still outrank the intended word. The runtime engine does not expand every affixed form at load time.
+Known weaknesses: 14.1% of the misspellings are accepted by default (affix overgeneration, or the misspelling is itself a dictionary entry). Strict mode still accepts 12.0%. A restored hasant or an Avro/Bijoy key slip outranks a frequent unrelated edit, but two repairs in the same tier are still ordered by Wikipedia frequency. The runtime engine does not expand every affixed form at load time.
 
 ## Engine comparison (not measured yet)
 
