@@ -1,0 +1,19 @@
+[package]
+name = "bnspell-cli"
+version = "0.1.0"
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+description = "Command line for the Bengali spell checker"
+
+[[bin]]
+name = "bnspell"
+path = "src/main.rs"
+
+[dependencies]
+bengali-spell-checker = { path = "../bengali-spell-checker" }
+clap = { version = "4.6.10", features = ["derive"] }
+icu_collator = "2.4.0"
+icu_locale_core = "2.4.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"

@@ -1,39 +1,42 @@
-import Hunspell from "hunspell-spellchecker";
-import fs from "node:fs/promises";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { initSync } from "../wasm/bengali_spell_checker_wasm.js";
+import {
+  createSpellChecker as createSpellCheckerWithWasm,
+  noteWasmInitialized,
+  type DictionaryData,
+  type SpellChecker,
+  type SpellCheckerOptions,
+} from "./checker.ts";
 
-// Get the current file directory
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+let packaged = false;
 
-// Define paths to dictionary files
-const dictionaryPath = join(
-  __dirname,
-  "../../../dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01"
-);
-const affPath = join(dictionaryPath, "bn_BD.aff");
-const dicPath = join(dictionaryPath, "bn_BD.dic");
+function initPackagedWasm(): void {
+  if (packaged) return;
+  const fs = (
+    process as typeof process & { getBuiltinModule(id: "node:fs"): typeof import("node:fs") }
+  ).getBuiltinModule("node:fs");
+  // A variable keeps bundlers from treating this as a static asset.
+  const file = "../wasm/bengali_spell_checker_wasm_bg.wasm";
+  initSync({ module: fs.readFileSync(new URL(file, import.meta.url)) });
+  noteWasmInitialized();
+  packaged = true;
+}
 
-console.time("Dictionary");
+export async function createSpellChecker(
+  dictionary: DictionaryData,
+  options?: SpellCheckerOptions,
+): Promise<SpellChecker> {
+  if (options?.wasm === undefined && typeof process !== "undefined" && process.versions?.node) {
+    initPackagedWasm();
+  }
+  return createSpellCheckerWithWasm(dictionary, options);
+}
 
-// Load dictionary files
-const affData = await fs.readFile(affPath);
-const wordData = await fs.readFile(dicPath);
-
-// Create the dictionary instance
-const dictionary = new Hunspell();
-const DICT = dictionary.parse({
-  aff: affData,
-  dic: wordData,
-});
-
-dictionary.use(DICT);
-
-console.timeEnd("Dictionary");
-console.log({
-  __filename,
-  __dirname,
-});
-
-export default dictionary;
+export type {
+  DictionaryData,
+  Misspelling,
+  SpellChecker,
+  SpellCheckerOptions,
+  WasmSource,
+} from "./checker.ts";
+export { normalize } from "./normalize.ts";
+export { tokenize, type Token } from "./tokenize.ts";

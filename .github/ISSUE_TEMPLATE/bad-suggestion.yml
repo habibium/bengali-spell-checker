@@ -1,0 +1,33 @@
+name: Bad suggestion
+description: The checker found a misspelling but suggested the wrong fix.
+title: "Bad suggestion: "
+body:
+  - type: textarea
+    id: words
+    attributes:
+      label: Word(s)
+      description: The misspelling, the suggestion you got, and the suggestion you expected.
+      placeholder: পোষাক suggested পোষক; expected পোশাক
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example sentence
+      description: A sentence that shows the misspelling.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: Which suggestion should come first.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Bangla Academy dictionary entry, or the spelling in a major newspaper.
+    validations:
+      required: true

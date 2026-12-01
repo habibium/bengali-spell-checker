@@ -1,0 +1,143 @@
+{
+  "name": "bengali-spell-checker-vscode",
+  "displayName": "Bengali Spell Checker",
+  "publisher": "habibium",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline Bengali (Bangla) spell checker",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/habibium/bengali-spell-checker.git",
+    "directory": "apps/vscode"
+  },
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "keywords": [
+    "bengali",
+    "bangla",
+    "spellcheck",
+    "spelling"
+  ],
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.web.js",
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "bengaliSpellChecker.checkDocument",
+        "title": "Check current document",
+        "category": "Bengali Spell Checker"
+      },
+      {
+        "command": "bengaliSpellChecker.toggle",
+        "title": "Toggle",
+        "category": "Bengali Spell Checker"
+      },
+      {
+        "command": "bengaliSpellChecker.addWord",
+        "title": "Add word",
+        "category": "Bengali Spell Checker"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "bengaliSpellChecker.addWord",
+          "when": "editorHasSelection",
+          "group": "1_modification"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Bengali Spell Checker",
+      "properties": {
+        "bengaliSpellChecker.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Turn Bengali spell checking on or off."
+        },
+        "bengaliSpellChecker.languages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "plaintext",
+            "markdown",
+            "latex",
+            "html",
+            "restructuredtext",
+            "git-commit"
+          ],
+          "description": "Language ids to check. A value of \"*\" checks every language."
+        },
+        "bengaliSpellChecker.severity": {
+          "type": "string",
+          "enum": [
+            "Error",
+            "Warning",
+            "Information",
+            "Hint"
+          ],
+          "default": "Information",
+          "description": "Diagnostic severity for misspellings."
+        },
+        "bengaliSpellChecker.maxDocumentSize": {
+          "type": "number",
+          "default": 1000000,
+          "minimum": 0,
+          "description": "Skip documents longer than this many characters."
+        },
+        "bengaliSpellChecker.userWords": {
+          "type": "array",
+          "scope": "application",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Words accepted in every workspace."
+        },
+        "bengaliSpellChecker.ignoreWords": {
+          "type": "array",
+          "scope": "window",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Words accepted in this workspace."
+        },
+        "bengaliSpellChecker.strict": {
+          "type": "boolean",
+          "default": false,
+          "description": "Flag widely used spellings and suggest the Bangla Academy form."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "package": "vsce package --no-dependencies",
+    "test": "tsx --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "@types/vscode": "1.146.0",
+    "@vscode/vsce": "4.1.1",
+    "bengali-spell-checker": "workspace:*",
+    "esbuild": "0.28.2",
+    "tsx": "^4.20.3",
+    "typescript": "^5.8.3"
+  }
+}

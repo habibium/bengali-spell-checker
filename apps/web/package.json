@@ -3,10 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --turbopack",
-    "build": "next build",
+    "dev": "pnpm dictionary && next dev --turbopack",
+    "build": "pnpm dictionary && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "dictionary": "pnpm --filter bengali-spell-checker build:dictionary --out ../../apps/web/public/bn_BD && pnpm --filter bengali-spell-checker build:wasm && cp ../../packages/bengali-spell-checker/wasm/bengali_spell_checker_wasm_bg.wasm public/bn_BD/bengali_spell_checker_wasm_bg.wasm"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.0",
@@ -18,12 +19,12 @@
     "@radix-ui/react-scroll-area": "^1.2.9",
     "@radix-ui/react-separator": "^1.1.7",
     "@radix-ui/react-slot": "^1.2.3",
+    "bengali-spell-checker": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.525.0",
     "next": "15.4.4",
     "next-themes": "^0.4.6",
-    "nspell": "^2.1.5",
     "react": "19.1.0",
     "react-dom": "19.1.0",
     "react-hook-form": "^7.61.1",
@@ -35,7 +36,6 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/nspell": "^2.1.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",

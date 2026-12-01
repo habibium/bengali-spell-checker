@@ -1,6 +1,6 @@
 # Bengali Spell Checker Web Application
 
-A modern, interactive web application for checking Bengali spelling using Hunspell dictionary and Typo.js library.
+A modern, interactive web application for checking Bengali spelling.
 
 ## Features
 
@@ -41,7 +41,7 @@ A modern, interactive web application for checking Bengali spelling using Hunspe
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
 - **UI Components**: shadcn/ui
-- **Spell Checker**: Typo.js with Bengali (bn_BD) Hunspell dictionary
+- **Spell Checker**: `bengali-spell-checker` (Rust core, WebAssembly)
 - **Font**: Noto Sans Bengali (Google Fonts)
 - **Package Manager**: pnpm
 
@@ -123,7 +123,7 @@ This spell checker uses the Bengali (bn_BD) Hunspell dictionary, which provides:
 
 ### Hooks
 
-- `useSpellChecker`: Core spell checking logic with Typo.js integration
+- `useSpellChecker`: Loads the dictionary and checks text in the browser
 
 ### Key Features
 
@@ -134,7 +134,6 @@ This spell checker uses the Bengali (bn_BD) Hunspell dictionary, which provides:
 
 ## Performance
 
-- **Dictionary loading**: ~5-6 seconds initial load time
 - **Real-time checking**: Immediate feedback as you type
 - **Optimized rendering**: Efficient text highlighting with minimal re-renders
 - **Memory efficient**: Smart caching of spell check results

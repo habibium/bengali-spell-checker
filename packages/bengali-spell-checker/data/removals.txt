@@ -1,0 +1,4 @@
+# Wrong spellings the source dictionary accepts.
+# `word` forbids that surface form. `word/stem` drops the stem and its affixed forms.
+জংগল/stem
+পোষাক

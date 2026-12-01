@@ -1,9 +1,9 @@
 "use client";
 
-import nspell from "nspell";
+import { createSpellChecker, tokenize, type SpellChecker } from "bengali-spell-checker";
 import { useCallback, useEffect, useState } from "react";
 
-interface SpellCheckResult {
+export interface SpellCheckResult {
   word: string;
   isCorrect: boolean;
   suggestions: string[];
@@ -11,158 +11,73 @@ interface SpellCheckResult {
   end: number;
 }
 
-export function useSpellChecker() {
-  const [spell, setSpell] = useState<nspell | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+async function optionalText(url: string): Promise<string | undefined> {
+  const response = await fetch(url);
+  if (!response.ok) return undefined;
+  return response.text();
+}
 
-  // Cache for spell check results to improve performance
-  const [spellCheckCache, setSpellCheckCache] = useState<
-    Map<string, { isCorrect: boolean; suggestions: string[] }>
-  >(new Map());
+export function useSpellChecker(strict: boolean) {
+  const [checker, setChecker] = useState<SpellChecker | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
 
-    const initializeSpellChecker = async () => {
+    (async () => {
       try {
-        setIsLoading(true);
-        setError(null);
-
-        console.log("Loading Bengali dictionary...");
-
-        // Load dictionary files
-        const [affResponse, dicResponse] = await Promise.all([
+        const [affRes, dicRes, wasmRes, freq, variants, removals] = await Promise.all([
           fetch("/bn_BD/bn_BD.aff"),
           fetch("/bn_BD/bn_BD.dic"),
+          fetch("/bn_BD/bengali_spell_checker_wasm_bg.wasm"),
+          optionalText("/bn_BD/bn_BD.freq"),
+          optionalText("/bn_BD/bn_BD.variants"),
+          optionalText("/bn_BD/bn_BD.removals"),
         ]);
-
-        if (!affResponse.ok || !dicResponse.ok) {
-          throw new Error("Failed to load dictionary files");
-        }
-
-        const [affData, dicData] = await Promise.all([
-          affResponse.text(),
-          dicResponse.text(),
-        ]);
-
-        if (mounted) {
-          console.log("Initializing nspell with Bengali dictionary...");
-          // Initialize nspell with Bengali dictionary
-          const spellChecker = nspell(affData, dicData);
-
-          console.log("Dictionary loaded successfully!");
-          setSpell(spellChecker);
-        }
+        if (!affRes.ok || !dicRes.ok || !wasmRes.ok) throw new Error("Failed to load dictionary files");
+        const [aff, dic] = await Promise.all([affRes.text(), dicRes.text()]);
+        const loaded = await createSpellChecker({ aff, dic, freq, variants, removals }, { wasm: wasmRes });
+        if (mounted) setChecker(loaded);
       } catch (err) {
         console.error("Error loading dictionary:", err);
-        if (mounted) {
-          setError(err instanceof Error ? err.message : "Unknown error");
-        }
-      } finally {
-        if (mounted) {
-          setIsLoading(false);
-        }
+        if (mounted) setError(err instanceof Error ? err.message : "Unknown error");
       }
-    };
-
-    initializeSpellChecker();
+    })();
 
     return () => {
       mounted = false;
     };
   }, []);
 
-  const checkWord = useCallback(
-    (word: string): { isCorrect: boolean; suggestions: string[] } => {
-      if (!spell) {
-        return { isCorrect: true, suggestions: [] };
-      }
-
-      // Check cache first for performance
-      const cached = spellCheckCache.get(word);
-      if (cached) {
-        return cached;
-      }
-
-      const isCorrect = spell.correct(word);
-      const suggestions = isCorrect ? [] : spell.suggest(word).slice(0, 8); // Limit suggestions for better UX
-
-      // Cache the result
-      const result = { isCorrect, suggestions };
-      setSpellCheckCache((prev) => new Map(prev.set(word, result)));
-
-      return result;
-    },
-    [spell, spellCheckCache]
-  );
-
   const checkText = useCallback(
     (text: string): SpellCheckResult[] => {
-      if (!spell || !text.trim()) {
-        return [];
-      }
-
-      const results: SpellCheckResult[] = [];
-      // Enhanced regex to better capture Bengali words including compound characters
-      const wordRegex = /[\u0980-\u09FF]+/g;
-      let match;
-
-      while ((match = wordRegex.exec(text)) !== null) {
-        const word = match[0].trim();
-
-        // Skip very short words (1 character) as they might be punctuation
-        if (word.length <= 1) {
-          continue;
-        }
-
-        const start = match.index;
-        const end = start + word.length;
-
-        const { isCorrect, suggestions } = checkWord(word);
-
-        results.push({
-          word,
-          isCorrect,
-          suggestions,
-          start,
-          end,
-        });
-      }
-
-      return results;
+      if (!checker) return [];
+      checker.setStrict(strict);
+      return tokenize(text).map((token) => {
+        const isCorrect = checker.correct(token.word);
+        return { ...token, isCorrect, suggestions: isCorrect ? [] : checker.suggest(token.word) };
+      });
     },
-    [spell, checkWord]
+    [checker, strict],
   );
 
-  const getWordCount = useCallback((text: string): number => {
-    const wordRegex = /[\u0980-\u09FF]+/g;
-    const matches = text.match(wordRegex);
-    return matches ? matches.filter((word) => word.length > 1).length : 0;
-  }, []);
+  const getWordCount = useCallback((text: string) => tokenize(text).length, []);
 
   const getErrorCount = useCallback(
-    (text: string): number => {
-      const results = checkText(text);
-      return results.filter((result) => !result.isCorrect).length;
+    (text: string) => {
+      if (!checker) return 0;
+      checker.setStrict(strict);
+      return checker.check(text).length;
     },
-    [checkText]
+    [checker, strict],
   );
 
-  // Clear cache when it gets too large to prevent memory issues
-  useEffect(() => {
-    if (spellCheckCache.size > 1000) {
-      setSpellCheckCache(new Map());
-    }
-  }, [spellCheckCache.size]);
-
   return {
-    isLoading,
+    isLoading: !checker && !error,
     error,
-    checkWord,
     checkText,
     getWordCount,
     getErrorCount,
-    isReady: !isLoading && !error && spell !== null,
+    isReady: checker !== null,
   };
 }

@@ -1,0 +1,37 @@
+# Contributing
+
+This project is GPL-3.0-only.
+
+The checker accepts Bangla Academy spellings and the widely used variants listed in `packages/bengali-spell-checker/data/variants.txt`. Strict mode flags a variant, and a variant followed by a suffix when the Academy spelling with that same suffix is a real word (জানুয়ারীতে becomes জানুয়ারিতে). The first suggestion is the Academy form. Strict mode is off unless the caller turns it on.
+
+## What to change
+
+Open the GitHub issue form that matches the case. Include the word, an example sentence, what should happen, and a source.
+
+A correct word was flagged. Add it to `packages/bengali-spell-checker/data/additions.txt`, one word per line. End the line with `/noun` when the word takes the usual noun endings.
+
+A wrong word was accepted. Add it to `data/removals.txt`. A line that is just the word forbids that surface form. A line `word/stem` removes that stem from the dictionary, so every affixed form of it disappears too.
+
+An older spelling should stay accepted, and strict mode should suggest the Academy form. Add `variant<TAB>standard` to `data/variants.txt`. The variant may end with `/noun`. The standard is the Academy spelling, with no flag.
+
+A name is missing. Add the base form to `data/names.txt`, with `/noun` when it takes noun endings.
+
+A suggestion is wrong. Open an issue with the misspelling, the suggestion you got, and the one you expected. Do not edit the word lists for that.
+
+The source is a Bangla Academy dictionary entry, or the spelling as used in a major newspaper. Reviewers who know Bengali spelling approve changes to these files.
+
+## Checks
+
+From the repository root, after installing dependencies with `pnpm install`:
+
+```sh
+pnpm --filter bengali-spell-checker check:data
+pnpm test
+cargo test
+pnpm eval
+cargo run -p bnspell-cli -- eval
+```
+
+`check:data` rejects a bad line, a word that is not already NFC, a joiner character (it prints the fixed form), a duplicate, a word that is both added and removed, an added word the dictionary still rejects, and a removal the dictionary still accepts.
+
+If the dictionary or the engine changed, put the new `pnpm eval` and `bnspell eval` numbers in the pull request. `pnpm` 10 takes script arguments directly, with no `--` before them. The `--` in the `cargo run` line belongs to Cargo.

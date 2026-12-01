@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test --all
+      - run: cargo build --release --target wasm32-unknown-unknown -p bengali-spell-checker-wasm
+
+  node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      # wasm-bindgen-cli must match the wasm-bindgen crate in Cargo.lock.
+      - name: Install wasm-bindgen-cli
+        run: |
+          set -euo pipefail
+          version="$(python3 -c 'import pathlib; lines=pathlib.Path("Cargo.lock").read_text().splitlines(); print(next(lines[i+1].split(chr(34))[1] for i,line in enumerate(lines) if line=="name = "+chr(34)+"wasm-bindgen"+chr(34)))')"
+          asset="wasm-bindgen-${version}-x86_64-unknown-linux-musl"
+          base="https://github.com/rustwasm/wasm-bindgen/releases/download/${version}"
+          # The release URL redirects to a signed asset URL. A stale token is HTTP 618, which curl does not retry.
+          download() {
+            local url="$1" dest="$2" attempt
+            for attempt in 1 2 3 4 5; do
+              if curl -fsSL "$url" -o "$dest"; then
+                return 0
+              fi
+              echo "download failed (attempt ${attempt}): ${url}" >&2
+              sleep "$attempt"
+            done
+            return 1
+          }
+          download "${base}/${asset}.tar.gz" "/tmp/${asset}.tar.gz"
+          download "${base}/${asset}.tar.gz.sha256sum" "/tmp/${asset}.sha256"
+          expected="$(awk 'NR==1 {print $1}' "/tmp/${asset}.sha256")"
+          actual="$(sha256sum "/tmp/${asset}.tar.gz" | awk '{print $1}')"
+          test "$expected" = "$actual"
+          # Piping tar into head closes stdout early. GNU tar then exits 2, and pipefail fails the step.
+          tar -tzf "/tmp/${asset}.tar.gz" > "/tmp/${asset}.list"
+          dir="$(head -1 "/tmp/${asset}.list" | cut -d/ -f1)"
+          tar -xzf "/tmp/${asset}.tar.gz" -C /tmp
+          sudo install -m 755 "/tmp/${dir}/wasm-bindgen" /usr/local/bin/wasm-bindgen
+          wasm-bindgen --version
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter bengali-spell-checker build:dictionary
+      - run: pnpm --filter bengali-spell-checker build:wasm
+      - run: pnpm test
+      - run: pnpm --filter bengali-spell-checker check:data
+      - run: pnpm eval

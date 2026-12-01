@@ -1,0 +1,33 @@
+name: Wrong word accepted
+description: A misspelling was treated as correct.
+title: "Wrong word accepted: "
+body:
+  - type: textarea
+    id: words
+    attributes:
+      label: Word(s)
+      description: The misspelling that should be rejected, and the correct spelling.
+      placeholder: জংগল → জঙ্গল
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example sentence
+      description: A sentence that shows the misspelling.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What the checker should do, including whether every affixed form should go too.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Bangla Academy dictionary entry, or the spelling in a major newspaper.
+    validations:
+      required: true

@@ -1,0 +1,32 @@
+name: Spelling policy question
+description: A question about whether a spelling is Academy standard, a variant, or a mistake.
+title: "Spelling policy: "
+body:
+  - type: textarea
+    id: words
+    attributes:
+      label: Word(s)
+      description: The spellings you are asking about.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Example sentence
+      description: A sentence that shows how the word is used.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: Should this be accepted, rejected, or accepted only outside strict mode?
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Bangla Academy dictionary entry, usage in a major newspaper, or another source.
+    validations:
+      required: true
