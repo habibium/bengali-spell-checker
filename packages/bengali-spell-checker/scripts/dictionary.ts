@@ -19,6 +19,8 @@ export interface BuildStats {
 export interface BuildResult {
   aff: string;
   dic: string;
+  /** Exact removal surfaces, one per line. `word/stem` entries are applied to `dic` instead. */
+  removals: string;
   stats: BuildStats;
 }
 
@@ -279,7 +281,11 @@ function grantNounFlags(words: Map<string, Set<string>>, noun: NounCaseFlags): {
   return { plural, case: caseAdded };
 }
 
-function parseExtraWords(source: string): { word: string; noun: boolean }[] {
+export function isDictionaryWord(word: string): boolean {
+  return VALID_WORD.test(word);
+}
+
+function parseWordLines(source: string): { word: string; noun: boolean }[] {
   const entries: { word: string; noun: boolean }[] = [];
   for (const raw of source.replace(/^\uFEFF/, "").split(/\r?\n/)) {
     const line = raw.trim();
@@ -290,13 +296,32 @@ function parseExtraWords(source: string): { word: string; noun: boolean }[] {
     if (slash >= 0) {
       word = line.slice(0, slash);
       if (!word || line.slice(slash + 1) !== "noun") {
-        throw new Error(`Malformed extra-words line: ${JSON.stringify(raw)}`);
+        throw new Error(`Malformed word line: ${JSON.stringify(raw)}`);
       }
       noun = true;
     }
     word = normalize(word);
-    if (!VALID_WORD.test(word)) throw new Error(`Malformed extra-words line: ${JSON.stringify(raw)}`);
+    if (!VALID_WORD.test(word)) throw new Error(`Malformed word line: ${JSON.stringify(raw)}`);
     entries.push({ word, noun });
+  }
+  return entries;
+}
+
+function parseRemovals(source: string): { word: string; stem: boolean }[] {
+  const entries: { word: string; stem: boolean }[] = [];
+  for (const raw of source.replace(/^\uFEFF/, "").split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    let word = line;
+    let stem = false;
+    if (line.endsWith("/stem")) {
+      word = line.slice(0, -"/stem".length);
+      stem = true;
+    }
+    if (!word || word.includes("/")) throw new Error(`Malformed removals line: ${JSON.stringify(raw)}`);
+    word = normalize(word);
+    if (!VALID_WORD.test(word)) throw new Error(`Malformed removals line: ${JSON.stringify(raw)}`);
+    entries.push({ word, stem });
   }
   return entries;
 }
@@ -312,7 +337,7 @@ function addColloquialDiFuture(groups: Map<string, AffixGroup>) {
   group.rules.push({ ...keep, add: di });
 }
 
-export function buildDictionary(affSource: string, dicSource: string, extraWords = ""): BuildResult {
+export function buildDictionary(affSource: string, dicSource: string, extraWords = "", removals = ""): BuildResult {
   const affLines = affSource.replace(/^\uFEFF/, "").split(/\r?\n/);
   const dicLines = dicSource.replace(/^\uFEFF/, "").split(/\r?\n/).slice(1).filter((l) => l.trim());
 
@@ -456,18 +481,27 @@ export function buildDictionary(affSource: string, dicSource: string, extraWords
     words.set(word, merged);
   }
 
-  for (const { word, noun } of parseExtraWords(extraWords)) {
+  for (const { word, noun } of parseWordLines(extraWords)) {
     const flags = words.get(word) ?? new Set<string>();
     if (noun && defined.has("L")) flags.add("L");
     words.set(word, flags);
   }
+  const parsedRemovals = parseRemovals(removals);
+  for (const { word, stem } of parsedRemovals) {
+    if (stem) words.delete(word);
+  }
   const nounFlags = nounCase ? grantNounFlags(words, nounCase) : { plural: 0, case: 0 };
   const dicLinesOut = [String(words.size)];
   for (const [word, flags] of words) dicLinesOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
+  const removalLines = ["# Exact surface forms forbidden at runtime."];
+  for (const { word, stem } of parsedRemovals) {
+    if (!stem) removalLines.push(word);
+  }
 
   return {
     aff,
     dic: dicLinesOut.join("\n") + "\n",
+    removals: `${removalLines.join("\n")}\n`,
     stats: {
       entriesIn: dicLines.length,
       entriesOut: words.size,

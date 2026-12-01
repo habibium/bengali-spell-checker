@@ -1,0 +1,21 @@
+# Common words missing from the source dictionary.
+# Academy forms from variants.txt are listed here when the source dictionary lacks them.
+অফিসিয়াল/noun
+র্যাংকিং/noun
+শিট/noun
+ডেটাশিট/noun
+ডেটাবেস/noun
+নেতাকর্মী/noun
+ডা.
+ড.
+বি.
+দ্র.
+সংগীতধর্মী
+বিষয়শ্রেণি
+কাহিনিসংক্ষেপ/noun
+বিষয়াবলি/noun
+প্রণালী/noun
+নাম্নী
+বিদ্যুতায়িত
+রন্ধনপ্রণালী
+কার্যপ্রণালী
