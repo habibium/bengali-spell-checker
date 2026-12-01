@@ -17,6 +17,11 @@ const { values } = parseArgs({
 const outDirs = (values.out?.length ? values.out : [join(packageDir, "dictionary")]).map((d) => resolve(d));
 
 const WORD_LISTS = ["extra-words.txt", "wiki-standard.txt", "names.txt", "variants.txt"];
+const freqRaw = await readFile(join(packageDir, "data/word-frequency.tsv"), "utf8");
+const freqBody = `${freqRaw
+  .split("\n")
+  .filter((line) => line.length > 0 && !line.startsWith("#"))
+  .join("\n")}\n`;
 
 const [aff, dic, ...lists] = await Promise.all([
   readFile(join(sourceDir, "bn_BD.aff"), "utf8"),
@@ -32,6 +37,7 @@ for (const dir of outDirs) {
   await Promise.all([
     writeFile(join(dir, "bn_BD.aff"), result.aff),
     writeFile(join(dir, "bn_BD.dic"), result.dic),
+    writeFile(join(dir, "bn_BD.freq"), freqBody),
     ...LICENSE_FILES.map((f) => copyFile(join(sourceDir, f), join(dir, f))),
   ]);
 }
