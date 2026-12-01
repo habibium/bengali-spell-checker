@@ -1,6 +1,6 @@
 # bnspell-api
 
-HTTP API for the Bengali spell checker. Routes match `apps/api`: `GET /api/health`, `POST /api/check`, and `GET /api/suggest`.
+HTTP API for the Bengali spell checker. Routes: `GET /api/health`, `POST /api/check`, and `GET /api/suggest`.
 
 From the repository root, after the dictionary exists (`pnpm --filter bengali-spell-checker build:dictionary`):
 
