@@ -143,6 +143,43 @@ test("consonant-final human nouns take person plurals", async () => {
   assert.ok(!checker.correct("শ্রমিকর"));
 });
 
+test("noun marks and frequent bare stems gain case flags", () => {
+  const aff = [NOUN_AFF, "SFX r Y 1", "SFX r 0 ের ."].join("\n");
+  const { dic, stats } = buildDictionary(
+    aff,
+    "3\nদুর্বৃত্ত/r\nমুমিন\nঅব\n",
+    "কেবল\n",
+    "",
+    "মুমিন\t20\nকেবল\t99\nঅব\t99\n",
+  );
+  const caseFlag = [...(dic.match(/^দুর্বৃত্ত\/(.*)$/m)?.[1] ?? "")].find((flag) => flag !== "r");
+  assert.ok(caseFlag);
+  assert.match(dic, new RegExp(`^মুমিন/${caseFlag}$`, "m"));
+  assert.match(dic, /^কেবল$/m);
+  assert.match(dic, /^অব$/m);
+  assert.equal(stats.nounCaseFromFrequency, 1);
+  assert.ok(stats.nounCaseFlagsAdded >= 2);
+});
+
+test("the কেনা class is the high stem with the verb flag", () => {
+  const aff = [
+    "SFX v Y 1",
+    "SFX v া েছি/l .",
+    "PFX l Y 1",
+    "PFX l কে কি/X কে",
+    "SFX i Y 1",
+    "SFX i 0 ই .",
+    "SFX ট Y 1",
+    "SFX ট 0 সংক্রান্ত .",
+    "SFX a Y 1",
+    "SFX a 0 দের .",
+  ].join("\n");
+  const { dic, stats } = buildDictionary(aff, "4\nকেনা/iট\nকিনা\nসেনা/a\nসিনা\n");
+  assert.match(dic, /^কিনা\/v$/m);
+  assert.match(dic, /^সিনা$/m);
+  assert.equal(stats.verbClassStems, 1);
+});
+
 test("a malformed additions line throws", () => {
   assert.throws(() => buildDictionary(NOUN_AFF, "1\nবই\n", "ফেসবুক/verb\n"));
   assert.throws(() => buildDictionary(NOUN_AFF, "1\nবই\n", "দুই শব্দ\n"));
@@ -184,6 +221,11 @@ test("built dictionary accepts noun case endings", async () => {
     "সাংবাদিকরা",
     "বিশ্লেষকরা",
     "নেতাকর্মীদের",
+    "দুর্বৃত্তরা",
+    "দুর্বৃত্তের",
+    "মুমিনের",
+    "মুমিনরা",
+    "তফসিলে",
   ]) {
     assert.ok(checker.correct(word), word);
   }
@@ -226,6 +268,18 @@ test("built dictionary accepts colloquial futures and extra words", async () => 
     "ডেটাশিট",
     "শিটের",
     "ফেসবুকে",
+    "কিনে",
+    "কিনেছি",
+    "কিনেছেন",
+    "কিনব",
+    "কিনতে",
+    "শুনেছি",
+    "বুনেছেন",
+    "চিনব",
+    "গুনতে",
+    "তুলেছি",
+    "খুলতে",
+    "বুঝেছেন",
   ]) {
     assert.ok(checker.correct(word), word);
   }
