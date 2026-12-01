@@ -107,7 +107,7 @@ const NOUN_AFF = [
   "SFX L 0 গুলো .",
 ].join("\n");
 
-test("extra-words lines grant noun flags", async () => {
+test("addition lines grant noun flags", async () => {
   const extra = "# comment\n\nফেসবুক/noun\nগুগল\n";
   const { aff, dic } = buildDictionary(NOUN_AFF, "1\nবই\n", extra);
   const line = dic.trim().split("\n").find((l) => l.startsWith("ফেসবুক/"));
@@ -143,9 +143,22 @@ test("consonant-final human nouns take person plurals", async () => {
   assert.ok(!checker.correct("শ্রমিকর"));
 });
 
-test("a malformed extra-words line throws", () => {
+test("a malformed additions line throws", () => {
   assert.throws(() => buildDictionary(NOUN_AFF, "1\nবই\n", "ফেসবুক/verb\n"));
   assert.throws(() => buildDictionary(NOUN_AFF, "1\nবই\n", "দুই শব্দ\n"));
+});
+
+test("stem removals drop the stem and exact removals stay in the word list", () => {
+  const { dic, removals } = buildDictionary("SET UTF-8\n", "3\nজংগল\nপোষাক\nপোশাক\n", "", "জংগল/stem\nপোষাক\n");
+  assert.doesNotMatch(dic, /^জংগল$/m);
+  assert.match(dic, /^পোষাক$/m);
+  assert.match(dic, /^পোশাক$/m);
+  assert.match(removals, /^পোষাক$/m);
+  assert.doesNotMatch(removals, /জংগল/);
+});
+
+test("a malformed removals line throws", () => {
+  assert.throws(() => buildDictionary("SET UTF-8\n", "1\nবই\n", "", "বই/noun\n"));
 });
 
 test("built dictionary accepts noun case endings", async () => {

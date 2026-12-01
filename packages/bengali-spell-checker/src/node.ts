@@ -38,7 +38,7 @@ export type {
 export { normalize } from "./normalize.ts";
 export { tokenize, type Token } from "./tokenize.ts";
 
-/** Directory holding the bundled `bn_BD.aff`, `bn_BD.dic`, and `bn_BD.freq` when that file was built. */
+/** Directory holding the bundled dictionary files. */
 export const dictionaryDirectory = new URL("../dictionary/", import.meta.url);
 
 async function readOptional(url: URL): Promise<string | undefined> {
@@ -50,12 +50,14 @@ async function readOptional(url: URL): Promise<string | undefined> {
   }
 }
 
-/** Load the bundled dictionary from disk, including `bn_BD.freq` when it is present. */
+/** Load the bundled dictionary from disk, including frequency, variants, and removals when those files were built. */
 export async function loadSpellChecker(): Promise<SpellChecker> {
-  const [aff, dic, freq] = await Promise.all([
+  const [aff, dic, freq, variants, removals] = await Promise.all([
     readFile(new URL("bn_BD.aff", dictionaryDirectory), "utf8"),
     readFile(new URL("bn_BD.dic", dictionaryDirectory), "utf8"),
     readOptional(new URL("bn_BD.freq", dictionaryDirectory)),
+    readOptional(new URL("bn_BD.variants", dictionaryDirectory)),
+    readOptional(new URL("bn_BD.removals", dictionaryDirectory)),
   ]);
-  return createSpellChecker({ aff, dic, freq });
+  return createSpellChecker({ aff, dic, freq, variants, removals });
 }

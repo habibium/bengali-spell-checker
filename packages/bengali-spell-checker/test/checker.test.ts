@@ -53,6 +53,46 @@ test("a dictionary spellbook cannot parse rejects", async () => {
   await assert.rejects(() => createSpellChecker({ aff: "", dic: "" }), Error);
 });
 
+test("strict mode flags a variant and suggests the academy form", async () => {
+  const strictChecker = await createSpellChecker({
+    aff: "SET UTF-8\nFLAG UTF-8\n",
+    dic: "2\nকলকাতা\nক্যালকাটা\n",
+    variants: "ক্যালকাটা\tকলকাতা\n",
+  });
+  assert.equal(strictChecker.correct("ক্যালকাটা"), true);
+  strictChecker.setStrict(true);
+  assert.equal(strictChecker.correct("ক্যালকাটা"), false);
+  assert.equal(strictChecker.suggest("ক্যালকাটা", 4)[0], "কলকাতা");
+  assert.deepEqual(
+    strictChecker.check("ক্যালকাটা").map((miss) => miss.word),
+    ["ক্যালকাটা"],
+  );
+  strictChecker.setStrict(false);
+  assert.equal(strictChecker.correct("ক্যালকাটা"), true);
+});
+
+test("createSpellChecker can start in strict mode", async () => {
+  const strictChecker = await createSpellChecker(
+    {
+      aff: "SET UTF-8\nFLAG UTF-8\n",
+      dic: "2\nকলকাতা\nক্যালকাটা\n",
+      variants: "ক্যালকাটা\tকলকাতা\n",
+    },
+    { strict: true },
+  );
+  assert.equal(strictChecker.correct("ক্যালকাটা"), false);
+});
+
+test("removals forbid the exact surface and keep an affixed form", async () => {
+  const removed = await createSpellChecker({
+    aff: "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 য় .\n",
+    dic: "1\nঢাকা/ক\n",
+    removals: "# gone\nঢাকা\n",
+  });
+  assert.equal(removed.correct("ঢাকা"), false);
+  assert.equal(removed.correct("ঢাকায়"), true);
+});
+
 test("frequency ranks the common confusion ahead of the rarer one", async () => {
   const ya = "য\u09BC";
   const ranked = await createSpellChecker({

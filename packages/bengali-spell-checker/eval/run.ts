@@ -3,7 +3,7 @@ import nspell from "nspell";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { createSpellChecker, normalize, tokenize } from "../src/index.ts";
+import { createSpellChecker, normalize, tokenize, type SpellChecker } from "../src/index.ts";
 
 interface Engine {
   correct(word: string): boolean;
@@ -28,6 +28,8 @@ interface Report {
   texts: Record<TextSetId, TextSetResult>;
   checkMicrosPerWord: number;
   misses: { rejectedCorrect: string[]; acceptedMisspelling: string[] };
+  /** Same engine as another column, so load and heap are not measured again. */
+  omitLoad?: boolean;
 }
 
 const packageDir = resolve(import.meta.dirname, "..");
@@ -55,12 +57,18 @@ async function readOptional(path: string): Promise<string | undefined> {
 }
 
 async function readDictionary(dir: string) {
-  const [aff, dic, freq] = await Promise.all([
+  const [aff, dic, freq, variants, removals] = await Promise.all([
     readFile(join(dir, "bn_BD.aff"), "utf8"),
     readFile(join(dir, "bn_BD.dic"), "utf8"),
     readOptional(join(dir, "bn_BD.freq")),
+    readOptional(join(dir, "bn_BD.variants")),
+    readOptional(join(dir, "bn_BD.removals")),
   ]);
-  return { aff, dic, freq };
+  return { aff, dic, freq, variants, removals };
+}
+
+function asEngine(checker: SpellChecker): Engine {
+  return { correct: (word) => checker.correct(word), suggest: (word) => checker.suggest(word, 10) };
 }
 
 async function loadEngine(kind: "source" | "built") {
@@ -69,18 +77,19 @@ async function loadEngine(kind: "source" | "built") {
   const heapBefore = process.memoryUsage().heapUsed;
   const started = performance.now();
   let engine: Engine;
+  let checker: SpellChecker | undefined;
   if (kind === "source") {
     // The dictionary as shipped, queried the way the old web app did: no normalization.
     const raw = nspell(data.aff, data.dic);
     engine = { correct: (w) => raw.correct(w), suggest: (w) => raw.suggest(w) };
   } else {
-    const checker = await createSpellChecker(data);
-    engine = { correct: (w) => checker.correct(w), suggest: (w) => checker.suggest(w, 10) };
+    checker = await createSpellChecker(data);
+    engine = asEngine(checker);
   }
   const loadMs = performance.now() - started;
   gc?.();
   const heapMb = gc ? (process.memoryUsage().heapUsed - heapBefore) / 1e6 : null;
-  return { engine, loadMs, heapMb };
+  return { engine, loadMs, heapMb, checker };
 }
 
 async function readPairs(): Promise<[string, string][]> {
@@ -110,8 +119,7 @@ function percentile(sorted: number[], p: number) {
   return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
 }
 
-async function evaluate(kind: "source" | "built"): Promise<Report> {
-  const { engine, loadMs, heapMb } = await loadEngine(kind);
+async function score(engine: Engine, loadMs: number, heapMb: number | null, omitLoad = false): Promise<Report> {
   const pairs = await readPairs();
   const texts = {} as Record<TextSetId, TextSetResult>;
   let formalWords: string[] = [];
@@ -166,13 +174,25 @@ async function evaluate(kind: "source" | "built"): Promise<Report> {
     texts,
     checkMicrosPerWord,
     misses: { rejectedCorrect, acceptedMisspelling },
+    omitLoad,
   };
+}
+
+async function evaluate(kind: "source" | "built"): Promise<{ report: Report; checker?: SpellChecker }> {
+  const loaded = await loadEngine(kind);
+  return { report: await score(loaded.engine, loaded.loadMs, loaded.heapMb), checker: loaded.checker };
 }
 
 const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 
-const reports = { source: await evaluate("source"), built: await evaluate("built") };
-const { source, built } = reports;
+const sourceRun = await evaluate("source");
+const builtRun = await evaluate("built");
+if (!builtRun.checker) throw new Error("built checker missing");
+builtRun.checker.setStrict(true);
+const strictReport = await score(asEngine(builtRun.checker), 0, null, true);
+const source = sourceRun.report;
+const built = builtRun.report;
+const strict = strictReport;
 
 const rows: [string, (r: Report) => string][] = [
   [`Correct spelling accepted (${built.pairs} pairs)`, (r) => pct(r.correctAccepted)],
@@ -186,29 +206,42 @@ const rows: [string, (r: Report) => string][] = [
       return `${pct(text.falsePositives.length / text.textWords)} (${text.falsePositives.length})`;
     },
   ]),
-  ["Dictionary load", (r) => `${(r.loadMs / 1000).toFixed(1)} s`],
-  ["Heap after load", (r) => (r.heapMb === null ? "n/a (run with --expose-gc)" : `${Math.round(r.heapMb)} MB`)],
+  ["Dictionary load", (r) => (r.omitLoad ? "—" : `${(r.loadMs / 1000).toFixed(1)} s`)],
+  [
+    "Heap after load",
+    (r) => (r.omitLoad ? "—" : r.heapMb === null ? "n/a (run with --expose-gc)" : `${Math.round(r.heapMb)} MB`),
+  ],
   ["Check, per word", (r) => `${r.checkMicrosPerWord.toFixed(1)} µs`],
   ["Suggest, median / p95", (r) => `${r.suggestMedianMs.toFixed(0)} / ${r.suggestP95Ms.toFixed(0)} ms`],
 ];
 
 console.log(`Node ${process.version}, ${new Date().toISOString().slice(0, 10)}\n`);
-console.log("| Metric | Source dictionary, raw input | Built dictionary, Rust engine |");
-console.log("|---|---|---|");
-for (const [label, f] of rows) console.log(`| ${label} | ${f(source)} | ${f(built)} |`);
+console.log("| Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |");
+console.log("|---|---|---|---|");
+for (const [label, f] of rows) console.log(`| ${label} | ${f(source)} | ${f(built)} | ${f(strict)} |`);
 
-for (const set of TEXT_SETS) {
-  const words = [...new Set(built.texts[set.id].falsePositives)];
-  console.log(`\nFalse positives on ${set.label} (built): ${words.join(" ") || "none"}`);
+for (const [name, report] of [
+  ["built", built],
+  ["strict", strict],
+] as const) {
+  for (const set of TEXT_SETS) {
+    const words = [...new Set(report.texts[set.id].falsePositives)];
+    console.log(`\nFalse positives on ${set.label} (${name}): ${words.join(" ") || "none"}`);
+  }
 }
 if (values.verbose) {
-  for (const set of TEXT_SETS) {
-    const words = built.texts[set.id].falsePositives;
-    console.log(`\nFalse positives on ${set.label} (built, ${words.length}):`);
-    console.log(falsePositiveCounts(words));
+  for (const [name, report] of [
+    ["built", built],
+    ["strict", strict],
+  ] as const) {
+    for (const set of TEXT_SETS) {
+      const words = report.texts[set.id].falsePositives;
+      console.log(`\nFalse positives on ${set.label} (${name}, ${words.length}):`);
+      console.log(falsePositiveCounts(words));
+    }
+    console.log(`\nCorrect words rejected (${name}, ${report.misses.rejectedCorrect.length}):`);
+    console.log(report.misses.rejectedCorrect.join(" "));
+    console.log(`\nMisspellings accepted (${name}, ${report.misses.acceptedMisspelling.length}):`);
+    console.log(report.misses.acceptedMisspelling.join(" "));
   }
-  console.log(`\nCorrect words rejected (built, ${built.misses.rejectedCorrect.length}):`);
-  console.log(built.misses.rejectedCorrect.join(" "));
-  console.log(`\nMisspellings accepted (built, ${built.misses.acceptedMisspelling.length}):`);
-  console.log(built.misses.acceptedMisspelling.join(" "));
 }

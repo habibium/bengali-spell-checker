@@ -18,6 +18,10 @@ export interface DictionaryData {
   dic: string;
   /** `word<TAB>count` lines. Absent when the dictionary has no frequency table. */
   freq?: string;
+  /** `variant<TAB>standard` lines. Absent when the dictionary ships no variant table. */
+  variants?: string;
+  /** Exact surface forms to forbid. Absent when the dictionary ships no removals. */
+  removals?: string;
 }
 
 export type Misspelling = Token;
@@ -32,6 +36,8 @@ export interface SpellChecker {
   /** Accept a word for the lifetime of this checker, e.g. from a user dictionary. */
   add(word: string): void;
   remove(word: string): void;
+  /** Flag variants and suggest the Bangla Academy form. */
+  setStrict(strict: boolean): void;
 }
 
 /** Where to load the WebAssembly module from. Node reads the packaged file when this is omitted. */
@@ -39,6 +45,8 @@ export type WasmSource = string | URL | Response | ArrayBuffer | ArrayBufferView
 
 export interface SpellCheckerOptions {
   wasm?: WasmSource;
+  /** Start in Bangla Academy strict mode. */
+  strict?: boolean;
 }
 
 // First successful init wins; a later `wasm` option is ignored.
@@ -85,6 +93,9 @@ function wrap(engine: WasmSpellChecker): SpellChecker {
     remove(word) {
       engine.remove(word);
     },
+    setStrict(strict) {
+      engine.setStrict(strict);
+    },
   };
 }
 
@@ -100,9 +111,13 @@ export async function createSpellChecker(
     });
   }
   await wasmReady;
-  const engine =
-    dictionary.freq === undefined
-      ? new WasmSpellChecker(dictionary.aff, dictionary.dic)
-      : new WasmSpellChecker(dictionary.aff, dictionary.dic, dictionary.freq);
+  const engine = new WasmSpellChecker(
+    dictionary.aff,
+    dictionary.dic,
+    dictionary.freq,
+    dictionary.variants,
+    dictionary.removals,
+  );
+  if (options?.strict) engine.setStrict(true);
   return wrap(engine);
 }
