@@ -133,6 +133,17 @@ test("addition lines grant noun flags", async () => {
   assert.ok(!checker.correct("গুগলের"));
 });
 
+test("anusvara-final nouns take য়ে and য়ের", async () => {
+  const { aff, dic } = buildDictionary(NOUN_AFF, "1\nবই\n", "হুয়াং/noun\nব্যাংকিং/noun\nরং/noun\n");
+  const checker = await createSpellChecker({ aff, dic });
+  for (const word of ["হুয়াংয়ে", "হুয়াংয়ের", "হুয়াংকে", "হুয়াংরা", "হুয়াংদের", "ব্যাংকিংয়ে", "রংয়ের"]) {
+    assert.ok(checker.correct(word), word);
+  }
+  for (const word of ["হুয়াংএর", "হুয়াংের", "হুয়াংে", "হুয়াংয়েরই", "হুয়াংয়েরও", "হুয়াংকেই", "হুয়াংকেও", "রংএর"]) {
+    assert.ok(!checker.correct(word), word);
+  }
+});
+
 test("consonant-final human nouns take person plurals", async () => {
   const aff = ["SFX h Y 1", "SFX h 0 দের ."].join("\n");
   const { aff: built, dic } = buildDictionary(aff, "1\nশ্রমিক/h\n");
@@ -226,6 +237,10 @@ test("built dictionary accepts noun case endings", async () => {
     "মুমিনের",
     "মুমিনরা",
     "তফসিলে",
+    "বোলিংয়ে",
+    "বোলিংয়ের",
+    "রংয়ের",
+    "ইয়ংয়ের",
   ]) {
     assert.ok(checker.correct(word), word);
   }
