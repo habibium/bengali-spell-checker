@@ -43,6 +43,7 @@
     "dump:forms": "tsx scripts/dump-forms.ts",
     "typecheck": "tsc --noEmit",
     "test": "pnpm build:wasm && tsx --test test/*.test.ts",
+    "check:data": "tsx scripts/check-data.ts",
     "eval": "pnpm build:dictionary && pnpm build:wasm && node --expose-gc --import tsx eval/run.ts",
     "corpus": "tsx eval/corpus.ts"
   },
