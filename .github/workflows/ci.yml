@@ -44,7 +44,9 @@ jobs:
           expected="$(awk 'NR==1 {print $1}' "/tmp/${asset}.sha256")"
           actual="$(sha256sum "/tmp/${asset}.tar.gz" | awk '{print $1}')"
           test "$expected" = "$actual"
-          dir="$(tar -tzf "/tmp/${asset}.tar.gz" | head -1 | cut -d/ -f1)"
+          # Piping tar into head closes stdout early. GNU tar then exits 2, and pipefail fails the step.
+          tar -tzf "/tmp/${asset}.tar.gz" > "/tmp/${asset}.list"
+          dir="$(head -1 "/tmp/${asset}.list" | cut -d/ -f1)"
           tar -xzf "/tmp/${asset}.tar.gz" -C /tmp
           sudo install -m 755 "/tmp/${dir}/wasm-bindgen" /usr/local/bin/wasm-bindgen
           wasm-bindgen --version
