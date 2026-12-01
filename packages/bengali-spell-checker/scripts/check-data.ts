@@ -211,7 +211,7 @@ if (errors.length === 0) {
   const extraWords = [additionsText, wikiText, namesText, variantsText.replace(/\t.*$/gm, "")].join("\n");
   let built: ReturnType<typeof buildDictionary>;
   try {
-    built = buildDictionary(aff, dic, extraWords, removalsText);
+    built = buildDictionary(aff, dic, extraWords, removalsText, freqText);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     problem(`dictionary build failed: ${message}`);
