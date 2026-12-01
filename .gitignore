@@ -146,3 +146,4 @@ apps/web/public/bn_BD/
 target/
 packages/bengali-spell-checker/data/generated/
 __pycache__/
+*.vsix

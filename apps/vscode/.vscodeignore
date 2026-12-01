@@ -1,0 +1,7 @@
+# Everything except the packaged extension, its manifest, and the license docs.
+**
+!dist/**
+!package.json
+!README.md
+!LICENSE
+!CHANGELOG.md
