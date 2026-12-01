@@ -16,6 +16,8 @@ An older spelling should stay accepted, and strict mode should suggest the Acade
 
 A name is missing. Add the base form to `data/names.txt`, with `/noun` when it takes noun endings.
 
+A foreign word written in Bengali is missing. Add the common spelling to `data/loanwords.txt`, with `/noun` when it takes noun endings.
+
 A suggestion is wrong. Open an issue with the misspelling, the suggestion you got, and the one you expected. Do not edit the word lists for that.
 
 The source is a Bangla Academy dictionary entry, or the spelling as used in a major newspaper. Reviewers who know Bengali spelling approve changes to these files.

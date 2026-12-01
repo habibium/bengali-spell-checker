@@ -16,14 +16,14 @@ const { values } = parseArgs({
 });
 const outDirs = (values.out?.length ? values.out : [join(packageDir, "dictionary")]).map((d) => resolve(d));
 
-const WORD_LISTS = ["additions.txt", "wiki-standard.txt", "names.txt"];
+const WORD_LISTS = ["additions.txt", "wiki-standard.txt", "names.txt", "loanwords.txt"];
 const freqRaw = await readFile(join(packageDir, "data/word-frequency.tsv"), "utf8");
 const freqBody = `${freqRaw
   .split("\n")
   .filter((line) => line.length > 0 && !line.startsWith("#"))
   .join("\n")}\n`;
 
-const [aff, dic, additions, wikiStandard, names, variants, removals] = await Promise.all([
+const [aff, dic, additions, wikiStandard, names, loanwords, variants, removals] = await Promise.all([
   readFile(join(sourceDir, "bn_BD.aff"), "utf8"),
   readFile(join(sourceDir, "bn_BD.dic"), "utf8"),
   ...WORD_LISTS.map((name) => readFile(join(packageDir, "data", name), "utf8")),
@@ -31,7 +31,7 @@ const [aff, dic, additions, wikiStandard, names, variants, removals] = await Pro
   readFile(join(packageDir, "data/removals.txt"), "utf8"),
 ]);
 // variants.txt lines are "variant<TAB>standard"; only the variant is a dictionary word.
-const extraWords = [additions, wikiStandard, names, variants.replace(/\t.*$/gm, "")].join("\n");
+const extraWords = [additions, wikiStandard, names, loanwords, variants.replace(/\t.*$/gm, "")].join("\n");
 const result = buildDictionary(aff, dic, extraWords, removals, freqRaw);
 const variantsBody = variants.endsWith("\n") ? variants : `${variants}\n`;
 

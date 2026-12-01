@@ -173,26 +173,29 @@ function claim(seen: Map<string, string>, word: string, loc: string) {
   else seen.set(word, loc);
 }
 
-const [additionsText, wikiText, namesText, variantsText, removalsText, freqText, aff, dic] = await Promise.all([
-  readFile(resolve(dataDir, "additions.txt"), "utf8"),
-  readFile(resolve(dataDir, "wiki-standard.txt"), "utf8"),
-  readFile(resolve(dataDir, "names.txt"), "utf8"),
-  readFile(resolve(dataDir, "variants.txt"), "utf8"),
-  readFile(resolve(dataDir, "removals.txt"), "utf8"),
-  readFile(resolve(dataDir, "word-frequency.tsv"), "utf8"),
-  readFile(resolve(sourceDir, "bn_BD.aff"), "utf8"),
-  readFile(resolve(sourceDir, "bn_BD.dic"), "utf8"),
-]);
+const [additionsText, wikiText, namesText, loanwordsText, variantsText, removalsText, freqText, aff, dic] =
+  await Promise.all([
+    readFile(resolve(dataDir, "additions.txt"), "utf8"),
+    readFile(resolve(dataDir, "wiki-standard.txt"), "utf8"),
+    readFile(resolve(dataDir, "names.txt"), "utf8"),
+    readFile(resolve(dataDir, "loanwords.txt"), "utf8"),
+    readFile(resolve(dataDir, "variants.txt"), "utf8"),
+    readFile(resolve(dataDir, "removals.txt"), "utf8"),
+    readFile(resolve(dataDir, "word-frequency.tsv"), "utf8"),
+    readFile(resolve(sourceDir, "bn_BD.aff"), "utf8"),
+    readFile(resolve(sourceDir, "bn_BD.dic"), "utf8"),
+  ]);
 
 const additions = parseWordFile("additions.txt", additionsText);
 const wiki = parseWordFile("wiki-standard.txt", wikiText);
 const names = parseWordFile("names.txt", namesText);
+const loanwords = parseWordFile("loanwords.txt", loanwordsText);
 const variants = parseVariants(variantsText);
 const removals = parseRemovals(removalsText);
 checkFrequency(freqText);
 
 const added = new Map<string, string>();
-for (const entry of [...additions, ...wiki, ...names]) {
+for (const entry of [...additions, ...wiki, ...names, ...loanwords]) {
   claim(added, entry.word, `${entry.file}:${entry.line}`);
 }
 for (const row of variants) {
@@ -208,7 +211,9 @@ for (const removal of removals) {
 }
 
 if (errors.length === 0) {
-  const extraWords = [additionsText, wikiText, namesText, variantsText.replace(/\t.*$/gm, "")].join("\n");
+  const extraWords = [additionsText, wikiText, namesText, loanwordsText, variantsText.replace(/\t.*$/gm, "")].join(
+    "\n",
+  );
   let built: ReturnType<typeof buildDictionary>;
   try {
     built = buildDictionary(aff, dic, extraWords, removalsText, freqText);
@@ -224,7 +229,7 @@ if (errors.length === 0) {
       variants: variantsText,
       removals: built.removals,
     });
-    for (const entry of [...additions, ...wiki, ...names]) {
+    for (const entry of [...additions, ...wiki, ...names, ...loanwords]) {
       if (!checker.correct(entry.word)) problem(`${entry.file}:${entry.line}: not accepted: ${entry.word}`);
     }
     for (const row of variants) {
