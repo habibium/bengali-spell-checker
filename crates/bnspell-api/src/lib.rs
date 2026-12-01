@@ -1,0 +1,293 @@
+mod dict;
+
+use std::sync::Arc;
+
+use axum::Json;
+use axum::Router;
+use axum::body::Bytes;
+use axum::extract::{Query, State};
+use axum::http::{HeaderValue, Method, StatusCode};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post};
+use bengali_spell_checker::SpellChecker;
+use serde::Deserialize;
+use serde::Serialize;
+use serde_json::{Map, Number, Value};
+use tower_http::cors::{Any, CorsLayer};
+use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
+use tracing::Level;
+
+pub use dict::load_checker;
+
+const MAX_TEXT_LENGTH: usize = 100_000;
+const DEFAULT_LIMIT: usize = 5;
+const BLOCKING_CHARS: usize = 10_000;
+const LIMIT_ERROR: &str = "limit must be an integer from 1 to 20";
+
+pub struct Config {
+    pub host: String,
+    pub port: u16,
+    pub dict: std::path::PathBuf,
+}
+
+impl Config {
+    pub fn from_env() -> Result<Self, String> {
+        Ok(Self {
+            host: host_from_env()?,
+            port: port_from_env()?,
+            dict: dict::dict_dir()?,
+        })
+    }
+}
+
+pub fn router(checker: Arc<SpellChecker>) -> Router {
+    Router::new()
+        .route("/api/health", get(health))
+        .route("/api/check", post(check))
+        .route("/api/suggest", get(suggest))
+        .layer(cors_layer())
+        .layer(
+            TraceLayer::new_for_http()
+                .make_span_with(DefaultMakeSpan::new().level(Level::INFO))
+                .on_request(())
+                .on_response(DefaultOnResponse::new().level(Level::INFO))
+                .on_body_chunk(())
+                .on_eos(())
+                .on_failure(()),
+        )
+        .with_state(AppState { checker })
+}
+
+#[derive(Clone)]
+struct AppState {
+    checker: Arc<SpellChecker>,
+}
+
+#[derive(Serialize)]
+struct Health {
+    ready: bool,
+}
+
+#[derive(Serialize)]
+struct ErrorBody {
+    error: &'static str,
+}
+
+#[derive(Serialize)]
+struct CheckResponse {
+    misspellings: Vec<Misspelling>,
+}
+
+#[derive(Serialize)]
+struct Misspelling {
+    word: String,
+    start: usize,
+    end: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    suggestions: Option<Vec<String>>,
+}
+
+#[derive(Serialize)]
+struct SuggestResponse {
+    word: String,
+    correct: bool,
+    suggestions: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct SuggestQuery {
+    word: Option<String>,
+    limit: Option<String>,
+}
+
+async fn health() -> Json<Health> {
+    Json(Health { ready: true })
+}
+
+async fn check(State(state): State<AppState>, body: Bytes) -> Response {
+    let value: Value = match serde_json::from_slice(&body) {
+        Ok(value) => value,
+        Err(_) => return error(StatusCode::BAD_REQUEST, "Invalid JSON"),
+    };
+    let Some(body) = value.as_object() else {
+        return error(StatusCode::BAD_REQUEST, "text must be a string");
+    };
+    let Some(text) = body.get("text").and_then(Value::as_str) else {
+        return error(StatusCode::BAD_REQUEST, "text must be a string");
+    };
+    let lengths = text_lengths(text);
+    // JavaScript `String.length` counts UTF-16 code units.
+    if lengths.utf16 > MAX_TEXT_LENGTH {
+        return error(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            "text must be at most 100000 characters",
+        );
+    }
+    let include_suggestions = match body.get("suggestions") {
+        None => true,
+        Some(Value::Bool(value)) => *value,
+        Some(_) => return error(StatusCode::BAD_REQUEST, "suggestions must be a boolean"),
+    };
+    let Ok(limit) = json_limit(body) else {
+        return error(StatusCode::BAD_REQUEST, LIMIT_ERROR);
+    };
+
+    let text = text.to_owned();
+    let misspellings = if lengths.chars > BLOCKING_CHARS {
+        let checker = Arc::clone(&state.checker);
+        match tokio::task::spawn_blocking(move || {
+            misspellings_for(&checker, &text, include_suggestions, limit)
+        })
+        .await
+        {
+            Ok(misspellings) => misspellings,
+            Err(_) => return error(StatusCode::INTERNAL_SERVER_ERROR, "internal error"),
+        }
+    } else {
+        misspellings_for(&state.checker, &text, include_suggestions, limit)
+    };
+    Json(CheckResponse { misspellings }).into_response()
+}
+
+async fn suggest(State(state): State<AppState>, Query(params): Query<SuggestQuery>) -> Response {
+    let Some(word) = params.word.filter(|word| !word.is_empty()) else {
+        return error(StatusCode::BAD_REQUEST, "word is required");
+    };
+    let Ok(limit) = query_limit(params.limit.as_deref()) else {
+        return error(StatusCode::BAD_REQUEST, LIMIT_ERROR);
+    };
+    let correct = state.checker.correct(&word);
+    let suggestions = if correct {
+        Vec::new()
+    } else {
+        state.checker.suggest(&word, limit)
+    };
+    Json(SuggestResponse {
+        word,
+        correct,
+        suggestions,
+    })
+    .into_response()
+}
+
+fn misspellings_for(
+    checker: &SpellChecker,
+    text: &str,
+    include_suggestions: bool,
+    limit: usize,
+) -> Vec<Misspelling> {
+    checker
+        .check(text)
+        .into_iter()
+        .map(|token| {
+            let suggestions = include_suggestions.then(|| checker.suggest(&token.word, limit));
+            Misspelling {
+                word: token.word,
+                start: token.start_utf16,
+                end: token.end_utf16,
+                suggestions,
+            }
+        })
+        .collect()
+}
+
+fn text_lengths(text: &str) -> TextLengths {
+    let mut chars = 0;
+    let mut utf16 = 0;
+    for ch in text.chars() {
+        chars += 1;
+        utf16 += ch.len_utf16();
+    }
+    TextLengths { chars, utf16 }
+}
+
+struct TextLengths {
+    chars: usize,
+    utf16: usize,
+}
+
+fn json_limit(body: &Map<String, Value>) -> Result<usize, ()> {
+    match body.get("limit") {
+        None => Ok(DEFAULT_LIMIT),
+        Some(Value::Number(number)) => integer_limit(number),
+        Some(_) => Err(()),
+    }
+}
+
+fn integer_limit(number: &Number) -> Result<usize, ()> {
+    if let Some(value) = number.as_u64() {
+        return limit_in_range(value);
+    }
+    let Some(value) = number.as_f64() else {
+        return Err(());
+    };
+    if value.fract() == 0.0 && (1.0..=20.0).contains(&value) {
+        Ok(value as usize)
+    } else {
+        Err(())
+    }
+}
+
+fn query_limit(value: Option<&str>) -> Result<usize, ()> {
+    let Some(value) = value else {
+        return Ok(DEFAULT_LIMIT);
+    };
+    if value.is_empty() || !value.bytes().all(|byte| byte.is_ascii_digit()) {
+        return Err(());
+    }
+    let Ok(parsed) = value.parse::<u64>() else {
+        return Err(());
+    };
+    limit_in_range(parsed)
+}
+
+fn limit_in_range(value: u64) -> Result<usize, ()> {
+    if (1..=20).contains(&value) {
+        Ok(value as usize)
+    } else {
+        Err(())
+    }
+}
+
+fn error(status: StatusCode, message: &'static str) -> Response {
+    (status, Json(ErrorBody { error: message })).into_response()
+}
+
+fn host_from_env() -> Result<String, String> {
+    match std::env::var("HOST") {
+        Err(std::env::VarError::NotPresent) => Ok("0.0.0.0".to_string()),
+        Err(std::env::VarError::NotUnicode(_)) => Err("HOST is not valid Unicode".to_string()),
+        Ok(value) if value.is_empty() => Ok("0.0.0.0".to_string()),
+        Ok(value) => Ok(value),
+    }
+}
+
+fn port_from_env() -> Result<u16, String> {
+    match std::env::var("PORT") {
+        Err(std::env::VarError::NotPresent) => Ok(8787),
+        Err(std::env::VarError::NotUnicode(_)) => Err("PORT is not valid Unicode".to_string()),
+        Ok(value) => value
+            .parse::<u16>()
+            .map_err(|_| format!("invalid PORT: {value}")),
+    }
+}
+
+fn cors_layer() -> CorsLayer {
+    CorsLayer::new()
+        .allow_origin([
+            HeaderValue::from_static("https://hoppscotch.io"),
+            HeaderValue::from_static("http://localhost:3000"),
+        ])
+        .allow_methods([
+            Method::GET,
+            Method::HEAD,
+            Method::PUT,
+            Method::POST,
+            Method::DELETE,
+            Method::PATCH,
+        ])
+        .allow_headers(Any)
+}
+
+#[cfg(test)]
+mod tests;
