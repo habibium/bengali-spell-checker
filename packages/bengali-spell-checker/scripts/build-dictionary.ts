@@ -32,7 +32,7 @@ const [aff, dic, additions, wikiStandard, names, variants, removals] = await Pro
 ]);
 // variants.txt lines are "variant<TAB>standard"; only the variant is a dictionary word.
 const extraWords = [additions, wikiStandard, names, variants.replace(/\t.*$/gm, "")].join("\n");
-const result = buildDictionary(aff, dic, extraWords, removals);
+const result = buildDictionary(aff, dic, extraWords, removals, freqRaw);
 const variantsBody = variants.endsWith("\n") ? variants : `${variants}\n`;
 
 for (const dir of outDirs) {
@@ -55,6 +55,8 @@ console.log(
     `affixes: ${s.affixRulesIn} rules -> ${s.affixRulesOut}; merged groups: ${s.affixGroupsMerged.join(", ") || "none"};` +
       ` PFX flags renamed: ${JSON.stringify(s.flagAliases)}`,
     `REP: ${s.repIn} -> ${s.repOut}`,
+    `noun flags: plural ${s.nounPluralFlagsAdded}, case ${s.nounCaseFlagsAdded} (${s.nounCaseFromFrequency} from frequency)`,
+    `verb class stems flagged: ${s.verbClassStems}`,
     `written to: ${outDirs.join(", ")}`,
   ].join("\n"),
 );

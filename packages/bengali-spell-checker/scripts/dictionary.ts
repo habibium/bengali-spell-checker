@@ -14,6 +14,10 @@ export interface BuildStats {
   repOut: number;
   nounPluralFlagsAdded: number;
   nounCaseFlagsAdded: number;
+  /** Case flags granted because the stem is a frequent word with no affixes. */
+  nounCaseFromFrequency: number;
+  /** High-vowel stems of the কেনা class that gained the verb flag. */
+  verbClassStems: number;
 }
 
 export interface BuildResult {
@@ -204,7 +208,10 @@ const PLURAL_MARKERS = ["গুলোর", "গুলির", "গুলার"]
 const PLURAL_LOCATIVES = ["টাতে", "টাতেই", "টাতেও", "টিতে", "টিতেই", "টিতেও", "গুলোতে", "গুলোতেই", "গুলোতেও", "গুলোয়"];
 // ৎ and nukta sit outside the ক–হ block; ড় ঢ় য় stems end in nukta after NFC.
 const CONSONANT = `[কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ${"\u09BC"}]`;
+const CONSONANT_CHARS = new Set([..."কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ"]);
 const PERSON_PLURAL = ["রা", "রাও", "রাই", "দের", "দেরও", "দেরই", "দেরকে"];
+// Stems that already carry one of these take case or plural endings in the source aff.
+const NOUN_MARK_FLAGS = new Set(["L", "r", "a", "h", "I", "p", "P", "M"]);
 
 interface NounCaseFlags {
   pluralFlag: string;
@@ -263,12 +270,48 @@ function addNounCaseEndings(groups: Map<string, AffixGroup>, pool: string[]): No
   return { pluralFlag: plural.flag, caseFlag };
 }
 
-function grantNounFlags(words: Map<string, Set<string>>, noun: NounCaseFlags): { plural: number; case: number } {
+function frequencyWords(source: string): Set<string> {
+  const out = new Set<string>();
+  for (const raw of source.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) continue;
+    const word = normalize((line.split("\t")[0] ?? "").trim());
+    if (word) out.add(word);
+  }
+  return out;
+}
+
+// A final র is usually an inflected form stored as its own stem. ৎ never takes a vowel sign.
+function bareNounShape(word: string): boolean {
+  const chars = [...word];
+  if (chars.length < 4) return false;
+  let last = chars[chars.length - 1];
+  if (last === "\u09BC") last = chars[chars.length - 2] ?? "";
+  if (last === "র" || last === "ৎ") return false;
+  return CONSONANT_CHARS.has(last);
+}
+
+function hasNounMark(flags: Set<string>, pluralFlag: string): boolean {
+  if (flags.has("L") || flags.has(pluralFlag)) return true;
+  for (const flag of NOUN_MARK_FLAGS) if (flags.has(flag)) return true;
+  return false;
+}
+
+function grantNounFlags(
+  words: Map<string, Set<string>>,
+  noun: NounCaseFlags,
+  frequent: Set<string>,
+  bareSources: Set<string>,
+): { plural: number; case: number; fromFrequency: number } {
   let plural = 0;
   let caseAdded = 0;
-  for (const flags of words.values()) {
+  let fromFrequency = 0;
+  for (const [word, flags] of words) {
     const hadPlural = flags.has(noun.pluralFlag);
-    if (!flags.has("L") && !hadPlural) continue;
+    const marked = hasNounMark(flags, noun.pluralFlag);
+    // The source left the stem unclassified. A frequent consonant-final one still inflects.
+    const fromList = !marked && flags.size === 0 && bareSources.has(word) && frequent.has(word) && bareNounShape(word);
+    if (!marked && !fromList) continue;
     if (flags.has("L") && !hadPlural) {
       flags.add(noun.pluralFlag);
       plural++;
@@ -276,9 +319,84 @@ function grantNounFlags(words: Map<string, Set<string>>, noun: NounCaseFlags): {
     if (!flags.has(noun.caseFlag)) {
       flags.add(noun.caseFlag);
       caseAdded++;
+      if (fromList) fromFrequency++;
     }
   }
-  return { plural, case: caseAdded };
+  return { plural, case: caseAdded, fromFrequency };
+}
+
+// Perfect and future prefixes rewrite ে/ো to ি/ু. The কেনা class is stored as the high stem (কিনা) with flag v.
+// The citation form কেনা is only the verbal noun (flags i and ট), so the high stem never got v.
+function midToHigh(groups: Map<string, AffixGroup>): Map<string, string> {
+  const verb = groups.get("SFX v");
+  if (!verb) return new Map();
+  const cont = new Set<string>();
+  for (const rule of verb.rules) for (const flag of rule.continuation) cont.add(flag);
+  const out = new Map<string, string>();
+  for (const group of groups.values()) {
+    if (group.type !== "PFX" || !cont.has(group.flag)) continue;
+    for (const rule of group.rules) {
+      const pair = vowelHeightPair(rule.strip, rule.add);
+      if (!pair) continue;
+      const [mid, high] = pair;
+      const prev = out.get(mid);
+      if (!prev || high.length >= prev.length) out.set(mid, high);
+    }
+  }
+  return out;
+}
+
+function vowelHeightPair(strip: string, add: string): [string, string] | undefined {
+  if (!strip || !add || strip === add) return undefined;
+  const left = [...strip];
+  const right = [...add];
+  if (left.length !== right.length) return undefined;
+  let mid = "";
+  let high = "";
+  let diffs = 0;
+  for (let i = 0; i < left.length; i++) {
+    if (left[i] === right[i]) continue;
+    diffs++;
+    if (diffs > 1) return undefined;
+    const change = left[i] + right[i];
+    if (change === "েি" || change === "োু") {
+      mid = strip;
+      high = add;
+    } else if (change === "িে" || change === "ুো") {
+      mid = add;
+      high = strip;
+    } else {
+      return undefined;
+    }
+  }
+  if (diffs !== 1) return undefined;
+  return [mid, high];
+}
+
+function grantVerbClass(words: Map<string, Set<string>>, groups: Map<string, AffixGroup>): number {
+  const alt = midToHigh(groups);
+  if (alt.size === 0) return 0;
+  let added = 0;
+  for (const [word, flags] of [...words]) {
+    if (flags.has("v") || !word.endsWith("া")) continue;
+    if (flags.size !== 2 || !flags.has("i") || !flags.has("ট")) continue;
+    let mid = "";
+    let high = "";
+    for (const [onset, raised] of alt) {
+      if (word.startsWith(onset) && onset.length > mid.length) {
+        mid = onset;
+        high = raised;
+      }
+    }
+    if (!mid) continue;
+    const stem = high + word.slice(mid.length);
+    if (stem === word) continue;
+    const stemFlags = words.get(stem);
+    if (!stemFlags || stemFlags.has("v") || stemFlags.has("p") || stemFlags.has("P")) continue;
+    stemFlags.add("v");
+    added++;
+  }
+  return added;
 }
 
 export function isDictionaryWord(word: string): boolean {
@@ -337,7 +455,13 @@ function addColloquialDiFuture(groups: Map<string, AffixGroup>) {
   group.rules.push({ ...keep, add: di });
 }
 
-export function buildDictionary(affSource: string, dicSource: string, extraWords = "", removals = ""): BuildResult {
+export function buildDictionary(
+  affSource: string,
+  dicSource: string,
+  extraWords = "",
+  removals = "",
+  frequency = "",
+): BuildResult {
   const affLines = affSource.replace(/^\uFEFF/, "").split(/\r?\n/);
   const dicLines = dicSource.replace(/^\uFEFF/, "").split(/\r?\n/).slice(1).filter((l) => l.trim());
 
@@ -481,6 +605,9 @@ export function buildDictionary(affSource: string, dicSource: string, extraWords
     words.set(word, merged);
   }
 
+  // Extra lists add words deliberately. A line without /noun stays uninflected.
+  const bareSources = new Set<string>();
+  for (const [word, flags] of words) if (flags.size === 0) bareSources.add(word);
   for (const { word, noun } of parseWordLines(extraWords)) {
     const flags = words.get(word) ?? new Set<string>();
     if (noun && defined.has("L")) flags.add("L");
@@ -490,7 +617,10 @@ export function buildDictionary(affSource: string, dicSource: string, extraWords
   for (const { word, stem } of parsedRemovals) {
     if (stem) words.delete(word);
   }
-  const nounFlags = nounCase ? grantNounFlags(words, nounCase) : { plural: 0, case: 0 };
+  const nounFlags = nounCase
+    ? grantNounFlags(words, nounCase, frequencyWords(frequency), bareSources)
+    : { plural: 0, case: 0, fromFrequency: 0 };
+  const verbClassStems = grantVerbClass(words, groups);
   const dicLinesOut = [String(words.size)];
   for (const [word, flags] of words) dicLinesOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
   const removalLines = ["# Exact surface forms forbidden at runtime."];
@@ -516,6 +646,8 @@ export function buildDictionary(affSource: string, dicSource: string, extraWords
       repOut: repOut.length,
       nounPluralFlagsAdded: nounFlags.plural,
       nounCaseFlagsAdded: nounFlags.case,
+      nounCaseFromFrequency: nounFlags.fromFrequency,
+      verbClassStems,
     },
   };
 }

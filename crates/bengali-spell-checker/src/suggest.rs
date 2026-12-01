@@ -13,13 +13,19 @@ const TIER_BONUS: [f64; 4] = [16.0, 8.0, 4.0, 0.0];
 const FREQ_WEIGHT: f64 = 0.25;
 const POSITION_WEIGHT: f64 = 0.4;
 const MISSING_POSITION: f64 = 12.0;
+/// Added when a hasant, ফলা, or keyboard repair is not already a one-edit confusion.
+/// Spellbook's first five score 8, so 4 puts the repair ahead of them. Frequency cannot cross 4.
+const REPAIR_BUMP: f64 = 4.0;
 
 const HASANT: char = '\u{09CD}';
 const NUKTA: char = '\u{09BC}';
 const CHANDRA: char = '\u{0981}';
 const VISARGA: char = '\u{0983}';
 const YA: &str = "\u{09CD}\u{09AF}";
+const RA_PHOLA: &str = "\u{09CD}\u{09B0}";
+const BA_PHOLA: &str = "\u{09CD}\u{09AC}";
 const CHANDRA_STR: &str = "\u{0981}";
+const HASANT_STR: &str = "\u{09CD}";
 
 const CLASSES: [&str; 7] = ["িী", "ুূ", "নণ", "শষস", "জয", "ংঙ", "তৎ"];
 const GROUPS: [&[&str]; 6] = [
@@ -42,6 +48,7 @@ struct Ranked {
     tier: u8,
     count: u64,
     pos: u32,
+    adjust: f64,
 }
 
 pub(crate) fn parse_frequencies(text: &str) -> HashMap<String, u64> {
@@ -154,6 +161,7 @@ fn candidates(
         }
         seen.insert(word.clone());
         ranked.push(features(
+            query,
             word.clone(),
             distance.get(word).copied(),
             Some(*pos),
@@ -164,14 +172,54 @@ fn candidates(
         if seen.contains(word) || !accepted(word) {
             continue;
         }
+        seen.insert(word.clone());
         ranked.push(features(
+            query,
             word.clone(),
             Some(*dist),
             None,
             freq.get(word).copied().unwrap_or(0),
         ));
     }
+    // Not a confusion edit, so this does not enter tier 0. Position 0 lets the repair bump
+    // clear spellbook's first hit; frequency still cannot cross that gap of 4.
+    let mut repairs = Vec::new();
+    push_keyboard_vowel(query, &mut repairs);
+    push_hasant(query, &mut repairs);
+    push_phola(query, &mut repairs);
+    for word in repairs {
+        if word == query || seen.contains(&word) || !accepted(&word) {
+            continue;
+        }
+        let count = freq.get(&word).copied().unwrap_or(0);
+        seen.insert(word.clone());
+        ranked.push(features(query, word, None, Some(0), count));
+    }
     ranked
+}
+
+fn push_phola(word: &str, out: &mut Vec<String>) {
+    let mut index = 0;
+    while index < word.len() {
+        let ch = next_char(word, index).expect("index on a char boundary");
+        let len = ch.len_utf8();
+        if preceded_by_hasant(word, index) {
+            index += len;
+            continue;
+        }
+        if let Some(end) = base_end(word, index) {
+            if next_char(word, end) != Some(HASANT) && is_consonant(ch) {
+                for phola in [RA_PHOLA, BA_PHOLA] {
+                    if !word[end..].starts_with(phola) {
+                        out.push(splice(word, end, end, phola));
+                    }
+                }
+            }
+            index = end;
+            continue;
+        }
+        index += len;
+    }
 }
 
 fn order(mut ranked: Vec<Ranked>, weights: Weights, limit: usize) -> Vec<String> {
@@ -180,7 +228,13 @@ fn order(mut ranked: Vec<Ranked>, weights: Weights, limit: usize) -> Vec<String>
     ranked.into_iter().map(|item| item.word).collect()
 }
 
-fn features(word: String, distance: Option<u8>, pos: Option<u32>, count: u64) -> Ranked {
+fn features(
+    query: &str,
+    word: String,
+    distance: Option<u8>,
+    pos: Option<u32>,
+    count: u64,
+) -> Ranked {
     let mut tier = 4u8;
     if let Some(pos) = pos {
         tier = if pos < SPELLBOOK_TOP { 1 } else { 3 };
@@ -189,11 +243,20 @@ fn features(word: String, distance: Option<u8>, pos: Option<u32>, count: u64) ->
         let edit_tier = if distance <= 1 { 0 } else { 2 };
         tier = tier.min(edit_tier);
     }
+    let mut pos = pos.unwrap_or(u32::MAX);
+    let mut adjust = 0.0;
+    // A late spellbook slot would bury the repair under its position penalty.
+    if tier > 0 && is_repair(query, &word) {
+        tier = 1;
+        pos = 0;
+        adjust = REPAIR_BUMP;
+    }
     Ranked {
         word,
         tier,
         count,
-        pos: pos.unwrap_or(u32::MAX),
+        pos,
+        adjust,
     }
 }
 
@@ -205,7 +268,11 @@ fn cmp_ranked(a: &Ranked, b: &Ranked, weights: Weights) -> Ordering {
 }
 
 fn preference(item: &Ranked, weights: Weights) -> f64 {
-    let pos = if item.pos == u32::MAX {
+    // A confusion edit stays above a keyboard or hasant repair even when spellbook
+    // did not list it. Position still breaks ties inside that tier.
+    let pos = if item.tier == 0 {
+        0.0
+    } else if item.pos == u32::MAX {
         MISSING_POSITION
     } else {
         f64::from(item.pos)
@@ -214,7 +281,106 @@ fn preference(item: &Ranked, weights: Weights) -> f64 {
         .get(usize::from(item.tier))
         .copied()
         .unwrap_or(0.0);
-    bonus + (1.0 + item.count as f64).ln() * weights.freq - pos * weights.pos
+    bonus + item.adjust + (1.0 + item.count as f64).ln() * weights.freq - pos * weights.pos
+}
+
+fn is_repair(query: &str, candidate: &str) -> bool {
+    if is_keyboard_sub(query, candidate) {
+        return true;
+    }
+    if single_insertion(query, candidate).is_some_and(is_restore_insert) {
+        return true;
+    }
+    // ট→ঠ plus the vowel sign the query already had: সুষ্ট → সুষ্ঠু.
+    let mut chars = candidate.chars();
+    let Some(last) = chars.next_back() else {
+        return false;
+    };
+    if !is_vowel_sign(last) || !query.chars().any(|ch| ch == last) {
+        return false;
+    }
+    let stem: String = chars.collect();
+    is_keyboard_sub(query, &stem)
+}
+
+fn is_keyboard_sub(query: &str, candidate: &str) -> bool {
+    let query: Vec<char> = query.chars().collect();
+    let cand: Vec<char> = candidate.chars().collect();
+    if query.len() != cand.len() {
+        return false;
+    }
+    let mut diff = None;
+    for (left, right) in query.into_iter().zip(cand) {
+        if left == right {
+            continue;
+        }
+        if diff.is_some() {
+            return false;
+        }
+        diff = Some((left, right));
+    }
+    match diff {
+        Some((left, right)) => keyboard_alts(left).contains(&right),
+        None => false,
+    }
+}
+
+fn is_restore_insert(inserted: &str) -> bool {
+    inserted == HASANT_STR
+        || inserted == CHANDRA_STR
+        || inserted == YA
+        || inserted == RA_PHOLA
+        || inserted == BA_PHOLA
+}
+
+/// The candidate is the query with one non-empty span inserted.
+fn single_insertion<'a>(query: &str, candidate: &'a str) -> Option<&'a str> {
+    let query: Vec<char> = query.chars().collect();
+    let cand: Vec<char> = candidate.chars().collect();
+    if cand.len() <= query.len() {
+        return None;
+    }
+    let mut prefix = 0;
+    while prefix < query.len() && query[prefix] == cand[prefix] {
+        prefix += 1;
+    }
+    let mut query_end = query.len();
+    let mut cand_end = cand.len();
+    while query_end > prefix && cand_end > prefix && query[query_end - 1] == cand[cand_end - 1] {
+        query_end -= 1;
+        cand_end -= 1;
+    }
+    if query_end != prefix || cand_end <= prefix {
+        return None;
+    }
+    let mut byte = 0;
+    let mut start = None;
+    let mut end = None;
+    for (index, ch) in candidate.chars().enumerate() {
+        if index == prefix {
+            start = Some(byte);
+        }
+        if index == cand_end {
+            end = Some(byte);
+            break;
+        }
+        byte += ch.len_utf8();
+    }
+    let start = start?;
+    let end = end.unwrap_or(candidate.len());
+    let inserted = candidate.get(start..end)?;
+    if inserted.is_empty() {
+        None
+    } else {
+        Some(inserted)
+    }
+}
+
+#[cfg(test)]
+fn hamming1(left: &str, right: &str) -> bool {
+    let left: Vec<char> = left.chars().collect();
+    let right: Vec<char> = right.chars().collect();
+    left.len() == right.len() && left.iter().zip(right).filter(|(a, b)| *a != b).count() == 1
 }
 
 fn confuse(word: &str, variants: &HashMap<String, String>) -> Vec<Edit> {
@@ -348,6 +514,95 @@ fn push_deletes(word: &str, out: &mut Vec<String>) {
     }
 }
 
+fn push_hasant(word: &str, out: &mut Vec<String>) {
+    let chars: Vec<(usize, char)> = word.char_indices().collect();
+    for index in 1..chars.len() {
+        let (pos, ch) = chars[index];
+        let prev = chars[index - 1].1;
+        if is_consonant(ch) && is_consonant(prev) {
+            out.push(splice(word, pos, pos, HASANT_STR));
+        }
+    }
+}
+
+fn push_keyboard_vowel(word: &str, out: &mut Vec<String>) {
+    let mut bases = Vec::new();
+    push_keyboard(word, &mut bases);
+    let mut signs = Vec::new();
+    for ch in word.chars().filter(|ch| is_vowel_sign(*ch)) {
+        if !signs.contains(&ch) {
+            signs.push(ch);
+        }
+    }
+    for sign in signs {
+        for base in &bases {
+            if base.ends_with(sign) {
+                continue;
+            }
+            let mut next = base.clone();
+            next.push(sign);
+            out.push(next);
+        }
+    }
+    out.extend(bases);
+}
+
+fn push_keyboard(word: &str, out: &mut Vec<String>) {
+    let chars: Vec<char> = word.chars().collect();
+    let mut byte = 0;
+    for (index, ch) in chars.iter().copied().enumerate() {
+        let len = ch.len_utf8();
+        let prev = index.checked_sub(1).map(|slot| chars[slot]);
+        let next = chars.get(index + 1).copied();
+        let ya_phola = ch == 'য' && prev == Some(HASANT);
+        if !ya_phola && next != Some(NUKTA) {
+            let mut buf = [0u8; 4];
+            for alt in keyboard_alts(ch) {
+                out.push(splice(word, byte, byte + len, alt.encode_utf8(&mut buf)));
+            }
+        }
+        byte += len;
+    }
+}
+
+/// Avro QWERTY neighbors, made symmetric, plus Bijoy shift pairs (ক/খ, ট/ঠ, …).
+fn keyboard_alts(ch: char) -> &'static [char] {
+    match ch {
+        'ক' => &['জ', 'ল', 'খ'],
+        'খ' => &['ক'],
+        'গ' => &['ফ', 'হ', 'ঘ'],
+        'ঘ' => &['গ'],
+        'চ' => &['ভ', 'ছ'],
+        'ছ' => &['চ'],
+        'জ' => &['ক', 'হ', 'ঝ'],
+        'ঝ' => &['জ'],
+        'ট' => &['ঠ'],
+        'ঠ' => &['ট'],
+        'ড' => &['ঢ'],
+        'ঢ' => &['ড'],
+        'ত' => &['র', 'য', 'থ'],
+        'থ' => &['ত'],
+        'দ' => &['স', 'ফ', 'ধ'],
+        'ধ' => &['দ'],
+        'ন' => &['ব', 'ম', 'ণ'],
+        'ণ' => &['ন'],
+        'প' => &['ফ'],
+        'ফ' => &['গ', 'দ', 'র', 'প'],
+        'ব' => &['ন', 'ভ'],
+        'ভ' => &['চ', 'ব'],
+        'ম' => &['ন', 'শ'],
+        'শ' => &['ম'],
+        'য' => &['ত'],
+        'র' => &['ত', 'ফ', 'ল'],
+        'ল' => &['ক', 'র'],
+        'স' => &['দ', 'ষ'],
+        'ষ' => &['স'],
+        'হ' => &['গ', 'জ', 'ঞ'],
+        'ঞ' => &['হ'],
+        _ => &[],
+    }
+}
+
 fn push_inserts(word: &str, out: &mut Vec<String>) {
     let mut index = 0;
     while index < word.len() {
@@ -455,12 +710,34 @@ fn next_len(word: &str, index: usize) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::{CANDIDATE_CAP, confuse};
+    use super::{CANDIDATE_CAP, confuse, hamming1, keyboard_alts, single_insertion};
     use std::collections::HashMap;
 
     #[test]
     fn two_edit_generation_stops_at_the_cap() {
         let word = "ক".repeat(48);
         assert!(confuse(&word, &HashMap::new()).len() <= CANDIDATE_CAP);
+    }
+
+    #[test]
+    fn keyboard_adjacency_is_symmetric() {
+        let letters = "কখগঘচছজঝটঠডঢতথদধনণপফবভমশযরলসষহঞ";
+        for ch in letters.chars() {
+            for alt in keyboard_alts(ch) {
+                assert!(
+                    keyboard_alts(*alt).contains(&ch),
+                    "{ch} lists {alt}, which does not list {ch}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_single_insertion_is_the_middle_span() {
+        assert_eq!(single_insertion("স্বাধ", "স্বাধীন"), Some("ীন"));
+        assert_eq!(single_insertion("শশুর", "শ্বশুর"), Some("্ব"));
+        assert_eq!(single_insertion("জানতার", "জান্তার"), Some("্"));
+        assert_eq!(single_insertion("জানতার", "জোনতার"), None);
+        assert!(hamming1("জানতার", "জোনতার"));
     }
 }
