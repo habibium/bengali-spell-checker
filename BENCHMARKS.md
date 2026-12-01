@@ -23,15 +23,15 @@ Results from 2026-12-01 (nspell 2.1.5 for the source column, Rust core via WebAs
 | Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |
 |---|---|---|---|
 | Correct spelling accepted (626 pairs) | 81.5% | 92.7% | 92.5% |
-| Misspelling caught | 88.7% | 85.9% | 88.0% |
-| Right fix is the first suggestion | 57.5% | 67.4% | 69.6% |
-| Right fix in the top 5 | 63.9% | 73.6% | 75.7% |
+| Misspelling caught | 88.7% | 85.6% | 88.0% |
+| Right fix is the first suggestion | 57.5% | 66.8% | 69.3% |
+| Right fix in the top 5 | 63.9% | 73.0% | 75.4% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
-| Dictionary load | 3.5 s | 0.1 s | — |
+| Dictionary load | 3.3 s | 0.1 s | — |
 | Heap after load | 379 MB | 0 MB | — |
-| Check, per word | 0.1 µs | 2.9 µs | 3.4 µs |
-| Suggest, median / p95 | 2 / 308 ms | 36 / 110 ms | 33 / 108 ms |
+| Check, per word | 0.1 µs | 2.8 µs | 3.4 µs |
+| Suggest, median / p95 | 2 / 302 ms | 33 / 114 ms | 32 / 114 ms |
 
 Ten future-tense conditions in the source affix file are missing an opening bracket (`^য়া]া` instead of `[^য়া]া`); the dictionary build repairs that typo before rewriting conditions.
 
