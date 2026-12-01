@@ -21,8 +21,11 @@ pub struct SpellChecker {
     ignored: HashSet<String>,
     /// Accepted when `Dictionary::add` rejects the `.dic` line.
     extra: HashSet<String>,
+    /// Surfaces passed to `add`. Accepted even when strict mode would flag them.
+    added: HashSet<String>,
     freq: HashMap<String, u64>,
     variants: HashMap<String, String>,
+    strict: bool,
 }
 
 impl SpellChecker {
@@ -33,8 +36,10 @@ impl SpellChecker {
             dict,
             ignored: HashSet::new(),
             extra: HashSet::new(),
+            added: HashSet::new(),
             freq: HashMap::new(),
             variants: HashMap::new(),
+            strict: false,
         })
     }
 
@@ -52,48 +57,91 @@ impl SpellChecker {
         self
     }
 
+    /// Forbids the exact surface forms in `text`.
+    ///
+    /// `word/stem` lines are applied by the dictionary build, which drops the stem.
+    pub fn with_removals(mut self, text: &str) -> Self {
+        for line in text.lines() {
+            let line = line.trim();
+            if line.is_empty() || line.starts_with('#') || line.contains('/') {
+                continue;
+            }
+            self.remove(line);
+        }
+        self
+    }
+
+    /// When set, a variant is incorrect and its Academy form is the first suggestion.
+    pub fn set_strict(&mut self, strict: bool) {
+        self.strict = strict;
+    }
+
     pub fn correct(&self, word: &str) -> bool {
-        self.is_correct(&normalize(word))
+        self.correct_with(word, self.strict)
+    }
+
+    /// [`Self::correct`] using `strict` for this call.
+    ///
+    /// One shared checker can serve both modes. A request must not call [`Self::set_strict`].
+    pub fn correct_with(&self, word: &str, strict: bool) -> bool {
+        self.is_correct_mode(&normalize(word), strict)
     }
 
     /// Normalized suggestions, best first.
     ///
     /// Empty when `word` is correct or `limit` is zero. The query itself is omitted.
     pub fn suggest(&self, word: &str, limit: usize) -> Vec<String> {
+        self.suggest_with(word, limit, self.strict)
+    }
+
+    /// [`Self::suggest`] using `strict` for this call.
+    pub fn suggest_with(&self, word: &str, limit: usize, strict: bool) -> Vec<String> {
         if limit == 0 {
             return Vec::new();
         }
         let word = normalize(word);
-        if word.is_empty() || self.is_correct(&word) {
+        if word.is_empty() || self.is_correct_mode(&word, strict) {
             return Vec::new();
         }
         let mut raw = Vec::new();
         self.dict.suggest(&word, &mut raw);
         let freq = &self.freq;
         let variants = &self.variants;
-        rank(
+        let mut ranked = rank(
             word.as_str(),
             raw,
             freq,
             variants,
-            |cand| self.is_correct(cand),
+            |cand| self.is_correct_mode(cand, strict),
             limit,
-        )
+        );
+        if strict && let Some(standard) = self.strict_standard(&word) {
+            ranked.retain(|item| item != &standard);
+            ranked.insert(0, standard);
+            ranked.truncate(limit);
+        }
+        ranked
     }
 
     /// Misspellings in `text`.
     ///
     /// A token directly before an ASCII `.` is accepted when that abbreviation is correct.
     pub fn check(&self, text: &str) -> Vec<Token> {
+        self.check_with(text, self.strict)
+    }
+
+    /// [`Self::check`] using `strict` for this call.
+    pub fn check_with(&self, text: &str, strict: bool) -> Vec<Token> {
         tokenize(text)
             .into_iter()
-            .filter(|token| !self.accepts(text, token))
+            .filter(|token| !self.accepts(text, token, strict))
             .collect()
     }
 
     pub fn add(&mut self, word: &str) {
         let word = normalize(word);
         self.ignored.remove(&word);
+        self.added.insert(word.clone());
         if self.dict.add(&word).is_err() {
             self.extra.insert(word);
         } else {
@@ -106,31 +154,84 @@ impl SpellChecker {
     /// spellbook's `remove_stem` only forbids a whole stem, so a non-stem would survive it.
     pub fn remove(&mut self, word: &str) {
         let word = normalize(word);
+        self.added.remove(&word);
         self.extra.remove(&word);
         self.ignored.insert(word);
     }
 
-    fn is_correct(&self, word: &str) -> bool {
+    fn dictionary_accepts(&self, word: &str) -> bool {
         if self.ignored.contains(word) {
             return false;
         }
-        self.extra.contains(word) || self.dict.check(word)
+        self.added.contains(word) || self.extra.contains(word) || self.dict.check(word)
     }
 
-    fn accepts(&self, text: &str, token: &Token) -> bool {
-        if self.correct(&token.word) {
+    fn is_correct_mode(&self, word: &str, strict: bool) -> bool {
+        if !self.dictionary_accepts(word) {
+            return false;
+        }
+        if self.added.contains(word) {
+            return true;
+        }
+        if strict && self.strict_standard(word).is_some() {
+            return false;
+        }
+        true
+    }
+
+    /// Longest variant prefix wins. A non-empty suffix counts only when the Academy
+    /// form plus that suffix is itself accepted.
+    fn strict_standard(&self, word: &str) -> Option<String> {
+        if self.variants.is_empty() {
+            return None;
+        }
+        let mut best_len = 0usize;
+        let mut best_variant = "";
+        let mut best: Option<String> = None;
+        for (variant, standard) in &self.variants {
+            let Some(suffix) = word.strip_prefix(variant.as_str()) else {
+                continue;
+            };
+            let replacement = if suffix.is_empty() {
+                standard.clone()
+            } else {
+                let candidate = format!("{standard}{suffix}");
+                if candidate == word || !self.dictionary_accepts(&candidate) {
+                    continue;
+                }
+                candidate
+            };
+            if replacement == word {
+                continue;
+            }
+            let len = variant.len();
+            if best.is_none()
+                || len > best_len
+                || (len == best_len && variant.as_str() < best_variant)
+            {
+                best_len = len;
+                best_variant = variant.as_str();
+                best = Some(replacement);
+            }
+        }
+        best
+    }
+
+    fn accepts(&self, text: &str, token: &Token, strict: bool) -> bool {
+        if self.is_correct_mode(&normalize(&token.word), strict) {
             return true;
         }
         if text.as_bytes().get(token.end) != Some(&b'.') {
             return false;
         }
-        self.correct(&format!("{}.", token.word))
+        self.is_correct_mode(&normalize(&format!("{}.", token.word)), strict)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::SpellChecker;
+    use crate::normalize::normalize;
 
     fn sample() -> SpellChecker {
         let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 \u{09AF}\u{09BC} .\nREP 1\nREP স শ\n";
@@ -305,5 +406,88 @@ mod tests {
         let checker = sample();
         let long = "ক".repeat(48);
         assert!(checker.suggest(&long, 5).len() <= 5);
+    }
+
+    #[test]
+    fn removals_forbid_exact_surfaces_and_keep_affixed_forms() {
+        let checker = sample().with_removals("# gone\nঢাকা\n");
+        assert!(!checker.correct("ঢাকা"));
+        assert!(checker.correct("ঢাকায়"));
+        assert!(checker.correct("বাংলাদেশ"));
+    }
+
+    #[test]
+    fn stem_removal_lines_are_not_runtime_ignores() {
+        let checker = sample().with_removals("ঢাকা/stem\n");
+        assert!(checker.correct("ঢাকা"));
+    }
+
+    #[test]
+    fn strict_mode_flags_a_variant_and_a_suffixed_variant() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 তে .\n";
+        let standard = normalize("জানুয়ারি");
+        let variant = normalize("জানুয়ারী");
+        let dic = format!("2\n{standard}/ক\n{variant}/ক\n");
+        let mut checker = SpellChecker::new(aff, &dic)
+            .expect("dictionary")
+            .with_variants(&format!("{variant}\t{standard}\n"));
+        let suffixed = format!("{variant}তে");
+        let standard_suffixed = format!("{standard}তে");
+        assert!(checker.correct(&variant));
+        assert!(checker.correct(&suffixed), "{suffixed}");
+        assert!(checker.suggest(&variant, 4).is_empty());
+        checker.set_strict(true);
+        assert!(!checker.correct(&variant));
+        assert!(!checker.correct(&suffixed));
+        assert!(checker.correct(&standard));
+        assert!(checker.correct(&standard_suffixed), "{standard_suffixed}");
+        assert_eq!(
+            checker.suggest(&variant, 4).first().map(String::as_str),
+            Some(standard.as_str())
+        );
+        assert_eq!(
+            checker.suggest(&suffixed, 4).first().map(String::as_str),
+            Some(standard_suffixed.as_str())
+        );
+        assert_eq!(
+            checker
+                .check(&suffixed)
+                .iter()
+                .map(|token| token.word.as_str())
+                .collect::<Vec<_>>(),
+            vec![suffixed.as_str()]
+        );
+        checker.set_strict(false);
+        assert!(checker.correct(&variant));
+        assert!(checker.check(&suffixed).is_empty());
+    }
+
+    #[test]
+    fn strict_mode_keeps_a_word_when_the_academy_form_is_not_a_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "3\nকলকাতা\nকোল\nকল\n";
+        let mut checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_variants("কল\tকোল\n");
+        checker.set_strict(true);
+        assert!(checker.correct("কলকাতা"));
+        assert!(!checker.correct("কল"));
+        assert_eq!(
+            checker.suggest("কল", 3).first().map(String::as_str),
+            Some("কোল")
+        );
+    }
+
+    #[test]
+    fn an_added_variant_stays_accepted_in_strict_mode() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "1\nকলকাতা\n";
+        let mut checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_variants("ক্যালকাটা\tকলকাতা\n");
+        checker.add("ক্যালকাটা");
+        checker.set_strict(true);
+        assert!(checker.correct("ক্যালকাটা"));
+        assert!(checker.suggest("ক্যালকাটা", 4).is_empty());
     }
 }
