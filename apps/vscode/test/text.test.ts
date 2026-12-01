@@ -184,7 +184,7 @@ test("extension manifest matches the published commands and defaults", () => {
   assert.equal(manifest.displayName, "Bengali Spell Checker");
   assert.equal(manifest.publisher, "habibium");
   assert.equal(manifest.license, "GPL-3.0-only");
-  assert.equal(manifest.engines.vscode, "^1.148.0");
+  assert.equal(manifest.engines.vscode, "^1.146.0");
   assert.equal(manifest.main, "./dist/extension.js");
   assert.equal(manifest.browser, "./dist/extension.web.js");
   assert.equal(manifest.scripts.package, "vsce package --no-dependencies");
@@ -205,4 +205,5 @@ test("extension manifest matches the published commands and defaults", () => {
   assert.equal(properties["bengaliSpellChecker.userWords"]?.scope, "application");
   assert.deepEqual(properties["bengaliSpellChecker.ignoreWords"]?.default, []);
   assert.equal(properties["bengaliSpellChecker.ignoreWords"]?.scope, "window");
+  assert.equal(properties["bengaliSpellChecker.strict"]?.default, false);
 });

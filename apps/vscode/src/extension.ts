@@ -28,6 +28,7 @@ interface Settings {
   maxDocumentSize: number;
   userWords: string[];
   ignoreWords: string[];
+  strict: boolean;
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
@@ -132,6 +133,7 @@ class SpellCheckController {
 
   private applySettings(): void {
     this.settings = readSettings();
+    this.checker?.setStrict(this.settings.strict);
     this.syncWords();
     if (!this.settings.enabled || !this.checker) {
       this.debounced.dispose();
@@ -363,6 +365,7 @@ function readSettings(): Settings {
     maxDocumentSize: readNumber(config, "maxDocumentSize", DEFAULT_MAX_DOCUMENT_CHARS),
     userWords: readStringArray(config, "userWords", []),
     ignoreWords: readStringArray(config, "ignoreWords", []),
+    strict: readBoolean(config, "strict", false),
   };
 }
 
@@ -445,19 +448,30 @@ async function loadChecker(context: vscode.ExtensionContext): Promise<SpellCheck
     readExtensionFile(context, "bn_BD.aff"),
     readExtensionFile(context, "bn_BD.dic"),
   ]);
-  let freqBytes: Uint8Array | undefined;
-  try {
-    freqBytes = await readExtensionFile(context, "bn_BD.freq");
-  } catch {
-    freqBytes = undefined;
-  }
+  const [freqBytes, variantsBytes, removalsBytes] = await Promise.all([
+    readOptionalExtensionFile(context, "bn_BD.freq"),
+    readOptionalExtensionFile(context, "bn_BD.variants"),
+    readOptionalExtensionFile(context, "bn_BD.removals"),
+  ]);
   const decoder = new TextDecoder("utf-8");
   const dictionary: DictionaryData = {
     aff: decoder.decode(aff),
     dic: decoder.decode(dic),
   };
   if (freqBytes !== undefined) dictionary.freq = decoder.decode(freqBytes);
+  if (variantsBytes !== undefined) dictionary.variants = decoder.decode(variantsBytes);
+  if (removalsBytes !== undefined) dictionary.removals = decoder.decode(removalsBytes);
   return createSpellChecker(dictionary, { wasm: Uint8Array.from(wasm) });
+}
+
+function readOptionalExtensionFile(
+  context: vscode.ExtensionContext,
+  name: string,
+): Thenable<Uint8Array | undefined> {
+  return readExtensionFile(context, name).then(
+    (bytes) => bytes,
+    () => undefined,
+  );
 }
 
 function readExtensionFile(context: vscode.ExtensionContext, name: string): Thenable<Uint8Array> {

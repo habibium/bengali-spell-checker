@@ -26,6 +26,7 @@ The bundled word list is the Bengali (Bangladesh) spellchecking dictionary by Ja
 | `bengaliSpellChecker.maxDocumentSize` | `1000000` | Skip documents longer than this many characters. |
 | `bengaliSpellChecker.userWords` | `[]` | Words accepted in every workspace. Stored in user settings. |
 | `bengaliSpellChecker.ignoreWords` | `[]` | Words accepted in the current workspace. |
+| `bengaliSpellChecker.strict` | `false` | Flag widely used spellings and suggest the Bangla Academy form. |
 
 Changing `userWords` or `ignoreWords` updates the running checker. Removing a word makes it misspelled again, unless it is still in the other list.
 

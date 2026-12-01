@@ -115,6 +115,11 @@
           },
           "default": [],
           "description": "Words accepted in this workspace."
+        },
+        "bengaliSpellChecker.strict": {
+          "type": "boolean",
+          "default": false,
+          "description": "Flag widely used spellings and suggest the Bangla Academy form."
         }
       }
     }
