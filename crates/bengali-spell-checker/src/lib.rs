@@ -1,5 +1,6 @@
 mod checker;
 mod normalize;
+mod suggest;
 mod tokenize;
 
 pub use checker::{Error, SpellChecker};

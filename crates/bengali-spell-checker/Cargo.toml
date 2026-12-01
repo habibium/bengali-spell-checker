@@ -10,6 +10,7 @@ description = "Bengali spell checker"
 name = "bengali_spell_checker"
 
 [dependencies]
+foldhash = "0.2.0"
 spellbook = "=0.4.2"
 thiserror = "2.0.21"
 unicode-normalization = "0.1.26"

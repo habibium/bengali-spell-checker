@@ -1,9 +1,11 @@
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
+use foldhash::fast::FixedState;
 use spellbook::Dictionary;
 use thiserror::Error;
 
 use crate::normalize::normalize;
+use crate::suggest::{parse_frequencies, parse_variants, rank};
 use crate::tokenize::{Token, tokenize};
 
 #[derive(Debug, Error)]
@@ -14,20 +16,40 @@ pub struct Error(String);
 ///
 /// Public values are owned so a later WASM or HTTP wrapper can hand them off.
 pub struct SpellChecker {
-    dict: Dictionary,
+    // n-gram walks hash order. Fixed seed; foldhash may change hashes across versions.
+    dict: Dictionary<FixedState>,
     ignored: HashSet<String>,
     /// Accepted when `Dictionary::add` rejects the `.dic` line.
     extra: HashSet<String>,
+    freq: HashMap<String, u64>,
+    variants: HashMap<String, String>,
 }
 
 impl SpellChecker {
     pub fn new(aff: &str, dic: &str) -> Result<Self, Error> {
-        let dict = Dictionary::new(aff, dic).map_err(|err| Error(err.to_string()))?;
+        let dict = Dictionary::new_with_hasher(aff, dic, FixedState::with_seed(0x2026_1201))
+            .map_err(|err| Error(err.to_string()))?;
         Ok(Self {
             dict,
             ignored: HashSet::new(),
             extra: HashSet::new(),
+            freq: HashMap::new(),
+            variants: HashMap::new(),
         })
+    }
+
+    /// Reranks suggestions using `word<TAB>count` lines. Unknown words count as zero.
+    pub fn with_frequencies(mut self, freq_tsv: &str) -> Self {
+        self.freq = parse_frequencies(freq_tsv);
+        self
+    }
+
+    /// Suggests the standard spelling for `variant<TAB>standard` lines.
+    ///
+    /// A `/flag` on the variant is ignored. `#` lines are comments.
+    pub fn with_variants(mut self, variants_tsv: &str) -> Self {
+        self.variants = parse_variants(variants_tsv);
+        self
     }
 
     pub fn correct(&self, word: &str) -> bool {
@@ -42,24 +64,21 @@ impl SpellChecker {
             return Vec::new();
         }
         let word = normalize(word);
-        if self.is_correct(&word) {
+        if word.is_empty() || self.is_correct(&word) {
             return Vec::new();
         }
         let mut raw = Vec::new();
         self.dict.suggest(&word, &mut raw);
-        let mut out = Vec::new();
-        let mut seen = HashSet::new();
-        for item in raw {
-            let item = normalize(&item);
-            if item == word || self.ignored.contains(&item) || !seen.insert(item.clone()) {
-                continue;
-            }
-            out.push(item);
-            if out.len() == limit {
-                break;
-            }
-        }
-        out
+        let freq = &self.freq;
+        let variants = &self.variants;
+        rank(
+            word.as_str(),
+            raw,
+            freq,
+            variants,
+            |cand| self.is_correct(cand),
+            limit,
+        )
     }
 
     /// Misspellings in `text`.
@@ -218,5 +237,73 @@ mod tests {
     fn suggest_limit_zero_is_empty() {
         let checker = sample();
         assert!(checker.suggest("বাংলাদেস", 0).is_empty());
+    }
+
+    fn exam_dictionary() -> SpellChecker {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        // য় stays decomposed (য + nukta) in the dictionary, matching normalize().
+        let ya = "\u{09AF}\u{09BC}";
+        let dic = format!("2\nপরীক্ষা{ya}\nপরিখা{ya}\n");
+        SpellChecker::new(aff, &dic).expect("exam dictionary")
+    }
+
+    #[test]
+    fn frequency_ranks_the_common_exam_word_before_the_ditch() {
+        let plain = exam_dictionary();
+        let unranked = plain.suggest("পরিক্ষায়", 2);
+        assert!(unranked.iter().any(|word| word == "পরীক্ষায়"));
+        assert!(unranked.iter().any(|word| word == "পরিখায়"));
+        let ranked = plain.with_frequencies("# counts\nপরীক্ষায়\t5464\nপরিখায়\t52\n");
+        assert_eq!(
+            ranked.suggest("পরিক্ষায়", 2),
+            vec!["পরীক্ষায়".to_string(), "পরিখায়".to_string()]
+        );
+    }
+
+    #[test]
+    fn frequency_breaks_ties_between_one_edit_confusions() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nREP 2\nREP স শ\nREP স ষ\n";
+        let dic = "2\nশিব\nষিব\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("not a row\nশিব\tnope\nশিব\t1\nষিব\t100\n");
+        assert_eq!(
+            checker.suggest("সিব", 2),
+            vec!["ষিব".to_string(), "শিব".to_string()]
+        );
+    }
+
+    #[test]
+    fn a_variant_maps_to_the_standard_spelling() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "1\nকলকাতা\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_variants("# comment\nক্যালকাটা/noun\tকলকাতা\n");
+        assert_eq!(checker.suggest("ক্যালকাটা", 4), vec!["কলকাতা".to_string()]);
+    }
+
+    #[test]
+    fn chandrabindu_ya_phala_and_a_trailing_visarga_are_edits() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "3\nচাঁদ\nবিদ্যা\nমূলত\n";
+        let checker = SpellChecker::new(aff, dic).expect("dictionary");
+        assert_eq!(checker.suggest("চাদ", 4), vec!["চাঁদ".to_string()]);
+        assert_eq!(checker.suggest("বিদা", 4), vec!["বিদ্যা".to_string()]);
+        assert_eq!(checker.suggest("মূলতঃ", 4), vec!["মূলত".to_string()]);
+    }
+
+    #[test]
+    fn two_checkers_suggest_the_same_list() {
+        let left = sample();
+        let right = sample();
+        assert_eq!(left.suggest("বাংলাদেস", 8), right.suggest("বাংলাদেস", 8));
+    }
+
+    #[test]
+    fn suggestions_stay_bounded_for_a_long_word() {
+        let checker = sample();
+        let long = "ক".repeat(48);
+        assert!(checker.suggest(&long, 5).len() <= 5);
     }
 }
