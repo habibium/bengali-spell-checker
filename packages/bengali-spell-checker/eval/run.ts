@@ -45,9 +45,22 @@ const { values } = parseArgs({ options: { verbose: { type: "boolean", default: f
 
 const gc = (globalThis as { gc?: () => void }).gc;
 
+async function readOptional(path: string): Promise<string | undefined> {
+  try {
+    return await readFile(path, "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
 async function readDictionary(dir: string) {
-  const [aff, dic] = await Promise.all(["bn_BD.aff", "bn_BD.dic"].map((f) => readFile(join(dir, f), "utf8")));
-  return { aff, dic };
+  const [aff, dic, freq] = await Promise.all([
+    readFile(join(dir, "bn_BD.aff"), "utf8"),
+    readFile(join(dir, "bn_BD.dic"), "utf8"),
+    readOptional(join(dir, "bn_BD.freq")),
+  ]);
+  return { aff, dic, freq };
 }
 
 async function loadEngine(kind: "source" | "built") {

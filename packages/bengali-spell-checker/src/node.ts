@@ -38,14 +38,24 @@ export type {
 export { normalize } from "./normalize.ts";
 export { tokenize, type Token } from "./tokenize.ts";
 
-/** Directory holding the bundled `bn_BD.aff` and `bn_BD.dic`. */
+/** Directory holding the bundled `bn_BD.aff`, `bn_BD.dic`, and `bn_BD.freq` when that file was built. */
 export const dictionaryDirectory = new URL("../dictionary/", import.meta.url);
 
-/** Load the bundled dictionary from disk. */
+async function readOptional(url: URL): Promise<string | undefined> {
+  try {
+    return await readFile(url, "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined;
+    throw error;
+  }
+}
+
+/** Load the bundled dictionary from disk, including `bn_BD.freq` when it is present. */
 export async function loadSpellChecker(): Promise<SpellChecker> {
-  const [aff, dic] = await Promise.all([
+  const [aff, dic, freq] = await Promise.all([
     readFile(new URL("bn_BD.aff", dictionaryDirectory), "utf8"),
     readFile(new URL("bn_BD.dic", dictionaryDirectory), "utf8"),
+    readOptional(new URL("bn_BD.freq", dictionaryDirectory)),
   ]);
-  return createSpellChecker({ aff, dic });
+  return createSpellChecker({ aff, dic, freq });
 }

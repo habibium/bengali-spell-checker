@@ -37,10 +37,53 @@ pub fn read_file(path: &Path) -> Result<String, String> {
     std::fs::read_to_string(path).map_err(|err| format!("read {}: {err}", path.display()))
 }
 
+pub struct DictText {
+    pub aff: String,
+    pub dic: String,
+    pub freq: Option<String>,
+    pub variants: Option<String>,
+}
+
+pub fn read_resources(dir: &Path) -> Result<DictText, String> {
+    Ok(DictText {
+        aff: read_file(&dir.join("bn_BD.aff"))?,
+        dic: read_file(&dir.join("bn_BD.dic"))?,
+        freq: read_if_file(&dir.join("bn_BD.freq"))?,
+        variants: variants_text(dir)?,
+    })
+}
+
+pub fn checker_from(files: &DictText) -> Result<SpellChecker, String> {
+    let mut checker = SpellChecker::new(&files.aff, &files.dic).map_err(|err| err.to_string())?;
+    if let Some(freq) = files.freq.as_deref() {
+        checker = checker.with_frequencies(freq);
+    }
+    if let Some(variants) = files.variants.as_deref() {
+        checker = checker.with_variants(variants);
+    }
+    Ok(checker)
+}
+
 pub fn load_checker(dir: &Path) -> Result<SpellChecker, String> {
-    let aff = read_file(&dir.join("bn_BD.aff"))?;
-    let dic = read_file(&dir.join("bn_BD.dic"))?;
-    SpellChecker::new(&aff, &dic).map_err(|err| err.to_string())
+    checker_from(&read_resources(dir)?)
+}
+
+fn variants_text(dict_dir: &Path) -> Result<Option<String>, String> {
+    if let Some(text) = read_if_file(&dict_dir.join("variants.txt"))? {
+        return Ok(Some(text));
+    }
+    let Ok(root) = workspace_root_from(dict_dir) else {
+        return Ok(None);
+    };
+    read_if_file(&root.join("packages/bengali-spell-checker/data/variants.txt"))
+}
+
+fn read_if_file(path: &Path) -> Result<Option<String>, String> {
+    if path.is_file() {
+        read_file(path).map(Some)
+    } else {
+        Ok(None)
+    }
 }
 
 pub fn read_input(path: Option<&Path>) -> Result<String, String> {

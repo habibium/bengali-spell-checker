@@ -52,3 +52,13 @@ test("a dotted abbreviation is not a misspelling", () => {
 test("a dictionary spellbook cannot parse rejects", async () => {
   await assert.rejects(() => createSpellChecker({ aff: "", dic: "" }), Error);
 });
+
+test("frequency ranks the common confusion ahead of the rarer one", async () => {
+  const ya = "য\u09BC";
+  const ranked = await createSpellChecker({
+    aff: "SET UTF-8\nFLAG UTF-8\n",
+    dic: `2\nপরীক্ষা${ya}\nপরিখা${ya}\n`,
+    freq: "পরীক্ষায়\t5464\nপরিখায়\t52\n",
+  });
+  assert.deepEqual(ranked.suggest("পরিক্ষায়", 2), ["পরীক্ষায়", "পরিখায়"]);
+});

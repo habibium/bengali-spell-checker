@@ -179,6 +179,19 @@ test("built dictionary accepts noun case endings", async () => {
   }
 });
 
+test("built frequency table ranks the common exam word first", async () => {
+  const dir = new URL("../dictionary/", import.meta.url);
+  const [aff, dic, freq] = await Promise.all([
+    readFile(new URL("bn_BD.aff", dir), "utf8"),
+    readFile(new URL("bn_BD.dic", dir), "utf8"),
+    readFile(new URL("bn_BD.freq", dir), "utf8"),
+  ]);
+  assert.equal(freq.startsWith("#"), false);
+  assert.match(freq.split("\n")[0] ?? "", /\t/);
+  const checker = await createSpellChecker({ aff, dic, freq });
+  assert.equal(checker.suggest("পরিক্ষায়", 1)[0], "পরীক্ষায়");
+});
+
 test("built dictionary accepts colloquial futures and extra words", async () => {
   const dir = new URL("../dictionary/", import.meta.url);
   const [aff, dic] = await Promise.all([

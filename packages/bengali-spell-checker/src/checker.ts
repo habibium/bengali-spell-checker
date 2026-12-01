@@ -16,6 +16,8 @@ interface WasmModule {
 export interface DictionaryData {
   aff: string;
   dic: string;
+  /** `word<TAB>count` lines. Absent when the dictionary has no frequency table. */
+  freq?: string;
 }
 
 export type Misspelling = Token;
@@ -98,5 +100,9 @@ export async function createSpellChecker(
     });
   }
   await wasmReady;
-  return wrap(new WasmSpellChecker(dictionary.aff, dictionary.dic));
+  const engine =
+    dictionary.freq === undefined
+      ? new WasmSpellChecker(dictionary.aff, dictionary.dic)
+      : new WasmSpellChecker(dictionary.aff, dictionary.dic, dictionary.freq);
+  return wrap(engine);
 }

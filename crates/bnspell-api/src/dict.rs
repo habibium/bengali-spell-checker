@@ -17,7 +17,32 @@ pub fn dict_dir() -> Result<PathBuf, String> {
 pub fn load_checker(dir: &Path) -> Result<SpellChecker, String> {
     let aff = read_file(&dir.join("bn_BD.aff"))?;
     let dic = read_file(&dir.join("bn_BD.dic"))?;
-    SpellChecker::new(&aff, &dic).map_err(|err| err.to_string())
+    let mut checker = SpellChecker::new(&aff, &dic).map_err(|err| err.to_string())?;
+    if let Some(freq) = read_if_file(&dir.join("bn_BD.freq"))? {
+        checker = checker.with_frequencies(&freq);
+    }
+    if let Some(variants) = variants_text(dir)? {
+        checker = checker.with_variants(&variants);
+    }
+    Ok(checker)
+}
+
+fn variants_text(dict_dir: &Path) -> Result<Option<String>, String> {
+    if let Some(text) = read_if_file(&dict_dir.join("variants.txt"))? {
+        return Ok(Some(text));
+    }
+    let Ok(root) = workspace_root_from(dict_dir) else {
+        return Ok(None);
+    };
+    read_if_file(&root.join("packages/bengali-spell-checker/data/variants.txt"))
+}
+
+fn read_if_file(path: &Path) -> Result<Option<String>, String> {
+    if path.is_file() {
+        read_file(path).map(Some)
+    } else {
+        Ok(None)
+    }
 }
 
 fn workspace_root_from(start: &Path) -> Result<PathBuf, String> {

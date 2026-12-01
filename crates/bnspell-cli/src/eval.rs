@@ -46,15 +46,11 @@ pub fn run(dict_dir: &Path, package: &Path, verbose: bool) -> Result<(), String>
     let inputs = load_inputs(package)?;
     // Baseline is after the eval inputs are loaded and before the dictionary.
     let baseline = mem();
-    let aff_path = dict_dir.join("bn_BD.aff");
-    let dic_path = dict_dir.join("bn_BD.dic");
-    let aff = dict::read_file(&aff_path)?;
-    let dic = dict::read_file(&dic_path)?;
+    let files = dict::read_resources(dict_dir)?;
     let started = Instant::now();
-    let checker = SpellChecker::new(&aff, &dic).map_err(|err| err.to_string())?;
+    let checker = dict::checker_from(&files)?;
     let load_s = started.elapsed().as_secs_f64();
-    drop(aff);
-    drop(dic);
+    drop(files);
     let after = mem();
     let mut report = evaluate(&checker, &inputs)?;
     report.load_s = load_s;
