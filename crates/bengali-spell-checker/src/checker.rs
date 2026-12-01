@@ -362,6 +362,58 @@ mod tests {
     }
 
     #[test]
+    fn a_restored_hasant_beats_a_frequent_neighbor() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "2\nআহ্বান\nআহসান\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("আহসান\t100000\nআহ্বান\t1\n");
+        assert_eq!(
+            checker.suggest("আহবান", 2).first().map(String::as_str),
+            Some("আহ্বান")
+        );
+    }
+
+    #[test]
+    fn a_dropped_ya_phala_beats_a_frequent_keyboard_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "2\nকানে\nকাব্যে\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("কাব্যে\t100000\nকানে\t1\n");
+        assert_eq!(
+            checker.suggest("কান্যে", 2).first().map(String::as_str),
+            Some("কানে")
+        );
+    }
+
+    #[test]
+    fn a_keyboard_neighbor_beats_a_frequent_unrelated_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "2\nকরান\nরাম\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("রাম\t100000\nকরান\t1\n");
+        assert_eq!(
+            checker.suggest("করাম", 2).first().map(String::as_str),
+            Some("করান")
+        );
+    }
+
+    #[test]
+    fn a_longer_word_does_not_beat_a_one_letter_substitution() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let dic = "2\nস্বাদ\nস্বাধীন\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("স্বাধীন\t100000\nস্বাদ\t1\n");
+        assert_eq!(
+            checker.suggest("স্বাধ", 2).first().map(String::as_str),
+            Some("স্বাদ")
+        );
+    }
+
+    #[test]
     fn frequency_breaks_ties_between_one_edit_confusions() {
         let aff = "SET UTF-8\nFLAG UTF-8\nREP 2\nREP স শ\nREP স ষ\n";
         let dic = "2\nশিব\nষিব\n";
