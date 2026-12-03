@@ -27,6 +27,9 @@ pub fn load_checker(dir: &Path) -> Result<SpellChecker, String> {
     if let Some(removals) = read_if_file(&dir.join("bn_BD.removals"))? {
         checker = checker.with_removals(&removals);
     }
+    if let Some(names) = read_if_file(&dir.join("bn_BD.names"))? {
+        checker = checker.with_names(&names);
+    }
     Ok(checker)
 }
 

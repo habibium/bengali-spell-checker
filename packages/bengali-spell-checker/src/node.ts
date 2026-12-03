@@ -50,14 +50,15 @@ async function readOptional(url: URL): Promise<string | undefined> {
   }
 }
 
-/** Load the bundled dictionary from disk, including frequency, variants, and removals when those files were built. */
+/** Load the bundled dictionary from disk, including frequency, variants, removals, and names when those files were built. */
 export async function loadSpellChecker(): Promise<SpellChecker> {
-  const [aff, dic, freq, variants, removals] = await Promise.all([
+  const [aff, dic, freq, variants, removals, names] = await Promise.all([
     readFile(new URL("bn_BD.aff", dictionaryDirectory), "utf8"),
     readFile(new URL("bn_BD.dic", dictionaryDirectory), "utf8"),
     readOptional(new URL("bn_BD.freq", dictionaryDirectory)),
     readOptional(new URL("bn_BD.variants", dictionaryDirectory)),
     readOptional(new URL("bn_BD.removals", dictionaryDirectory)),
+    readOptional(new URL("bn_BD.names", dictionaryDirectory)),
   ]);
-  return createSpellChecker({ aff, dic, freq, variants, removals });
+  return createSpellChecker({ aff, dic, freq, variants, removals, names });
 }

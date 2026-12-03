@@ -57,14 +57,15 @@ async function readOptional(path: string): Promise<string | undefined> {
 }
 
 async function readDictionary(dir: string) {
-  const [aff, dic, freq, variants, removals] = await Promise.all([
+  const [aff, dic, freq, variants, removals, names] = await Promise.all([
     readFile(join(dir, "bn_BD.aff"), "utf8"),
     readFile(join(dir, "bn_BD.dic"), "utf8"),
     readOptional(join(dir, "bn_BD.freq")),
     readOptional(join(dir, "bn_BD.variants")),
     readOptional(join(dir, "bn_BD.removals")),
+    readOptional(join(dir, "bn_BD.names")),
   ]);
-  return { aff, dic, freq, variants, removals };
+  return { aff, dic, freq, variants, removals, names };
 }
 
 function asEngine(checker: SpellChecker): Engine {

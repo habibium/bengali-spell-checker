@@ -16,6 +16,9 @@ const MISSING_POSITION: f64 = 12.0;
 /// Added when a hasant, ফলা, or keyboard repair is not already a one-edit confusion.
 /// Spellbook's first five score 8, so 4 puts the repair ahead of them. Frequency cannot cross 4.
 const REPAIR_BUMP: f64 = 4.0;
+/// One point past the gap from one edit (16) to spellbook's top five (8).
+/// Eight still left a name ahead of the worse ordinary fix; frequency cannot close 9.
+const NAME_PENALTY: f64 = 9.0;
 
 const HASANT: char = '\u{09CD}';
 const NUKTA: char = '\u{09BC}';
@@ -49,6 +52,7 @@ struct Ranked {
     count: u64,
     pos: u32,
     adjust: f64,
+    name: bool,
 }
 
 pub(crate) fn parse_frequencies(text: &str) -> HashMap<String, u64> {
@@ -95,6 +99,51 @@ pub(crate) fn parse_variants(text: &str) -> HashMap<String, String> {
     map
 }
 
+// Case endings the dictionary build attaches to name stems; বিপনে is the name বিপন inflected.
+const NAME_ENDINGS: [&str; 16] = [
+    "ে",
+    "ের",
+    "কে",
+    "রা",
+    "দের",
+    "র",
+    "তে",
+    "য়ে",
+    "য়ের",
+    "য়",
+    "ই",
+    "ও",
+    "েই",
+    "েও",
+    "েরই",
+    "েরও",
+];
+
+fn is_name(names: &HashSet<String>, word: &str) -> bool {
+    names.contains(word)
+        || NAME_ENDINGS.iter().any(|ending| {
+            word.strip_suffix(ending)
+                .is_some_and(|stem| names.contains(stem))
+        })
+}
+
+pub(crate) fn parse_names(text: &str) -> HashSet<String> {
+    let mut set = HashSet::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let token = line.split(['/', '\t']).next().unwrap_or("");
+        let word = normalize(token.trim());
+        if word.is_empty() {
+            continue;
+        }
+        set.insert(word);
+    }
+    set
+}
+
 #[derive(Clone, Copy)]
 struct Weights {
     freq: f64,
@@ -115,11 +164,12 @@ pub(crate) fn rank(
     spellbook: Vec<String>,
     freq: &HashMap<String, u64>,
     variants: &HashMap<String, String>,
+    names: &HashSet<String>,
     accepted: impl FnMut(&str) -> bool,
     limit: usize,
 ) -> Vec<String> {
     order(
-        candidates(query, spellbook, freq, variants, accepted),
+        candidates(query, spellbook, freq, variants, names, accepted),
         Weights::defaults(),
         limit,
     )
@@ -130,6 +180,7 @@ fn candidates(
     spellbook: Vec<String>,
     freq: &HashMap<String, u64>,
     variants: &HashMap<String, String>,
+    names: &HashSet<String>,
     mut accepted: impl FnMut(&str) -> bool,
 ) -> Vec<Ranked> {
     let mut spell_pos = HashMap::new();
@@ -166,6 +217,7 @@ fn candidates(
             distance.get(word).copied(),
             Some(*pos),
             freq.get(word).copied().unwrap_or(0),
+            is_name(names, word),
         ));
     }
     for (word, dist) in &distance {
@@ -179,6 +231,7 @@ fn candidates(
             Some(*dist),
             None,
             freq.get(word).copied().unwrap_or(0),
+            is_name(names, word),
         ));
     }
     // Not a confusion edit, so this does not enter tier 0. Position 0 lets the repair bump
@@ -192,8 +245,9 @@ fn candidates(
             continue;
         }
         let count = freq.get(&word).copied().unwrap_or(0);
+        let name = is_name(names, &word);
         seen.insert(word.clone());
-        ranked.push(features(query, word, None, Some(0), count));
+        ranked.push(features(query, word, None, Some(0), count, name));
     }
     ranked
 }
@@ -234,6 +288,7 @@ fn features(
     distance: Option<u8>,
     pos: Option<u32>,
     count: u64,
+    name: bool,
 ) -> Ranked {
     let mut tier = 4u8;
     if let Some(pos) = pos {
@@ -257,6 +312,7 @@ fn features(
         count,
         pos,
         adjust,
+        name,
     }
 }
 
@@ -281,7 +337,10 @@ fn preference(item: &Ranked, weights: Weights) -> f64 {
         .get(usize::from(item.tier))
         .copied()
         .unwrap_or(0.0);
-    bonus + item.adjust + (1.0 + item.count as f64).ln() * weights.freq - pos * weights.pos
+    let name_penalty = if item.name { NAME_PENALTY } else { 0.0 };
+    bonus + item.adjust + (1.0 + item.count as f64).ln() * weights.freq
+        - pos * weights.pos
+        - name_penalty
 }
 
 fn is_repair(query: &str, candidate: &str) -> bool {
@@ -710,8 +769,8 @@ fn next_len(word: &str, index: usize) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::{CANDIDATE_CAP, confuse, hamming1, keyboard_alts, single_insertion};
-    use std::collections::HashMap;
+    use super::{CANDIDATE_CAP, confuse, hamming1, is_name, keyboard_alts, single_insertion};
+    use std::collections::{HashMap, HashSet};
 
     #[test]
     fn two_edit_generation_stops_at_the_cap() {
@@ -739,5 +798,13 @@ mod tests {
         assert_eq!(single_insertion("জানতার", "জান্তার"), Some("্"));
         assert_eq!(single_insertion("জানতার", "জোনতার"), None);
         assert!(hamming1("জানতার", "জোনতার"));
+    }
+
+    #[test]
+    fn a_name_with_a_case_ending_counts_as_a_name() {
+        let names: HashSet<String> = ["বিপন".to_string()].into();
+        assert!(is_name(&names, "বিপন"));
+        assert!(is_name(&names, "বিপনের"));
+        assert!(!is_name(&names, "বিপণি"));
     }
 }

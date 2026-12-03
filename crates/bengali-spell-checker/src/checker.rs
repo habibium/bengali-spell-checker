@@ -5,7 +5,7 @@ use spellbook::Dictionary;
 use thiserror::Error;
 
 use crate::normalize::normalize;
-use crate::suggest::{parse_frequencies, parse_variants, rank};
+use crate::suggest::{parse_frequencies, parse_names, parse_variants, rank};
 use crate::tokenize::{Token, tokenize};
 
 #[derive(Debug, Error)]
@@ -25,6 +25,7 @@ pub struct SpellChecker {
     added: HashSet<String>,
     freq: HashMap<String, u64>,
     variants: HashMap<String, String>,
+    names: HashSet<String>,
     strict: bool,
 }
 
@@ -39,6 +40,7 @@ impl SpellChecker {
             added: HashSet::new(),
             freq: HashMap::new(),
             variants: HashMap::new(),
+            names: HashSet::new(),
             strict: false,
         })
     }
@@ -54,6 +56,14 @@ impl SpellChecker {
     /// A `/flag` on the variant is ignored. `#` lines are comments.
     pub fn with_variants(mut self, variants_tsv: &str) -> Self {
         self.variants = parse_variants(variants_tsv);
+        self
+    }
+
+    /// Ranks these tokens behind an ordinary word of the same tier.
+    ///
+    /// One token per line. `#` starts a comment. A `/flag` suffix is ignored.
+    pub fn with_names(mut self, text: &str) -> Self {
+        self.names = parse_names(text);
         self
     }
 
@@ -107,11 +117,13 @@ impl SpellChecker {
         self.dict.suggest(&word, &mut raw);
         let freq = &self.freq;
         let variants = &self.variants;
+        let names = &self.names;
         let mut ranked = rank(
             word.as_str(),
             raw,
             freq,
             variants,
+            names,
             |cand| self.is_correct_mode(cand, strict),
             limit,
         );
@@ -432,6 +444,49 @@ mod tests {
             checker.suggest("স্বাধ", 2).first().map(String::as_str),
             Some("স্বাদ")
         );
+    }
+
+    #[test]
+    fn a_frequent_name_ranks_after_a_common_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nREP 2\nREP স শ\nREP স ষ\n";
+        let dic = "2\nশিব\nষিব\n";
+        let plain = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("ষিব\t1524794\nশিব\t1\n");
+        assert_eq!(
+            plain.suggest("সিব", 2),
+            vec!["ষিব".to_string(), "শিব".to_string()]
+        );
+        let named = plain.with_names("# people\nষিব/noun\n");
+        assert_eq!(
+            named.suggest("সিব", 2),
+            vec!["শিব".to_string(), "ষিব".to_string()]
+        );
+    }
+
+    #[test]
+    fn a_one_edit_name_stays_ahead_of_a_distant_common_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        // সিব → শিব is one স/শ edit. শীব is that edit plus ি/ী.
+        let dic = "2\nশিব\nশীব\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("শীব\t1524794\n")
+            .with_names("শিব\n");
+        assert_eq!(
+            checker.suggest("সিব", 2),
+            vec!["শিব".to_string(), "শীব".to_string()]
+        );
+    }
+
+    #[test]
+    fn a_one_edit_name_is_still_suggested() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nREP 1\nREP স শ\n";
+        let dic = "1\nশিব\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_names("শিব\n");
+        assert_eq!(checker.suggest("সিব", 4), vec!["শিব".to_string()]);
     }
 
     #[test]

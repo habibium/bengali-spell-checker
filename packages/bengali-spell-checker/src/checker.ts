@@ -22,6 +22,8 @@ export interface DictionaryData {
   variants?: string;
   /** Exact surface forms to forbid. Absent when the dictionary ships no removals. */
   removals?: string;
+  /** Proper-name tokens, one per line. Absent when the dictionary ships no name list. */
+  names?: string;
 }
 
 export type Misspelling = Token;
@@ -117,6 +119,7 @@ export async function createSpellChecker(
     dictionary.freq,
     dictionary.variants,
     dictionary.removals,
+    dictionary.names,
   );
   if (options?.strict) engine.setStrict(true);
   return wrap(engine);
