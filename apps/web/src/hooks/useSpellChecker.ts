@@ -26,17 +26,22 @@ export function useSpellChecker(strict: boolean) {
 
     (async () => {
       try {
-        const [affRes, dicRes, wasmRes, freq, variants, removals] = await Promise.all([
+        const [affRes, dicRes, wasmRes, freq, variants, removals, names, compounds] = await Promise.all([
           fetch("/bn_BD/bn_BD.aff"),
           fetch("/bn_BD/bn_BD.dic"),
           fetch("/bn_BD/bengali_spell_checker_wasm_bg.wasm"),
           optionalText("/bn_BD/bn_BD.freq"),
           optionalText("/bn_BD/bn_BD.variants"),
           optionalText("/bn_BD/bn_BD.removals"),
+          optionalText("/bn_BD/bn_BD.names"),
+          optionalText("/bn_BD/bn_BD.compounds"),
         ]);
         if (!affRes.ok || !dicRes.ok || !wasmRes.ok) throw new Error("Failed to load dictionary files");
         const [aff, dic] = await Promise.all([affRes.text(), dicRes.text()]);
-        const loaded = await createSpellChecker({ aff, dic, freq, variants, removals }, { wasm: wasmRes });
+        const loaded = await createSpellChecker(
+          { aff, dic, freq, variants, removals, names, compounds },
+          { wasm: wasmRes },
+        );
         if (mounted) setChecker(loaded);
       } catch (err) {
         console.error("Error loading dictionary:", err);

@@ -154,6 +154,114 @@ test("consonant-final human nouns take person plurals", async () => {
   assert.ok(!checker.correct("শ্রমিকর"));
 });
 
+test("abbreviations, weak noun flags, and frequent bare stems gain case", async () => {
+  const freq = ["ঘুষ\t619", "ইশতেহার\t429", "ফিনিশিং\t108", "ইশা\t204", "দেন\t57972", "দ্য\t87049"].join("\n");
+  const aff = [NOUN_AFF, "SFX X Y 1", "SFX X 0 স .", "SFX l Y 1", "SFX l 0 ই .", "SFX v Y 1", "SFX v 0 ই ."].join(
+    "\n",
+  );
+  const dic = [
+    "12",
+    "এডিবি/c",
+    "পিবিআই/c",
+    "বাফুফে/c",
+    "শট/X",
+    "প্রশ্নফাঁস/l",
+    "ঘুষ",
+    "ইশতেহার",
+    "ফিনিশিং",
+    "ইশা",
+    "দেন",
+    "দ্য",
+    "ঠেকানো/v",
+  ].join("\n");
+  const built = buildDictionary(aff, dic, "গুগল\n", "", freq);
+  const flagsOf = (stem: string) => built.dic.match(new RegExp(`^${stem}/(.*)$`, "m"))?.[1] ?? "";
+  const caseFlag = [...flagsOf("এডিবি")].find((flag) => flag !== "j");
+  assert.ok(caseFlag);
+  for (const stem of ["এডিবি", "পিবিআই", "বাফুফে", "শট", "প্রশ্নফাঁস", "ঘুষ", "ইশতেহার", "ফিনিশিং", "ইশা"]) {
+    assert.ok(flagsOf(stem).includes(caseFlag), stem);
+  }
+  assert.equal(flagsOf("শট").includes("X"), true);
+  assert.equal(flagsOf("দেন"), "");
+  assert.equal(flagsOf("দ্য"), "");
+  assert.equal(flagsOf("ঠেকানো"), "v");
+  assert.match(built.dic, /^গুগল$/m);
+  assert.match(built.aff, new RegExp(`^SFX ${caseFlag} 0 র াহ$`, "m"));
+  assert.match(built.aff, new RegExp(`^SFX ${caseFlag} 0 য়ে ঁ$`, "m"));
+  assert.match(built.aff, new RegExp(`^SFX ${caseFlag} 0 য়ের \\[অআইঈউঊএঐওঔ\\]$`, "m"));
+
+  const checker = await createSpellChecker(built);
+  for (const word of [
+    "এডিবির",
+    "পিবিআইয়ের",
+    "পিবিআইয়ে",
+    "বাফুফের",
+    "বাফুফেতে",
+    "শটে",
+    "শটের",
+    "প্রশ্নফাঁসের",
+    "ঘুষের",
+    "ইশতেহারে",
+    "ইশতেহারের",
+    "ফিনিশিংয়ে",
+    "ফিনিশিংয়ের",
+    "ইশার",
+    "ইশাকে",
+  ]) {
+    assert.ok(checker.correct(word), word);
+  }
+  assert.equal(checker.correct("দেনের"), false);
+  assert.equal(checker.correct("দ্যের"), false);
+});
+
+test("chandrabindu and allah-type genitives are case endings", async () => {
+  const affix = [NOUN_AFF, "SFX p Y 1", "SFX p 0 বাসী .", "SFX P Y 1", "SFX P 0 দের .", "SFX a Y 1", "SFX a 0 দের ."].join(
+    "\n",
+  );
+  const { aff, dic } = buildDictionary(affix, "3\nসোনারগাঁ/p\nহিজবুল্লাহ/P\nশাহ/a\n");
+  const checker = await createSpellChecker({ aff, dic });
+  for (const word of ["সোনারগাঁয়ে", "সোনারগাঁয়ের", "সোনারগাঁর", "সোনারগাঁকে", "হিজবুল্লাহর", "শাহর"]) {
+    assert.ok(checker.correct(word), word);
+  }
+  assert.equal(checker.correct("হিজবুল্লাহের"), true);
+});
+
+test("ীয় is granted only for consonant stems the frequency file attests", async () => {
+  const affix = [NOUN_AFF, "SFX r Y 1", "SFX r 0 ের ."].join("\n");
+  const without = buildDictionary(affix, "2\nজাত/r\nশ্রদ্ধাভাজন/r\n");
+  assert.doesNotMatch(without.aff, /ীয়/);
+  const freq = ["জাতীয়\t5", "ভারতীয়\t5", "স্থানীয়\t5", "ধর্মীয়\t5", "কেন্দ্রীয়\t5"].join("\n");
+  const withIyya = buildDictionary(affix, "2\nজাত/r\nশ্রদ্ধাভাজন/r\n", "", "", freq);
+  const checker = await createSpellChecker(withIyya);
+  assert.equal(checker.correct("জাতীয়"), true);
+  assert.equal(checker.correct("শ্রদ্ধাভাজনীয়"), false);
+});
+
+test("the reversed ঘ prefix and the unraised verb suffixes", async () => {
+  const aff = [
+    "CIRCUMFIX X",
+    "PFX Z Y 4",
+    "PFX Z ক ক/X ক[^ুি]",
+    "PFX Z ঘ ঘ/X [^ুি]ঘ",
+    "PFX Z ঠ ঠ/X ঠ[^ুি]",
+    "PFX Z দ দ/X দ[^ুি]",
+    "PFX x Y 2",
+    "PFX x ঠে ঠি/X ঠে",
+    "PFX x দে দি/X দে",
+    "SFX Z Y 1",
+    "SFX Z 0 স .",
+    "SFX v Y 3",
+    "SFX v নো বে/ZX নো",
+    "SFX v ানো িয়ে/xX [^য়]ানো",
+    "SFX v ওয়া ইনি/xX ওয়া",
+  ].join("\n");
+  const built = buildDictionary(aff, "3\nঘটানো/v\nঠেকানো/v\nদেওয়া/v\n");
+  assert.match(built.aff, /ঘ\[\^ুি\]/);
+  assert.doesNotMatch(built.aff, /\[\^ুি\]ঘ/);
+  const checker = await createSpellChecker(built);
+  for (const word of ["ঘটাবে", "ঠেকিয়ে", "দেইনি"]) assert.ok(checker.correct(word), word);
+});
+
 test("noun marks and frequent bare stems gain case flags", () => {
   const aff = [NOUN_AFF, "SFX r Y 1", "SFX r 0 ের ."].join("\n");
   const { dic, stats } = buildDictionary(
@@ -241,6 +349,29 @@ test("built dictionary accepts noun case endings", async () => {
     "বোলিংয়ের",
     "রংয়ের",
     "ইয়ংয়ের",
+    "শটে",
+    "ঘুষের",
+    "ইশতেহারের",
+    "প্রশ্নফাঁসের",
+    "ভূমিধসের",
+    "ড্রেসিংরুমে",
+    "ক্রীড়াঙ্গনে",
+    "হান্ড্রেডের",
+    "আমদানিকারকদের",
+    "ইঁদুরদের",
+    "এডিবির",
+    "পিবিআইয়ের",
+    "বাফুফের",
+    "মাউশির",
+    "ফিনিশিংয়ে",
+    "ভোটিংয়ে",
+    "রেকর্ডিংয়ে",
+    "সোনারগাঁয়ে",
+    "হিজবুল্লাহর",
+    "শাহর",
+    "ঠেকিয়ে",
+    "ঘটাবে",
+    "দেইনি",
   ]) {
     assert.ok(checker.correct(word), word);
   }

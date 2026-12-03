@@ -1,11 +1,12 @@
 use std::collections::{HashMap, HashSet};
+use std::sync::OnceLock;
 
 use foldhash::fast::FixedState;
 use spellbook::Dictionary;
 use thiserror::Error;
 
 use crate::normalize::normalize;
-use crate::suggest::{parse_frequencies, parse_variants, rank};
+use crate::suggest::{parse_frequencies, parse_names, parse_variants, rank};
 use crate::tokenize::{Token, tokenize};
 
 #[derive(Debug, Error)]
@@ -25,6 +26,8 @@ pub struct SpellChecker {
     added: HashSet<String>,
     freq: HashMap<String, u64>,
     variants: HashMap<String, String>,
+    names: HashSet<String>,
+    compounds: HashSet<String>,
     strict: bool,
 }
 
@@ -39,6 +42,8 @@ impl SpellChecker {
             added: HashSet::new(),
             freq: HashMap::new(),
             variants: HashMap::new(),
+            names: HashSet::new(),
+            compounds: HashSet::new(),
             strict: false,
         })
     }
@@ -54,6 +59,20 @@ impl SpellChecker {
     /// A `/flag` on the variant is ignored. `#` lines are comments.
     pub fn with_variants(mut self, variants_tsv: &str) -> Self {
         self.variants = parse_variants(variants_tsv);
+        self
+    }
+
+    /// Ranks these tokens behind an ordinary word of the same tier.
+    ///
+    /// One token per line. `#` starts a comment. A `/flag` suffix is ignored.
+    pub fn with_names(mut self, text: &str) -> Self {
+        self.names = parse_names(text);
+        self
+    }
+
+    /// Productive compound heads, one per line. `#` starts a comment. A `/flag` suffix is ignored.
+    pub fn with_compounds(mut self, text: &str) -> Self {
+        self.compounds = parse_compounds(text);
         self
     }
 
@@ -107,11 +126,13 @@ impl SpellChecker {
         self.dict.suggest(&word, &mut raw);
         let freq = &self.freq;
         let variants = &self.variants;
+        let names = &self.names;
         let mut ranked = rank(
             word.as_str(),
             raw,
             freq,
             variants,
+            names,
             |cand| self.is_correct_mode(cand, strict),
             limit,
         );
@@ -163,10 +184,16 @@ impl SpellChecker {
         if self.ignored.contains(word) {
             return false;
         }
-        self.added.contains(word) || self.extra.contains(word) || self.dict.check(word)
+        if self.added.contains(word) {
+            return true;
+        }
+        if khanda_ta_takes_vowel_sign(word) {
+            return false;
+        }
+        self.extra.contains(word) || self.dict.check(word)
     }
 
-    fn is_correct_mode(&self, word: &str, strict: bool) -> bool {
+    fn word_accepts(&self, word: &str, strict: bool) -> bool {
         if !self.dictionary_accepts(word) {
             return false;
         }
@@ -177,6 +204,47 @@ impl SpellChecker {
             return false;
         }
         true
+    }
+
+    fn is_correct_mode(&self, word: &str, strict: bool) -> bool {
+        self.word_accepts(word, strict) || self.compound_accepts(word, strict)
+    }
+
+    /// One split. The right side is a head plus a case ending, not a longer word that merely begins with the head.
+    fn compound_accepts(&self, word: &str, strict: bool) -> bool {
+        if self.compounds.is_empty() {
+            return false;
+        }
+        for head in &self.compounds {
+            if head.is_empty() || head.len() >= word.len() {
+                continue;
+            }
+            let mut offset = 0;
+            while let Some(rel) = word[offset..].find(head.as_str()) {
+                let start = offset + rel;
+                if start > 0 && !word[..start].ends_with('\u{09CD}') {
+                    let left = &word[..start];
+                    let right = &word[start..];
+                    let suffix = right.strip_prefix(head.as_str()).unwrap_or(right);
+                    if base_letters(left) >= 2
+                        && is_compound_suffix(suffix)
+                        && self.word_accepts(left, strict)
+                        && self.word_accepts(right, strict)
+                    {
+                        return true;
+                    }
+                }
+                let Some(next_char) = word[start..].chars().next() else {
+                    break;
+                };
+                let next = start + next_char.len_utf8();
+                if next <= offset {
+                    break;
+                }
+                offset = next;
+            }
+        }
+        false
     }
 
     /// Longest variant prefix wins. A non-empty suffix counts only when the Academy
@@ -226,6 +294,102 @@ impl SpellChecker {
         }
         self.is_correct_mode(&normalize(&format!("{}.", token.word)), strict)
     }
+}
+
+fn is_compound_suffix(suffix: &str) -> bool {
+    suffix.is_empty() || compound_suffixes().contains(suffix)
+}
+
+fn compound_suffixes() -> &'static HashSet<String> {
+    static SUFFIXES: OnceLock<HashSet<String>> = OnceLock::new();
+    SUFFIXES.get_or_init(|| {
+        [
+            "েরই",
+            "েরও",
+            "েরাও",
+            "েরাই",
+            "দেরও",
+            "দেরই",
+            "দেরকে",
+            "কেই",
+            "কেও",
+            "রাও",
+            "রাই",
+            "তেই",
+            "তেও",
+            "য়েরই",
+            "য়েরও",
+            "েরা",
+            "য়ের",
+            "দের",
+            "েই",
+            "েও",
+            "রই",
+            "রও",
+            "য়ে",
+            "তে",
+            "ের",
+            "কে",
+            "রা",
+            "য়",
+            "ে",
+            "র",
+        ]
+        .into_iter()
+        .map(normalize)
+        .filter(|suffix| !suffix.is_empty())
+        .collect()
+    })
+}
+
+fn parse_compounds(text: &str) -> HashSet<String> {
+    let mut set = HashSet::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let token = line.split(['/', '\t']).next().unwrap_or("");
+        let word = normalize(token.trim());
+        if word.is_empty() {
+            continue;
+        }
+        set.insert(word);
+    }
+    set
+}
+
+fn base_letters(word: &str) -> usize {
+    word.chars().filter(|c| is_base_letter(*c)).count()
+}
+
+fn is_base_letter(c: char) -> bool {
+    matches!(
+        c,
+        '\u{0985}'..='\u{098C}'
+            | '\u{098F}'..='\u{0990}'
+            | '\u{0993}'..='\u{0994}'
+            | '\u{0995}'..='\u{09B9}'
+            | '\u{09CE}'
+            | '\u{09DC}'..='\u{09DF}'
+            | '\u{09E0}'..='\u{09E1}'
+            | '\u{09F0}'..='\u{09F1}'
+    )
+}
+
+/// ৎ is a final form: an affix rule that appends a vowel sign to it makes a non-word.
+fn khanda_ta_takes_vowel_sign(word: &str) -> bool {
+    let mut chars = word.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\u{09CE}'
+            && chars
+                .peek()
+                .is_some_and(|next| ('\u{09BE}'..='\u{09CC}').contains(next))
+        {
+            return true;
+        }
+    }
+    false
 }
 
 #[cfg(test)]
@@ -414,6 +578,49 @@ mod tests {
     }
 
     #[test]
+    fn a_frequent_name_ranks_after_a_common_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nREP 2\nREP স শ\nREP স ষ\n";
+        let dic = "2\nশিব\nষিব\n";
+        let plain = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("ষিব\t1524794\nশিব\t1\n");
+        assert_eq!(
+            plain.suggest("সিব", 2),
+            vec!["ষিব".to_string(), "শিব".to_string()]
+        );
+        let named = plain.with_names("# people\nষিব/noun\n");
+        assert_eq!(
+            named.suggest("সিব", 2),
+            vec!["শিব".to_string(), "ষিব".to_string()]
+        );
+    }
+
+    #[test]
+    fn a_one_edit_name_stays_ahead_of_a_distant_common_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        // সিব → শিব is one স/শ edit. শীব is that edit plus ি/ী.
+        let dic = "2\nশিব\nশীব\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("শীব\t1524794\n")
+            .with_names("শিব\n");
+        assert_eq!(
+            checker.suggest("সিব", 2),
+            vec!["শিব".to_string(), "শীব".to_string()]
+        );
+    }
+
+    #[test]
+    fn a_one_edit_name_is_still_suggested() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nREP 1\nREP স শ\n";
+        let dic = "1\nশিব\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_names("শিব\n");
+        assert_eq!(checker.suggest("সিব", 4), vec!["শিব".to_string()]);
+    }
+
+    #[test]
     fn frequency_breaks_ties_between_one_edit_confusions() {
         let aff = "SET UTF-8\nFLAG UTF-8\nREP 2\nREP স শ\nREP স ষ\n";
         let dic = "2\nশিব\nষিব\n";
@@ -434,6 +641,63 @@ mod tests {
             .expect("dictionary")
             .with_variants("# comment\nক্যালকাটা/noun\tকলকাতা\n");
         assert_eq!(checker.suggest("ক্যালকাটা", 4), vec!["কলকাতা".to_string()]);
+    }
+
+    #[test]
+    fn orthographic_confusions_beat_a_frequent_neighbor() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let cases = [
+            ("2\nকর্তৃক\nকতক\n", "কতক\t100000\nকর্তৃক\t1\n", "কতৃক", "কর্তৃক"),
+            (
+                "2\nচলচ্চিত্র\nচালচিত্র\n",
+                "চালচিত্র\t100000\nচলচ্চিত্র\t1\n",
+                "চলচিত্র",
+                "চলচ্চিত্র",
+            ),
+            (
+                "2\nপৈতৃক\nপাত্রিক\n",
+                "পাত্রিক\t100000\nপৈতৃক\t1\n",
+                "পৈত্রিক",
+                "পৈতৃক",
+            ),
+            (
+                "2\nখ্রিস্টান\nস্টান\n",
+                "স্টান\t100000\nখ্রিস্টান\t1\n",
+                "খৃস্টান",
+                "খ্রিস্টান",
+            ),
+            (
+                "2\nঅক্ষুণ্ণ\nঅলক্ষুনে\n",
+                "অলক্ষুনে\t100000\nঅক্ষুণ্ণ\t1\n",
+                "অক্ষুন্ন",
+                "অক্ষুণ্ণ",
+            ),
+            ("2\nসাক্ষর\nসাগর\n", "সাগর\t100000\nসাক্ষর\t1\n", "স্বাক্ষর", "সাক্ষর"),
+            (
+                "3\nচাকরি\nচাকুরি\nচাকুর\n",
+                "চাকুর\t100000\nচাকুরি\t80\nচাকরি\t500\n",
+                "চাকুরী",
+                "চাকরি",
+            ),
+            ("2\nদূরত্ব\nগুরুত্ব\n", "গুরুত্ব\t100000\nদূরত্ব\t1\n", "দুরুত্ব", "দূরত্ব"),
+            (
+                "3\nব্যর্থ\nবার্থ\nব্যারথ\n",
+                "ব্যারথ\t100000\nবার্থ\t100\nব্যর্থ\t1000\n",
+                "ব্যার্থ",
+                "ব্যর্থ",
+            ),
+            ("2\nস্থান\nস্যান\n", "স্যান\t100000\nস্থান\t1\n", "স্হান", "স্থান"),
+        ];
+        for (dic, freq, query, expect) in cases {
+            let checker = SpellChecker::new(aff, dic)
+                .expect("dictionary")
+                .with_frequencies(freq);
+            assert_eq!(
+                checker.suggest(query, 4).first().map(String::as_str),
+                Some(expect),
+                "{query}"
+            );
+        }
     }
 
     #[test]
@@ -541,5 +805,93 @@ mod tests {
         checker.set_strict(true);
         assert!(checker.correct("ক্যালকাটা"));
         assert!(checker.suggest("ক্যালকাটা", 4).is_empty());
+    }
+
+    #[test]
+    fn check_offsets_stay_on_the_original_text_when_nukta_is_folded() {
+        let checker = sample();
+        let text = "জ\u{09BC} বাংলাদেস";
+        let misses = checker.check(text);
+        let miss = misses
+            .iter()
+            .find(|token| token.word == "বাংলাদেস")
+            .expect("misspelling after জ়");
+        assert_eq!(&text[miss.start..miss.end], "বাংলাদেস");
+        assert!(text[..miss.start].chars().any(|c| c == '\u{09BC}'));
+        let units: Vec<u16> = text.encode_utf16().collect();
+        let from_utf16 =
+            String::from_utf16(&units[miss.start_utf16..miss.end_utf16]).expect("utf-16");
+        assert_eq!(from_utf16, "বাংলাদেস");
+    }
+
+    fn compound_checker() -> SpellChecker {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 ে .\n";
+        let dic = "9\nহুমকি\nমূলক\nনিরাপত্তা\nসামগ্রী\nমুদ্রা\nবাজার/ক\nকলকাতা\nক্যালকাটা\nক\n";
+        SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_variants("ক্যালকাটা\tকলকাতা\n")
+            .with_compounds("# heads\nমূলক/noun\nসামগ্রী\nবাজার\n")
+    }
+
+    #[test]
+    fn a_productive_compound_is_accepted_without_suggestions() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 ে .\n";
+        let dic = "9\nহুমকি\nমূলক\nনিরাপত্তা\nসামগ্রী\nমুদ্রা\nবাজার/ক\nকলকাতা\nক্যালকাটা\nক\n";
+        let bare = SpellChecker::new(aff, dic).expect("dictionary");
+        assert!(!bare.correct("হুমকিমূলক"));
+        let checker = compound_checker();
+        assert!(checker.correct("বাজারে"));
+        assert!(checker.correct("হুমকিমূলক"));
+        assert!(checker.correct("নিরাপত্তাসামগ্রী"));
+        assert!(checker.correct("মুদ্রাবাজারে"));
+        assert!(checker.suggest("হুমকিমূলক", 4).is_empty());
+    }
+
+    #[test]
+    fn a_compound_with_a_misspelled_side_is_rejected() {
+        let checker = compound_checker();
+        assert!(!checker.correct("হুমকীমূলক"));
+        assert!(!checker.correct("হুমকিমুলক"));
+    }
+
+    #[test]
+    fn a_compound_does_not_recurse_or_accept_a_one_letter_left() {
+        let checker = compound_checker();
+        assert!(checker.correct("ক"));
+        assert!(!checker.correct("হুমকিমূলকসামগ্রী"));
+        assert!(!checker.correct("কমূলক"));
+    }
+
+    #[test]
+    fn a_head_that_is_only_a_prefix_of_the_right_side_is_not_enough() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 2\nSFX ক 0 ের .\nSFX ক 0 ে .\n";
+        let dic = "4\nকাঠ\nবাদ/ক\nবাদাম/ক\nইসলাম\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_compounds("বাদ\n");
+        assert!(checker.correct("ইসলামবাদ"));
+        assert!(checker.correct("ইসলামবাদের"));
+        assert!(!checker.correct("কাঠবাদাম"));
+        assert!(!checker.correct("কাঠবাদামের"));
+    }
+
+    #[test]
+    fn strict_mode_flags_a_variant_left_inside_a_compound() {
+        let mut checker = compound_checker();
+        assert!(checker.correct("ক্যালকাটামূলক"));
+        checker.set_strict(true);
+        assert!(!checker.correct("ক্যালকাটামূলক"));
+        assert!(checker.correct("কলকাতামূলক"));
+    }
+
+    #[test]
+    fn khanda_ta_never_takes_a_vowel_sign() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 \u{09C7}\u{09B0} .\n";
+        let dic = "1\nজগৎ/ক\n";
+        let mut checker = SpellChecker::new(aff, dic).expect("dictionary");
+        assert!(checker.correct("জগৎ"));
+        assert!(!checker.correct("জগৎের"));
+        checker.add("জগৎের");
+        assert!(checker.correct("জগৎের"));
     }
 }

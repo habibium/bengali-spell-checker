@@ -13,6 +13,7 @@ const CHECK_REPEATS: u32 = 200;
 
 struct Inputs {
     pairs: Vec<(String, String)>,
+    typos: Vec<(String, String)>,
     formal: Vec<String>,
     informal: Vec<String>,
 }
@@ -37,6 +38,18 @@ struct Report {
     suggest_p95_ms: Option<f64>,
 }
 
+struct TypoScore {
+    pairs: usize,
+    caught: usize,
+    top1: usize,
+    top5: usize,
+    rejected_correct: Vec<String>,
+    accepted_misspelling: Vec<String>,
+    not_first: Vec<String>,
+    suggest_median_ms: Option<f64>,
+    suggest_p95_ms: Option<f64>,
+}
+
 struct Mem {
     rss: u64,
     hwm: u64,
@@ -56,27 +69,36 @@ pub fn run(dict_dir: &Path, package: &Path, verbose: bool) -> Result<(), String>
     report.load_s = load_s;
     report.rss_delta = after.rss.saturating_sub(baseline.rss);
     report.hwm = after.hwm;
+    let wiki = score_typos(&checker, &inputs.typos, "wiki default");
     checker.set_strict(true);
     let strict = evaluate(&checker, &inputs, "strict")?;
+    let wiki_strict = score_typos(&checker, &inputs.typos, "wiki strict");
     print_table(&report, &strict);
+    print_wiki(&wiki, &wiki_strict);
     print_footer("default", &report, verbose);
     print_footer("strict", &strict, verbose);
+    if verbose {
+        print_wiki_misses("default", &wiki);
+        print_wiki_misses("strict", &wiki_strict);
+    }
     Ok(())
 }
 
 fn load_inputs(package: &Path) -> Result<Inputs, String> {
     let pairs = read_pairs(&dict::read_file(&package.join("complex-words.txt"))?);
+    let typos = read_typos(&dict::read_file(&package.join("eval/data/wiki-typos.tsv"))?);
     let formal = prose_words(&dict::read_file(
         &package.join("eval/data/correct-text.txt"),
     )?);
     let informal = prose_words(&dict::read_file(
         &package.join("eval/data/informal-text.txt"),
     )?);
-    if pairs.is_empty() || formal.is_empty() || informal.is_empty() {
+    if pairs.is_empty() || typos.is_empty() || formal.is_empty() || informal.is_empty() {
         return Err("eval inputs produced no pairs or no tokens".to_string());
     }
     Ok(Inputs {
         pairs,
+        typos,
         formal,
         informal,
     })
@@ -154,6 +176,55 @@ fn evaluate(checker: &SpellChecker, inputs: &Inputs, label: &str) -> Result<Repo
         suggest_median_ms,
         suggest_p95_ms,
     })
+}
+
+fn score_typos(checker: &SpellChecker, pairs: &[(String, String)], label: &str) -> TypoScore {
+    let mut caught = 0usize;
+    let mut top1 = 0usize;
+    let mut top5 = 0usize;
+    let mut suggest_ms = Vec::new();
+    let mut rejected_correct = Vec::new();
+    let mut accepted_misspelling = Vec::new();
+    let mut not_first = Vec::new();
+    for (wrong, right) in pairs {
+        let target = normalize(right);
+        if !checker.correct(right) {
+            rejected_correct.push(right.clone());
+        }
+        if checker.correct(wrong) {
+            accepted_misspelling.push(wrong.clone());
+            continue;
+        }
+        caught += 1;
+        let started = Instant::now();
+        let suggestions = checker.suggest(wrong, SUGGEST_LIMIT);
+        let elapsed_ms = started.elapsed().as_secs_f64() * 1_000.0;
+        suggest_ms.push(elapsed_ms);
+        if suggestions.first().is_some_and(|word| word == &target) {
+            top1 += 1;
+        } else {
+            let got = suggestions.first().map(String::as_str).unwrap_or("—");
+            not_first.push(format!("{wrong} → {right} (got {got})"));
+        }
+        if suggestions.iter().take(5).any(|word| word == &target) {
+            top5 += 1;
+        }
+        if caught.is_multiple_of(25) {
+            eprintln!("suggest {label} {caught} last_ms {elapsed_ms:.1}");
+        }
+    }
+    suggest_ms.sort_by(f64::total_cmp);
+    TypoScore {
+        pairs: pairs.len(),
+        caught,
+        top1,
+        top5,
+        rejected_correct,
+        accepted_misspelling,
+        not_first,
+        suggest_median_ms: suggest_ms.first().map(|_| percentile(&suggest_ms, 0.5)),
+        suggest_p95_ms: suggest_ms.first().map(|_| percentile(&suggest_ms, 0.95)),
+    }
 }
 
 fn check_micros(checker: &SpellChecker, words: &[String]) -> f64 {
@@ -234,6 +305,72 @@ fn print_table(default: &Report, strict: &Report) {
     println!("|---|---|---|");
     for (label, left, right) in rows {
         println!("| {label} | {left} | {right} |");
+    }
+}
+
+fn print_wiki(default: &TypoScore, strict: &TypoScore) {
+    let rows = [
+        (
+            "Misspelling caught".to_string(),
+            pct(default.caught, default.pairs),
+            pct(strict.caught, strict.pairs),
+        ),
+        (
+            "Right fix is the first suggestion".to_string(),
+            pct(default.top1, default.pairs),
+            pct(strict.top1, strict.pairs),
+        ),
+        (
+            "Right fix in the top 5".to_string(),
+            pct(default.top5, default.pairs),
+            pct(strict.top5, strict.pairs),
+        ),
+        (
+            "Right fix is the first suggestion, among caught".to_string(),
+            pct(default.top1, default.caught),
+            pct(strict.top1, strict.caught),
+        ),
+        (
+            "Right fix in the top 5, among caught".to_string(),
+            pct(default.top5, default.caught),
+            pct(strict.top5, strict.caught),
+        ),
+        (
+            "Suggest, median / p95".to_string(),
+            typo_suggest_cell(default),
+            typo_suggest_cell(strict),
+        ),
+    ];
+    println!("\nReal typos (Wikipedia), {} pairs", default.pairs);
+    println!("| Metric | Default | Strict |");
+    println!("|---|---|---|");
+    for (label, left, right) in rows {
+        println!("| {label} | {left} | {right} |");
+    }
+}
+
+fn print_wiki_misses(mode: &str, score: &TypoScore) {
+    println!(
+        "\nCorrect words rejected (Wikipedia, {mode}, {}):\n{}",
+        score.rejected_correct.len(),
+        score.rejected_correct.join(" ")
+    );
+    println!(
+        "\nMisspellings accepted (Wikipedia, {mode}, {}):\n{}",
+        score.accepted_misspelling.len(),
+        score.accepted_misspelling.join(" ")
+    );
+    println!(
+        "\nRight fix not first (Wikipedia, {mode}, {}):\n{}",
+        score.not_first.len(),
+        score.not_first.join("\n")
+    );
+}
+
+fn typo_suggest_cell(score: &TypoScore) -> String {
+    match (score.suggest_median_ms, score.suggest_p95_ms) {
+        (Some(median), Some(p95)) => format!("{median:.3} / {p95:.3} ms"),
+        _ => "n/a".to_string(),
     }
 }
 
@@ -330,6 +467,33 @@ fn percentile(sorted: &[f64], p: f64) -> f64 {
     sorted[idx.min(sorted.len() - 1)]
 }
 
+fn read_typos(text: &str) -> Vec<(String, String)> {
+    let mut seen = HashSet::new();
+    let mut pairs = Vec::new();
+    for line in text.split('\n') {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let mut cols = line.split('\t');
+        let Some(wrong) = cols.next() else {
+            continue;
+        };
+        let Some(right) = cols.next() else {
+            continue;
+        };
+        let wrong = wrong.trim();
+        let right = right.trim();
+        if wrong.is_empty() || right.is_empty() || wrong.contains(' ') || right.contains(' ') {
+            continue;
+        }
+        if seen.insert(format!("{wrong}\t{right}")) {
+            pairs.push((wrong.to_string(), right.to_string()));
+        }
+    }
+    pairs
+}
+
 fn read_pairs(text: &str) -> Vec<(String, String)> {
     let mut seen = HashSet::new();
     let mut pairs = Vec::new();
@@ -386,7 +550,13 @@ fn kib(rest: &str) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{percentile, prose_words, read_pairs};
+    use super::{percentile, prose_words, read_pairs, read_typos};
+
+    #[test]
+    fn typos_ignore_comments_counts_and_duplicate_pairs() {
+        let pairs = read_typos("# comment\nআ - ইগনোর\nক\tখ\t9\nক\tখ\t2\n\n");
+        assert_eq!(pairs, vec![("ক".to_string(), "খ".to_string())]);
+    }
 
     #[test]
     fn pairs_skip_phrases_and_keep_the_first_duplicate() {

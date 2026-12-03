@@ -32,7 +32,7 @@ function copyAssets() {
   );
   cpSync(join(packageRoot, "dictionary/bn_BD.aff"), join(dist, "bn_BD.aff"));
   cpSync(join(packageRoot, "dictionary/bn_BD.dic"), join(dist, "bn_BD.dic"));
-  for (const name of ["bn_BD.freq", "bn_BD.variants", "bn_BD.removals"]) {
+  for (const name of ["bn_BD.freq", "bn_BD.variants", "bn_BD.removals", "bn_BD.names", "bn_BD.compounds"]) {
     const source = join(packageRoot, "dictionary", name);
     const dest = join(dist, name);
     if (existsSync(source)) cpSync(source, dest);
