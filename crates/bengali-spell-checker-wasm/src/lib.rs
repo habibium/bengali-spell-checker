@@ -42,6 +42,7 @@ impl SpellChecker {
         variants: Option<String>,
         removals: Option<String>,
         names: Option<String>,
+        compounds: Option<String>,
     ) -> Result<SpellChecker, JsError> {
         let mut inner = Core::new(aff, dic)?;
         if let Some(freq) = freq.filter(|text| !text.is_empty()) {
@@ -55,6 +56,9 @@ impl SpellChecker {
         }
         if let Some(names) = names.filter(|text| !text.is_empty()) {
             inner = inner.with_names(&names);
+        }
+        if let Some(compounds) = compounds.filter(|text| !text.is_empty()) {
+            inner = inner.with_compounds(&compounds);
         }
         Ok(SpellChecker { inner })
     }

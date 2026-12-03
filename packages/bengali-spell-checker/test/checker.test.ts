@@ -21,6 +21,14 @@ test("check reports misspellings with original offsets", () => {
   assert.deepEqual(checker.suggest(miss.word), ["বাংলাদেশ"]);
 });
 
+test("check keeps the offset after a folded nukta", () => {
+  const text = "জ\u09BC বাংলাদেস";
+  const miss = checker.check(text).find((token) => token.word === "বাংলাদেস");
+  assert.ok(miss);
+  assert.equal(text.slice(miss.start, miss.end), "বাংলাদেস");
+  assert.ok(text.slice(0, miss.start).includes("\u09BC"));
+});
+
 test("added words are accepted until removed", () => {
   assert.ok(!checker.correct("হাবিব"));
   checker.add("হাবিব");
@@ -91,6 +99,33 @@ test("removals forbid the exact surface and keep an affixed form", async () => {
   });
   assert.equal(removed.correct("ঢাকা"), false);
   assert.equal(removed.correct("ঢাকায়"), true);
+});
+
+test("a productive compound is accepted and a misspelled side is not", async () => {
+  const compounded = await createSpellChecker({
+    aff: "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 ে .\n",
+    dic: "4\nহুমকি\nমূলক\nবাজার/ক\nক\n",
+    compounds: "# heads\nমূলক/noun\nবাজার\n",
+  });
+  assert.equal(compounded.correct("হুমকিমূলক"), true);
+  assert.deepEqual(compounded.suggest("হুমকিমূলক"), []);
+  assert.equal(compounded.correct("হুমকীমূলক"), false);
+  assert.equal(compounded.correct("হুমকিমুলক"), false);
+  assert.equal(compounded.correct("হুমকিবাজারে"), true);
+  assert.equal(compounded.correct("কমূলক"), false);
+});
+
+test("strict mode flags a variant on the left of a compound", async () => {
+  const compounded = await createSpellChecker({
+    aff: "SET UTF-8\nFLAG UTF-8\n",
+    dic: "4\nহুমকি\nমূলক\nক্যালকাটা\nকলকাতা\n",
+    compounds: "মূলক\n",
+    variants: "ক্যালকাটা\tকলকাতা\n",
+  });
+  assert.equal(compounded.correct("ক্যালকাটামূলক"), true);
+  compounded.setStrict(true);
+  assert.equal(compounded.correct("ক্যালকাটামূলক"), false);
+  assert.equal(compounded.correct("কলকাতামূলক"), true);
 });
 
 test("frequency ranks the common confusion ahead of the rarer one", async () => {

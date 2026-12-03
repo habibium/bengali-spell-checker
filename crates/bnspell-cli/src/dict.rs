@@ -44,6 +44,7 @@ pub struct DictText {
     pub variants: Option<String>,
     pub removals: Option<String>,
     pub names: Option<String>,
+    pub compounds: Option<String>,
 }
 
 pub fn read_resources(dir: &Path) -> Result<DictText, String> {
@@ -54,6 +55,7 @@ pub fn read_resources(dir: &Path) -> Result<DictText, String> {
         variants: read_if_file(&dir.join("bn_BD.variants"))?,
         removals: read_if_file(&dir.join("bn_BD.removals"))?,
         names: read_if_file(&dir.join("bn_BD.names"))?,
+        compounds: read_if_file(&dir.join("bn_BD.compounds"))?,
     })
 }
 
@@ -70,6 +72,9 @@ pub fn checker_from(files: &DictText) -> Result<SpellChecker, String> {
     }
     if let Some(names) = files.names.as_deref() {
         checker = checker.with_names(names);
+    }
+    if let Some(compounds) = files.compounds.as_deref() {
+        checker = checker.with_compounds(compounds);
     }
     Ok(checker)
 }

@@ -17,7 +17,7 @@ docker build -f crates/bnspell-api/Dockerfile -t bnspell-api .
 docker run --rm -p 8787:8787 bnspell-api
 ```
 
-The image copies `bn_BD.aff`, `bn_BD.dic`, `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, and `bn_BD.names`, and sets `BNSPELL_DICT` to that directory.
+The image copies `bn_BD.aff`, `bn_BD.dic`, `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, `bn_BD.names`, and `bn_BD.compounds`, and sets `BNSPELL_DICT` to that directory.
 
 `POST /api/check` takes JSON. `text` is a string, at most 100000 UTF-16 code units. `suggestions` is an optional boolean and defaults to true. `strict` is an optional boolean and defaults to false. When `strict` is true, a widely used variant is a misspelling and the Bangla Academy form is the first suggestion. `limit` is an optional integer from 1 to 20 and defaults to 5. A field with the wrong JSON type is rejected.
 

@@ -448,11 +448,12 @@ async function loadChecker(context: vscode.ExtensionContext): Promise<SpellCheck
     readExtensionFile(context, "bn_BD.aff"),
     readExtensionFile(context, "bn_BD.dic"),
   ]);
-  const [freqBytes, variantsBytes, removalsBytes, namesBytes] = await Promise.all([
+  const [freqBytes, variantsBytes, removalsBytes, namesBytes, compoundsBytes] = await Promise.all([
     readOptionalExtensionFile(context, "bn_BD.freq"),
     readOptionalExtensionFile(context, "bn_BD.variants"),
     readOptionalExtensionFile(context, "bn_BD.removals"),
     readOptionalExtensionFile(context, "bn_BD.names"),
+    readOptionalExtensionFile(context, "bn_BD.compounds"),
   ]);
   const decoder = new TextDecoder("utf-8");
   const dictionary: DictionaryData = {
@@ -463,6 +464,7 @@ async function loadChecker(context: vscode.ExtensionContext): Promise<SpellCheck
   if (variantsBytes !== undefined) dictionary.variants = decoder.decode(variantsBytes);
   if (removalsBytes !== undefined) dictionary.removals = decoder.decode(removalsBytes);
   if (namesBytes !== undefined) dictionary.names = decoder.decode(namesBytes);
+  if (compoundsBytes !== undefined) dictionary.compounds = decoder.decode(compoundsBytes);
   return createSpellChecker(dictionary, { wasm: Uint8Array.from(wasm) });
 }
 

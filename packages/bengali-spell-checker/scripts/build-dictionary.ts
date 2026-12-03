@@ -24,12 +24,13 @@ const freqBody = `${freqRaw
   .filter((line) => line.length > 0 && !line.startsWith("#"))
   .join("\n")}\n`;
 
-const [aff, dic, additions, wikiStandard, names, loanwords, variants, removals] = await Promise.all([
+const [aff, dic, additions, wikiStandard, names, loanwords, variants, removals, compounds] = await Promise.all([
   readFile(join(sourceDir, "bn_BD.aff"), "utf8"),
   readFile(join(sourceDir, "bn_BD.dic"), "utf8"),
   ...WORD_LISTS.map((name) => readFile(join(packageDir, "data", name), "utf8")),
   readFile(join(packageDir, "data/variants.txt"), "utf8"),
   readFile(join(packageDir, "data/removals.txt"), "utf8"),
+  readFile(join(packageDir, "data/compound-heads.txt"), "utf8"),
 ]);
 // variants.txt lines are "variant<TAB>standard"; only the variant is a dictionary word.
 const extraWords = [additions, wikiStandard, names, loanwords, variants.replace(/\t.*$/gm, "")].join("\n");
@@ -45,6 +46,8 @@ const ordinary = new Set<string>([
 ]);
 const nameTokens = [...new Set(wordTokens(names).filter((word) => !ordinary.has(word)))].sort();
 const namesBody = nameTokens.length === 0 ? "" : `${nameTokens.join("\n")}\n`;
+const compoundTokens = [...new Set(wordTokens(compounds))].sort();
+const compoundsBody = compoundTokens.length === 0 ? "" : `${compoundTokens.join("\n")}\n`;
 
 for (const dir of outDirs) {
   await mkdir(dir, { recursive: true });
@@ -55,6 +58,7 @@ for (const dir of outDirs) {
     writeFile(join(dir, "bn_BD.variants"), variantsBody),
     writeFile(join(dir, "bn_BD.removals"), result.removals),
     writeFile(join(dir, "bn_BD.names"), namesBody),
+    writeFile(join(dir, "bn_BD.compounds"), compoundsBody),
     ...LICENSE_FILES.map((f) => copyFile(join(sourceDir, f), join(dir, f))),
   ]);
 }
@@ -70,6 +74,7 @@ console.log(
     `noun flags: plural ${s.nounPluralFlagsAdded}, case ${s.nounCaseFlagsAdded} (${s.nounCaseFromFrequency} from frequency)`,
     `verb class stems flagged: ${s.verbClassStems}`,
     `names: ${nameTokens.length}`,
+    `compounds: ${compoundTokens.length}`,
     `written to: ${outDirs.join(", ")}`,
   ].join("\n"),
 );

@@ -30,6 +30,9 @@ pub fn load_checker(dir: &Path) -> Result<SpellChecker, String> {
     if let Some(names) = read_if_file(&dir.join("bn_BD.names"))? {
         checker = checker.with_names(&names);
     }
+    if let Some(compounds) = read_if_file(&dir.join("bn_BD.compounds"))? {
+        checker = checker.with_compounds(&compounds);
+    }
     Ok(checker)
 }
 
