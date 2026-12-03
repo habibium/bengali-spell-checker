@@ -644,6 +644,63 @@ mod tests {
     }
 
     #[test]
+    fn orthographic_confusions_beat_a_frequent_neighbor() {
+        let aff = "SET UTF-8\nFLAG UTF-8\n";
+        let cases = [
+            ("2\nকর্তৃক\nকতক\n", "কতক\t100000\nকর্তৃক\t1\n", "কতৃক", "কর্তৃক"),
+            (
+                "2\nচলচ্চিত্র\nচালচিত্র\n",
+                "চালচিত্র\t100000\nচলচ্চিত্র\t1\n",
+                "চলচিত্র",
+                "চলচ্চিত্র",
+            ),
+            (
+                "2\nপৈতৃক\nপাত্রিক\n",
+                "পাত্রিক\t100000\nপৈতৃক\t1\n",
+                "পৈত্রিক",
+                "পৈতৃক",
+            ),
+            (
+                "2\nখ্রিস্টান\nস্টান\n",
+                "স্টান\t100000\nখ্রিস্টান\t1\n",
+                "খৃস্টান",
+                "খ্রিস্টান",
+            ),
+            (
+                "2\nঅক্ষুণ্ণ\nঅলক্ষুনে\n",
+                "অলক্ষুনে\t100000\nঅক্ষুণ্ণ\t1\n",
+                "অক্ষুন্ন",
+                "অক্ষুণ্ণ",
+            ),
+            ("2\nসাক্ষর\nসাগর\n", "সাগর\t100000\nসাক্ষর\t1\n", "স্বাক্ষর", "সাক্ষর"),
+            (
+                "3\nচাকরি\nচাকুরি\nচাকুর\n",
+                "চাকুর\t100000\nচাকুরি\t80\nচাকরি\t500\n",
+                "চাকুরী",
+                "চাকরি",
+            ),
+            ("2\nদূরত্ব\nগুরুত্ব\n", "গুরুত্ব\t100000\nদূরত্ব\t1\n", "দুরুত্ব", "দূরত্ব"),
+            (
+                "3\nব্যর্থ\nবার্থ\nব্যারথ\n",
+                "ব্যারথ\t100000\nবার্থ\t100\nব্যর্থ\t1000\n",
+                "ব্যার্থ",
+                "ব্যর্থ",
+            ),
+            ("2\nস্থান\nস্যান\n", "স্যান\t100000\nস্থান\t1\n", "স্হান", "স্থান"),
+        ];
+        for (dic, freq, query, expect) in cases {
+            let checker = SpellChecker::new(aff, dic)
+                .expect("dictionary")
+                .with_frequencies(freq);
+            assert_eq!(
+                checker.suggest(query, 4).first().map(String::as_str),
+                Some(expect),
+                "{query}"
+            );
+        }
+    }
+
+    #[test]
     fn chandrabindu_ya_phala_and_a_trailing_visarga_are_edits() {
         let aff = "SET UTF-8\nFLAG UTF-8\n";
         let dic = "3\nচাঁদ\nবিদ্যা\nমূলত\n";

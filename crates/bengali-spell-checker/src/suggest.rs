@@ -25,19 +25,26 @@ const NUKTA: char = '\u{09BC}';
 const CHANDRA: char = '\u{0981}';
 const VISARGA: char = '\u{0983}';
 const YA: &str = "\u{09CD}\u{09AF}";
+const YA_AA: &str = "\u{09CD}\u{09AF}\u{09BE}";
 const RA_PHOLA: &str = "\u{09CD}\u{09B0}";
 const BA_PHOLA: &str = "\u{09CD}\u{09AC}";
+const REPH: &str = "\u{09B0}\u{09CD}";
 const CHANDRA_STR: &str = "\u{0981}";
 const HASANT_STR: &str = "\u{09CD}";
 
 const CLASSES: [&str; 7] = ["িী", "ুূ", "নণ", "শষস", "জয", "ংঙ", "তৎ"];
-const GROUPS: [&[&str]; 6] = [
+const GROUPS: [&[&str]; 9] = [
     &["\u{0999}\u{09CD}\u{0997}", "\u{0982}"],
     &["\u{09A1}\u{09BC}", "\u{09A2}\u{09BC}"],
     &["\u{09B0}", "\u{09A1}\u{09BC}"],
     &["\u{09AF}\u{09BC}", "\u{09AF}"],
     &["\u{099E}\u{09CD}\u{099A}", "\u{09A8}\u{09CD}\u{099A}"],
     &["\u{0995}\u{09CD}\u{09B7}", "\u{0996}"],
+    // ্রি and ৃ are the same vowel, written as a conjunct or as ঋ-কার.
+    &["\u{09CD}\u{09B0}\u{09BF}", "\u{09C3}"],
+    // Both nasals of ন্ন/ণ্ণ change together; a one-letter swap leaves ণ্ন.
+    &["\u{09A8}\u{09CD}\u{09A8}", "\u{09A3}\u{09CD}\u{09A3}"],
+    &["\u{09CD}\u{09B9}", "\u{09CD}\u{09A5}"],
 ];
 
 struct Edit {
@@ -458,11 +465,24 @@ fn confuse(word: &str, variants: &HashMap<String, String>) -> Vec<Edit> {
         }
     }
     let mut out = Vec::with_capacity(first.len());
-    for word in &first {
+    for item in &first {
         out.push(Edit {
-            word: word.clone(),
+            word: item.clone(),
             distance: 1,
         });
+    }
+    // Reph, gemination, and an extra ু plus one other vowel sign are one edit.
+    // They stay out of the second pass so the candidate cap still bounds suggest.
+    for cand in orthographic(word) {
+        if seen.insert(cand.clone()) {
+            out.push(Edit {
+                word: cand,
+                distance: 1,
+            });
+            if out.len() >= CANDIDATE_CAP {
+                return out;
+            }
+        }
     }
     for base in &first {
         if out.len() >= CANDIDATE_CAP {
@@ -568,6 +588,14 @@ fn push_deletes(word: &str, out: &mut Vec<String>) {
         }
         start = index + YA.len();
     }
+    start = 0;
+    while let Some(rel) = word[start..].find(BA_PHOLA) {
+        let index = start + rel;
+        if consonant_before(word, index) {
+            out.push(splice(word, index, index + BA_PHOLA.len(), ""));
+        }
+        start = index + BA_PHOLA.len();
+    }
     if let Some(stem) = word.strip_suffix(VISARGA) {
         out.push(stem.to_string());
     }
@@ -659,6 +687,123 @@ fn keyboard_alts(ch: char) -> &'static [char] {
         'হ' => &['গ', 'জ', 'ঞ'],
         'ঞ' => &['হ'],
         _ => &[],
+    }
+}
+
+fn orthographic(word: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    push_reph(word, &mut out);
+    push_geminate(word, &mut out);
+    push_ya_aa(word, &mut out);
+    push_extra_u(word, &mut out);
+    out
+}
+
+fn push_reph(word: &str, out: &mut Vec<String>) {
+    let chars: Vec<(usize, char)> = word.char_indices().collect();
+    let mut index = 0;
+    while index < chars.len() {
+        let followed = chars.get(index + 1).is_some_and(|pair| pair.1 == HASANT)
+            && chars
+                .get(index + 2)
+                .is_some_and(|pair| is_consonant(pair.1));
+        if chars[index].1 == 'র' && followed {
+            out.push(splice(word, chars[index].0, chars[index + 2].0, ""));
+            index += 2;
+            continue;
+        }
+        index += 1;
+    }
+    for (pos, ch) in chars {
+        if is_consonant(ch) && !preceded_by_hasant(word, pos) {
+            out.push(splice(word, pos, pos, REPH));
+        }
+    }
+}
+
+fn push_geminate(word: &str, out: &mut Vec<String>) {
+    let chars: Vec<(usize, char)> = word.char_indices().collect();
+    let mut index = 0;
+    while index + 2 < chars.len() {
+        let (pos, ch) = chars[index];
+        let doubled = is_consonant(ch)
+            && chars[index + 1].1 == HASANT
+            && chars[index + 2].1 == ch
+            && next_char(word, chars[index + 2].0 + ch.len_utf8()) != Some(NUKTA);
+        if doubled {
+            out.push(splice(word, pos, chars[index + 2].0, ""));
+            index += 3;
+            continue;
+        }
+        index += 1;
+    }
+    for (index, (pos, ch)) in chars.iter().copied().enumerate() {
+        if !is_consonant(ch) || preceded_by_hasant(word, pos) {
+            continue;
+        }
+        if chars.get(index + 1).is_some_and(|pair| pair.1 == NUKTA) {
+            continue;
+        }
+        let already = chars.get(index + 1).is_some_and(|pair| pair.1 == HASANT)
+            && chars.get(index + 2).is_some_and(|pair| pair.1 == ch);
+        if already {
+            continue;
+        }
+        let mut rep = String::with_capacity(ch.len_utf8() + HASANT.len_utf8());
+        rep.push(ch);
+        rep.push(HASANT);
+        out.push(splice(word, pos, pos, &rep));
+    }
+}
+
+fn push_ya_aa(word: &str, out: &mut Vec<String>) {
+    let mut start = 0;
+    while let Some(rel) = word[start..].find(YA_AA) {
+        let index = start + rel;
+        let aa = index + YA_AA.len() - 'া'.len_utf8();
+        out.push(splice(word, aa, index + YA_AA.len(), ""));
+        start = index + YA_AA.len();
+    }
+}
+
+/// চাকুরী → চাকরি, দুরুত্ব → দূরত্ব: the spare ু and the other sign travel together.
+fn push_extra_u(word: &str, out: &mut Vec<String>) {
+    let chars: Vec<char> = word.chars().collect();
+    let shorts: Vec<usize> = chars
+        .iter()
+        .enumerate()
+        .filter_map(|(index, ch)| (*ch == '\u{09C1}').then_some(index))
+        .collect();
+    if shorts.is_empty() {
+        return;
+    }
+    for drop_at in shorts {
+        for (index, ch) in chars.iter().copied().enumerate() {
+            if index == drop_at {
+                continue;
+            }
+            let Some(flipped) = flip_vowel_sign(ch) else {
+                continue;
+            };
+            let mut next = String::with_capacity(word.len());
+            for (slot, current) in chars.iter().copied().enumerate() {
+                if slot == drop_at {
+                    continue;
+                }
+                next.push(if slot == index { flipped } else { current });
+            }
+            out.push(next);
+        }
+    }
+}
+
+fn flip_vowel_sign(ch: char) -> Option<char> {
+    match ch {
+        'ি' => Some('ী'),
+        'ী' => Some('ি'),
+        'ু' => Some('ূ'),
+        'ূ' => Some('ু'),
+        _ => None,
     }
 }
 
@@ -798,6 +943,27 @@ mod tests {
         assert_eq!(single_insertion("জানতার", "জান্তার"), Some("্"));
         assert_eq!(single_insertion("জানতার", "জোনতার"), None);
         assert!(hamming1("জানতার", "জোনতার"));
+    }
+
+    #[test]
+    fn orthographic_repairs_are_one_confusion_edit() {
+        let map = HashMap::new();
+        let distance = |word: &str, target: &str| {
+            confuse(word, &map)
+                .into_iter()
+                .find(|edit| edit.word == target)
+                .map(|edit| edit.distance)
+        };
+        assert_eq!(distance("কতৃক", "কর্তৃক"), Some(1));
+        assert_eq!(distance("চলচিত্র", "চলচ্চিত্র"), Some(1));
+        assert_eq!(distance("পৈত্রিক", "পৈতৃক"), Some(1));
+        assert_eq!(distance("খৃস্টান", "খ্রিস্টান"), Some(1));
+        assert_eq!(distance("অক্ষুন্ন", "অক্ষুণ্ণ"), Some(1));
+        assert_eq!(distance("স্বাক্ষর", "সাক্ষর"), Some(1));
+        assert_eq!(distance("চাকুরী", "চাকরি"), Some(1));
+        assert_eq!(distance("দুরুত্ব", "দূরত্ব"), Some(1));
+        assert_eq!(distance("ব্যার্থ", "ব্যর্থ"), Some(1));
+        assert_eq!(distance("স্হান", "স্থান"), Some(1));
     }
 
     #[test]
