@@ -212,10 +212,22 @@ const CONSONANT_CHARS = new Set([..."কখগঘঙচছজঝঞটঠডঢ�
 const PERSON_PLURAL = ["রা", "রাও", "রাই", "দের", "দেরও", "দেরই", "দেরকে"];
 // Stems that already carry one of these take case or plural endings in the source aff.
 const NOUN_MARK_FLAGS = new Set(["L", "r", "a", "h", "I", "p", "P", "M"]);
+// Noun morphology that is not itself a case ending: derivatives, emphatics, English -s/-ed/-ing/-es,
+// and the handful of nouns tagged only `l`.
+const WEAK_NOUN_FLAGS = new Set(["b", "i", "l", "X", "e", "g", "J"]);
+// Source abbreviations use flag c, which is not an affix group, so the build drops it.
+const ABBREVIATION_FLAG = "c";
+const VERB_FLAGS = new Set(["v", "V"]);
+// ে is already the locative. Independent vowels and the other vowel signs still take case.
+const CASE_VOWEL = new Set([..."ািীুূৃৈোৌঅআইঈউঊঋএঐওঔ"]);
+// দ্য and দেন sit at the top of the frequency list and are not nouns.
+const SHORT_NOUN_MAX_COUNT = 20_000;
 
 interface NounCaseFlags {
   pluralFlag: string;
   caseFlag: string;
+  /** Set when consonant-final stem+ীয় is attested. Not applied to every consonant noun. */
+  iyyaFlag?: string;
 }
 
 function suffixRule(add: string, condition: string): AffixRule {
@@ -246,18 +258,53 @@ function consonantCaseRules(adds: string[]): AffixRule[] {
 }
 
 function nounCaseRules(): AffixRule[] {
-  const consonantEndings = ["ে", "েই", "েও", "ের", "েরই", "েরও", "কে", "কেই", "কেও", ...PERSON_PLURAL, "েরা", "েরাও", "েরাই"];
+  const consonantEndings = [
+    "ে",
+    "েই",
+    "েও",
+    "ের",
+    "েরই",
+    "েরও",
+    "কে",
+    "কেই",
+    "কেও",
+    ...PERSON_PLURAL,
+    "েরা",
+    "েরাও",
+    "েরাই",
+  ];
   const endings: [string, string[]][] = [
     ["[াোুূৃেৈৌ]", ["য়", "তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
+    // ি/ী take র. Independent ই also takes য়ে/য়ের (পিবিআইয়ের); that class is below.
     ["[িী]", ["তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
     ["[অআইঈউঊএঐওঔ]", ["য়ে", "য়ের", "য়েরই", "য়েরও", "তে", "তেই", "তেও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
     // ং takes য়ে/য়ের, not ে/ের. Wikipedia barely uses the ই/ও clitics or এর here.
     ["ং", ["য়ে", "য়ের", "কে", "রা", "দের"]],
+    // সোনারগাঁয়ে, সোনারগাঁয়ের, সোনারগাঁর. ঁ is not in the consonant class.
+    ["ঁ", ["য়ে", "য়ের", "র", "কে", "রা", "দের"]],
+    // আল্লাহ, হিজবুল্লাহ, শাহ: the genitive in text is র, and the consonant rule only builds ের.
+    ["াহ", ["র"]],
   ];
   return [
     ...consonantCaseRules(consonantEndings),
     ...endings.flatMap(([condition, adds]) => adds.map((add) => suffixRule(add, condition))),
   ];
+}
+
+// Consonant-final X+ীয় is productive (জাতীয়, ভারতীয়). Add it only when the frequency
+// file actually contains such forms, so an empty frequency list does not invent the suffix.
+function frequencyAttestsIyya(frequency: string): boolean {
+  const suffix = normalize("ীয়");
+  let seen = 0;
+  for (const word of frequencyCounts(frequency).keys()) {
+    if (!word.endsWith(suffix) || word.length <= suffix.length) continue;
+    const stem = [...word.slice(0, -suffix.length)];
+    const last = stem[stem.length - 1] ?? "";
+    if (!CONSONANT_CHARS.has(last) && last !== "ং") continue;
+    seen++;
+    if (seen >= 5) return true;
+  }
+  return false;
 }
 
 // Flag h (human nouns such as চিকিৎসক) already has দের and েরা, but রা skips most consonants.
@@ -274,7 +321,11 @@ function addHumanPersonPlurals(groups: Map<string, AffixGroup>) {
 }
 
 // nspell's continuation classes are unreliable, so case endings are a flat flag on the stem.
-function addNounCaseEndings(groups: Map<string, AffixGroup>, pool: string[]): NounCaseFlags | undefined {
+function addNounCaseEndings(
+  groups: Map<string, AffixGroup>,
+  pool: string[],
+  iyya: boolean,
+): NounCaseFlags | undefined {
   const plural = findPluralGroup(groups.values());
   if (!plural) return undefined;
 
@@ -283,27 +334,50 @@ function addNounCaseEndings(groups: Map<string, AffixGroup>, pool: string[]): No
   const caseFlag = pool.shift();
   if (!caseFlag) throw new Error("Ran out of flags for noun case endings");
   groups.set(`SFX ${caseFlag}`, { type: "SFX", flag: caseFlag, cross: "Y", rules: nounCaseRules() });
-  return { pluralFlag: plural.flag, caseFlag };
+  // A class-wide ীয় accepts শ্রদ্ধাভাজনীয়, a misspelling of শ্রদ্ধাভাজন. The flag is
+  // granted only to stems whose stem+ীয় form is in the frequency file.
+  let iyyaFlag: string | undefined;
+  if (iyya) {
+    iyyaFlag = pool.shift();
+    if (!iyyaFlag) throw new Error("Ran out of flags for the ীয় suffix");
+    groups.set(`SFX ${iyyaFlag}`, {
+      type: "SFX",
+      flag: iyyaFlag,
+      cross: "Y",
+      rules: [...consonantCaseRules(["ীয়"]), suffixRule("ীয়", "ং")],
+    });
+  }
+  return { pluralFlag: plural.flag, caseFlag, iyyaFlag };
 }
 
-function frequencyWords(source: string): Set<string> {
-  const out = new Set<string>();
+function frequencyCounts(source: string): Map<string, number> {
+  const out = new Map<string, number>();
   for (const raw of source.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith("#")) continue;
-    const word = normalize((line.split("\t")[0] ?? "").trim());
-    if (word) out.add(word);
+    const tab = line.indexOf("\t");
+    const token = tab < 0 ? line : line.slice(0, tab);
+    const countField = tab < 0 ? "" : line.slice(tab + 1).split("\t")[0];
+    const word = normalize(token.trim());
+    if (!word) continue;
+    const parsed = countField === "" ? 1 : Number(countField);
+    const count = Number.isFinite(parsed) ? parsed : 0;
+    out.set(word, (out.get(word) ?? 0) + count);
   }
   return out;
 }
 
-// A final র is usually an inflected form stored as its own stem. ৎ never takes a vowel sign.
+// ৎ never takes a vowel sign. A final র shorter than 5, or already ের, is usually an inflected
+// form stored as its own stem. ে is already locative. A short word with হসন্ত or েন is দ্য/দেন.
 function bareNounShape(word: string): boolean {
   const chars = [...word];
-  if (chars.length < 4) return false;
+  if (chars.length < 3) return false;
+  if (chars.length < 4 && (word.includes("্") || word.endsWith("েন"))) return false;
   let last = chars[chars.length - 1];
   if (last === "\u09BC") last = chars[chars.length - 2] ?? "";
-  if (last === "র" || last === "ৎ") return false;
+  if (last === "ৎ" || last === "ে") return false;
+  if (last === "র") return chars.length >= 5 && !word.endsWith("ের");
+  if (last === "ং" || CASE_VOWEL.has(last)) return true;
   return CONSONANT_CHARS.has(last);
 }
 
@@ -313,11 +387,29 @@ function hasNounMark(flags: Set<string>, pluralFlag: string): boolean {
   return false;
 }
 
+function hasVerbFlag(flags: Set<string>): boolean {
+  for (const flag of VERB_FLAGS) if (flags.has(flag)) return true;
+  return false;
+}
+
+function attestedIyya(stem: string, frequent: Map<string, number>): boolean {
+  const chars = [...stem];
+  const last = chars[chars.length - 1] ?? "";
+  if (!CONSONANT_CHARS.has(last) && last !== "ং") return false;
+  return (frequent.get(stem + normalize("ীয়")) ?? 0) > 0;
+}
+
+function hasWeakNounFlag(flags: Set<string>): boolean {
+  for (const flag of WEAK_NOUN_FLAGS) if (flags.has(flag)) return true;
+  return false;
+}
+
 function grantNounFlags(
   words: Map<string, Set<string>>,
   noun: NounCaseFlags,
-  frequent: Set<string>,
+  frequent: Map<string, number>,
   bareSources: Set<string>,
+  abbreviations: Set<string>,
 ): { plural: number; case: number; fromFrequency: number } {
   let plural = 0;
   let caseAdded = 0;
@@ -325,9 +417,24 @@ function grantNounFlags(
   for (const [word, flags] of words) {
     const hadPlural = flags.has(noun.pluralFlag);
     const marked = hasNounMark(flags, noun.pluralFlag);
-    // The source left the stem unclassified. A frequent consonant-final one still inflects.
-    const fromList = !marked && flags.size === 0 && bareSources.has(word) && frequent.has(word) && bareNounShape(word);
-    if (!marked && !fromList) continue;
+    const verb = hasVerbFlag(flags);
+    // Verb class flags (v, V) are not nouns. Weak marks and abbreviations still are.
+    // Flag i on a word that already ends in ে (হয়ে, সাথে) is the emphatic, not a new noun.
+    const emphaticLocative = flags.has("i") && word.endsWith("ে") && !abbreviations.has(word);
+    const weak = !verb && !emphaticLocative && (hasWeakNounFlag(flags) || abbreviations.has(word));
+    const count = frequent.get(word) ?? 0;
+    // The source left the stem unclassified. A frequent one with noun shape still inflects.
+    const fromList =
+      !marked &&
+      !weak &&
+      !verb &&
+      flags.size === 0 &&
+      bareSources.has(word) &&
+      count > 0 &&
+      bareNounShape(word) &&
+      ([...word].length >= 4 || count < SHORT_NOUN_MAX_COUNT);
+    if (noun.iyyaFlag && !flags.has(noun.iyyaFlag) && attestedIyya(word, frequent)) flags.add(noun.iyyaFlag);
+    if (!marked && !weak && !fromList) continue;
     if (flags.has("L") && !hadPlural) {
       flags.add(noun.pluralFlag);
       plural++;
@@ -339,6 +446,47 @@ function grantNounFlags(
     }
   }
   return { plural, case: caseAdded, fromFrequency };
+}
+
+// The source has one reversed prefix condition (`[^ুি]ঘ` beside `ক[^ুি]`). Swap it back.
+// Returns the prefix flags that were repaired; those classes keep ে instead of raising it.
+function repairReversedPrefixConditions(groups: Map<string, AffixGroup>): string[] {
+  const repaired: string[] = [];
+  for (const group of groups.values()) {
+    if (group.type !== "PFX") continue;
+    const letterFirst = new Set<string>();
+    for (const rule of group.rules) {
+      const match = /^([\u0980-\u09FF]+)(\[\^[^\]]+\])$/.exec(rule.condition);
+      if (match) letterFirst.add(match[2]);
+    }
+    for (const rule of group.rules) {
+      const match = /^(\[\^[^\]]+\])([\u0980-\u09FF]+)$/.exec(rule.condition);
+      if (!match) continue;
+      const [, cls, tail] = match;
+      if (tail !== rule.strip || tail !== rule.add || !letterFirst.has(cls)) continue;
+      rule.condition = tail + cls;
+      repaired.push(group.flag);
+    }
+  }
+  return repaired;
+}
+
+// x-class prefixes raise ে→ি, so ঠেকানো + িয়ে becomes ঠিকিয়ে and দেওয়া + ইনি becomes দিইনি.
+// The repaired prefix class keeps that vowel, so those two suffixes have to carry its flag.
+function licenseUnraisedVerbForms(groups: Map<string, AffixGroup>, keepers: readonly string[]) {
+  const verb = groups.get("SFX v");
+  if (!verb || keepers.length === 0) return;
+  const ye = normalize("িয়ে");
+  const ini = normalize("ইনি");
+  const ano = normalize("ানো");
+  const owa = normalize("ওয়া");
+  for (const rule of verb.rules) {
+    const needs = (rule.strip === ano && rule.add === ye) || (rule.strip === owa && rule.add === ini);
+    if (!needs || !rule.continuation.includes("x")) continue;
+    for (const keeper of keepers) {
+      if (!rule.continuation.includes(keeper)) rule.continuation += keeper;
+    }
+  }
 }
 
 // Perfect and future prefixes rewrite ে/ো to ি/ু. The কেনা class is stored as the high stem (কিনা) with flag v.
@@ -535,6 +683,9 @@ export function buildDictionary(
     }
   }
 
+  const unraisedPrefixes = repairReversedPrefixConditions(groups);
+  licenseUnraisedVerbForms(groups, unraisedPrefixes);
+
   const defined = new Set([...groups.values()].map((g) => g.flag));
   const usedAnywhere = new Set([...defined, ...dicLines.flatMap((l) => [...flagsOf(l)])]);
   const pool = ALIAS_POOL.filter((c) => !usedAnywhere.has(c));
@@ -552,7 +703,7 @@ export function buildDictionary(
   }
 
   addColloquialDiFuture(groups);
-  const nounCase = addNounCaseEndings(groups, pool);
+  const nounCase = addNounCaseEndings(groups, pool, frequencyAttestsIyya(frequency));
   addHumanPersonPlurals(groups);
 
   const expandFlags = (flags: string): string => {
@@ -602,6 +753,7 @@ export function buildDictionary(
   const aff = affBody.join("\n") + "\n";
 
   const words = new Map<string, Set<string>>();
+  const abbreviations = new Set<string>();
   const rejected: string[] = [];
   let duplicatesMerged = 0;
   let unknownFlagsDropped = 0;
@@ -616,6 +768,7 @@ export function buildDictionary(
     if (flags) duplicatesMerged++;
     const merged = flags ?? new Set<string>();
     const rawFlags = flagsOf(line);
+    if ([...rawFlags].includes(ABBREVIATION_FLAG)) abbreviations.add(word);
     unknownFlagsDropped += [...rawFlags].filter((f) => !defined.has(f)).length;
     for (const f of expandFlags(rawFlags)) merged.add(f);
     words.set(word, merged);
@@ -633,10 +786,11 @@ export function buildDictionary(
   for (const { word, stem } of parsedRemovals) {
     if (stem) words.delete(word);
   }
-  const nounFlags = nounCase
-    ? grantNounFlags(words, nounCase, frequencyWords(frequency), bareSources)
-    : { plural: 0, case: 0, fromFrequency: 0 };
+  // Before case flags: কেনা is exactly i+ট, and the case flag would hide that shape.
   const verbClassStems = grantVerbClass(words, groups);
+  const nounFlags = nounCase
+    ? grantNounFlags(words, nounCase, frequencyCounts(frequency), bareSources, abbreviations)
+    : { plural: 0, case: 0, fromFrequency: 0 };
   const dicLinesOut = [String(words.size)];
   for (const [word, flags] of words) dicLinesOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
   const removalLines = ["# Exact surface forms forbidden at runtime."];
