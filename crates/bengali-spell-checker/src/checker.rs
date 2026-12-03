@@ -163,7 +163,13 @@ impl SpellChecker {
         if self.ignored.contains(word) {
             return false;
         }
-        self.added.contains(word) || self.extra.contains(word) || self.dict.check(word)
+        if self.added.contains(word) {
+            return true;
+        }
+        if khanda_ta_takes_vowel_sign(word) {
+            return false;
+        }
+        self.extra.contains(word) || self.dict.check(word)
     }
 
     fn is_correct_mode(&self, word: &str, strict: bool) -> bool {
@@ -226,6 +232,21 @@ impl SpellChecker {
         }
         self.is_correct_mode(&normalize(&format!("{}.", token.word)), strict)
     }
+}
+
+/// ৎ is a final form: an affix rule that appends a vowel sign to it makes a non-word.
+fn khanda_ta_takes_vowel_sign(word: &str) -> bool {
+    let mut chars = word.chars().peekable();
+    while let Some(ch) = chars.next() {
+        if ch == '\u{09CE}'
+            && chars
+                .peek()
+                .is_some_and(|next| ('\u{09BE}'..='\u{09CC}').contains(next))
+        {
+            return true;
+        }
+    }
+    false
 }
 
 #[cfg(test)]
@@ -541,5 +562,16 @@ mod tests {
         checker.set_strict(true);
         assert!(checker.correct("ক্যালকাটা"));
         assert!(checker.suggest("ক্যালকাটা", 4).is_empty());
+    }
+
+    #[test]
+    fn khanda_ta_never_takes_a_vowel_sign() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 \u{09C7}\u{09B0} .\n";
+        let dic = "1\nজগৎ/ক\n";
+        let mut checker = SpellChecker::new(aff, dic).expect("dictionary");
+        assert!(checker.correct("জগৎ"));
+        assert!(!checker.correct("জগৎের"));
+        checker.add("জগৎের");
+        assert!(checker.correct("জগৎের"));
     }
 }

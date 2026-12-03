@@ -234,16 +234,30 @@ function findPluralGroup(groups: Iterable<AffixGroup>): AffixGroup | undefined {
   return found[0];
 }
 
+// ৎ becomes ত before a vowel sign: জগৎ + ের → জগতের.
+function consonantCaseRules(adds: string[]): AffixRule[] {
+  return adds.flatMap((add) => {
+    if (!/^[া-ৌ]/.test(add)) return [suffixRule(add, CONSONANT)];
+    return [
+      suffixRule(add, CONSONANT.replace("ৎ", "")),
+      { strip: "ৎ", add: normalize(`ত${add}`), continuation: "", condition: "ৎ" },
+    ];
+  });
+}
+
 function nounCaseRules(): AffixRule[] {
+  const consonantEndings = ["ে", "েই", "েও", "ের", "েরই", "েরও", "কে", "কেই", "কেও", ...PERSON_PLURAL, "েরা", "েরাও", "েরাই"];
   const endings: [string, string[]][] = [
-    [CONSONANT, ["ে", "েই", "েও", "ের", "েরই", "েরও", "কে", "কেই", "কেও", ...PERSON_PLURAL, "েরা", "েরাও", "েরাই"]],
     ["[াোুূৃেৈৌ]", ["য়", "তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
     ["[িী]", ["তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
     ["[অআইঈউঊএঐওঔ]", ["য়ে", "য়ের", "য়েরই", "য়েরও", "তে", "তেই", "তেও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
     // ং takes য়ে/য়ের, not ে/ের. Wikipedia barely uses the ই/ও clitics or এর here.
     ["ং", ["য়ে", "য়ের", "কে", "রা", "দের"]],
   ];
-  return endings.flatMap(([condition, adds]) => adds.map((add) => suffixRule(add, condition)));
+  return [
+    ...consonantCaseRules(consonantEndings),
+    ...endings.flatMap(([condition, adds]) => adds.map((add) => suffixRule(add, condition))),
+  ];
 }
 
 // Flag h (human nouns such as চিকিৎসক) already has দের and েরা, but রা skips most consonants.
