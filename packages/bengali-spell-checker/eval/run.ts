@@ -15,6 +15,18 @@ interface TextSetResult {
   falsePositives: string[];
 }
 
+interface TypoScore {
+  pairs: number;
+  caught: number;
+  top1: number;
+  top5: number;
+  suggestMedianMs: number;
+  suggestP95Ms: number;
+  rejectedCorrect: string[];
+  acceptedMisspelling: string[];
+  notFirst: string[];
+}
+
 interface Report {
   loadMs: number;
   heapMb: number | null;
@@ -36,6 +48,7 @@ const packageDir = resolve(import.meta.dirname, "..");
 const SOURCE_DIR = resolve(packageDir, "../../dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01");
 const BUILT_DIR = join(packageDir, "dictionary");
 const PAIRS_FILE = join(packageDir, "complex-words.txt");
+const WIKI_FILE = join(import.meta.dirname, "data/wiki-typos.tsv");
 const TEXT_SETS = [
   { id: "formal", label: "formal text", file: join(import.meta.dirname, "data/correct-text.txt") },
   { id: "informal", label: "informal text", file: join(import.meta.dirname, "data/informal-text.txt") },
@@ -92,6 +105,58 @@ async function loadEngine(kind: "source" | "built") {
   gc?.();
   const heapMb = gc ? (process.memoryUsage().heapUsed - heapBefore) / 1e6 : null;
   return { engine, loadMs, heapMb, checker };
+}
+
+async function readTypos(): Promise<[string, string][]> {
+  const pairs: [string, string][] = [];
+  for (const line of (await readFile(WIKI_FILE, "utf8")).split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const [wrong, right] = trimmed.split("\t");
+    const misspelling = wrong?.trim() ?? "";
+    const correction = right?.trim() ?? "";
+    if (!misspelling || !correction || misspelling.includes(" ") || correction.includes(" ")) continue;
+    pairs.push([misspelling, correction]);
+  }
+  const unique = new Map(pairs.map((pair) => [pair.join("\t"), pair]));
+  return [...unique.values()];
+}
+
+function scoreTypos(engine: Engine, pairs: [string, string][]): TypoScore {
+  let caught = 0;
+  let top1 = 0;
+  let top5 = 0;
+  const timings: number[] = [];
+  const rejectedCorrect: string[] = [];
+  const acceptedMisspelling: string[] = [];
+  const notFirst: string[] = [];
+  for (const [wrong, right] of pairs) {
+    const target = normalize(right);
+    if (!engine.correct(right)) rejectedCorrect.push(right);
+    if (engine.correct(wrong)) {
+      acceptedMisspelling.push(wrong);
+      continue;
+    }
+    caught++;
+    const started = performance.now();
+    const suggestions = engine.suggest(wrong).map(normalize);
+    timings.push(performance.now() - started);
+    if (suggestions[0] === target) top1++;
+    else notFirst.push(`${wrong} → ${right} (got ${suggestions[0] ?? "—"})`);
+    if (suggestions.slice(0, 5).includes(target)) top5++;
+  }
+  timings.sort((a, b) => a - b);
+  return {
+    pairs: pairs.length,
+    caught,
+    top1,
+    top5,
+    suggestMedianMs: timings.length === 0 ? 0 : percentile(timings, 0.5),
+    suggestP95Ms: timings.length === 0 ? 0 : percentile(timings, 0.95),
+    rejectedCorrect,
+    acceptedMisspelling,
+    notFirst,
+  };
 }
 
 async function readPairs(): Promise<[string, string][]> {
@@ -190,8 +255,12 @@ const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
 const sourceRun = await evaluate("source");
 const builtRun = await evaluate("built");
 if (!builtRun.checker) throw new Error("built checker missing");
+const wikiPairs = await readTypos();
+if (wikiPairs.length === 0) throw new Error("wiki typos produced no pairs");
+const wikiDefault = scoreTypos(asEngine(builtRun.checker), wikiPairs);
 builtRun.checker.setStrict(true);
 const strictReport = await score(asEngine(builtRun.checker), 0, null, true);
+const wikiStrict = scoreTypos(asEngine(builtRun.checker), wikiPairs);
 const source = sourceRun.report;
 const built = builtRun.report;
 const strict = strictReport;
@@ -222,6 +291,20 @@ console.log("| Metric | Source dictionary, raw input | Built dictionary, Rust en
 console.log("|---|---|---|---|");
 for (const [label, f] of rows) console.log(`| ${label} | ${f(source)} | ${f(built)} | ${f(strict)} |`);
 
+const wikiRatio = (count: number, total: number) => (total === 0 ? "n/a" : pct(count / total));
+const wikiRows: [string, (score: TypoScore) => string][] = [
+  ["Misspelling caught", (score) => pct(score.caught / score.pairs)],
+  ["Right fix is the first suggestion", (score) => pct(score.top1 / score.pairs)],
+  ["Right fix in the top 5", (score) => pct(score.top5 / score.pairs)],
+  ["Right fix is the first suggestion, among caught", (score) => wikiRatio(score.top1, score.caught)],
+  ["Right fix in the top 5, among caught", (score) => wikiRatio(score.top5, score.caught)],
+  ["Suggest, median / p95", (score) => `${score.suggestMedianMs.toFixed(0)} / ${score.suggestP95Ms.toFixed(0)} ms`],
+];
+console.log(`\nReal typos (Wikipedia), ${wikiDefault.pairs} pairs`);
+console.log("| Metric | Default | Strict |");
+console.log("|---|---|---|");
+for (const [label, f] of wikiRows) console.log(`| ${label} | ${f(wikiDefault)} | ${f(wikiStrict)} |`);
+
 for (const [name, report] of [
   ["built", built],
   ["strict", strict],
@@ -245,5 +328,16 @@ if (values.verbose) {
     console.log(report.misses.rejectedCorrect.join(" "));
     console.log(`\nMisspellings accepted (${name}, ${report.misses.acceptedMisspelling.length}):`);
     console.log(report.misses.acceptedMisspelling.join(" "));
+  }
+  for (const [name, score] of [
+    ["default", wikiDefault],
+    ["strict", wikiStrict],
+  ] as const) {
+    console.log(`\nCorrect words rejected (Wikipedia, ${name}, ${score.rejectedCorrect.length}):`);
+    console.log(score.rejectedCorrect.join(" "));
+    console.log(`\nMisspellings accepted (Wikipedia, ${name}, ${score.acceptedMisspelling.length}):`);
+    console.log(score.acceptedMisspelling.join(" "));
+    console.log(`\nRight fix not first (Wikipedia, ${name}, ${score.notFirst.length}):`);
+    console.log(score.notFirst.join("\n"));
   }
 }
