@@ -41,6 +41,7 @@ test("old khanda ta folds and real conjuncts stay", () => {
   assert.equal(normalize("ত্র"), "ত্র");
   assert.equal(normalize("ত্ম"), "ত্ম");
   assert.equal(normalize("ত্য"), "ত্য");
-  assert.equal(normalize("উত্স"), "উত্স");
-  assert.equal(normalize("সাক্ষাত্কার"), "সাক্ষাত্কার");
+  assert.equal(normalize("উত্স"), "উৎস");
+  assert.equal(normalize("সাক্ষাত্কার"), "সাক্ষাৎকার");
+  assert.equal(normalize("উত্থান"), "উত্থান");
 });

@@ -27,9 +27,10 @@ export function normalize(text: string): string {
   const khanda: string[] = [];
   for (let i = 0; i < stripped.length; i++) {
     // A bare ত্ is the aff REP pattern; folding it would delete that rule.
-    const precededByWord = i > 0 && continuesWord(stripped[i - 1]);
-    const followedByWord = continuesWord(stripped[i + 2]);
-    if (stripped[i] === TA && stripped[i + 1] === VIRAMA && precededByWord && !followedByWord) {
+    const precededByWord = i > 0 && continuesWord(stripped[i - 1]) && stripped[i - 1] !== VIRAMA;
+    const next = stripped[i + 2];
+    const endsOrBreaks = !continuesWord(next) || breaksTaConjunct(next);
+    if (stripped[i] === TA && stripped[i + 1] === VIRAMA && precededByWord && endsOrBreaks) {
       khanda.push(KHANDA_TA);
       i += 1;
       continue;
@@ -48,6 +49,13 @@ export function normalize(text: string): string {
     out.push(ch);
   }
   return out.join("");
+}
+
+// ত্ forms a conjunct only with ত থ ন ব ম য র; old encodings wrote ৎক, ৎপ, ৎস as ত্ক, ত্প, ত্স.
+function breaksTaConjunct(ch: string | undefined): boolean {
+  if (!ch) return false;
+  const code = ch.codePointAt(0) ?? 0;
+  return code >= 0x0995 && code <= 0x09b9 && !"তথনবমযর".includes(ch);
 }
 
 function invisible(ch: string): boolean {

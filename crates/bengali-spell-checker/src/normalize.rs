@@ -13,8 +13,8 @@ const YA: char = '\u{09AF}';
 /// ড় ঢ় য় stay decomposed (U+09DC/U+09DD/U+09DF are composition exclusions).
 /// Nukta on any other consonant is dropped. Nukta after য-ফলা is dropped too.
 /// ত + ্ + ZWJ becomes ৎ before ZWJ is stripped. A word-final ত্ becomes ৎ
-/// unless the string is only ত্, which is the affix `REP` pattern. ত্ before
-/// a consonant stays a conjunct.
+/// unless the string is only ত্, which is the affix `REP` pattern. ত্ stays a
+/// conjunct before ত থ ন ব ম য র; before any other consonant it is ৎ (উত্স → উৎস).
 pub fn normalize(text: &str) -> String {
     let nfc: String = text.nfc().collect();
     let with_zwj_khanda = fold_zwj_khanda_ta(&nfc);
@@ -53,12 +53,11 @@ fn fold_final_khanda_ta(text: &str) -> String {
     let mut i = 0;
     while i < chars.len() {
         // A bare ত্ is the aff REP pattern; folding it would delete that rule.
-        let preceded_by_word = i > 0 && continues_word(chars[i - 1]);
-        let followed_by_word = chars.get(i + 2).copied().is_some_and(continues_word);
-        if chars[i] == TA
-            && chars.get(i + 1) == Some(&VIRAMA)
-            && preceded_by_word
-            && !followed_by_word
+        let preceded_by_word = i > 0 && continues_word(chars[i - 1]) && chars[i - 1] != VIRAMA;
+        let next = chars.get(i + 2).copied();
+        let ends_or_breaks =
+            !next.is_some_and(continues_word) || next.is_some_and(breaks_ta_conjunct);
+        if chars[i] == TA && chars.get(i + 1) == Some(&VIRAMA) && preceded_by_word && ends_or_breaks
         {
             out.push(KHANDA_TA);
             i += 2;
@@ -68,6 +67,11 @@ fn fold_final_khanda_ta(text: &str) -> String {
         i += 1;
     }
     out
+}
+
+// ত্ forms a conjunct only with these; old encodings wrote ৎক, ৎপ, ৎস as ত্ক, ত্প, ত্স.
+fn breaks_ta_conjunct(c: char) -> bool {
+    ('\u{0995}'..='\u{09B9}').contains(&c) && !matches!(c, 'ত' | 'থ' | 'ন' | 'ব' | 'ম' | 'য' | 'র')
 }
 
 fn fold_nukta(text: &str) -> String {
@@ -174,8 +178,11 @@ mod tests {
         assert_eq!(normalize("ত্র"), "ত্র");
         assert_eq!(normalize("ত্ম"), "ত্ম");
         assert_eq!(normalize("ত্য"), "ত্য");
-        assert_eq!(normalize("উত্স"), "উত্স");
-        assert_eq!(normalize("সাক্ষাত্কার"), "সাক্ষাত্কার");
+        assert_eq!(normalize("উত্থান"), "উত্থান");
+        assert_eq!(normalize("উত্স"), "উৎস");
+        assert_eq!(normalize("সাক্ষাত্কার"), "সাক্ষাৎকার");
+        assert_eq!(normalize("চিকিত্সা"), "চিকিৎসা");
+        assert_eq!(normalize("ম্ত্শো"), "ম্ত্শো");
         assert_eq!(normalize(&normalize("ভবিষ্যত\u{09CD}")), "ভবিষ্যৎ");
     }
 }
