@@ -2,16 +2,21 @@
 name = "bnspell-cli"
 version = "0.1.0"
 edition.workspace = true
-publish.workspace = true
 license.workspace = true
-description = "Command line for the Bengali spell checker"
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Command-line Bengali (Bangla) spell checker"
+readme = "README.md"
+keywords = ["bengali", "bangla", "spellcheck", "cli", "hunspell"]
+categories = ["command-line-utilities", "text-processing"]
 
 [[bin]]
 name = "bnspell"
 path = "src/main.rs"
 
 [dependencies]
-bengali-spell-checker = { path = "../bengali-spell-checker" }
+bengali-spell-checker = { version = "0.1.0", path = "../bengali-spell-checker" }
 clap = { version = "4.6.10", features = ["derive"] }
 icu_collator = "2.4.0"
 icu_locale_core = "2.4.0"

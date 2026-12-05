@@ -2,9 +2,14 @@
 name = "bengali-spell-checker"
 version = "0.1.0"
 edition.workspace = true
-publish.workspace = true
 license.workspace = true
-description = "Bengali spell checker"
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "Offline Bengali (Bangla) spell checker"
+readme = "README.md"
+keywords = ["bengali", "bangla", "spellcheck", "hunspell", "dictionary"]
+categories = ["text-processing", "internationalization"]
 
 [lib]
 name = "bengali_spell_checker"
