@@ -230,6 +230,8 @@ Wikipedia typos, 415 pairs:
 | Right fix is the first suggestion | 70.4% | 84.1% |
 | Right fix in the top 5 | 72.8% | 86.7% |
 
+BENCHMARKS.md also compares other Bengali checkers on the same data: Hunspell with the Jacob Thomas and LibreOffice bn_BD dictionaries, the Ankur dictionary, Aspell, BNLP, bhashabid, and cspell. bnspell has the fewest false positives (none in either sample) and the highest share of right first suggestions. In default mode it catches fewer of the real Wikipedia typos than Hunspell (75.9% against 88.9%), because it accepts widely used variant spellings; strict mode catches 90.6%.
+
 The checker does not detect real-word errors. In `সে তার বইটা পরে পড়ে। তাঁর কথা পরে বলব।` it accepts `তার` and `তাঁর`, and `পরে` and `পড়ে`. A name or an abbreviation that is not in the dictionary is flagged. Names and dotted abbreviations that are listed are accepted.
 
 ## Credits and licenses
