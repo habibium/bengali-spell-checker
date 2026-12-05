@@ -1,9 +1,272 @@
 # bengali-spell-checker
 
-Bengali/Bangla spell checker - fully open source.
+[![CI](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml)
+[![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-By default the checker accepts Bangla Academy spellings and the widely used variants in `packages/bengali-spell-checker/data/variants.txt`. Strict mode flags those variants and suggests the Academy form.
+bengali-spell-checker is an offline spell checker for Bengali as written in Bangladesh and West Bengal. Bangla Academy spelling is the standard. The project is in beta. The Rust library drives the `bnspell` command and the HTTP API, and it is compiled to WebAssembly for the npm package, the VS Code extension, and the web demo.
+
+## Demo
+
+Try it in the browser at https://bnspell.habibium.com (nothing you type leaves your browser).
+
+## Spelling
+
+Default mode accepts Bangla Academy spellings and the widely used variants in [`packages/bengali-spell-checker/data/variants.txt`](packages/bengali-spell-checker/data/variants.txt). Strict mode is off unless you turn it on. It flags a variant, and a variant plus a suffix when the Academy spelling with that suffix is a real word. The first suggestion is the Academy form: `জানুয়ারী` suggests `জানুয়ারি`, and `জানুয়ারীতে` suggests `জানুয়ারিতে`.
+
+The checker normalizes text to NFC before lookup. It folds ত + hasant + ZWJ, and a word-final ত্ that is not a conjunct, to ৎ; drops nukta except on ড, ঢ, and য (so ড়, ঢ়, and য় stay decomposed); and removes ZWJ, ZWNJ, zero-width space, and the byte-order mark.
+
+## Install and usage
+
+The npm package, the Rust crates, and the VS Code extension are not published yet. The install commands below work after the first release. From a clone, build the dictionary first. That writes `packages/bengali-spell-checker/dictionary`, which the command-line tool and the API read.
+
+```sh
+pnpm --filter bengali-spell-checker build:dictionary
+```
+
+```
+dictionary: 87640 entries -> 100907 (7525 duplicates merged, 475 rejected, 766 unknown flags dropped)
+```
+
+Node.js 20.11 or newer is required for the JavaScript package. This repository uses pnpm 10.
+
+### npm
+
+After the first release:
+
+```sh
+npm install bengali-spell-checker
+```
+
+Node. `loadSpellChecker` reads the dictionary shipped in the package and initializes the packaged WebAssembly. `suggest` defaults to 8 suggestions. `check` returns UTF-16 offsets into the original string and does not include suggestions.
+
+```js
+import { loadSpellChecker } from "bengali-spell-checker/node";
+
+const checker = await loadSpellChecker();
+console.log(checker.correct("ঢাকা"));
+console.log(checker.suggest("বাংলাদেস", 5));
+console.log(checker.check("ঢাকা শহরে বাংলাদেস।"));
+checker.setStrict(true);
+console.log(checker.correct("জানুয়ারী"));
+console.log(checker.suggest("জানুয়ারী", 5));
+```
+
+```
+true
+[ 'বাংলাদেশ', 'বাংলাদের' ]
+[ { word: 'বাংলাদেস', start: 10, end: 18 } ]
+false
+[ 'জানুয়ারি' ]
+```
+
+`createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, options)` builds a checker from dictionary strings. `options.strict` starts in strict mode. `add(word)` and `remove(word)` change the running checker.
+
+Browser. Serve the package's `dictionary/` and `wasm/` directories. `bn_BD.aff` and `bn_BD.dic` are required. `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, `bn_BD.names`, and `bn_BD.compounds` are used when those URLs respond. Pass the WebAssembly file; without it, loading throws `WebAssembly module is not initialized`.
+
+```js
+import { loadSpellChecker } from "bengali-spell-checker";
+
+const checker = await loadSpellChecker("/dictionary/", {
+  wasm: "/wasm/bengali_spell_checker_wasm_bg.wasm",
+});
+```
+
+### Rust
+
+After the first release:
+
+```sh
+cargo add bengali-spell-checker
+```
+
+From a clone, depend on `crates/bengali-spell-checker`. `SpellChecker::new` returns `Result<SpellChecker, bengali_spell_checker::Error>`. Read `bn_BD.aff` and `bn_BD.dic` from the built dictionary directory, and pass the other tables when those files are present.
+
+```rust
+use bengali_spell_checker::SpellChecker;
+
+let mut checker = SpellChecker::new(&aff, &dic)?
+    .with_frequencies(&freq)
+    .with_variants(&variants)
+    .with_removals(&removals)
+    .with_names(&names)
+    .with_compounds(&compounds);
+
+checker.correct("ঢাকা");
+checker.suggest("বাংলাদেস", 5);
+checker.set_strict(true);
+```
+
+`suggest` returns nothing when the word is already accepted or when `limit` is 0.
+
+### Command line
+
+After the first release, `cargo install bnspell-cli` installs the `bnspell` binary. From a clone, `cargo run -p bnspell-cli --` takes the same arguments after `--`. `--dict DIR` selects a dictionary directory. The default is `packages/bengali-spell-checker/dictionary`.
+
+`check` reads a file, or stdin when the file is omitted or `-`. The columns are the word, byte start, byte end, UTF-16 start, UTF-16 end, then up to five suggestions.
+
+```sh
+printf '%s\n' 'ঢাকা শহরে বাংলাদেস।' | bnspell check
+```
+
+```
+বাংলাদেস	26	50	10	18	বাংলাদেশ	বাংলাদের			
+```
+
+```sh
+printf '%s\n' 'ঢাকা শহরে বাংলাদেস।' | bnspell check --json
+```
+
+```
+{"word":"বাংলাদেস","start":26,"end":50,"start_utf16":10,"end_utf16":18,"suggestions":["বাংলাদেশ","বাংলাদের"]}
+```
+
+```sh
+printf '%s\n' 'জানুয়ারী মাসে ঢাকা শহরে বাংলাদেস।' | bnspell check --strict
+```
+
+```
+জানুয়ারী	0	27	0	9	জানুয়ারি				
+বাংলাদেস	67	91	25	33	বাংলাদেশ	বাংলাদের			
+```
+
+```sh
+bnspell suggest বাংলাদেস --limit 5
+```
+
+```
+বাংলাদেশ
+বাংলাদের
+```
+
+```sh
+bnspell suggest জানুয়ারী --strict --limit 5
+```
+
+```
+জানুয়ারি
+```
+
+`suggest` prints nothing when the word is accepted. The default limit is 8.
+
+`bnspell eval` prints markdown tables for default and strict mode, for the complex-words list and the Wikipedia typos. `bnspell corpus DIR` counts misspellings in `.txt` files under a directory; `--out FILE` writes a TSV.
+
+### HTTP API
+
+Build the dictionary, then start the server from the repository root. `PORT` defaults to 8787 and `HOST` to `0.0.0.0`. `BNSPELL_DICT` overrides the dictionary directory.
+
+```sh
+cargo run -p bnspell-api
+```
+
+Docker, after the dictionary exists (the image copies it):
+
+```sh
+docker build -f crates/bnspell-api/Dockerfile -t bnspell-api .
+docker run --rm -p 8787:8787 bnspell-api
+```
+
+`GET /api/health` returns `{"ready":true}`.
+
+`POST /api/check` takes JSON. `text` is a string of at most 100000 UTF-16 code units. `suggestions` is an optional boolean and defaults to true. `strict` is an optional boolean and defaults to false. `limit` is an optional integer from 1 to 20 and defaults to 5. Offsets in the response are UTF-16.
+
+```sh
+curl -s -H 'content-type: application/json' \
+  --data '{"text":"ঢাকা শহরে বাংলাদেস।","limit":5}' \
+  http://127.0.0.1:8787/api/check
+```
+
+```json
+{"misspellings":[{"word":"বাংলাদেস","start":10,"end":18,"suggestions":["বাংলাদেশ","বাংলাদের"]}]}
+```
+
+`GET /api/suggest` takes `word`. `limit` is the same range as on `/api/check`. `strict` is the query value `true` or `false` and defaults to false.
+
+```sh
+curl -s -G --data-urlencode 'word=জানুয়ারী' \
+  --data-urlencode 'strict=true' --data-urlencode 'limit=5' \
+  http://127.0.0.1:8787/api/suggest
+```
+
+```json
+{"word":"জানুয়ারী","correct":false,"suggestions":["জানুয়ারি"]}
+```
+
+See [crates/bnspell-api/README.md](crates/bnspell-api/README.md) for the route details.
+
+### VS Code
+
+The extension is not on the Visual Studio Marketplace or Open VSX yet. Both are coming soon.
+
+To install a local build from this repository:
+
+```sh
+pnpm --filter bengali-spell-checker-vscode build
+pnpm --filter bengali-spell-checker-vscode package
+code --install-extension apps/vscode/bengali-spell-checker-vscode-0.1.0.vsix
+```
+
+`package` runs `vsce package` in `apps/vscode`. Checking is offline. Strict mode is the setting `bengaliSpellChecker.strict`. See [apps/vscode/README.md](apps/vscode/README.md).
+
+## Accuracy
+
+Numbers below are from 2026-12-03, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 415 Wikipedia pairs are spelling fixes from articles, counted once each.
+
+complex-words, 604 pairs:
+
+| Metric | Default | Strict |
+| --- | --- | --- |
+| Correct spelling accepted | 100.0% | 100.0% |
+| Misspelling caught | 90.1% | 97.2% |
+| Right fix is the first suggestion | 74.5% | 82.1% |
+| Right fix in the top 5 | 82.9% | 90.4% |
+| False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) |
+| False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) |
+
+Wikipedia typos, 415 pairs:
+
+| Metric | Default | Strict |
+| --- | --- | --- |
+| Misspelling caught | 75.9% | 90.6% |
+| Right fix is the first suggestion | 70.4% | 84.1% |
+| Right fix in the top 5 | 72.8% | 86.7% |
+
+The checker does not detect real-word errors. In `সে তার বইটা পরে পড়ে। তাঁর কথা পরে বলব।` it accepts `তার` and `তাঁর`, and `পরে` and `পড়ে`. A name or an abbreviation that is not in the dictionary is flagged. Names and dotted abbreviations that are listed are accepted.
+
+## Credits and licenses
+
+The project license is [GPL-3.0-only](LICENSE).
+
+The base dictionary is the Bengali (Bangladesh) spellchecking dictionary by Jacob Thomas, version 0.01 (2 August 2022), licensed GPL-2.0-or-later. Copyright © 2022 Jacob Thomas <jacob dot hosanna@gmail.com>. The [Copyright](dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01/Copyright) file is the license; [README-bn_BD.txt](dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01/README-bn_BD.txt) describes the dictionary. It was built for Bangla Academy rules and Prothom Alo practice. Source: http://banglatypefoundry.com/spellchecker/
+
+Word frequencies in [word-frequency.tsv](packages/bengali-spell-checker/data/word-frequency.tsv) are derived from Bengali Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), using the dumps at https://dumps.wikimedia.org/bnwiki/. The built dictionary ships them as `bn_BD.freq`. [wiki-standard.txt](packages/bengali-spell-checker/data/wiki-standard.txt) lists standard spellings found from those frequencies and then reviewed. The typo set [wiki-typos.tsv](packages/bengali-spell-checker/eval/data/wiki-typos.tsv) is derived from Bengali Wikipedia revision history and is also CC BY-SA 4.0.
+
+The name list [names.txt](packages/bengali-spell-checker/data/names.txt) has two parts. Lines above `# From Wikidata labels (CC0), filtered by Wikipedia frequency` are hand-reviewed. Lines below that marker are labels from [Wikidata](https://www.wikidata.org/), which are [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+[loanwords.txt](packages/bengali-spell-checker/data/loanwords.txt) is a curated list of foreign words in Bengali script, taken from Wikipedia frequency, news and blog text, and Bengali developer documentation.
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a wrong flag, add a word, or run the checks.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+GitHub issue forms, in [`.github/ISSUE_TEMPLATE`](.github/ISSUE_TEMPLATE):
+
+- [Correct word flagged](.github/ISSUE_TEMPLATE/correct-word-flagged.yml) — a word spelled correctly was marked wrong, or a word is missing.
+- [Wrong word accepted](.github/ISSUE_TEMPLATE/wrong-word-accepted.yml) — a misspelling was treated as correct.
+- [Bad suggestion](.github/ISSUE_TEMPLATE/bad-suggestion.yml) — the misspelling was found, but the suggestion is wrong.
+- [Spelling policy question](.github/ISSUE_TEMPLATE/spelling-policy.yml) — whether a spelling is Academy standard, a variant, or a mistake.
+
+## Layout
+
+| Directory | What it contains |
+| --- | --- |
+| `apps/web` | Web demo |
+| `apps/vscode` | VS Code extension |
+| `crates/bengali-spell-checker` | Rust library |
+| `crates/bengali-spell-checker-wasm` | WebAssembly bindings |
+| `crates/bnspell-cli` | `bnspell` command |
+| `crates/bnspell-api` | HTTP API and Docker image |
+| `packages/bengali-spell-checker` | npm package, word lists, and dictionary build |
+| `dictionaries` | Upstream bn_BD Hunspell dictionary |
+| `tools` | Scripts that rebuild Wikipedia frequencies, the typo set, and Wikidata names |
+| `docs` | Design notes |
+| `.github` | CI workflow and issue forms |
