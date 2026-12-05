@@ -1,0 +1,10 @@
+{
+  "name": "bengali-spell-compare-cspell",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Pinned cspell install for the Bengali comparison harness.",
+  "dependencies": {
+    "@cspell/dict-bn": "1.0.6",
+    "cspell": "10.7.0"
+  }
+}

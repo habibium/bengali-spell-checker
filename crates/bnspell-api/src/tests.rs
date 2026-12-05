@@ -1,13 +1,18 @@
+use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
+use axum::extract::connect_info::ConnectInfo;
 use axum::http::{Request, StatusCode, header};
+use axum::middleware;
 use bengali_spell_checker::SpellChecker;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 
-use super::router;
+use super::guard::ServerConfig;
+use super::{apply_timeout, router, router_with};
 
 const AFF: &str = "\
 SET UTF-8
@@ -29,6 +34,11 @@ const WORD: &str = "বাংলাদেস";
 fn app() -> Router {
     let checker = SpellChecker::new(AFF, DIC).expect("sample dictionary");
     router(Arc::new(checker))
+}
+
+fn configured(server: ServerConfig) -> Router {
+    let checker = SpellChecker::new(AFF, DIC).expect("sample dictionary");
+    router_with(Arc::new(checker), server)
 }
 
 fn strict_app() -> Router {
@@ -88,16 +98,16 @@ fn form_encode(value: &str) -> String {
 
 #[tokio::test]
 async fn health_is_ready_when_the_checker_is_already_loaded() {
-    let (status, body) = call(
-        &app(),
-        Request::builder()
-            .uri("/api/health")
-            .body(Body::empty())
-            .unwrap(),
-    )
-    .await;
-    assert_eq!(status, StatusCode::OK);
-    assert_eq!(body, json!({ "ready": true }));
+    let app = app();
+    for path in ["/api/health", "/health"] {
+        let (status, body) = call(
+            &app,
+            Request::builder().uri(path).body(Body::empty()).unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body, json!({ "ready": true }));
+    }
 }
 
 #[tokio::test]
@@ -362,26 +372,226 @@ async fn suggest_strict_is_a_boolean_query() {
 }
 
 #[tokio::test]
-async fn cors_allows_hoppscotch_and_the_local_web_app() {
+async fn cors_defaults_to_localhost_and_an_allowlist_replaces_it() {
     let app = app();
-    for origin in ["https://hoppscotch.io", "http://localhost:3000"] {
-        let response = app
-            .clone()
-            .oneshot(
-                Request::builder()
-                    .uri("/api/health")
-                    .header(header::ORIGIN, origin)
-                    .body(Body::empty())
-                    .unwrap(),
-            )
+    assert_eq!(
+        allowed_origin(&app, "http://localhost:3000")
             .await
-            .unwrap();
-        assert_eq!(
-            response
-                .headers()
-                .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
-                .and_then(|value| value.to_str().ok()),
-            Some(origin)
-        );
+            .as_deref(),
+        Some("http://localhost:3000")
+    );
+    assert_eq!(
+        allowed_origin(&app, "http://127.0.0.1:8787")
+            .await
+            .as_deref(),
+        Some("http://127.0.0.1:8787")
+    );
+    assert_eq!(allowed_origin(&app, "https://hoppscotch.io").await, None);
+
+    let listed = configured(ServerConfig {
+        cors: super::guard::CorsPolicy::Allowlist(vec![axum::http::HeaderValue::from_static(
+            "https://app.example.com",
+        )]),
+        ..ServerConfig::default()
+    });
+    assert_eq!(
+        allowed_origin(&listed, "https://app.example.com")
+            .await
+            .as_deref(),
+        Some("https://app.example.com")
+    );
+    assert_eq!(allowed_origin(&listed, "http://localhost:3000").await, None);
+}
+
+async fn allowed_origin(app: &Router, origin: &'static str) -> Option<String> {
+    let response = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/health")
+                .header(header::ORIGIN, origin)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    response
+        .headers()
+        .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_owned)
+}
+
+#[tokio::test]
+async fn check_rejects_a_body_larger_than_the_configured_limit() {
+    let body = r#"{"text":""}"#;
+    assert_eq!(body.len(), 11);
+    let (status, json_body) = call(
+        &configured(ServerConfig {
+            max_body_bytes: body.len(),
+            ..ServerConfig::default()
+        }),
+        check_request(body),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(json_body, json!({ "misspellings": [] }));
+
+    let (status, json_body) = call(
+        &configured(ServerConfig {
+            max_body_bytes: body.len() - 1,
+            ..ServerConfig::default()
+        }),
+        check_request(body),
+    )
+    .await;
+    assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+    assert_eq!(
+        json_body,
+        json!({ "error": "request body must be at most 10 bytes" })
+    );
+}
+
+#[tokio::test]
+async fn suggest_rejects_a_word_longer_than_1000_characters() {
+    let (status, body) = call(
+        &app(),
+        Request::builder()
+            .uri(suggest_uri(&"a".repeat(1_001), None))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        body,
+        json!({ "error": "word must be at most 1000 characters" })
+    );
+}
+
+#[tokio::test]
+async fn rate_limit_ignores_forwarded_for_unless_the_proxy_is_trusted() {
+    let tight = ServerConfig {
+        rate_limit_requests: 1,
+        ..ServerConfig::default()
+    };
+    let app = configured(tight);
+    let first = check_request(&json!({ "text": "" }).to_string());
+    let mut second = check_request(&json!({ "text": "" }).to_string());
+    second.headers_mut().insert(
+        "x-forwarded-for",
+        axum::http::HeaderValue::from_static("203.0.113.9"),
+    );
+    let (status, _) = call(&app, first).await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, body) = call(&app, second).await;
+    assert_eq!(status, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(body, json!({ "error": "rate limit exceeded" }));
+
+    let trusted = configured(ServerConfig {
+        rate_limit_requests: 1,
+        trust_proxy: true,
+        ..ServerConfig::default()
+    });
+    let mut from_a = check_request(&json!({ "text": "" }).to_string());
+    from_a.headers_mut().insert(
+        "x-forwarded-for",
+        axum::http::HeaderValue::from_static("9.9.9.9, 203.0.113.1"),
+    );
+    let mut from_a_again = check_request(&json!({ "text": "" }).to_string());
+    from_a_again.headers_mut().insert(
+        "x-forwarded-for",
+        axum::http::HeaderValue::from_static("203.0.113.1"),
+    );
+    let mut from_b = check_request(&json!({ "text": "" }).to_string());
+    from_b.headers_mut().insert(
+        "x-forwarded-for",
+        axum::http::HeaderValue::from_static("203.0.113.2"),
+    );
+    assert_eq!(call(&trusted, from_a).await.0, StatusCode::OK);
+    assert_eq!(
+        call(&trusted, from_a_again).await.0,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+    assert_eq!(call(&trusted, from_b).await.0, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn rate_limit_uses_the_socket_peer_and_does_not_meter_health() {
+    let app = configured(ServerConfig {
+        rate_limit_requests: 1,
+        ..ServerConfig::default()
+    });
+    for _ in 0..3 {
+        let (status, _) = call(
+            &app,
+            Request::builder()
+                .uri("/health")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK);
     }
+
+    let peer_a = with_peer(
+        check_request(&json!({ "text": "" }).to_string()),
+        [203, 0, 113, 5],
+    );
+    let peer_a_again = with_peer(
+        check_request(&json!({ "text": "" }).to_string()),
+        [203, 0, 113, 5],
+    );
+    let mut spoofed = with_peer(
+        check_request(&json!({ "text": "" }).to_string()),
+        [203, 0, 113, 5],
+    );
+    spoofed.headers_mut().insert(
+        "x-forwarded-for",
+        axum::http::HeaderValue::from_static("198.51.100.20"),
+    );
+    let peer_b = with_peer(
+        check_request(&json!({ "text": "" }).to_string()),
+        [203, 0, 113, 6],
+    );
+    assert_eq!(call(&app, peer_a).await.0, StatusCode::OK);
+    let limited = app.clone().oneshot(peer_a_again).await.unwrap();
+    assert_eq!(limited.status(), StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(
+        limited
+            .headers()
+            .get(header::RETRY_AFTER)
+            .and_then(|value| value.to_str().ok()),
+        Some("60")
+    );
+    assert_eq!(call(&app, spoofed).await.0, StatusCode::TOO_MANY_REQUESTS);
+    assert_eq!(call(&app, peer_b).await.0, StatusCode::OK);
+}
+
+fn with_peer(mut request: Request<Body>, ip: [u8; 4]) -> Request<Body> {
+    request
+        .extensions_mut()
+        .insert(ConnectInfo(SocketAddr::from((ip, 9))));
+    request
+}
+
+#[tokio::test]
+async fn a_slow_handler_returns_a_json_timeout() {
+    let app = Router::new()
+        .route(
+            "/slow",
+            axum::routing::get(|| async {
+                tokio::time::sleep(Duration::from_secs(2)).await;
+            }),
+        )
+        .layer(middleware::from_fn(|req, next| {
+            apply_timeout(req, next, Duration::from_millis(30))
+        }));
+    let (status, body) = call(
+        &app,
+        Request::builder().uri("/slow").body(Body::empty()).unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::REQUEST_TIMEOUT);
+    assert_eq!(body, json!({ "error": "request timed out" }));
 }

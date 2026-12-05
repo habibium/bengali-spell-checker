@@ -6,3 +6,6 @@ resolver = "3"
 edition = "2024"
 publish = false
 license = "GPL-3.0-only"
+repository = "https://github.com/habibium/bengali-spell-checker"
+rust-version = "1.87"
+authors = ["habibium"]

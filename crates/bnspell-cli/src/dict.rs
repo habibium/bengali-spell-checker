@@ -23,8 +23,26 @@ pub fn workspace_root_from(start: &Path) -> Result<PathBuf, String> {
 }
 
 pub fn resolve_dict(start: &Path, flag: Option<&Path>) -> Result<PathBuf, String> {
+    let env = match std::env::var("BNSPELL_DICT") {
+        Ok(value) => Ok(Some(value)),
+        Err(std::env::VarError::NotPresent) => Ok(None),
+        Err(std::env::VarError::NotUnicode(_)) => {
+            Err("BNSPELL_DICT is not valid Unicode".to_string())
+        }
+    }?;
+    resolve_dict_from(start, flag, env)
+}
+
+fn resolve_dict_from(
+    start: &Path,
+    flag: Option<&Path>,
+    env: Option<String>,
+) -> Result<PathBuf, String> {
     if let Some(dir) = flag {
         return Ok(dir.to_path_buf());
+    }
+    if let Some(value) = env.filter(|value| !value.is_empty()) {
+        return Ok(PathBuf::from(value));
     }
     Ok(workspace_root_from(start)?.join("packages/bengali-spell-checker/dictionary"))
 }
@@ -128,5 +146,18 @@ mod tests {
             root.join("packages/bengali-spell-checker/src/normalize.ts")
                 .is_file()
         );
+    }
+
+    #[test]
+    fn dict_flag_beats_the_env_var_and_the_env_var_beats_the_workspace() {
+        let start = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let flagged =
+            super::resolve_dict_from(start, Some(Path::new("/opt/dict")), Some("/env".into()))
+                .unwrap();
+        assert_eq!(flagged, Path::new("/opt/dict"));
+        let from_env = super::resolve_dict_from(start, None, Some("/env".into())).unwrap();
+        assert_eq!(from_env, Path::new("/env"));
+        let from_workspace = super::resolve_dict_from(start, None, Some(String::new())).unwrap();
+        assert!(from_workspace.ends_with("packages/bengali-spell-checker/dictionary"));
     }
 }

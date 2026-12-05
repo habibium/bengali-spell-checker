@@ -3,9 +3,17 @@
   "displayName": "Bengali Spell Checker",
   "publisher": "habibium",
   "version": "0.1.0",
-  "private": true,
-  "description": "Offline Bengali (Bangla) spell checker",
+  "description": "Offline Bengali (Bangla) spell checker for Visual Studio Code and the web",
   "license": "GPL-3.0-only",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#16382C",
+    "theme": "dark"
+  },
+  "homepage": "https://github.com/habibium/bengali-spell-checker/tree/main/apps/vscode",
+  "bugs": {
+    "url": "https://github.com/habibium/bengali-spell-checker/issues"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/habibium/bengali-spell-checker.git",
@@ -21,7 +29,9 @@
     "bengali",
     "bangla",
     "spellcheck",
-    "spelling"
+    "spelling",
+    "hunspell",
+    "offline"
   ],
   "main": "./dist/extension.js",
   "browser": "./dist/extension.web.js",
@@ -135,6 +145,7 @@
     "@types/node": "^24.1.0",
     "@types/vscode": "1.146.0",
     "@vscode/vsce": "4.1.1",
+    "ovsx": "1.4.0",
     "bengali-spell-checker": "workspace:*",
     "esbuild": "0.28.2",
     "tsx": "^4.20.3",

@@ -60,6 +60,19 @@ const { values } = parseArgs({ options: { verbose: { type: "boolean", default: f
 
 const gc = (globalThis as { gc?: () => void }).gc;
 
+const variantPairs = (await readFile(join(BUILT_DIR, "bn_BD.variants"), "utf8"))
+  .split("\n")
+  .filter((line) => line.includes("\t") && !line.startsWith("#"))
+  .map((line) => line.split("\t").map((part) => normalize(part.split("/")[0])) as [string, string])
+  .sort((a, b) => b[0].length - a[0].length);
+
+// Suggestions offer the Academy form of a listed variant, so it is also a right fix.
+function rightFixes(right: string): string[] {
+  const target = normalize(right);
+  const hit = variantPairs.find(([variant]) => target.startsWith(variant));
+  return hit ? [target, hit[1] + target.slice(hit[0].length)] : [target];
+}
+
 async function readOptional(path: string): Promise<string | undefined> {
   try {
     return await readFile(path, "utf8");
@@ -131,7 +144,7 @@ function scoreTypos(engine: Engine, pairs: [string, string][]): TypoScore {
   const acceptedMisspelling: string[] = [];
   const notFirst: string[] = [];
   for (const [wrong, right] of pairs) {
-    const target = normalize(right);
+    const fixes = rightFixes(right);
     if (!engine.correct(right)) rejectedCorrect.push(right);
     if (engine.correct(wrong)) {
       acceptedMisspelling.push(wrong);
@@ -141,9 +154,9 @@ function scoreTypos(engine: Engine, pairs: [string, string][]): TypoScore {
     const started = performance.now();
     const suggestions = engine.suggest(wrong).map(normalize);
     timings.push(performance.now() - started);
-    if (suggestions[0] === target) top1++;
+    if (fixes.includes(suggestions[0])) top1++;
     else notFirst.push(`${wrong} → ${right} (got ${suggestions[0] ?? "—"})`);
-    if (suggestions.slice(0, 5).includes(target)) top5++;
+    if (suggestions.slice(0, 5).some((word) => fixes.includes(word))) top5++;
   }
   timings.sort((a, b) => a - b);
   return {
@@ -217,9 +230,9 @@ async function score(engine: Engine, loadMs: number, heapMb: number | null, omit
     // Compare normalized: the raw dictionary suggests precomposed ড় ঢ় য়, which still render correctly.
     const suggestions = engine.suggest(wrong).map(normalize);
     timings.push(performance.now() - started);
-    const target = normalize(right);
-    if (suggestions[0] === target) top1++;
-    if (suggestions.slice(0, 5).includes(target)) top5++;
+    const fixes = rightFixes(right);
+    if (fixes.includes(suggestions[0])) top1++;
+    if (suggestions.slice(0, 5).some((word) => fixes.includes(word))) top5++;
   }
   timings.sort((a, b) => a - b);
 

@@ -3,6 +3,30 @@
   "version": "0.1.0",
   "description": "Offline Bengali (Bangla) spell checker with a normalized Hunspell dictionary",
   "type": "module",
+  "author": "habibium",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/habibium/bengali-spell-checker.git",
+    "directory": "packages/bengali-spell-checker"
+  },
+  "homepage": "https://github.com/habibium/bengali-spell-checker/tree/main/packages/bengali-spell-checker",
+  "bugs": {
+    "url": "https://github.com/habibium/bengali-spell-checker/issues"
+  },
+  "engines": {
+    "node": ">=20.11.0"
+  },
+  "keywords": [
+    "bengali",
+    "bangla",
+    "spell-checker",
+    "spellcheck",
+    "dictionary",
+    "hunspell",
+    "wasm",
+    "offline"
+  ],
   "exports": {
     ".": {
       "browser": "./src/browser.ts",
@@ -12,23 +36,7 @@
     "./dictionary/*": "./dictionary/*"
   },
   "publishConfig": {
-    "exports": {
-      ".": {
-        "browser": {
-          "types": "./dist/browser.d.ts",
-          "default": "./dist/browser.js"
-        },
-        "default": {
-          "types": "./dist/index.d.ts",
-          "default": "./dist/index.js"
-        }
-      },
-      "./node": {
-        "types": "./dist/node.d.ts",
-        "default": "./dist/node.js"
-      },
-      "./dictionary/*": "./dictionary/*"
-    }
+    "access": "public"
   },
   "files": [
     "dist",
@@ -37,6 +45,8 @@
   ],
   "scripts": {
     "build": "pnpm build:dictionary && pnpm build:wasm && tsc -p tsconfig.build.json",
+    "prepublishOnly": "node scripts/publish-exports.mjs apply && pnpm run build || (node scripts/publish-exports.mjs restore && exit 1)",
+    "postpublish": "node scripts/publish-exports.mjs restore",
     "build:dictionary": "tsx scripts/build-dictionary.ts",
     "build:frequency": "tsx scripts/build-frequency.ts",
     "build:wasm": "cargo build --release --target wasm32-unknown-unknown -p bengali-spell-checker-wasm --manifest-path ../../Cargo.toml && wasm-bindgen --target web --omit-default-module-path --out-dir wasm ../../target/wasm32-unknown-unknown/release/bengali_spell_checker_wasm.wasm && sh -c 'if command -v wasm-opt >/dev/null 2>&1; then wasm-opt -Oz wasm/bengali_spell_checker_wasm_bg.wasm -o wasm/bengali_spell_checker_wasm_bg.opt.wasm && mv wasm/bengali_spell_checker_wasm_bg.opt.wasm wasm/bengali_spell_checker_wasm_bg.wasm; else echo \"wasm-opt not installed; skipping\" >&2; fi'",
@@ -48,16 +58,6 @@
     "eval": "pnpm build:dictionary && pnpm build:wasm && node --expose-gc --import tsx eval/run.ts",
     "corpus": "tsx eval/corpus.ts"
   },
-  "keywords": [
-    "bengali",
-    "bangla",
-    "spell-checker",
-    "spellcheck",
-    "dictionary",
-    "hunspell"
-  ],
-  "author": "habibium",
-  "license": "GPL-3.0-only",
   "devDependencies": {
     "@types/nspell": "^2.1.6",
     "nspell": "^2.1.5"

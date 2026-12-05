@@ -1,0 +1,14 @@
+.git
+**/.git
+**/node_modules
+**/dist
+**/target
+**/.next
+**/.vite
+apps/web/public/bn_BD
+packages/bengali-spell-checker/dictionary
+packages/bengali-spell-checker/wasm
+**/*.vsix
+**/playwright-report
+**/test-results
+**/.turbo

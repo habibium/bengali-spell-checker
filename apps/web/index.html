@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        var stored = localStorage.getItem("color-scheme");
+        if (stored === "light" || stored === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (e) {}
+    </script>
+    <title>Bengali Spell Checker</title>
+    <meta
+      name="description"
+      content="Check Bengali spelling in the browser. The dictionary stays on your device."
+    />
+    <link rel="icon" href="/favicon.ico" />
+    <style>
+      html {
+        background: #f3efe4;
+        color: #241e18;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        html:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+          background: #1c1915;
+          color: #f3efe4;
+        }
+      }
+      html:has(> head > meta[name="color-scheme"][content="dark"]) {
+        background: #1c1915;
+        color: #f3efe4;
+        color-scheme: dark;
+      }
+      html:has(> head > meta[name="color-scheme"][content="light"]) {
+        background: #f3efe4;
+        color: #241e18;
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Bengali Spell Checker needs JavaScript to load the dictionary in your browser.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

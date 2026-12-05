@@ -1,0 +1,584 @@
+:root {
+  color-scheme: light dark;
+  --paper-light: #f3efe4;
+  --paper-dark: #1c1915;
+  --ink-light: #241e18;
+  --ink-dark: #f3efe4;
+  --muted-light: #5c5348;
+  --muted-dark: #d2c8ba;
+  --line-light: #8a7f70;
+  --line-dark: #a89884;
+  --button-light: #fffaf3;
+  --button-dark: #2a241c;
+  --button-hover-light: #f3eadc;
+  --button-hover-dark: #3a3228;
+  --error-light: #9f1d1d;
+  --error-dark: #ffb4ab;
+  --variant-light: #8a4b08;
+  --variant-dark: #f6c177;
+  --focus-light: #0b4f9c;
+  --focus-dark: #9dc1ff;
+  --accent-light: #1d5c3a;
+  --accent-dark: #7dcea0;
+  --selection-light: #cfe3d4;
+  --selection-dark: #2f5a45;
+  --scrollbar-track-light: #e6dfd2;
+  --scrollbar-track-dark: #2a2622;
+  --scrollbar-thumb-light: #6f675c;
+  --scrollbar-thumb-dark: #b3a898;
+  --paper: var(--paper-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --line: var(--line-light);
+  --button: var(--button-light);
+  --button-hover: var(--button-hover-light);
+  --error: var(--error-light);
+  --variant: var(--variant-light);
+  --focus: var(--focus-light);
+  --accent: var(--accent-light);
+  --selection: var(--selection-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --font-text: "Noto Sans Bengali", system-ui, sans-serif;
+  --editor-size: 1.25rem;
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: var(--paper-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --line: var(--line-dark);
+    --button: var(--button-dark);
+    --button-hover: var(--button-hover-dark);
+    --error: var(--error-dark);
+    --variant: var(--variant-dark);
+    --focus: var(--focus-dark);
+    --accent: var(--accent-dark);
+    --selection: var(--selection-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+}
+
+:root {
+  --paper: light-dark(var(--paper-light), var(--paper-dark));
+  --ink: light-dark(var(--ink-light), var(--ink-dark));
+  --muted: light-dark(var(--muted-light), var(--muted-dark));
+  --line: light-dark(var(--line-light), var(--line-dark));
+  --button: light-dark(var(--button-light), var(--button-dark));
+  --button-hover: light-dark(var(--button-hover-light), var(--button-hover-dark));
+  --error: light-dark(var(--error-light), var(--error-dark));
+  --variant: light-dark(var(--variant-light), var(--variant-dark));
+  --focus: light-dark(var(--focus-light), var(--focus-dark));
+  --accent: light-dark(var(--accent-light), var(--accent-dark));
+  --selection: light-dark(var(--selection-light), var(--selection-dark));
+  --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+  --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+}
+
+/* Author color-scheme follows the meta tag, or a stored theme never overrides the system. */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: light-dark(#241e18, #f3efe4);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --editor-size: 1.125rem;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:where(a, button, input):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  inset-block-start: 0.75rem;
+  z-index: 2;
+  padding: 0.5rem 0.75rem;
+  background: var(--button);
+  color: var(--ink);
+  transform: translateY(-150%);
+}
+
+.skip:focus {
+  transform: none;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  height: 100%;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.6rem max(1rem, env(safe-area-inset-right)) 0.6rem max(1rem, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.count-num {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.tool,
+.strict-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding-inline: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--ink);
+}
+
+.strict-toggle {
+  position: relative;
+  cursor: pointer;
+}
+
+.tool {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.strict-toggle input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.strict-toggle input:focus-visible {
+  outline: none;
+}
+
+.strict-toggle:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.strict-toggle > span {
+  pointer-events: none;
+}
+
+.switch-track {
+  --switch-h: 1.35rem;
+  position: relative;
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: var(--switch-h);
+  border: 1px solid var(--scrollbar-thumb);
+  border-radius: 999px;
+  background: var(--scrollbar-thumb);
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: calc(var(--switch-h) - 6px);
+  block-size: calc(var(--switch-h) - 6px);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.strict-toggle input:checked + .switch-track {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.strict-toggle input:checked + .switch-track::after {
+  inset-inline-start: auto;
+  inset-inline-end: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tool,
+  .strict-toggle {
+    transition: background-color 120ms ease;
+  }
+}
+
+.tool:hover,
+.strict-toggle:hover {
+  background: var(--button-hover);
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+}
+
+progress {
+  inline-size: 7rem;
+  block-size: 0.4rem;
+  accent-color: var(--accent);
+}
+
+.notice {
+  min-block-size: 1.5rem;
+  margin: 0;
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
+  background: var(--button);
+  border-bottom: 1px solid var(--line);
+}
+
+.banner p {
+  margin: 0;
+}
+
+.editor-shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* A document editor shows focus with its caret; a full-page ring reads as an error state. */
+.editor-shell:has(:focus-visible) {
+  box-shadow: inset 0 2px 0 var(--focus);
+}
+
+.editor-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-host .cm-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: var(--editor-size);
+}
+
+.editor-host .cm-editor.cm-focused {
+  outline: none;
+}
+
+.editor-host .cm-scroller {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  font-family: var(--font-text);
+  line-height: 2;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.editor-host .cm-content {
+  font-family: var(--font-text);
+  max-width: 40rem;
+  width: 100%;
+  margin-inline: auto;
+  padding: 1.25rem 1.25rem 4rem;
+  caret-color: var(--ink);
+  min-height: 100%;
+}
+
+.editor-host .cm-line {
+  padding: 0;
+}
+
+.editor-host .cm-cursor,
+.editor-host .cm-dropCursor {
+  border-left: 2px solid var(--ink);
+}
+
+.editor-host .cm-selectionBackground,
+.editor-host .cm-editor.cm-focused .cm-selectionBackground {
+  background: var(--selection);
+}
+
+.editor-host .cm-content ::selection {
+  background: var(--selection);
+}
+
+.editor-host .cm-placeholder {
+  color: var(--muted);
+}
+
+.editor-host .cm-lintRange {
+  background-image: none;
+  text-underline-offset: 0.28em;
+}
+
+.editor-host .cm-lintRange-error {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--error);
+  text-decoration-thickness: 0.1em;
+  cursor: pointer;
+}
+
+.editor-host .cm-spelling-variant {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--variant);
+  text-decoration-thickness: 0.16em;
+  background-image: none;
+  cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .editor-host .cm-lintRange-error {
+    text-decoration-color: LinkText;
+    background-image: none;
+  }
+
+  .editor-host .cm-spelling-variant {
+    text-decoration-style: double;
+    text-decoration-color: CanvasText;
+    background-image: none;
+  }
+
+  .tool,
+  .strict-toggle,
+  .suggest-popover,
+  .switch-track {
+    border-color: ButtonText;
+  }
+
+  .switch-track {
+    background: Canvas;
+  }
+
+  .switch-track::after {
+    background: ButtonText;
+  }
+
+  .strict-toggle input:checked + .switch-track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .strict-toggle input:checked + .switch-track::after {
+    background: HighlightText;
+  }
+}
+
+.footer {
+  padding: 0.6rem max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.footer p {
+  margin: 0.15rem 0;
+}
+
+.footer a {
+  color: var(--focus);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.suggest-anchor {
+  position: fixed;
+  pointer-events: none;
+  z-index: 0;
+  anchor-name: --suggest-word;
+}
+
+.suggest-popover {
+  max-width: min(22rem, calc(100vw - 1rem));
+  max-height: min(24rem, calc(100dvh - 1rem));
+  overflow: auto;
+  padding: 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+}
+
+@supports (position-area: block-end) {
+  .suggest-popover {
+    position-anchor: --suggest-word;
+    inset: auto;
+    margin: 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .suggest-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.suggest-word {
+  margin: 0.35rem 0.6rem 0.15rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.suggest-note {
+  margin: 0.15rem 0.6rem 0.4rem;
+  color: var(--muted);
+}
+
+.suggest-popover [focusgroup] button,
+.suggest-popover [role="menu"] button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.suggest-popover button:hover,
+.suggest-popover button:focus-visible {
+  background: var(--button-hover);
+}
+
+.suggest-popover hr {
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  margin: 0.25rem 0.4rem;
+}
+
+@supports selector(:popover-open) {
+  @media (prefers-reduced-motion: no-preference) {
+    .suggest-popover {
+      opacity: 0;
+      transition: opacity 120ms ease, display 120ms ease, overlay 120ms ease;
+      transition-behavior: allow-discrete;
+    }
+
+    .suggest-popover:popover-open {
+      opacity: 1;
+    }
+
+    .suggest-popover:popover-open {
+      @starting-style {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+@media (max-width: 720px) {
+  .brand {
+    flex-basis: 100%;
+  }
+}
+
+/* Suggestions use their own popover; lint still mounts an empty hover tooltip. */
+.editor-host .cm-tooltip-hover {
+  display: none;
+}

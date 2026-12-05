@@ -136,6 +136,18 @@ impl SpellChecker {
             |cand| self.is_correct_mode(cand, strict),
             limit,
         );
+        // A suggestion is what the user will type, so offer the Academy form of a variant.
+        let mut seen = HashSet::new();
+        ranked = ranked
+            .into_iter()
+            .map(|cand| {
+                if self.added.contains(&cand) {
+                    return cand;
+                }
+                self.strict_standard(&cand).unwrap_or(cand)
+            })
+            .filter(|cand| cand != &word && seen.insert(cand.clone()))
+            .collect();
         if strict && let Some(standard) = self.strict_standard(&word) {
             ranked.retain(|item| item != &standard);
             ranked.insert(0, standard);
@@ -776,6 +788,26 @@ mod tests {
         checker.set_strict(false);
         assert!(checker.correct(&variant));
         assert!(checker.check(&suffixed).is_empty());
+    }
+
+    #[test]
+    fn default_mode_suggests_the_academy_form_instead_of_a_variant() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 র .\n";
+        let standard = normalize("ব্যবসা");
+        let variant = normalize("ব্যাবসা");
+        let dic = format!("2\n{standard}/ক\n{variant}/ক\n");
+        let checker = SpellChecker::new(aff, &dic)
+            .expect("dictionary")
+            .with_variants(&format!("{variant}\t{standard}\n"));
+        let suggestions = checker.suggest(&normalize("ব্যাবসর"), 8);
+        assert!(
+            suggestions.contains(&format!("{standard}র")),
+            "{suggestions:?}"
+        );
+        assert!(
+            !suggestions.iter().any(|s| s.starts_with(variant.as_str())),
+            "{suggestions:?}"
+        );
     }
 
     #[test]
