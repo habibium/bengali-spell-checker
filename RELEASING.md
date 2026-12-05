@@ -56,8 +56,8 @@ The workflow publishes `bengali-spell-checker`, then `bnspell-cli`, then `bnspel
 
 1. Sign in at [Visual Studio Marketplace](https://marketplace.visualstudio.com/manage) with a Microsoft account.
 2. Create a publisher whose id is exactly `habibium`. The form creates an Azure DevOps organization if you do not already have one.
-3. In Azure DevOps, create a personal access token. Organization: all accessible organizations. Scopes: Custom defined, then Marketplace → Manage.
-4. Add the token as the Actions secret `VSCE_PAT`.
+3. On the publisher page, open Trusted Publishing and add a policy for the GitHub repository `habibium/bengali-spell-checker` and the workflow file `release.yml`. The workflow then publishes with `vsce publish --oidc` and needs no token.
+4. Only if trusted publishing is not available: create an Azure DevOps personal access token (organization: all accessible organizations; scopes: Custom defined, then Marketplace → Manage) and add it as the Actions secret `VSCE_PAT`, which takes precedence.
 
 ### Open VSX
 
@@ -77,7 +77,7 @@ Secrets:
 | --- | --- |
 | `NPM_TOKEN` | npm, until trusted publishing is configured |
 | `CARGO_REGISTRY_TOKEN` | crates.io |
-| `VSCE_PAT` | Visual Studio Marketplace |
+| `VSCE_PAT` | Visual Studio Marketplace, only without trusted publishing |
 | `OVSX_PAT` | Open VSX |
 
 Variable, only after the npm trusted publisher exists and allows direct publish:
@@ -96,7 +96,7 @@ A missing secret does not fail the workflow. The step prints that it is skipping
 
 - Publishes the npm package with provenance when `NPM_TOKEN` is set, or when `NPM_TRUSTED_PUBLISHING` is `true`.
 - Publishes the three crates when `CARGO_REGISTRY_TOKEN` is set.
-- Builds the VS Code extension, publishes it to the Marketplace when `VSCE_PAT` is set, and to Open VSX when `OVSX_PAT` is set.
+- Builds the VS Code extension, publishes it to the Marketplace through trusted publishing (or `VSCE_PAT` when set), and to Open VSX when `OVSX_PAT` is set.
 - Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives plus the `.vsix` to a GitHub Release.
 - Builds and pushes the API image to GHCR.
 

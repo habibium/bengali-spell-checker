@@ -125,6 +125,9 @@ jobs:
   vscode:
     needs: version
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -158,10 +161,11 @@ jobs:
         run: |
           set -euo pipefail
           vsix="$(find . -maxdepth 1 -name '*.vsix' -print -quit)"
+          # Without VSCE_PAT this uses the Marketplace trusted publishing policy for this workflow.
           if [ -n "${VSCE_PAT}" ]; then
             pnpm exec vsce publish --no-dependencies --packagePath "${vsix}" -p "${VSCE_PAT}" --skip-duplicate
           else
-            echo "VSCE_PAT is unset; skipping the Visual Studio Marketplace."
+            pnpm exec vsce publish --no-dependencies --packagePath "${vsix}" --oidc --skip-duplicate
           fi
           if [ -n "${OVSX_PAT}" ]; then
             pnpm exec ovsx -p "${OVSX_PAT}" publish "${vsix}" --skip-duplicate
