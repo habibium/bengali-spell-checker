@@ -1,0 +1,287 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 scripts/check-release-version.py
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+
+  npm:
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - id: gate
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TRUSTED_PUBLISHING: ${{ vars.NPM_TRUSTED_PUBLISHING }}
+        run: |
+          set -euo pipefail
+          if [ -n "${NPM_TOKEN}" ] || [ "${NPM_TRUSTED_PUBLISHING}" = "true" ]; then
+            echo "publish=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "NPM_TOKEN is unset and NPM_TRUSTED_PUBLISHING is not true; skipping npm publish."
+            echo "publish=false" >> "${GITHUB_OUTPUT}"
+          fi
+      - uses: pnpm/action-setup@v6
+        if: steps.gate.outputs.publish == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.gate.outputs.publish == 'true'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.gate.outputs.publish == 'true'
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        if: steps.gate.outputs.publish == 'true'
+      - if: steps.gate.outputs.publish == 'true'
+        run: bash scripts/install-wasm-bindgen.sh
+      - if: steps.gate.outputs.publish == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.gate.outputs.publish == 'true'
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_TRUSTED_PUBLISHING: ${{ vars.NPM_TRUSTED_PUBLISHING }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess, sys
+          version = subprocess.check_output(["npm", "--version"], text=True).strip()
+          parts = tuple(int(piece) for piece in version.split(".")[:3])
+          if parts < (11, 5, 1):
+              sys.exit(f"npm {version} is older than 11.5.1; provenance needs 11.5.1 or newer")
+          PY
+          if [ -n "${NPM_TOKEN}" ]; then
+            printf '%s\n' "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "${HOME}/.npmrc"
+          fi
+          restore() { node scripts/publish-exports.mjs restore || true; }
+          trap restore EXIT
+          npm publish --provenance --access public
+        working-directory: packages/bengali-spell-checker
+
+  crates:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: gate
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -n "${CARGO_REGISTRY_TOKEN}" ]; then
+            echo "publish=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "CARGO_REGISTRY_TOKEN is unset; skipping crates.io."
+            echo "publish=false" >> "${GITHUB_OUTPUT}"
+          fi
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.gate.outputs.publish == 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.gate.outputs.publish == 'true'
+      - if: steps.gate.outputs.publish == 'true'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          publish() {
+            local crate="$1"
+            local attempt=1
+            while [ "${attempt}" -le 8 ]; do
+              if cargo publish -p "${crate}" --locked; then
+                return 0
+              fi
+              echo "cargo publish ${crate} failed (attempt ${attempt}); waiting for the crates.io index"
+              attempt=$((attempt + 1))
+              sleep 20
+            done
+            return 1
+          }
+          publish bengali-spell-checker
+          publish bnspell-cli
+          publish bnspell-api
+
+  vscode:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: bash scripts/install-wasm-bindgen.sh
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter bengali-spell-checker-vscode build
+      - name: Package the extension
+        working-directory: apps/vscode
+        run: |
+          set -euo pipefail
+          pnpm exec vsce package --no-dependencies
+          test -n "$(find . -maxdepth 1 -name '*.vsix' -print -quit)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vscode
+          path: apps/vscode/*.vsix
+          if-no-files-found: error
+      - name: Publish the extension
+        working-directory: apps/vscode
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          set -euo pipefail
+          vsix="$(find . -maxdepth 1 -name '*.vsix' -print -quit)"
+          if [ -n "${VSCE_PAT}" ]; then
+            pnpm exec vsce publish --no-dependencies --packagePath "${vsix}" -p "${VSCE_PAT}" --skip-duplicate
+          else
+            echo "VSCE_PAT is unset; skipping the Visual Studio Marketplace."
+          fi
+          if [ -n "${OVSX_PAT}" ]; then
+            pnpm exec ovsx -p "${OVSX_PAT}" publish "${vsix}" --skip-duplicate
+          else
+            echo "OVSX_PAT is unset; skipping Open VSX."
+          fi
+
+  cli:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+          - os: macos-latest
+            target: x86_64-apple-darwin
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install the aarch64 Linux linker
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Build bnspell
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: cargo build --release --locked -p bnspell-cli --target ${{ matrix.target }}
+      - name: Pack the binary
+        shell: bash
+        run: |
+          set -euo pipefail
+          target="${{ matrix.target }}"
+          outdir="target/${target}/release"
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            tar -a -cf "bnspell-${target}.zip" -C "${outdir}" bnspell.exe
+          else
+            tar -czf "bnspell-${target}.tar.gz" -C "${outdir}" bnspell
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: bnspell-${{ matrix.target }}
+          path: bnspell-${{ matrix.target }}.*
+          if-no-files-found: error
+
+  release:
+    needs: [cli, vscode]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: bnspell-*
+          path: release-assets
+          merge-multiple: true
+      - uses: actions/download-artifact@v8
+        with:
+          name: vscode
+          path: release-assets
+      - name: Checksums
+        working-directory: release-assets
+        run: |
+          set -euo pipefail
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+      - uses: softprops/action-gh-release@v3
+        with:
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          body: |
+            Bengali spell checker ${{ github.ref_name }}.
+
+            0.1.0 is the first public beta. The change list is in CHANGELOG.md.
+            Unix binaries are tar archives so the executable bit is kept. Windows is a zip.
+            The word list is not inside `bnspell`; see RELEASING.md.
+          files: |
+            release-assets/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  image:
+    needs: version
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/bnspell-api
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+          flavor: |
+            latest=auto
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: crates/bnspell-api/Dockerfile
+          push: true
+          platforms: linux/amd64
+          provenance: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
