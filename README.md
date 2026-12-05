@@ -9,6 +9,8 @@ bengali-spell-checker is an offline spell checker for Bengali as written in Bang
 
 Try it in the browser at https://bnspell.habibium.com (nothing you type leaves your browser).
 
+![The web editor with two misspellings underlined and the suggestions for one of them open](docs/screenshot.png)
+
 ## Spelling
 
 Default mode accepts Bangla Academy spellings and the widely used variants in [`packages/bengali-spell-checker/data/variants.txt`](packages/bengali-spell-checker/data/variants.txt). Strict mode is off unless you turn it on. It flags a variant, and a variant plus a suffix when the Academy spelling with that suffix is a real word. The first suggestion is the Academy form: `জানুয়ারী` suggests `জানুয়ারি`, and `জানুয়ারীতে` suggests `জানুয়ারিতে`.
@@ -217,8 +219,8 @@ complex-words, 604 pairs:
 | --- | --- | --- |
 | Correct spelling accepted | 100.0% | 100.0% |
 | Misspelling caught | 90.1% | 97.2% |
-| Right fix is the first suggestion | 74.5% | 82.1% |
-| Right fix in the top 5 | 82.9% | 90.4% |
+| Right fix is the first suggestion | 75.3% | 82.1% |
+| Right fix in the top 5 | 83.1% | 90.4% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) |
 
@@ -227,8 +229,8 @@ Wikipedia typos, 415 pairs:
 | Metric | Default | Strict |
 | --- | --- | --- |
 | Misspelling caught | 75.9% | 90.6% |
-| Right fix is the first suggestion | 70.4% | 84.1% |
-| Right fix in the top 5 | 72.8% | 86.7% |
+| Right fix is the first suggestion | 70.4% | 84.3% |
+| Right fix in the top 5 | 72.8% | 87.5% |
 
 BENCHMARKS.md also compares other Bengali checkers on the same data: Hunspell with the Jacob Thomas and LibreOffice bn_BD dictionaries, the Ankur dictionary, Aspell, BNLP, bhashabid, and cspell. bnspell has the fewest false positives (none in either sample) and the highest share of right first suggestions. In default mode it catches fewer of the real Wikipedia typos than Hunspell (75.9% against 88.9%), because it accepts widely used variant spellings; strict mode catches 90.6%.
 

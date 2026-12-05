@@ -1,159 +1,48 @@
-# Bengali Spell Checker Web Application
+# Bengali Spell Checker
 
-A modern, interactive web application for checking Bengali spelling.
+A static page for checking Bengali spelling in the browser. The dictionary and the WebAssembly checker stay on the device. Nothing is sent to a server.
 
-## Features
+## Editor
 
-### 🔤 Spell Checking
+CodeMirror 6 (`@codemirror/state` 6.7.6, `view` 6.44.2, `commands` 6.11.2, `lint` 6.9.8). A Monaco build of this page was not made. The notes below are from one headless Chromium session (Playwright 1.65.2) on 5 December 2026, using Noto Sans Bengali and the sample `ক্ষ্ম স্ত্র ন্ত্র র‍্যাব জ্ঞ ৎ`.
 
-- **Real-time spell checking** for Bengali text
-- **Visual indicators** for correct (green) and misspelled (red underlined) words
-- **Click-to-suggest** functionality for misspelled words
-- **Smart word replacement** with suggested corrections
+Cursor and selection. Grapheme boundaries in that sample are offsets 0, 5, 6, 11, 12, 17, 18, 23, 24, 25, 28, 29. CodeMirror arrow keys land on those boundaries. Shift+Right from the start selects `ক্ষ্ম`, and the caret stays within 3px of that cluster's right edge (`e2e/spellcheck.spec.ts`). Monaco 0.58 does not. From the start of `ক্ষ্ম` its ArrowRight offsets were 0, 2, 4, 5, 6, 8, 10, 11, so the caret steps inside the conjunct. Shift+Right selects `ক্` (ক plus hasant), not `ক্ষ্ম`. At model column 3 the painted caret was still `left: 0` on a single span for the whole line, 21px short of the cluster's right edge.
 
-### 📊 Analytics
+Bundle. Minifying those four CodeMirror packages together produces 299,227 bytes (97,717 gzip). The built page script, which also includes React, is 542 kB (173 kB gzip). `monaco.editor.create` in `monaco-editor` 0.58 fetched 1,329,380 bytes gzip: `editor.main.js` is a 1,237-byte stub, and the editor chunk, CSS, and workers make up the rest. Joiner characters already in the document (ZWJ) were kept by both.
 
-- **Word count** tracking
-- **Error count** with accuracy percentage
-- **Unique error tracking** with most common mistakes
-- **Real-time statistics** updates
+IME. Headless Chromium has no Bengali input method, so composition was not measured. Spellcheck waits while CodeMirror's `view.composing` is set and runs again on `compositionend`.
 
-### 🎯 User Experience
+## Run
 
-- **Interactive demo examples** with pre-loaded Bengali text samples
-- **Keyboard shortcuts** for quick actions
-  - `Ctrl/Cmd + L`: Load sample text
-  - `Ctrl/Cmd + K`: Clear text
-- **Copy to clipboard** functionality
-- **Responsive design** that works on all devices
-
-### 🎨 Modern UI
-
-- Built with **shadcn/ui** components
-- **Tailwind CSS v4** for styling
-- **Bengali font support** (Noto Sans Bengali)
-- **Beautiful gradient backgrounds**
-- **Toast notifications** for user feedback
-
-## Technology Stack
-
-- **Framework**: Next.js 15.4.4 with Turbopack
-- **Language**: TypeScript
-- **Styling**: Tailwind CSS v4
-- **UI Components**: shadcn/ui
-- **Spell Checker**: `bengali-spell-checker` (Rust core, WebAssembly)
-- **Font**: Noto Sans Bengali (Google Fonts)
-- **Package Manager**: pnpm
-
-## Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- pnpm
-
-### Installation
-
-1. Navigate to the web application directory:
-
-```bash
-cd apps/web
-```
-
-2. Install dependencies:
+From the repository root:
 
 ```bash
 pnpm install
+pnpm --filter web dev
 ```
 
-3. Start the development server:
+`dev` and `build` compile the dictionary and the WebAssembly module first. Those outputs are gitignored.
 
 ```bash
-pnpm dev
+pnpm --filter web build
+pnpm --filter web preview
 ```
 
-4. Open [http://localhost:3001](http://localhost:3001) in your browser
+## Checks
 
-## Usage
+```bash
+pnpm --filter web typecheck
+pnpm --filter web test:unit
+pnpm --filter web build
+pnpm --filter web test:e2e
+```
 
-### Basic Spell Checking
+## Docker
 
-1. Type or paste Bengali text into the input area
-2. Misspelled words will be highlighted with red underlines
-3. Click on any misspelled word to see suggestions
-4. Select a suggestion to replace the word automatically
+The image builds the dictionary, the WebAssembly module, and the page, then serves the files with nginx. Build it from the repository root so the Rust crate and the dictionary sources are in the context:
 
-### Demo Examples
+```bash
+docker build -f apps/web/Dockerfile .
+```
 
-- Use the demo panel to try pre-loaded Bengali text samples
-- Examples include simple text, poetry, academic content, and mixed content
-- Each example shows word count, error count, and accuracy percentage
-
-### Keyboard Shortcuts
-
-- **Ctrl/Cmd + L**: Load sample text
-- **Ctrl/Cmd + K**: Clear all text
-
-### Features Overview
-
-- **Input Panel**: Type or paste Bengali text
-- **Preview Panel**: See highlighted results with spell check
-- **Demo Panel**: Try example texts
-- **Statistics**: View real-time analytics
-- **Help Section**: Learn how to use the application
-
-## Dictionary
-
-This spell checker uses the Bengali (bn_BD) Hunspell dictionary, which provides:
-
-- Comprehensive coverage of modern Bengali words
-- Support for Bengali Unicode characters (U+0980-U+09FF)
-- Proper handling of Bengali compound characters and conjuncts
-
-## Architecture
-
-### Components
-
-- `SpellChecker`: Main application component
-- `SpellCheckDemo`: Demo examples and text loading
-- `SpellCheckStats`: Analytics and statistics display
-- `HelpSection`: User guidance and instructions
-- `HighlightedText`: Text rendering with spell check highlights
-- `SuggestionDialog`: Word suggestion modal
-
-### Hooks
-
-- `useSpellChecker`: Loads the dictionary and checks text in the browser
-
-### Key Features
-
-- **Client-side processing**: All spell checking happens in the browser
-- **Progressive enhancement**: Works without JavaScript for basic functionality
-- **Performance optimized**: Efficient text processing and rendering
-- **Accessible**: Keyboard navigation and screen reader support
-
-## Performance
-
-- **Real-time checking**: Immediate feedback as you type
-- **Optimized rendering**: Efficient text highlighting with minimal re-renders
-- **Memory efficient**: Smart caching of spell check results
-
-## Browser Support
-
-- Modern browsers with ES2020+ support
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
-
-## Contributing
-
-This application is part of the Bengali Spell Checker monorepo. Please see the main repository README for contribution guidelines.
-
-## License
-
-See the main repository license file for licensing information.
-
----
-
-**Built with ❤️ for the Bengali language community**
+The container listens on port 80. Hashed files are cached for a year. `index.html` is not cached. `.wasm` is served as `application/wasm`, with gzip and brotli.
