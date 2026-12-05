@@ -205,7 +205,12 @@ function flagsOf(dicLine: string): string {
 }
 
 const PLURAL_MARKERS = ["গুলোর", "গুলির", "গুলার"];
-const PLURAL_LOCATIVES = ["টাতে", "টাতেই", "টাতেও", "টিতে", "টিতেই", "টিতেও", "গুলোতে", "গুলোতেই", "গুলোতেও", "গুলোয়"];
+const PLURAL_LOCATIVES = [
+  "টাতে", "টাতেই", "টাতেও", "টিতে", "টিতেই", "টিতেও",
+  "গুলোতে", "গুলোতেই", "গুলোতেও", "গুলোয়", "গুলিতে", "গুলিতেই", "গুলিতেও",
+];
+// The source leaves সহ and সমূহ off the plural class, and spells the accusative সমূহেকে.
+const SAHA_SAMUH_ENDINGS = ["সহ", "সমূহ", "সমূহই", "সমূহও", "সমূহে", "সমূহেই", "সমূহেও", "সমূহের", "সমূহেরই", "সমূহেরও", "সমূহকে", "সমূহকেই", "সমূহকেও"];
 // ৎ and nukta sit outside the ক–হ block; ড় ঢ় য় stems end in nukta after NFC.
 const CONSONANT = `[কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ${"\u09BC"}]`;
 const CONSONANT_CHARS = new Set([..."কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ"]);
@@ -329,7 +334,14 @@ function addNounCaseEndings(
   const plural = findPluralGroup(groups.values());
   if (!plural) return undefined;
 
-  for (const add of PLURAL_LOCATIVES) plural.rules.push(suffixRule(add, "."));
+  for (const add of [...PLURAL_LOCATIVES, ...SAHA_SAMUH_ENDINGS]) plural.rules.push(suffixRule(add, "."));
+  const wrongAccusative = normalize("সমূহেকে");
+  for (const group of groups.values()) {
+    if (group.type !== "SFX") continue;
+    for (const rule of group.rules) {
+      if (rule.add.startsWith(wrongAccusative)) rule.add = normalize("সমূহকে") + rule.add.slice(wrongAccusative.length);
+    }
+  }
 
   const caseFlag = pool.shift();
   if (!caseFlag) throw new Error("Ran out of flags for noun case endings");
