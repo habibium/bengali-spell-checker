@@ -158,7 +158,7 @@ Build the dictionary, then start the server from the repository root. `PORT` def
 cargo run -p bnspell-api
 ```
 
-Docker, after the dictionary exists (the image copies it):
+Docker. The image builds the dictionary itself, so a clean clone is enough:
 
 ```sh
 docker build -f crates/bnspell-api/Dockerfile -t bnspell-api .
