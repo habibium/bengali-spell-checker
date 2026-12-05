@@ -2,7 +2,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
 
-use bnspell_api::{Config, load_checker, router};
+use bnspell_api::{Config, ServerConfig, load_checker, router_with};
 use tokio::net::TcpListener;
 
 #[tokio::main]
@@ -18,6 +18,7 @@ async fn main() -> ExitCode {
 }
 
 async fn run() -> Result<(), String> {
+    let server = ServerConfig::from_env()?;
     let config = Config::from_env()?;
     let started = Instant::now();
     let checker = Arc::new(load_checker(&config.dict)?);
@@ -36,7 +37,7 @@ async fn run() -> Result<(), String> {
         .map_err(|err| format!("local address: {err}"))?;
     tracing::info!("listening on http://{addr}");
 
-    axum::serve(listener, router(checker))
+    axum::serve(listener, router_with(checker, server))
         .with_graceful_shutdown(shutdown_signal())
         .await
         .map_err(|err| format!("server: {err}"))

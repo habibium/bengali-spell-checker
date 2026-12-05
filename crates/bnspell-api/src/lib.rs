@@ -1,25 +1,32 @@
 mod dict;
+mod guard;
 
+use std::net::SocketAddr;
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::Json;
 use axum::Router;
 use axum::body::Bytes;
-use axum::extract::{Query, State};
-use axum::http::{HeaderValue, Method, StatusCode};
+use axum::extract::connect_info::ConnectInfo;
+use axum::extract::rejection::{BytesRejection, FailedToBufferBody};
+use axum::extract::{DefaultBodyLimit, Query, Request, State};
+use axum::http::{HeaderValue, StatusCode, header};
+use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use bengali_spell_checker::SpellChecker;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_json::{Map, Number, Value};
-use tower_http::cors::{Any, CorsLayer};
 use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
 
 pub use dict::load_checker;
+pub use guard::ServerConfig;
 
 const MAX_TEXT_LENGTH: usize = 100_000;
+const MAX_WORD_UTF16: usize = 1_000;
 const DEFAULT_LIMIT: usize = 5;
 const BLOCKING_CHARS: usize = 10_000;
 const LIMIT_ERROR: &str = "limit must be an integer from 1 to 20";
@@ -41,11 +48,41 @@ impl Config {
 }
 
 pub fn router(checker: Arc<SpellChecker>) -> Router {
+    router_with(checker, ServerConfig::default())
+}
+
+pub fn router_with(checker: Arc<SpellChecker>, server: ServerConfig) -> Router {
+    let timeout = server.request_timeout;
+    let limiter = server.rate_limiter();
+    let max_body_bytes = server.max_body_bytes;
     Router::new()
+        .route("/health", get(health))
         .route("/api/health", get(health))
         .route("/api/check", post(check))
         .route("/api/suggest", get(suggest))
-        .layer(cors_layer())
+        .layer(DefaultBodyLimit::max(max_body_bytes))
+        .layer(middleware::from_fn(move |req: Request, next: Next| {
+            let timeout = timeout;
+            async move { apply_timeout(req, next, timeout).await }
+        }))
+        .layer(middleware::from_fn(move |req: Request, next: Next| {
+            let limiter = limiter.clone();
+            async move {
+                let peer = req
+                    .extensions()
+                    .get::<ConnectInfo<SocketAddr>>()
+                    .map(|info| info.0.ip());
+                if let Err(retry_after) = limiter.check(req.uri().path(), req.headers(), peer) {
+                    let mut response = error(StatusCode::TOO_MANY_REQUESTS, "rate limit exceeded");
+                    if let Ok(value) = HeaderValue::from_str(&retry_after.to_string()) {
+                        response.headers_mut().insert(header::RETRY_AFTER, value);
+                    }
+                    return response;
+                }
+                next.run(req).await
+            }
+        }))
+        .layer(server.cors_layer())
         .layer(
             TraceLayer::new_for_http()
                 .make_span_with(DefaultMakeSpan::new().level(Level::INFO))
@@ -55,12 +92,23 @@ pub fn router(checker: Arc<SpellChecker>) -> Router {
                 .on_eos(())
                 .on_failure(()),
         )
-        .with_state(AppState { checker })
+        .with_state(AppState {
+            checker,
+            max_body_bytes,
+        })
+}
+
+async fn apply_timeout(req: Request, next: Next, timeout: Duration) -> Response {
+    match tokio::time::timeout(timeout, next.run(req)).await {
+        Ok(response) => response,
+        Err(_) => error(StatusCode::REQUEST_TIMEOUT, "request timed out"),
+    }
 }
 
 #[derive(Clone)]
 struct AppState {
     checker: Arc<SpellChecker>,
+    max_body_bytes: usize,
 }
 
 #[derive(Serialize)]
@@ -70,7 +118,7 @@ struct Health {
 
 #[derive(Serialize)]
 struct ErrorBody {
-    error: &'static str,
+    error: String,
 }
 
 #[derive(Serialize)]
@@ -105,7 +153,11 @@ async fn health() -> Json<Health> {
     Json(Health { ready: true })
 }
 
-async fn check(State(state): State<AppState>, body: Bytes) -> Response {
+async fn check(State(state): State<AppState>, body: Result<Bytes, BytesRejection>) -> Response {
+    let body = match body {
+        Ok(body) => body,
+        Err(rejection) => return buffer_error(rejection, state.max_body_bytes),
+    };
     let value: Value = match serde_json::from_slice(&body) {
         Ok(value) => value,
         Err(_) => return error(StatusCode::BAD_REQUEST, "Invalid JSON"),
@@ -157,6 +209,12 @@ async fn suggest(State(state): State<AppState>, Query(params): Query<SuggestQuer
     let Some(word) = params.word.filter(|word| !word.is_empty()) else {
         return error(StatusCode::BAD_REQUEST, "word is required");
     };
+    if text_lengths(&word).utf16 > MAX_WORD_UTF16 {
+        return error(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "word must be at most 1000 characters",
+        );
+    }
     let Ok(limit) = query_limit(params.limit.as_deref()) else {
         return error(StatusCode::BAD_REQUEST, LIMIT_ERROR);
     };
@@ -275,8 +333,28 @@ fn limit_in_range(value: u64) -> Result<usize, ()> {
     }
 }
 
-fn error(status: StatusCode, message: &'static str) -> Response {
-    (status, Json(ErrorBody { error: message })).into_response()
+fn buffer_error(rejection: BytesRejection, max_body_bytes: usize) -> Response {
+    match rejection {
+        BytesRejection::FailedToBufferBody(FailedToBufferBody::LengthLimitError(_)) => error(
+            StatusCode::PAYLOAD_TOO_LARGE,
+            format!("request body must be at most {max_body_bytes} bytes"),
+        ),
+        BytesRejection::FailedToBufferBody(FailedToBufferBody::UnknownBodyError(_)) => {
+            error(StatusCode::BAD_REQUEST, "failed to read request body")
+        }
+        // axum marks the rejection enum non-exhaustive.
+        _ => error(StatusCode::BAD_REQUEST, "failed to read request body"),
+    }
+}
+
+fn error(status: StatusCode, message: impl Into<String>) -> Response {
+    (
+        status,
+        Json(ErrorBody {
+            error: message.into(),
+        }),
+    )
+        .into_response()
 }
 
 fn host_from_env() -> Result<String, String> {
@@ -296,23 +374,6 @@ fn port_from_env() -> Result<u16, String> {
             .parse::<u16>()
             .map_err(|_| format!("invalid PORT: {value}")),
     }
-}
-
-fn cors_layer() -> CorsLayer {
-    CorsLayer::new()
-        .allow_origin([
-            HeaderValue::from_static("https://hoppscotch.io"),
-            HeaderValue::from_static("http://localhost:3000"),
-        ])
-        .allow_methods([
-            Method::GET,
-            Method::HEAD,
-            Method::PUT,
-            Method::POST,
-            Method::DELETE,
-            Method::PATCH,
-        ])
-        .allow_headers(Any)
 }
 
 #[cfg(test)]

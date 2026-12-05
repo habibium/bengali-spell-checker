@@ -1,0 +1,11 @@
+.git
+**/.git
+**/node_modules
+target
+packages/bengali-spell-checker/dictionary
+packages/bengali-spell-checker/wasm
+packages/bengali-spell-checker/dist
+apps/web/public/bn_BD
+apps/**/dist
+**/*.vsix
+**/.DS_Store
