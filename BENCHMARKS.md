@@ -17,7 +17,7 @@ Test data:
 - `packages/bengali-spell-checker/eval/data/correct-text.txt`: 40 sentences of correctly spelled modern Bengali, reviewed by a native speaker; every flagged word is a false positive.
 - `packages/bengali-spell-checker/eval/data/informal-text.txt`: one social-media post in informal Bangladeshi spelling, with colloquial futures and loanwords kept; every flagged word is a false positive.
 
-Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়.
+Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়. When the listed correction is itself a variant in `data/variants.txt` (five Wikipedia pairs, such as সঙ্গিত → সঙ্গীত), its Academy form also counts as the right fix, because suggestions offer the Academy form.
 
 Results from 2026-12-03 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 24.20.0, Linux). This `build:dictionary` run wrote 100,907 entries, after `data/loanwords.txt`.
 
@@ -25,8 +25,8 @@ Results from 2026-12-03 (nspell 2.1.5 for the source column, Rust core via WebAs
 |---|---|---|---|
 | Correct spelling accepted (604 pairs) | 85.8% | 100.0% | 100.0% |
 | Misspelling caught | 91.1% | 90.1% | 97.2% |
-| Right fix is the first suggestion | 60.8% | 74.5% | 82.1% |
-| Right fix in the top 5 | 67.4% | 82.9% | 90.4% |
+| Right fix is the first suggestion | 60.8% | 75.3% | 82.1% |
+| Right fix in the top 5 | 67.4% | 83.1% | 90.4% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
 | Dictionary load | 3.2 s | 0.2 s | — |
@@ -39,23 +39,25 @@ Real typos (Wikipedia), 415 pairs. Both columns are the built dictionary. Defaul
 | Metric | Default | Strict |
 |---|---|---|
 | Misspelling caught | 75.9% | 90.6% |
-| Right fix is the first suggestion | 70.4% | 84.1% |
-| Right fix in the top 5 | 72.8% | 86.7% |
-| Right fix is the first suggestion, among caught | 92.7% | 92.8% |
-| Right fix in the top 5, among caught | 95.9% | 95.7% |
+| Right fix is the first suggestion | 70.4% | 84.3% |
+| Right fix in the top 5 | 72.8% | 87.5% |
+| Right fix is the first suggestion, among caught | 92.7% | 93.1% |
+| Right fix in the top 5, among caught | 95.9% | 96.5% |
 | Suggest, median / p95 | 40 / 140 ms | 39 / 138 ms |
 
 Ten future-tense conditions in the source affix file are missing an opening bracket (`^য়া]া` instead of `[^য়া]া`); the dictionary build repairs that typo before rewriting conditions.
 
 The system `hunspell` binary (1.7.5) on the formal text: 45 words flagged with the source dictionary, 1 (কিনে) with an earlier built dictionary. This eval flagged none.
 
-The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 639,565 bytes, 214,029 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 74.5% (strict 82.1%) and the top 5 at 82.9% (strict 90.4%). Native suggest was 30.4 ms median and 80.5 ms p95 in default mode, and 27.9 ms median and 81.8 ms p95 in strict mode. Dictionary load was 0.114 s, and RSS grew by 18,665,472 bytes (high-water mark 28,680,192). On the 415 Wikipedia pairs, `bnspell eval` scored the first suggestion at 70.4% (strict 84.1%) and the top 5 at 72.8% (strict 86.7%). Native suggest there was 34.0 ms median and 97.5 ms p95 in default mode, and 32.7 ms median and 99.8 ms p95 in strict mode.
+The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 639,565 bytes, 214,029 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 75.3% (strict 82.1%) and the top 5 at 83.1% (strict 90.4%). Native suggest was 30.4 ms median and 80.5 ms p95 in default mode, and 27.9 ms median and 81.8 ms p95 in strict mode. Dictionary load was 0.114 s, and RSS grew by 18,665,472 bytes (high-water mark 28,680,192). On the 415 Wikipedia pairs, `bnspell eval` scored the first suggestion at 70.4% (strict 84.3%) and the top 5 at 72.8% (strict 87.5%). Native suggest there was 34.0 ms median and 97.5 ms p95 in default mode, and 32.7 ms median and 99.8 ms p95 in strict mode.
 
 Strict mode caught 43 misspellings the default policy accepts, so misspelling-caught rises from 90.1% to 97.2%. Every listed correction in `complex-words.txt` is accepted in both modes.
 
 Known weaknesses: 9.9% of the `complex-words.txt` misspellings are accepted by default (affix overgeneration, or the misspelling is itself a dictionary entry). Strict mode still accepts 2.8%. On the Wikipedia pairs, default mode accepts 24.1% and strict mode 9.4%. In the training half, the largest group of those accepted misspellings is an ী/ি swap. A restored hasant, a রেফ, a doubled consonant, or an Avro/Bijoy key slip outranks a frequent unrelated edit, but two repairs in the same tier are still ordered by Wikipedia frequency. The runtime engine does not expand every affixed form at load time.
 
 ## Engine comparison
+
+The bnspell columns below come from that run, before suggestions started offering the Academy form of a variant; the tables above are current.
 
 Measured on 2026-12-05 with `packages/bengali-spell-checker/eval/compare/run.ts` (Node 24.23.0, Linux). Every input word is passed through `normalize` first. Suggestions are passed through the same function before they are compared with the correction, and each checker is asked for 10 suggestions. A fix is counted across all pairs, including misspellings the checker accepted. Suggestion time is the checker's own call, after one discarded warmup, and only for the misspellings that checker flagged. The table rounds that time to the nearest millisecond. The complex-word list was used while this dictionary was built, so it favours bnspell. The Wikipedia list is the fairer comparison. Two of the 415 Wikipedia pairs are identical after normalization.
 

@@ -141,11 +141,11 @@ fn evaluate(checker: &SpellChecker, inputs: &Inputs, label: &str) -> Result<Repo
         let suggestions = checker.suggest(wrong, SUGGEST_LIMIT);
         let elapsed_ms = started.elapsed().as_secs_f64() * 1_000.0;
         suggest_ms.push(elapsed_ms);
-        let target = normalize(right);
-        if suggestions.first().is_some_and(|word| word == &target) {
+        let fixes = right_fixes(checker, right);
+        if suggestions.first().is_some_and(|word| fixes.contains(word)) {
             top1 += 1;
         }
-        if suggestions.iter().take(5).any(|word| word == &target) {
+        if suggestions.iter().take(5).any(|word| fixes.contains(word)) {
             top5 += 1;
         }
         if caught.is_multiple_of(25) {
@@ -187,7 +187,7 @@ fn score_typos(checker: &SpellChecker, pairs: &[(String, String)], label: &str) 
     let mut accepted_misspelling = Vec::new();
     let mut not_first = Vec::new();
     for (wrong, right) in pairs {
-        let target = normalize(right);
+        let fixes = right_fixes(checker, right);
         if !checker.correct(right) {
             rejected_correct.push(right.clone());
         }
@@ -200,13 +200,13 @@ fn score_typos(checker: &SpellChecker, pairs: &[(String, String)], label: &str) 
         let suggestions = checker.suggest(wrong, SUGGEST_LIMIT);
         let elapsed_ms = started.elapsed().as_secs_f64() * 1_000.0;
         suggest_ms.push(elapsed_ms);
-        if suggestions.first().is_some_and(|word| word == &target) {
+        if suggestions.first().is_some_and(|word| fixes.contains(word)) {
             top1 += 1;
         } else {
             let got = suggestions.first().map(String::as_str).unwrap_or("—");
             not_first.push(format!("{wrong} → {right} (got {got})"));
         }
-        if suggestions.iter().take(5).any(|word| word == &target) {
+        if suggestions.iter().take(5).any(|word| fixes.contains(word)) {
             top5 += 1;
         }
         if caught.is_multiple_of(25) {
@@ -546,6 +546,17 @@ fn kib(rest: &str) -> u64 {
         .parse::<u64>()
         .unwrap_or(0)
         .saturating_mul(1024)
+}
+
+/// The reference, plus its Academy form when the reference is a listed variant:
+/// suggestions offer the Academy form, so either one is the right fix.
+fn right_fixes(checker: &SpellChecker, right: &str) -> Vec<String> {
+    let target = normalize(right);
+    let mut fixes = vec![target.clone()];
+    if checker.correct_with(&target, false) && !checker.correct_with(&target, true) {
+        fixes.extend(checker.suggest_with(&target, 1, true));
+    }
+    fixes
 }
 
 #[cfg(test)]
