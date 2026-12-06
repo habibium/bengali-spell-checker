@@ -63,9 +63,9 @@ The workflow publishes `bengali-spell-checker`, then `bnspell-cli`, then `bnspel
 
 1. Create an Eclipse account at [accounts.eclipse.org](https://accounts.eclipse.org).
 2. Sign in at [open-vsx.org](https://open-vsx.org) and accept the publisher agreement.
-3. Create the namespace `habibium`. It has to match the extension's `publisher` field.
-4. Create an access token in the Open VSX user settings.
-5. Add it as the Actions secret `OVSX_PAT`.
+3. Create the namespace `habibium` (the + next to Namespaces in the user settings). It has to match the extension's `publisher` field.
+4. Under Trusted Publishers, register GitHub Actions for the repository `habibium/bengali-spell-checker` and the workflow `release.yml`, with no environment. The workflow then publishes with `ovsx publish --trusted-publishing` and needs no token.
+5. Only if trusted publishing is not available: create an access token in the Open VSX user settings and add it as the Actions secret `OVSX_PAT`, which takes precedence.
 
 ### GitHub
 
@@ -78,7 +78,7 @@ Secrets:
 | `NPM_TOKEN` | npm, until trusted publishing is configured |
 | `CARGO_REGISTRY_TOKEN` | crates.io |
 | `VSCE_PAT` | Visual Studio Marketplace, only without trusted publishing |
-| `OVSX_PAT` | Open VSX |
+| `OVSX_PAT` | Open VSX, only without trusted publishing |
 
 Variable, only after the npm trusted publisher exists and allows direct publish:
 
@@ -96,7 +96,7 @@ A missing secret does not fail the workflow. The step prints that it is skipping
 
 - Publishes the npm package with provenance when `NPM_TOKEN` is set, or when `NPM_TRUSTED_PUBLISHING` is `true`.
 - Publishes the three crates when `CARGO_REGISTRY_TOKEN` is set.
-- Builds the VS Code extension, publishes it to the Marketplace through trusted publishing (or `VSCE_PAT` when set), and to Open VSX when `OVSX_PAT` is set.
+- Builds the VS Code extension, publishes it to the Marketplace through trusted publishing (or `VSCE_PAT` when set), and to Open VSX through trusted publishing (or `OVSX_PAT` when set).
 - Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives plus the `.vsix` to a GitHub Release.
 - Builds and pushes the API image to GHCR.
 
