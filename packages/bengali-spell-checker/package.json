@@ -40,7 +40,10 @@
   },
   "files": [
     "dist",
-    "dictionary",
+    "dictionary/bn_BD.*",
+    "dictionary/COPYING",
+    "dictionary/Copyright",
+    "dictionary/README-bn_BD.txt",
     "wasm"
   ],
   "scripts": {

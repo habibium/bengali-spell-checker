@@ -10,7 +10,7 @@ git push origin HEAD
 git push origin v0.1.0
 ```
 
-If you cut the tag on a day other than 2026-12-05, change the date on the `0.1.0` heading in `CHANGELOG.md` first.
+Before cutting a tag, check that the version heading in `CHANGELOG.md` has the release date.
 
 The workflow checks that the tag version matches `packages/bengali-spell-checker`, `apps/vscode`, and every crate. A tag of `v0.1.0` publishes version `0.1.0` only.
 
