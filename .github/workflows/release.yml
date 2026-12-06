@@ -229,6 +229,20 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # v0.1.0 keeps the hand-written changelog section. Later tags use git-cliff.
+      - uses: orhun/git-cliff-action@v4
+        if: github.ref_name != 'v0.1.0'
+        with:
+          config: cliff.toml
+          version: v2.14.2
+          args: --latest --strip header --offline
+        env:
+          OUTPUT: release-notes.md
+          GITHUB_REPO: ${{ github.repository }}
+      - name: Write the release body
+        run: python3 scripts/release-body.py release-notes.md
       - uses: actions/download-artifact@v8
         with:
           pattern: bnspell-*
@@ -242,16 +256,12 @@ jobs:
         working-directory: release-assets
         run: |
           set -euo pipefail
-          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.new
+          mv SHA256SUMS.new SHA256SUMS
       - uses: softprops/action-gh-release@v3
         with:
           prerelease: ${{ contains(github.ref_name, '-') }}
-          body: |
-            Bengali spell checker ${{ github.ref_name }}.
-
-            0.1.0 is the first public beta. The change list is in CHANGELOG.md.
-            Unix binaries are tar archives so the executable bit is kept. Windows is a zip.
-            The word list is not inside `bnspell`; see RELEASING.md.
+          body_path: release-notes.md
           files: |
             release-assets/*
         env:
