@@ -167,10 +167,11 @@ jobs:
           else
             pnpm exec vsce publish --no-dependencies --packagePath "${vsix}" --oidc --skip-duplicate
           fi
+          # Without OVSX_PAT this uses the Open VSX trusted publisher registered for this workflow.
           if [ -n "${OVSX_PAT}" ]; then
             pnpm exec ovsx -p "${OVSX_PAT}" publish "${vsix}" --skip-duplicate
           else
-            echo "OVSX_PAT is unset; skipping Open VSX."
+            pnpm exec ovsx publish "${vsix}" --trusted-publishing --skip-duplicate
           fi
 
   cli:
