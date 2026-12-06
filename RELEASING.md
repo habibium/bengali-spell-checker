@@ -1,8 +1,12 @@
-# Releasing 0.1.0
+# Releasing
 
-0.1.0 is the first public beta. The version numbers stay `0.1.0`; the changelog and this file are what call it a beta. Nothing has been published. The workflow only runs when a `v*` tag is pushed, and each registry step skips with a message when its secret is missing.
+0.1.0 is the first public beta. Its changelog section is written by hand. Later versions are generated with git-cliff. The npm package 0.1.0 was published by hand on 2026-12-06, so the workflow's npm step skips for v0.1.0 (no `NPM_TOKEN`). The workflow runs when a `v*` tag is pushed, and each registry step skips with a message when its secret is missing.
 
-The tag's commit must contain `.github/workflows/release.yml`. Push that commit, then push the tag.
+The tag's commit must contain `.github/workflows/release.yml`. The workflow checks that the tag matches the workspace crate version, the `bengali-spell-checker` path dependency in the other crates, `packages/bengali-spell-checker`, and `apps/vscode`.
+
+## 0.1.0
+
+The version numbers are already `0.1.0`. Do not run the release script for this version. Push the commit, then the tag.
 
 ```sh
 git tag v0.1.0
@@ -10,9 +14,29 @@ git push origin HEAD
 git push origin v0.1.0
 ```
 
-Before cutting a tag, check that the version heading in `CHANGELOG.md` has the release date.
+The GitHub release body is the `[0.1.0]` section of `CHANGELOG.md`, followed by `scripts/release-install.md`.
 
-The workflow checks that the tag version matches `packages/bengali-spell-checker`, `apps/vscode`, and every crate. A tag of `v0.1.0` publishes version `0.1.0` only.
+## Later versions
+
+Install git-cliff 2.14.2 or newer. `cliff.toml` is written for that release. From the repository root:
+
+```sh
+pnpm release:notes 0.2.0
+```
+
+That prepends `## [0.2.0]` to `CHANGELOG.md` from the commits since the previous `v*` tag, bumps the versions, updates `Cargo.lock`, and commits `chore(release): v0.2.0`. It does not tag or push. `pnpm release:notes 0.2.0 --dry-run` prints the changelog section and the version bumps and leaves the tree alone.
+
+`apps/vscode/CHANGELOG.md` is the extension's own changelog. Edit it by hand when the Marketplace notes should change.
+
+When the commit looks right, the script prints:
+
+```sh
+git push origin HEAD
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+For that tag, and every tag after 0.1.0, the GitHub release body is the git-cliff entry with the changelog header removed, then the same install block. A tag whose name contains `-` is marked as a prerelease.
 
 ## Accounts and tokens
 
@@ -97,7 +121,7 @@ A missing secret does not fail the workflow. The step prints that it is skipping
 - Publishes the npm package with provenance when `NPM_TOKEN` is set, or when `NPM_TRUSTED_PUBLISHING` is `true`.
 - Publishes the three crates when `CARGO_REGISTRY_TOKEN` is set.
 - Builds the VS Code extension, publishes it to the Marketplace through trusted publishing (or `VSCE_PAT` when set), and to Open VSX through trusted publishing (or `OVSX_PAT` when set).
-- Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives plus the `.vsix` to a GitHub Release.
+- Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives, the `.vsix`, and `SHA256SUMS` to a GitHub Release. The release notes are the hand-written 0.1.0 section, or the git-cliff entry for any later tag, followed by `scripts/release-install.md`.
 - Builds and pushes the API image to GHCR.
 
 Deploying the API on a Dokploy VPS is separate from the tag. The Dockerfile path, port, and environment variables are in [crates/bnspell-api/README.md](crates/bnspell-api/README.md). Set `BNSPELL_TRUSTED_PROXY=true` there, and set `BNSPELL_CORS_ORIGINS` to the site that will call the API.

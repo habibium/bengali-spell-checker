@@ -12,7 +12,8 @@
     "dev": "pnpm -r dev",
     "test": "pnpm -r test",
     "eval": "pnpm --filter bengali-spell-checker eval",
-    "api": "pnpm --filter bengali-spell-checker build:dictionary && cargo run --release -p bnspell-api"
+    "api": "pnpm --filter bengali-spell-checker build:dictionary && cargo run --release -p bnspell-api",
+    "release:notes": "python3 scripts/release.py"
   },
   "packageManager": "pnpm@10.13.1",
   "engines": {
