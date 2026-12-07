@@ -105,7 +105,10 @@ export function App() {
         Skip to text
       </a>
       <header className="toolbar">
-        <h1 className="brand">Bengali Spell Checker</h1>
+        <h1 className="brand">
+          <img className="brand-icon" src="/icon.png" alt="" width="34" height="34" />
+          Bengali Spell Checker
+        </h1>
         <p className="counts">
           <span>
             <span className="count-num">{words}</span> {words === 1 ? "word" : "words"}

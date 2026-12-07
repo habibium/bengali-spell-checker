@@ -1,3 +1,5 @@
+<img src="docs/icon.png" alt="" width="96" height="96">
+
 # bengali-spell-checker
 
 [![CI](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml)
