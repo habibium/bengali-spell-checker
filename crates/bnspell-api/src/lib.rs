@@ -1,9 +1,12 @@
 mod dict;
+mod docs;
 mod guard;
+mod limit;
 
+use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::sync::Arc;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use axum::Json;
 use axum::Router;
@@ -13,23 +16,29 @@ use axum::extract::rejection::{BytesRejection, FailedToBufferBody};
 use axum::extract::{DefaultBodyLimit, Query, Request, State};
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::middleware::{self, Next};
-use axum::response::{IntoResponse, Response};
-use axum::routing::{get, post};
+use axum::response::{Html, IntoResponse, Response};
+use axum::routing::get;
 use bengali_spell_checker::SpellChecker;
 use serde::Deserialize;
 use serde::Serialize;
 use serde_json::{Map, Number, Value};
+use tokio::sync::{OwnedSemaphorePermit, Semaphore};
 use tower_http::trace::{DefaultMakeSpan, DefaultOnResponse, TraceLayer};
 use tracing::Level;
+use utoipa::{IntoParams, OpenApi, ToSchema};
+use utoipa_axum::router::OpenApiRouter;
+use utoipa_axum::routes;
 
 pub use dict::load_checker;
+use guard::ClientIdentity;
 pub use guard::ServerConfig;
+use limit::RateLimiter;
 
-const MAX_TEXT_LENGTH: usize = 100_000;
 const MAX_WORD_UTF16: usize = 1_000;
 const DEFAULT_LIMIT: usize = 5;
 const BLOCKING_CHARS: usize = 10_000;
 const LIMIT_ERROR: &str = "limit must be an integer from 1 to 20";
+const UNMETERED: [&str; 4] = ["/health", "/api/health", "/docs", "/openapi.json"];
 
 pub struct Config {
     pub host: String,
@@ -55,12 +64,22 @@ pub fn router(checker: Arc<SpellChecker>) -> Router {
 pub fn router_with(checker: Arc<SpellChecker>, server: ServerConfig) -> Router {
     let timeout = server.request_timeout;
     let limiter = server.rate_limiter();
+    let identity = server.client_identity();
     let max_body_bytes = server.max_body_bytes;
-    Router::new()
-        .route("/health", get(health))
-        .route("/api/health", get(health))
-        .route("/api/check", post(check))
-        .route("/api/suggest", get(suggest))
+    let (routes, mut spec) = OpenApiRouter::with_openapi(docs::ApiDoc::openapi())
+        .routes(routes!(health))
+        .routes(routes!(api_health))
+        .routes(routes!(check))
+        .routes(routes!(suggest))
+        .split_for_parts();
+    docs::finish(&mut spec, &server);
+    let spec = Bytes::from(spec.to_json().expect("the OpenAPI document serializes"));
+    routes
+        .route(
+            "/openapi.json",
+            get(move || async move { ([(header::CONTENT_TYPE, "application/json")], spec) }),
+        )
+        .route("/docs", get(|| async { Html(docs::DOCS_HTML) }))
         .layer(DefaultBodyLimit::max(max_body_bytes))
         .layer(middleware::from_fn(move |req: Request, next: Next| {
             let timeout = timeout;
@@ -68,20 +87,8 @@ pub fn router_with(checker: Arc<SpellChecker>, server: ServerConfig) -> Router {
         }))
         .layer(middleware::from_fn(move |req: Request, next: Next| {
             let limiter = limiter.clone();
-            async move {
-                let peer = req
-                    .extensions()
-                    .get::<ConnectInfo<SocketAddr>>()
-                    .map(|info| info.0.ip());
-                if let Err(retry_after) = limiter.check(req.uri().path(), req.headers(), peer) {
-                    let mut response = error(StatusCode::TOO_MANY_REQUESTS, "rate limit exceeded");
-                    if let Ok(value) = HeaderValue::from_str(&retry_after.to_string()) {
-                        response.headers_mut().insert(header::RETRY_AFTER, value);
-                    }
-                    return response;
-                }
-                next.run(req).await
-            }
+            let identity = identity.clone();
+            async move { rate_limit(req, next, &limiter, &identity).await }
         }))
         .layer(server.cors_layer())
         .layer(
@@ -96,64 +103,233 @@ pub fn router_with(checker: Arc<SpellChecker>, server: ServerConfig) -> Router {
         .with_state(AppState {
             checker,
             max_body_bytes,
+            max_text_length: server.max_text_length,
+            request_timeout: timeout,
+            work: Arc::new(Semaphore::new(server.max_concurrency)),
+            queue_timeout: server.queue_timeout,
         })
+}
+
+async fn rate_limit(
+    req: Request,
+    next: Next,
+    limiter: &RateLimiter,
+    identity: &ClientIdentity,
+) -> Response {
+    let path = req.uri().path();
+    if limiter.is_unlimited() || UNMETERED.contains(&path) {
+        return next.run(req).await;
+    }
+    let peer = req
+        .extensions()
+        .get::<ConnectInfo<SocketAddr>>()
+        .map(|info| info.0.ip());
+    let key = identity.key(req.headers(), peer);
+    match limiter.admit(&key) {
+        Ok(admitted) => {
+            let mut response = next.run(req).await;
+            limiter.write_headers(&admitted.usage, response.headers_mut());
+            response
+        }
+        Err(rejected) => {
+            let mut response = error(StatusCode::TOO_MANY_REQUESTS, rejected.reason.message());
+            limiter.write_headers(&rejected.usage, response.headers_mut());
+            response
+                .headers_mut()
+                .insert(header::RETRY_AFTER, HeaderValue::from(rejected.retry_after));
+            response
+        }
+    }
 }
 
 async fn apply_timeout(req: Request, next: Next, timeout: Duration) -> Response {
     match tokio::time::timeout(timeout, next.run(req)).await {
         Ok(response) => response,
-        Err(_) => error(StatusCode::REQUEST_TIMEOUT, "request timed out"),
+        Err(_) => timed_out(),
     }
+}
+
+fn timed_out() -> Response {
+    error(StatusCode::REQUEST_TIMEOUT, "request timed out")
 }
 
 #[derive(Clone)]
 struct AppState {
     checker: Arc<SpellChecker>,
     max_body_bytes: usize,
+    max_text_length: usize,
+    request_timeout: Duration,
+    /// Caps CPU-heavy work across all clients; excess waits `queue_timeout`, then 503.
+    work: Arc<Semaphore>,
+    queue_timeout: Duration,
 }
 
-#[derive(Serialize)]
+impl AppState {
+    /// The permit moves into the blocking closure so it stays held until the
+    /// work stops, even when the timeout drops the request future first.
+    async fn run_heavy<T, F>(&self, work: F) -> Result<T, WorkError>
+    where
+        T: Send + 'static,
+        F: FnOnce() -> T + Send + 'static,
+    {
+        let permit = self.acquire().await?;
+        tokio::task::spawn_blocking(move || {
+            let _permit = permit;
+            work()
+        })
+        .await
+        .map_err(|_| WorkError::Failed)
+    }
+
+    async fn acquire(&self) -> Result<OwnedSemaphorePermit, WorkError> {
+        let permit =
+            tokio::time::timeout(self.queue_timeout, Arc::clone(&self.work).acquire_owned()).await;
+        match permit {
+            Ok(Ok(permit)) => Ok(permit),
+            _ => Err(WorkError::Busy),
+        }
+    }
+}
+
+enum WorkError {
+    Busy,
+    Failed,
+}
+
+impl IntoResponse for WorkError {
+    fn into_response(self) -> Response {
+        match self {
+            Self::Busy => {
+                let mut response = error(StatusCode::SERVICE_UNAVAILABLE, "server busy");
+                response
+                    .headers_mut()
+                    .insert(header::RETRY_AFTER, HeaderValue::from(1u32));
+                response
+            }
+            Self::Failed => error(StatusCode::INTERNAL_SERVER_ERROR, "internal error"),
+        }
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+#[schema(example = json!({ "ready": true }))]
 struct Health {
+    /// Always `true`: the dictionary loads before the socket opens.
     ready: bool,
 }
 
-#[derive(Serialize)]
+/// Every error has this shape.
+#[derive(Serialize, ToSchema)]
+#[schema(example = json!({ "error": "text must be a string" }))]
 struct ErrorBody {
     error: String,
 }
 
-#[derive(Serialize)]
+#[derive(ToSchema)]
+#[schema(example = json!({ "text": "ঢাকা শহরে বাংলাদেস।", "suggestions": true, "strict": false, "limit": 5 }))]
+#[expect(
+    dead_code,
+    reason = "schema only; check parses the body by hand to name the bad field"
+)]
+struct CheckRequest {
+    /// The text to check, in UTF-16 code units as JavaScript counts them.
+    text: String,
+    /// Return suggestions for each misspelling.
+    #[schema(required = false, default = true)]
+    suggestions: bool,
+    /// Flag widely used variants and suggest the Bangla Academy form first.
+    #[schema(required = false, default = false)]
+    strict: bool,
+    /// Suggestions per misspelling.
+    #[schema(required = false, default = 5, minimum = 1, maximum = 20)]
+    limit: u8,
+}
+
+#[derive(Serialize, ToSchema)]
+#[schema(example = json!({
+    "misspellings": [{ "word": "বাংলাদেস", "start": 10, "end": 18, "suggestions": ["বাংলাদেশ", "বাংলাদের"] }]
+}))]
 struct CheckResponse {
+    /// In text order. A word misspelled twice appears twice.
     misspellings: Vec<Misspelling>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
 struct Misspelling {
+    #[schema(example = "বাংলাদেস")]
     word: String,
+    /// UTF-16 offset of the first code unit.
+    #[schema(example = 10)]
     start: usize,
+    /// UTF-16 offset one past the last code unit.
+    #[schema(example = 18)]
     end: usize,
+    /// Best first. Omitted when the request set `"suggestions": false`.
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[schema(value_type = Vec<String>, required = false, example = json!(["বাংলাদেশ", "বাংলাদের"]))]
     suggestions: Option<Vec<String>>,
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, ToSchema)]
+#[schema(example = json!({ "word": "জানুয়ারী", "correct": false, "suggestions": ["জানুয়ারি"] }))]
 struct SuggestResponse {
     word: String,
     correct: bool,
+    /// Empty when `correct` is `true`.
     suggestions: Vec<String>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
 struct SuggestQuery {
+    /// The word to look up, at most 1000 UTF-16 code units.
+    #[param(value_type = String, required = true, min_length = 1, max_length = 1000, example = "জানুয়ারী")]
     word: Option<String>,
+    /// Suggestions to return.
+    #[param(value_type = u8, required = false, minimum = 1, maximum = 20, default = 5)]
     limit: Option<String>,
+    /// `true` flags widely used variants and suggests the Bangla Academy form first.
+    #[param(value_type = bool, required = false, default = false)]
     strict: Option<String>,
 }
 
+#[utoipa::path(
+    get,
+    path = "/health",
+    tag = "health",
+    summary = "Readiness",
+    responses((status = OK, description = "The checker is loaded.", body = Health))
+)]
 async fn health() -> Json<Health> {
     Json(Health { ready: true })
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/health",
+    tag = "health",
+    summary = "Readiness (under /api)",
+    responses((status = OK, description = "The checker is loaded.", body = Health))
+)]
+async fn api_health() -> Json<Health> {
+    health().await
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/check",
+    tag = "spelling",
+    summary = "Find misspellings in text",
+    description = "Returns each misspelled word with its UTF-16 offsets and, unless `suggestions` is `false`, up to `limit` suggestions. Suggestions cost far more than the check itself, so send `\"suggestions\": false` when you only need the underlines.",
+    request_body(content = CheckRequest, content_type = "application/json"),
+    responses(
+        (status = OK, description = "The misspellings, possibly none.", body = CheckResponse),
+        (status = BAD_REQUEST, description = "The body is not JSON, or a field has the wrong type or range.", body = ErrorBody,
+            example = json!({ "error": "text must be a string" })),
+        (status = PAYLOAD_TOO_LARGE, description = "`text` is longer than this server allows, or the body is larger than `BNSPELL_MAX_BODY_BYTES`.", body = ErrorBody,
+            example = json!({ "error": "text must be at most 100000 characters" })),
+    )
+)]
 async fn check(State(state): State<AppState>, body: Result<Bytes, BytesRejection>) -> Response {
     let body = match body {
         Ok(body) => body,
@@ -171,10 +347,10 @@ async fn check(State(state): State<AppState>, body: Result<Bytes, BytesRejection
     };
     let lengths = text_lengths(text);
     // JavaScript `String.length` counts UTF-16 code units.
-    if lengths.utf16 > MAX_TEXT_LENGTH {
+    if lengths.utf16 > state.max_text_length {
         return error(
             StatusCode::PAYLOAD_TOO_LARGE,
-            "text must be at most 100000 characters",
+            format!("text must be at most {} characters", state.max_text_length),
         );
     }
     let include_suggestions = match body.get("suggestions") {
@@ -189,23 +365,47 @@ async fn check(State(state): State<AppState>, body: Result<Bytes, BytesRejection
         return error(StatusCode::BAD_REQUEST, LIMIT_ERROR);
     };
 
-    let text = text.to_owned();
-    let misspellings = if lengths.chars > BLOCKING_CHARS {
+    let deadline = Instant::now() + state.request_timeout;
+    let misspellings = if include_suggestions || lengths.chars > BLOCKING_CHARS {
         let checker = Arc::clone(&state.checker);
-        match tokio::task::spawn_blocking(move || {
-            misspellings_for(&checker, &text, include_suggestions, limit, strict)
-        })
-        .await
-        {
+        let text = text.to_owned();
+        let work = move || {
+            misspellings_for(
+                &checker,
+                &text,
+                include_suggestions,
+                limit,
+                strict,
+                deadline,
+            )
+        };
+        match state.run_heavy(work).await {
             Ok(misspellings) => misspellings,
-            Err(_) => return error(StatusCode::INTERNAL_SERVER_ERROR, "internal error"),
+            Err(err) => return err.into_response(),
         }
     } else {
-        misspellings_for(&state.checker, &text, include_suggestions, limit, strict)
+        misspellings_for(&state.checker, text, false, limit, strict, deadline)
     };
-    Json(CheckResponse { misspellings }).into_response()
+    match misspellings {
+        Some(misspellings) => Json(CheckResponse { misspellings }).into_response(),
+        None => timed_out(),
+    }
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/suggest",
+    tag = "spelling",
+    summary = "Check one word and suggest corrections",
+    params(SuggestQuery),
+    responses(
+        (status = OK, description = "Whether the word is correct, and suggestions when it is not.", body = SuggestResponse),
+        (status = BAD_REQUEST, description = "`word` is missing or empty, or `limit` or `strict` is invalid.", body = ErrorBody,
+            example = json!({ "error": "word is required" })),
+        (status = UNPROCESSABLE_ENTITY, description = "`word` is longer than 1000 UTF-16 code units.", body = ErrorBody,
+            example = json!({ "error": "word must be at most 1000 characters" })),
+    )
+)]
 async fn suggest(State(state): State<AppState>, Query(params): Query<SuggestQuery>) -> Response {
     let Some(word) = params.word.filter(|word| !word.is_empty()) else {
         return error(StatusCode::BAD_REQUEST, "word is required");
@@ -226,7 +426,13 @@ async fn suggest(State(state): State<AppState>, Query(params): Query<SuggestQuer
     let suggestions = if correct {
         Vec::new()
     } else {
-        state.checker.suggest_with(&word, limit, strict)
+        let checker = Arc::clone(&state.checker);
+        let misspelled = word.clone();
+        let work = move || checker.suggest_with(&misspelled, limit, strict);
+        match state.run_heavy(work).await {
+            Ok(suggestions) => suggestions,
+            Err(err) => return err.into_response(),
+        }
     };
     Json(SuggestResponse {
         word,
@@ -236,27 +442,39 @@ async fn suggest(State(state): State<AppState>, Query(params): Query<SuggestQuer
     .into_response()
 }
 
+/// `None` once `deadline` passes, so abandoned work stops between suggestions
+/// instead of burning CPU after the client already got its timeout.
 fn misspellings_for(
     checker: &SpellChecker,
     text: &str,
     include_suggestions: bool,
     limit: usize,
     strict: bool,
-) -> Vec<Misspelling> {
-    checker
-        .check_with(text, strict)
-        .into_iter()
-        .map(|token| {
-            let suggestions =
-                include_suggestions.then(|| checker.suggest_with(&token.word, limit, strict));
-            Misspelling {
-                word: token.word,
-                start: token.start_utf16,
-                end: token.end_utf16,
-                suggestions,
+    deadline: Instant,
+) -> Option<Vec<Misspelling>> {
+    let mut seen: HashMap<String, Vec<String>> = HashMap::new();
+    let mut misspellings = Vec::new();
+    for token in checker.check_with(text, strict) {
+        let suggestions = if !include_suggestions {
+            None
+        } else if let Some(known) = seen.get(&token.word) {
+            Some(known.clone())
+        } else {
+            if Instant::now() >= deadline {
+                return None;
             }
-        })
-        .collect()
+            let found = checker.suggest_with(&token.word, limit, strict);
+            seen.insert(token.word.clone(), found.clone());
+            Some(found)
+        };
+        misspellings.push(Misspelling {
+            word: token.word,
+            start: token.start_utf16,
+            end: token.end_utf16,
+            suggestions,
+        });
+    }
+    Some(misspellings)
 }
 
 fn text_lengths(text: &str) -> TextLengths {
