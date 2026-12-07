@@ -121,7 +121,7 @@ dependencies = [
 
 [[package]]
 name = "bengali-spell-checker"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "foldhash",
  "spellbook",
@@ -131,7 +131,7 @@ dependencies = [
 
 [[package]]
 name = "bengali-spell-checker-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bengali-spell-checker",
  "serde",
@@ -147,7 +147,7 @@ checksum = "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06"
 
 [[package]]
 name = "bnspell-api"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "axum",
  "bengali-spell-checker",
@@ -164,7 +164,7 @@ dependencies = [
 
 [[package]]
 name = "bnspell-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bengali-spell-checker",
  "clap",

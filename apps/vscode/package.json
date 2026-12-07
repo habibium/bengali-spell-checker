@@ -2,7 +2,7 @@
   "name": "bengali-spell-checker-vscode",
   "displayName": "Bengali Spell Checker",
   "publisher": "habibium",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Offline Bengali (Bangla) spell checker for Visual Studio Code and the web",
   "license": "GPL-3.0-only",
   "icon": "icon.png",
