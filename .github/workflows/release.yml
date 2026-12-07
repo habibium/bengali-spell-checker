@@ -22,6 +22,27 @@ jobs:
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}
 
+  dictionary:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter root
+      - run: pnpm --filter bengali-spell-checker build:dictionary
+      - name: Check the embedded dictionary matches the build
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain -- crates/bengali-spell-checker/dictionary)" ]; then
+            git status --short -- crates/bengali-spell-checker/dictionary
+            echo "crates/bengali-spell-checker/dictionary is out of date. Run pnpm --filter bengali-spell-checker build:dictionary and commit it." >&2
+            exit 1
+          fi
+
   npm:
     needs: version
     runs-on: ubuntu-latest
@@ -81,7 +102,7 @@ jobs:
         working-directory: packages/bengali-spell-checker
 
   crates:
-    needs: version
+    needs: [version, dictionary]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -160,7 +181,7 @@ jobs:
           fi
 
   cli:
-    needs: version
+    needs: [version, dictionary]
     strategy:
       fail-fast: false
       matrix:
@@ -195,10 +216,16 @@ jobs:
           set -euo pipefail
           target="${{ matrix.target }}"
           outdir="target/${target}/release"
+          # The binary embeds the GPL-2.0-or-later word list, so its notices ship with it.
+          mkdir -p package/licenses/bn_BD
+          cp LICENSE package/LICENSE
+          cp crates/bengali-spell-checker/dictionary/COPYING crates/bengali-spell-checker/dictionary/Copyright crates/bengali-spell-checker/dictionary/README-bn_BD.txt package/licenses/bn_BD/
           if [ "${RUNNER_OS}" = "Windows" ]; then
-            tar -a -cf "bnspell-${target}.zip" -C "${outdir}" bnspell.exe
+            cp "${outdir}/bnspell.exe" package/
+            tar -a -cf "bnspell-${target}.zip" -C package bnspell.exe LICENSE licenses
           else
-            tar -czf "bnspell-${target}.tar.gz" -C "${outdir}" bnspell
+            cp "${outdir}/bnspell" package/
+            tar -czf "bnspell-${target}.tar.gz" -C package bnspell LICENSE licenses
           fi
       - uses: actions/upload-artifact@v7
         with:

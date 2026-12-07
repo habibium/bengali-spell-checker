@@ -2,8 +2,6 @@
 
 Offline Bengali spell checker for Bangladesh and West Bengal Bengali. Bangla Academy spelling is the standard. The project is in beta. This package runs a Rust core compiled to WebAssembly, in Node and in the browser. The command-line tool, HTTP API, VS Code extension, and web demo live in the [repository](https://github.com/habibium/bengali-spell-checker).
 
-The package is not on npm yet. After the first release:
-
 ```sh
 npm install bengali-spell-checker
 ```

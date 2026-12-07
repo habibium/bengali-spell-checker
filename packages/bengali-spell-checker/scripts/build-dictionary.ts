@@ -15,7 +15,12 @@ const { values } = parseArgs({
     verbose: { type: "boolean", default: false },
   },
 });
-const outDirs = (values.out?.length ? values.out : [join(packageDir, "dictionary")]).map((d) => resolve(d));
+// The crate copy is committed so `cargo publish` can embed it; CI fails when it drifts from this build.
+const defaultOutDirs = [
+  join(packageDir, "dictionary"),
+  resolve(packageDir, "../../crates/bengali-spell-checker/dictionary"),
+];
+const outDirs = (values.out?.length ? values.out : defaultOutDirs).map((d) => resolve(d));
 
 const WORD_LISTS = ["additions.txt", "wiki-standard.txt", "names.txt", "loanwords.txt"];
 const freqRaw = await readFile(join(packageDir, "data/word-frequency.tsv"), "utf8");

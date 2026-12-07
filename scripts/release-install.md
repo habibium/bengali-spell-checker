@@ -6,4 +6,4 @@
 - Web demo: https://bnspell.habibium.com
 - API: https://bnspell-api.habibium.com
 
-The `bnspell` binary does not include the word list. Pass `--dict`, or use the npm package or the Docker image.
+The `bnspell` binary embeds the dictionary. `--dict DIR` or `BNSPELL_DICT` loads a different dictionary directory. Each archive also holds the project `LICENSE` and the dictionary's license files in `licenses/bn_BD/`.

@@ -22,7 +22,8 @@ pub fn workspace_root_from(start: &Path) -> Result<PathBuf, String> {
     }
 }
 
-pub fn resolve_dict(start: &Path, flag: Option<&Path>) -> Result<PathBuf, String> {
+/// `None` means the embedded dictionary.
+pub fn resolve_dict(flag: Option<&Path>) -> Result<Option<PathBuf>, String> {
     let env = match std::env::var("BNSPELL_DICT") {
         Ok(value) => Ok(Some(value)),
         Err(std::env::VarError::NotPresent) => Ok(None),
@@ -30,21 +31,12 @@ pub fn resolve_dict(start: &Path, flag: Option<&Path>) -> Result<PathBuf, String
             Err("BNSPELL_DICT is not valid Unicode".to_string())
         }
     }?;
-    resolve_dict_from(start, flag, env)
+    Ok(resolve_dict_from(flag, env))
 }
 
-fn resolve_dict_from(
-    start: &Path,
-    flag: Option<&Path>,
-    env: Option<String>,
-) -> Result<PathBuf, String> {
-    if let Some(dir) = flag {
-        return Ok(dir.to_path_buf());
-    }
-    if let Some(value) = env.filter(|value| !value.is_empty()) {
-        return Ok(PathBuf::from(value));
-    }
-    Ok(workspace_root_from(start)?.join("packages/bengali-spell-checker/dictionary"))
+fn resolve_dict_from(flag: Option<&Path>, env: Option<String>) -> Option<PathBuf> {
+    flag.map(Path::to_path_buf)
+        .or_else(|| env.filter(|value| !value.is_empty()).map(PathBuf::from))
 }
 
 pub fn package_dir(start: &Path) -> Result<PathBuf, String> {
@@ -101,6 +93,13 @@ pub fn load_checker(dir: &Path) -> Result<SpellChecker, String> {
     checker_from(&read_resources(dir)?)
 }
 
+pub fn load_dict(dir: Option<&Path>) -> Result<SpellChecker, String> {
+    match dir {
+        Some(dir) => load_checker(dir),
+        None => SpellChecker::embedded().map_err(|err| format!("embedded dictionary: {err}")),
+    }
+}
+
 fn read_if_file(path: &Path) -> Result<Option<String>, String> {
     if path.is_file() {
         read_file(path).map(Some)
@@ -149,15 +148,20 @@ mod tests {
     }
 
     #[test]
-    fn dict_flag_beats_the_env_var_and_the_env_var_beats_the_workspace() {
-        let start = Path::new(env!("CARGO_MANIFEST_DIR"));
+    fn dict_flag_beats_the_env_var_and_the_env_var_beats_the_embedded_dictionary() {
         let flagged =
-            super::resolve_dict_from(start, Some(Path::new("/opt/dict")), Some("/env".into()))
-                .unwrap();
+            super::resolve_dict_from(Some(Path::new("/opt/dict")), Some("/env".into())).unwrap();
         assert_eq!(flagged, Path::new("/opt/dict"));
-        let from_env = super::resolve_dict_from(start, None, Some("/env".into())).unwrap();
+        let from_env = super::resolve_dict_from(None, Some("/env".into())).unwrap();
         assert_eq!(from_env, Path::new("/env"));
-        let from_workspace = super::resolve_dict_from(start, None, Some(String::new())).unwrap();
-        assert!(from_workspace.ends_with("packages/bengali-spell-checker/dictionary"));
+        assert_eq!(super::resolve_dict_from(None, Some(String::new())), None);
+        assert_eq!(super::resolve_dict_from(None, None), None);
+    }
+
+    #[test]
+    fn no_directory_loads_the_embedded_dictionary() {
+        let checker = super::load_dict(None).unwrap();
+        assert!(checker.correct("ঢাকা"));
+        assert!(!checker.correct("বাংলাদেস"));
     }
 }

@@ -2,7 +2,7 @@
 name = "bengali-spell-checker"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+license = "GPL-3.0-only AND GPL-2.0-or-later"
 repository.workspace = true
 rust-version.workspace = true
 authors.workspace = true
@@ -13,6 +13,13 @@ categories = ["text-processing", "internationalization"]
 
 [lib]
 name = "bengali_spell_checker"
+
+[features]
+# Compiles dictionary/ into the library and adds `SpellChecker::embedded`.
+embedded-dictionary = []
+
+[package.metadata.docs.rs]
+all-features = true
 
 [dependencies]
 foldhash = "0.2.0"

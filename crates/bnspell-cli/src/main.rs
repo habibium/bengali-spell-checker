@@ -1,7 +1,7 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use bengali_spell_checker::Token;
+use bengali_spell_checker::{SpellChecker, Token};
 use clap::{Parser, Subcommand};
 
 mod corpus;
@@ -21,7 +21,7 @@ enum Command {
     Check {
         #[arg(value_name = "FILE", allow_hyphen_values = true)]
         file: Option<PathBuf>,
-        /// Directory containing bn_BD.aff and bn_BD.dic.
+        /// Directory containing bn_BD.aff and bn_BD.dic. Defaults to the embedded dictionary.
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
         /// Print one JSON object per misspelling.
@@ -36,6 +36,7 @@ enum Command {
         word: String,
         #[arg(long, default_value_t = 8, value_name = "N")]
         limit: usize,
+        /// Directory containing bn_BD.aff and bn_BD.dic. Defaults to the embedded dictionary.
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
         /// Flag variants and suggest the Bangla Academy form.
@@ -58,6 +59,7 @@ enum Command {
         /// Suggestions per row when `--out` is set.
         #[arg(long, default_value_t = 3, value_name = "N")]
         suggest: usize,
+        /// Directory containing bn_BD.aff and bn_BD.dic. Defaults to the embedded dictionary.
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
         /// Flag variants and suggest the Bangla Academy form.
@@ -84,8 +86,7 @@ fn run(cli: Cli) -> Result<(), String> {
             json,
             strict,
         } => {
-            let mut checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
-            checker.set_strict(strict);
+            let checker = load(dict.as_deref(), strict)?;
             let text = dict::read_input(file.as_deref())?;
             for token in checker.check(&text) {
                 let suggestions = checker.suggest(&token.word, 5);
@@ -102,8 +103,7 @@ fn run(cli: Cli) -> Result<(), String> {
             dict,
             strict,
         } => {
-            let mut checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
-            checker.set_strict(strict);
+            let checker = load(dict.as_deref(), strict)?;
             for suggestion in checker.suggest(&word, limit) {
                 println!("{suggestion}");
             }
@@ -124,16 +124,17 @@ fn run(cli: Cli) -> Result<(), String> {
             dict,
             strict,
         } => {
-            let mut checker = dict::load_checker(&dictionary(dict.as_deref())?)?;
-            checker.set_strict(strict);
+            let checker = load(dict.as_deref(), strict)?;
             corpus::run(&checker, &dir, out.as_deref(), suggest)?;
         }
     }
     Ok(())
 }
 
-fn dictionary(flag: Option<&std::path::Path>) -> Result<PathBuf, String> {
-    dict::resolve_dict(&dict::current_dir()?, flag)
+fn load(flag: Option<&Path>, strict: bool) -> Result<SpellChecker, String> {
+    let mut checker = dict::load_dict(dict::resolve_dict(flag)?.as_deref())?;
+    checker.set_strict(strict);
+    Ok(checker)
 }
 
 #[derive(serde::Serialize)]

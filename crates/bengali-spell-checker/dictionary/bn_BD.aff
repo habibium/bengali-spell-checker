@@ -1,0 +1,2476 @@
+SET UTF-8
+FLAG UTF-8
+# Copyright 2018 Jacob Thomas, Bengal Creative Media LTD
+TRY শষসহািীুূৃেৈোৌ্ড়যঁংঃঅআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠঢণতথদধনপফবভমরল
+CIRCUMFIX X
+REP 111
+REP আ অা
+REP অা আ
+REP ং ঙ
+REP অ আ
+REP আ অ
+REP ই ঈ
+REP ই য়ি
+REP ঈ ই
+REP উ ঊ
+REP ঊ উ
+REP ও ঔ
+REP াও ৌ
+REP ৌ াও
+REP ঔ ও
+REP ক খ
+REP ক্ষ খ
+REP খ ক
+REP খ ক্ষ
+REP গ ঘ
+REP ঘ গ
+REP ঙ ং
+REP ঙ ঙ্গ
+REP ঙ্গ ঙ
+REP চ ছ
+REP ছ স
+REP ছ চ
+REP জ য
+REP য জ
+REP ট ঠ
+REP ট ত
+REP ঠ ট
+REP ঠ থ
+REP ড় র
+REP ড় ঢ়
+REP ঢ় ড়
+REP ণ ন
+REP ত ট
+REP ত থ
+REP ত ৎ
+REP ৎ ত
+REP থ ত
+REP থ ঠ
+REP ন ণ
+REP প ফ
+REP প স্প
+REP ফ প
+REP ব ভ
+REP ভ ব
+REP য়ি ই
+REP র ড়
+REP শ স
+REP শ ষ
+REP ষ শ
+REP ষ স
+REP স শ
+REP স ষ
+REP স ছ
+REP স্প প
+REP হ হ্
+REP হ্ হ
+REP শ্ শ
+REP শ শ্
+REP া ্যা
+REP ্যা া
+REP ি ী
+REP ি ে
+REP ী ি
+REP ু ূ
+REP ু ো
+REP ূ ু
+REP ে ি
+REP ো ু
+REP দ্ধ ধ্য
+REP ধ্য দ্ধ
+REP নহ হ্ন
+REP ংগ ঙ্গ
+REP ঙ্গ ংগ
+REP ত্ ৎ
+REP িউ ু
+REP ু িউ
+REP ূ িউ
+REP ু্য িউ
+REP ূ্য িউ
+REP াে ো
+REP ৗে ৌ
+REP ো ও
+REP ও ো
+REP ংক ঙ্ক
+REP ঙ্ক ংক
+REP র য়ের
+REP ্যা ে
+REP ে ্যা
+REP উ ও
+REP ও উ
+REP ট্ট ট্র
+REP ট্র ট্ট
+REP লড ল্ড
+REP ল্ড লড
+REP নং নম্বর
+REP ু ুর্
+REP ূ ূর্
+REP শ স্ক
+REP স্ক শ
+REP ্য ে
+REP ে ্য
+REP ত ত্য
+REP ত্য ত
+REP ত্ত ত্য
+REP ত্য ত্ত
+REP ন্ন ন্য
+REP ন্য ন্ন
+
+SFX X Y 1
+SFX X 0 স .
+
+SFX e Y 2
+SFX e 0 েড [^ািীুূৃেকনসইউ]
+SFX e 0 ড [ািীুূৃেকনসইউ]
+
+SFX g Y 3
+SFX g 0 িং .
+SFX g 0 িংয়ে/i .
+SFX g 0 িংয়ের/i .
+
+SFX J Y 1
+SFX J 0 েস .
+
+SFX L Y 12
+SFX L 0 ও .
+SFX L 0 ই .
+SFX L 0 টি .
+SFX L 0 টিও .
+SFX L 0 টিই .
+SFX L 0 টা .
+SFX L 0 টায় .
+SFX L 0 টাও .
+SFX L 0 টাই .
+SFX L 0 গুলো .
+SFX L 0 গুলোও .
+SFX L 0 গুলোই .
+
+SFX M Y 8
+SFX M 0 ও .
+SFX M 0 ই .
+SFX M 0 এর .
+SFX M 0 এরও .
+SFX M 0 এরই .
+SFX M 0 কে .
+SFX M 0 কেই .
+SFX M 0 কেও .
+
+SFX i Y 2
+SFX i 0 ও .
+SFX i 0 ই .
+
+SFX ক Y 1
+SFX ক 0 সহ .
+
+SFX r Y 82
+SFX r 0 ও .
+SFX r 0 ই .
+SFX r 0 ের [^ািীুূৃ্েৈোৌইআউঊৎং]
+SFX r 0 েরই [^ািীুূৃ্েৈোৌইআউঊৎং]
+SFX r 0 েরও [^ািীুূৃ্েৈোৌইআউঊৎং]
+SFX r ৎ তের ৎ
+SFX r ৎ তেরই ৎ
+SFX r ৎ তেরও ৎ
+SFX r 0 য়ের [ংউঊইও]
+SFX r 0 য়েরই [ংউঊইও]
+SFX r 0 য়েরও [ংউঊইও]
+SFX r 0 'র আ
+SFX r 0 'রই আ
+SFX r 0 'রও আ
+SFX r 0 র [ঁািীুূৃ্েৈোৌই]
+SFX r 0 র য়
+SFX r 0 রই [ঁািীুূৃ্েৈোৌই]
+SFX r 0 রই য়
+SFX r 0 রও [ঁািীুূৃ্েৈোৌই]
+SFX r 0 রও য়
+SFX r 0 ের য়
+SFX r 0 েরই য়
+SFX r 0 েরও য়
+SFX r 0 ে [^ািীুূৃ্েৈোৌইওআউঊৎং]
+SFX r 0 েই [^ািীুূৃ্েৈোৌইওআউঊৎং]
+SFX r 0 েও [^ািীুূৃ্েৈোৌইওআউঊৎং]
+SFX r 0 য়ে [ইওআউঊৎং]
+SFX r 0 য়েই [ইওআউঊৎং]
+SFX r 0 য়েও [ইওআউঊৎং]
+SFX r ৎ তে ৎ
+SFX r ৎ তেই ৎ
+SFX r ৎ তেও ৎ
+SFX r 0 য় [ঁাো]
+SFX r 0 য়ই [ঁাো]
+SFX r 0 য়ও [ঁাো]
+SFX r 0 েতে [^ঁাি্ীোেুূৌৎ]
+SFX r 0 েতেও [^ঁাি্ীোেুূৌৎ]
+SFX r 0 েতেই [^ঁাি্ীোেুূৌৎ]
+SFX r 0 তে [ঁাি্ীোেুূৌ]
+SFX r 0 তেও [ঁাি্ীোেুূৌ]
+SFX r 0 তেই [ঁাি্ীোেুূৌ]
+SFX r 0 কে .
+SFX r 0 কেই .
+SFX r 0 কেও .
+SFX r 0 টা .
+SFX r 0 টায় .
+SFX r 0 টি .
+SFX r 0 টাও .
+SFX r 0 টিও .
+SFX r 0 টাই .
+SFX r 0 টিই .
+SFX r 0 টাকে .
+SFX r 0 টাকেই .
+SFX r 0 টিকেও .
+SFX r 0 টিকে .
+SFX r 0 টিকেই .
+SFX r 0 টাতে .
+SFX r 0 টাতেই .
+SFX r 0 টার .
+SFX r 0 টারই .
+SFX r 0 টারও .
+SFX r 0 টাতেও .
+SFX r 0 টিতে .
+SFX r 0 টিতেই .
+SFX r 0 টিতেও .
+SFX r 0 টির .
+SFX r 0 টিরই .
+SFX r 0 টিরও .
+SFX r 0 সহ .
+SFX r 0 সহই .
+SFX r 0 সমূহ .
+SFX r 0 সমূহই .
+SFX r 0 সমূহও .
+SFX r 0 সমূহে .
+SFX r 0 সমূহেই .
+SFX r 0 সমূহেও .
+SFX r 0 সমূহের .
+SFX r 0 সমূহেরই .
+SFX r 0 সমূহেরও .
+SFX r 0 সমূহকে .
+SFX r 0 সমূহকেই .
+SFX r 0 সমূহকেও .
+
+SFX f Y 44
+SFX f 0 ও .
+SFX f 0 ই .
+SFX f 0 ের [^ািীুূৃ্েৈোৌইআউঊৎং]
+SFX f 0 েরই [^ািীুূৃ্েৈোৌইআউঊৎং]
+SFX f 0 েরও [^ািীুূৃ্েৈোৌইআউঊৎং]
+SFX f ৎ তের ৎ
+SFX f ৎ তেরই ৎ
+SFX f ৎ তেরও ৎ
+SFX f 0 য়ের [ংউঊইও]
+SFX f 0 য়েরই [ংউঊইও]
+SFX f 0 য়েরও [ংউঊইও]
+SFX f 0 'র আ
+SFX f 0 'রই আ
+SFX f 0 'রও আ
+SFX f 0 র [ঁািীুূৃ্েৈোৌই]
+SFX f 0 র য়
+SFX f 0 রই [ঁািীুূৃ্েৈোৌই]
+SFX f 0 রই য়
+SFX f 0 রও [ঁািীুূৃ্েৈোৌই]
+SFX f 0 রও য়
+SFX f 0 ের য়
+SFX f 0 েরই য়
+SFX f 0 েরও য়
+SFX f 0 ে [^ািীুূৃ্েৈোৌইআউঊওৎং]
+SFX f 0 েই [^ািীুূৃ্েৈোৌইআউঊওৎং]
+SFX f 0 েও [^ািীুূৃ্েৈোৌইআউঊওৎং]
+SFX f 0 য়ে [ইআউঊওৎং]
+SFX f 0 য়েই [ইআউঊওৎং]
+SFX f 0 য়েও [ইআউঊওৎং]
+SFX f ৎ তে ৎ
+SFX f ৎ তেই ৎ
+SFX f ৎ তেও ৎ
+SFX f 0 য় [ঁাো]
+SFX f 0 য়ই [ঁাো]
+SFX f 0 য়ও [ঁাো]
+SFX f 0 েতে [^ঁাি্ীোেুূৌৎ]
+SFX f 0 েতেও [^ঁাি্ীোেুূৌৎ]
+SFX f 0 েতেই [^ঁাি্ীোেুূৌৎ]
+SFX f 0 তে [ঁাি্ীোেুূৌ]
+SFX f 0 তেও [ঁাি্ীোেুূৌ]
+SFX f 0 তেই [ঁাি্ীোেুূৌ]
+SFX f 0 কে .
+SFX f 0 কেই .
+SFX f 0 কেও .
+
+SFX j Y 73
+SFX j 0 টা .
+SFX j 0 টাই .
+SFX j 0 টাও .
+SFX j 0 টায় .
+SFX j 0 টাকে .
+SFX j 0 টাকেই .
+SFX j 0 টাকেও .
+SFX j 0 টার .
+SFX j 0 টারই .
+SFX j 0 টারও .
+SFX j 0 টি .
+SFX j 0 টিই .
+SFX j 0 টিও .
+SFX j 0 টিয় .
+SFX j 0 টিকে .
+SFX j 0 টিকেই .
+SFX j 0 টিকেও .
+SFX j 0 টির .
+SFX j 0 টিরই .
+SFX j 0 টিরও .
+SFX j 0 গুলো .
+SFX j 0 গুলোই .
+SFX j 0 গুলোও .
+SFX j 0 গুলোকে .
+SFX j 0 গুলোকেই .
+SFX j 0 গুলোকেও .
+SFX j 0 গুলোর .
+SFX j 0 গুলোরই .
+SFX j 0 গুলোরও .
+SFX j 0 গুলা .
+SFX j 0 গুলাই .
+SFX j 0 গুলাও .
+SFX j 0 গুলাকে .
+SFX j 0 গুলাকেই .
+SFX j 0 গুলাকেও .
+SFX j 0 গুলার .
+SFX j 0 গুলারই .
+SFX j 0 গুলারও .
+SFX j 0 গুলি .
+SFX j 0 গুলিই .
+SFX j 0 গুলিও .
+SFX j 0 গুলিকে .
+SFX j 0 গুলিকেই .
+SFX j 0 গুলিকেও .
+SFX j 0 গুলির .
+SFX j 0 গুলিরই .
+SFX j 0 গুলিরও .
+SFX j 0 টাতে .
+SFX j 0 টাতেই .
+SFX j 0 টাতেও .
+SFX j 0 টিতে .
+SFX j 0 টিতেই .
+SFX j 0 টিতেও .
+SFX j 0 গুলোতে .
+SFX j 0 গুলোতেই .
+SFX j 0 গুলোতেও .
+SFX j 0 গুলোয় .
+SFX j 0 গুলিতে .
+SFX j 0 গুলিতেই .
+SFX j 0 গুলিতেও .
+SFX j 0 সহ .
+SFX j 0 সমূহ .
+SFX j 0 সমূহই .
+SFX j 0 সমূহও .
+SFX j 0 সমূহে .
+SFX j 0 সমূহেই .
+SFX j 0 সমূহেও .
+SFX j 0 সমূহের .
+SFX j 0 সমূহেরই .
+SFX j 0 সমূহেরও .
+SFX j 0 সমূহকে .
+SFX j 0 সমূহকেই .
+SFX j 0 সমূহকেও .
+
+SFX m Y 4
+SFX m 0 0/f .
+SFX m 0 সহ .
+SFX m 0 টুকু/f .
+SFX m 0 মুক্ত .
+
+SFX b Y 7
+SFX b 0 0/fjD .
+SFX b 0 টুকু/fi .
+SFX b 0 কেন্দ্রিক .
+SFX b 0 বিষয়ক .
+SFX b 0 নির্ভর .
+SFX b 0 ভিত্তিক .
+SFX b 0 জুড়ে/i .
+
+SFX প Y 9
+SFX প 0 i .
+SFX প 0 টা/i .
+SFX প 0 টার/i .
+SFX প 0 টাকে/i .
+SFX প 0 টাতে/i .
+SFX প 0 টি/i .
+SFX প 0 টির/i .
+SFX প 0 টিকে/i .
+SFX প 0 টিতে/i .
+
+SFX I Y 7
+SFX I 0 0/fjDi .
+SFX I 0 টুকু/fi .
+SFX I 0 টিতে .
+SFX I 0 টিতেই .
+SFX I 0 টিতেও .
+SFX I 0 কে/i [ািীুূৃেৈোৌ]
+SFX I 0 সহ বইসহ
+
+SFX a Y 15
+SFX a 0 0/fjD .
+SFX a 0 দের/i .
+SFX a 0 েরা/i [^্ািীুূৃেৈোৌযরত]
+SFX a 0 েরা/i [^্]যঞ
+SFX a 0 েরা/i [^ত]্ত
+SFX a 0 রা/i ত্ত
+SFX a 0 রা/i [ািীুূৃেৈোৌর]
+SFX a 0 রা/i ্[যঞ]
+SFX a ্ ্রা/i ্
+SFX a 0 সহ/i .
+SFX a 0 পালক/i .
+SFX a 0 প্রীতি/i .
+SFX a 0 প্রীতির/i .
+SFX a 0 প্রীতিকে/i .
+SFX a 0 প্রেমী/i .
+
+SFX h Y 26
+SFX h 0 0/f .
+SFX h 0 0/jD .
+SFX h 0 দের/i .
+SFX h 0 েরা/i [^্ািীুূৃেৈোৌযরতঞ]
+SFX h 0 েরা/i [^্]যঞ
+SFX h 0 েরা/i [^ত]্ত
+SFX h 0 রা/i ত্ত
+SFX h 0 রা/i [ািীুূৃেৈোৌরঞ]
+SFX h 0 রা/i ্[যঞ]
+SFX h ্ ্রা/i ্
+SFX h 0 গণ/i .
+SFX h 0 গণকে/i .
+SFX h 0 সহ/r .
+SFX h 0 মুক্ত/i .
+SFX h 0 রা [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX h 0 রাও [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX h 0 রাই [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX h 0 দেরও .
+SFX h 0 দেরই .
+SFX h 0 দেরকে .
+SFX h 0 েরাও [^্ািীুূৃেৈোৌযরতঞ]
+SFX h 0 েরাই [^্ািীুূৃেৈোৌযরতঞ]
+SFX h 0 েরাও [^্]যঞ
+SFX h 0 েরাই [^্]যঞ
+SFX h 0 েরাও [^ত]্ত
+SFX h 0 েরাই [^ত]্ত
+
+SFX p Y 16
+SFX p 0 0/fi .
+SFX p 0 বাসী/i .
+SFX p 0 বাসীকে/i .
+SFX p 0 বাসীদের/i .
+SFX p 0 বাসীরা/i .
+SFX p 0 বাসীর/i .
+SFX p 0 সংক্রান্ত .
+SFX p 0 সহ .
+SFX p 0 নির্ভর .
+SFX p 0 কেন্দ্রিক .
+SFX p 0 কেন্দ্রিকতা .
+SFX p 0 মুখী .
+SFX p 0 গামী .
+SFX p 0 গামীসহ .
+SFX p 0 জুড়ে .
+SFX p 0 ভিত্তিক .
+
+SFX P Y 11
+SFX P 0 0/fi .
+SFX P 0 দের/i .
+SFX P 0 রে .
+SFX P 0 েরা/ri [^্ািীুূৃেৈোৌ]
+SFX P 0 কেন্দ্রিক/i .
+SFX P 0 সহ .
+SFX P 0 বিরোধী .
+SFX P 0 বিরোধীদের .
+SFX P 0 বিরোধীকে .
+SFX P 0 বিরোধীর .
+SFX P 0 বিরোধীরা .
+
+SFX d Y 10
+SFX d 0 0/ri .
+SFX d 0 খানা/i .
+SFX d 0 খানি/i .
+SFX d 0 বার/i .
+SFX d 0 গুণ/i .
+SFX d 0 গুণের/i .
+SFX d 0 তম/i .
+SFX d 0 জন/r .
+SFX d 0 বার/r .
+SFX d 0 টায়/i .
+
+SFX v Y 656
+SFX v 0 র/i .
+SFX v 0 টা/i .
+SFX v 0 টায় .
+SFX v 0 কে/i .
+SFX v 0 তে/i .
+SFX v 0 তো/i .
+SFX v া ি/wXi [^়]া
+SFX v া ি/wXi [^য]়া
+SFX v য়া ই/xXi [^ও]য়া
+SFX v ওয়া ই/xXi ওয়া
+SFX v নো ইi নো
+SFX v নো ই/xXi নো
+SFX v 0 0/βXi ওয়া
+SFX v া িস/xXi [^়]া
+SFX v া িস/xXi [^য]়া
+SFX v য়া স/xX [^ও]য়া
+SFX v ওয়া স/WX ওয়া
+SFX v নো স নো
+SFX v য়া ইস/xX [^ও]য়া
+SFX v নো স/xX নো
+SFX v া 0 [^়]া
+SFX v া 0 [^য]়া
+SFX v য়া ও [^ও]য়া
+SFX v ওয়া ও/θX ওয়া
+SFX v নো ও নো
+SFX v নো ও/xX নো
+SFX v ওয়া হ [^া]ওয়া
+SFX v া েন/Ni [^়]া
+SFX v া েন/Ni [^য]়া
+SFX v য়া ন/i [^ও]য়া
+SFX v ওয়া ন/i ওয়া
+SFX v নো ন/i নো
+SFX v নো ন/xXi নো
+SFX v ওয়া হেন [^া]ওয়া
+SFX v ওয়া হেনও [^া]ওয়া
+SFX v া ে [^়]া
+SFX v া ে [^য]়া
+SFX v া েও [^়]া
+SFX v া েও [^য]়া
+SFX v য়া য় [^ও]য়া
+SFX v য়া য়ও [^ও]য়া
+SFX v ওয়া য় ওয়া
+SFX v ওয়া য়ও ওয়া
+SFX v নো য় নো
+SFX v নো য়ও নো
+SFX v নো য়/xX নো
+SFX v নো য়ও/xX নো
+SFX v ওয়া হে/i [^া]ওয়া
+SFX v া 0/N [^়]া
+SFX v া 0/N [^য]়া
+SFX v য়া 0 [^ও]য়া
+SFX v ওয়া 0 ওয়া
+SFX v নো 0 নো
+SFX v নো 0/xX নো
+SFX v া ্/N া
+SFX v া ্ া
+SFX v া ো [^়]া
+SFX v া ো [^য]়া
+SFX v য়া ও [^ওা়]য়া
+SFX v য়া ও [^য]়য়া
+SFX v ওয়া ও ওয়া
+SFX v া ুক/wX [^়]া
+SFX v া ুক/wX [^য]়া
+SFX v য়া ক/xX [^ও]য়া
+SFX v াওয়া াক াওয়া
+SFX v নো ক/ZAX নো
+SFX v নো ক/xX নো
+SFX v ওয়া হি [^া]ওয়া
+SFX v ওয়া হ্ [^া]ওয়া
+SFX v ওয়া হো [^া]ওয়া
+SFX v ওয়া োক [^া]ওয়া
+SFX v ওয়া হুক [^া]ওয়া
+SFX v ওয়া হুন [^া]ওয়া
+SFX v য়া উন/xX [^ও]য়া
+SFX v য়া উক/xX [^ও]য়া
+SFX v ওয়া উক/ζX [^া]ওয়া
+SFX v ওয়া উন/ζX [^া]ওয়া
+SFX v ওয়া উক/ηX [^া]ওয়া
+SFX v ওয়া উন/ηX [^া]ওয়া
+SFX v া ুন/wX া
+SFX v য়া ন/xX [^ও]য়া
+SFX v ওয়া ন/xX ওয়া
+SFX v নো ন/ZAX নো
+SFX v ওয়া োন [^া]ওয়া
+SFX v া ছি/wX [^়]া
+SFX v া ছি/wX [^য]়া
+SFX v য়া চ্ছি/xX [^ও]য়া
+SFX v ওয়া চ্ছি/xX ওয়া
+SFX v নো চ্ছি/ZAX নো
+SFX v া ছিস/wX [^়]া
+SFX v া ছিস/wX [^য]়া
+SFX v য়া চ্ছিস/xX [^ও]য়া
+SFX v ওয়া চ্ছিস/xX ওয়া
+SFX v নো চ্ছিস/ZAX নো
+SFX v া ছ/wX [^়]া
+SFX v া ছ/wX [^য]়া
+SFX v য়া চ্ছ/xX [^ও]য়া
+SFX v ওয়া চ্ছ/xX ওয়া
+SFX v নো চ্ছ/ZAX নো
+SFX v া ছে/wX [^়]া
+SFX v া ছে/wX [^য]়া
+SFX v য়া চ্ছে/xX [^ও]য়া
+SFX v ওয়া চ্ছে/xX ওয়া
+SFX v নো চ্ছে/ZAX নো
+SFX v া ছেন/wX [^়]া
+SFX v া ছেন/wX [^য]়া
+SFX v য়া চ্ছেন/xX [^ও]য়া
+SFX v ওয়া চ্ছেন/xX ওয়া
+SFX v নো চ্ছেন/ZAX নো
+SFX v ওয়া ইছি ওয়া
+SFX v ওয়া ইছিস ওয়া
+SFX v ওয়া ইছ ওয়া
+SFX v ওয়া ইছে ওয়া
+SFX v ওয়া ইছেন ওয়া
+SFX v া িতেছি/wX া
+SFX v য়া ইতেছি/xX [^ও]য়া
+SFX v ওয়া তেছি/βX ওয়া
+SFX v নো ইতেছি/OX নো
+SFX v া িতেছিস/wX [^়]া
+SFX v া িতেছিস/wX [^য]়া
+SFX v য়া ইতেছিস/xX [^ও]য়া
+SFX v ওয়া তেছিস/βX ওয়া
+SFX v নো ইতেছিস/OX নো
+SFX v া িতেছ/wX [^়]া
+SFX v া িতেছ/wX [^য]়া
+SFX v য়া ইতেছ/xX [^ও]য়া
+SFX v ওয়া তেছ/βX ওয়া
+SFX v নো ইতেছ/OX নো
+SFX v া িতেছে/wX [^়]া
+SFX v া িতেছে/wX [^য]়া
+SFX v য়া ইতেছে/xX [^ও]য়া
+SFX v ওয়া তেছে/βX ওয়া
+SFX v নো ইতেছে/OX নো
+SFX v া িতেছেন/wX [^়]া
+SFX v া িতেছেন/wX [^য]়া
+SFX v য়া ইতেছেন/xX [^ও]য়া
+SFX v ওয়া তেছেন/βX ওয়া
+SFX v নো ইতেছেন/OX নো
+SFX v া ব/wX [^া়]া
+SFX v া ব/wX [^য]়া
+SFX v য়া ব [^ও]য়া
+SFX v ওয়া ব/γX ওয়া
+SFX v নো ব/ZAX নো
+SFX v া বো/wX [^া়]া
+SFX v া বো/wX [^য]়া
+SFX v য়া বো [^ও]য়া
+SFX v ওয়া বো/γX ওয়া
+SFX v নো বো/ZAX নো
+SFX v া বি/wX [^া়]া
+SFX v া বি/wX [^য]়া
+SFX v য়া বি/xX [^ও]য়া
+SFX v ওয়া বি/IBX ওয়া
+SFX v নো বি/ZAX নো
+SFX v ওয়া বা/IBX ওয়া
+SFX v নো বা/ZAX নো
+SFX v া বে/wX [^া়]া
+SFX v া বে/wX [^য]়া
+SFX v য়া বে [^ও]য়া
+SFX v ওয়া বে/γX ওয়া
+SFX v নো বে/ZAX নো
+SFX v া বা/wX [^া়]া
+SFX v া বা/wX [^য]়া
+SFX v য়া বা [^ও]য়া
+SFX v া বেন/wX া
+SFX v য়া বেন [^ও]য়া
+SFX v ওয়া বেন/γX ওয়া
+SFX v নো বেন/ZAX নো
+SFX v া িব/wX [^া়]া
+SFX v া িব/wX [^য]়া
+SFX v য়া ইব/xX [^ও]য়া
+SFX v ওয়া ব/βX ওয়া
+SFX v নো ইব/OX নো
+SFX v া িবি/wX [^া়]া
+SFX v া িবি/wX [^য]়া
+SFX v য়া ইবি/xX [^ও]য়া
+SFX v ওয়া বি/βX ওয়া
+SFX v নো ইবি/OX নো
+SFX v া িবা/wX [^া়]া
+SFX v া িবা/wX [^য]়া
+SFX v য়া ইবা/xX [^ও]য়া
+SFX v ওয়া বা/βX ওয়া
+SFX v নো ইবা/OX নো
+SFX v া িবে/wX [^া়]া
+SFX v া িবে/wX [^য]়া
+SFX v য়া ইবে/xX [^ও]য়া
+SFX v ওয়া বে/βX ওয়া
+SFX v নো ইবে/OX নো
+SFX v া িবেন/wX [^া়]া
+SFX v া িবেন/wX [^য]়া
+SFX v য়া ইবেন/xX [^ও]য়া
+SFX v ওয়া বেন/βX ওয়া
+SFX v নো ইবেন/OX নো
+SFX v া লাম/wX [^়]া
+SFX v া লাম/wX [^য]়া
+SFX v া লুম/wX [^়]া
+SFX v া লুম/wX [^য]়া
+SFX v া লেম/wX [^়]া
+SFX v া লেম/wX [^য]়া
+SFX v য়া লাম/xX [^ও]য়া
+SFX v য়া লুম/xX [^ও]য়া
+SFX v য়া লেম/xX [^ও]য়া
+SFX v ওয়া লাম/εX ওয়া
+SFX v ওয়া লুম/εX ওয়া
+SFX v ওয়া লেম/εX ওয়া
+SFX v নো লাম/ZAX নো
+SFX v নো লুম/ZAX নো
+SFX v নো লেম/ZAX নো
+SFX v া লি/wX [^়]া
+SFX v া লি/wX [^য]়া
+SFX v য়া লি/xX [^ও]য়া
+SFX v ওয়া লি/εX ওয়া
+SFX v নো লি/ZAX নো
+SFX v া লে/wXi [^়]া
+SFX v া লে/wXi [^য]়া
+SFX v য়া লে/xXi [^ও]য়া
+SFX v ওয়া লে/εXi ওয়া
+SFX v নো লে/ZAXi নো
+SFX v া ল/wX [^়]া
+SFX v া ল/wX [^য]়া
+SFX v য়া ল/xX [^ও]য়া
+SFX v ওয়া ল/εX ওয়া
+SFX v নো ল/ZAX নো
+SFX v া লো/wX [^়]া
+SFX v া লো/wX [^য]়া
+SFX v য়া লো/xX [^ও]য়া
+SFX v ওয়া লো/εX ওয়া
+SFX v নো লো/ZAX নো
+SFX v া লেন/wX [^়]া
+SFX v া লেন/wX [^য]়া
+SFX v য়া লেন/xX [^ও]য়া
+SFX v ওয়া লেন/εX ওয়া
+SFX v নো লেন/ZAX নো
+SFX v া িলাম/wX [^়]া
+SFX v া িলাম/wX [^য]়া
+SFX v য়া ইলাম/xX [^ও]য়া
+SFX v ওয়া লাম/βX ওয়া
+SFX v নো ইলাম/OX নো
+SFX v া িলি/wX [^়]া
+SFX v া িলি/wX [^য]়া
+SFX v য়া ইলি/xX [^ও]য়া
+SFX v ওয়া লি/βX ওয়া
+SFX v নো ইলি/OX নো
+SFX v া িলে/wXi [^়]া
+SFX v া িলে/wXi [^য]়া
+SFX v য়া ইলে/xXi [^ও]য়া
+SFX v ওয়া লে/βXi ওয়া
+SFX v নো ইলে/OXi নো
+SFX v া িল/wX [^়]া
+SFX v া িল/wX [^য]়া
+SFX v য়া ইল/xX [^ও]য়া
+SFX v ওয়া ল/βX ওয়া
+SFX v নো ইল/OX নো
+SFX v া িলো/wX [^়]া
+SFX v া িলো/wX [^য]়া
+SFX v য়া ইলো/xX [^ও]য়া
+SFX v ওয়া লো/βX ওয়া
+SFX v নো ইলো/OX নো
+SFX v া িলেন/wX [^়]া
+SFX v া িলেন/wX [^য]়া
+SFX v য়া ইলেন/xX [^ও]য়া
+SFX v ওয়া লেন/βX ওয়া
+SFX v নো ইলেন/OX নো
+SFX v া তাম/wX [^়]া
+SFX v া তাম/wX [^য]়া
+SFX v া তুম/wX [^়]া
+SFX v া তুম/wX [^য]়া
+SFX v া তেম/wX [^়]া
+SFX v া তেম/wX [^য]়া
+SFX v য়া তাম/xX [^ও]য়া
+SFX v য়া তুম/xX [^ও]য়া
+SFX v য়া তেম/xX [^ও]য়া
+SFX v ওয়া তাম/αX ওয়া
+SFX v ওয়া তুম/αX ওয়া
+SFX v ওয়া তেম/αX ওয়া
+SFX v নো তাম/ZAX নো
+SFX v নো তুম/ZAX নো
+SFX v নো তেম/ZAX নো
+SFX v া তিস/wX [^়]া
+SFX v া তিস/wX [^য]়া
+SFX v য়া তিস/xX [^ও]য়া
+SFX v ওয়া তিস/αX ওয়া
+SFX v নো তিস/ZAX নো
+SFX v া তি/wX [^়]া
+SFX v া তি/wX [^য]়া
+SFX v য়া তি/xX [^ও]য়া
+SFX v ওয়া তি/αX ওয়া
+SFX v নো তি/ZAX নো
+SFX v া তে/wXi [^়]া
+SFX v া তে/wXi [^য]়া
+SFX v য়া তে/xXi [^ও]য়া
+SFX v ওয়া তে/αXi ওয়া
+SFX v নো তে/ZAXi নো
+SFX v া ত/wX [^়]া
+SFX v া ত/wX [^য]়া
+SFX v য়া ত/xX [^ও]য়া
+SFX v ওয়া ত/αX ওয়া
+SFX v নো ত/ZAX নো
+SFX v া তো/wX [^়]া
+SFX v া তো/wX [^য]়া
+SFX v য়া তো/xX [^ও]য়া
+SFX v ওয়া তো/αX ওয়া
+SFX v নো তো/ZAX নো
+SFX v া তেন/wX [^়]া
+SFX v া তেন/wX [^য]়া
+SFX v য়া তেন/xX [^ও]য়া
+SFX v ওয়া তেন/αX ওয়া
+SFX v নো তেন/ZAX নো
+SFX v া িতাম/wX [^়]া
+SFX v া িতাম/wX [^য]়া
+SFX v য়া ইতাম/xX [^ও]য়া
+SFX v ওয়া তাম/βX ওয়া
+SFX v নো ইতাম/OX নো
+SFX v া িতিস/wX [^়]া
+SFX v া িতিস/wX [^য]়া
+SFX v য়া ইতিস/xX [^ও]য়া
+SFX v ওয়া তিস/βX ওয়া
+SFX v নো ইতিস/OX নো
+SFX v া িতে/wX [^়]া
+SFX v া িতে/wX [^য]়া
+SFX v য়া ইতে/xXi [^ও]য়া
+SFX v ওয়া তে/βXi ওয়া
+SFX v নো ইতে/OXi নো
+SFX v া িত/wX [^়]া
+SFX v া িত/wX [^য]়া
+SFX v য়া ইত/xX [^ও]য়া
+SFX v ওয়া ত/βX ওয়া
+SFX v নো ইত/OX নো
+SFX v া িতেন/wX [^়]া
+SFX v া িতেন/wX [^য]়া
+SFX v য়া ইতেন/xX [^ও]য়া
+SFX v ওয়া তেন/βX ওয়া
+SFX v নো ইতেন/OX নো
+SFX v া ছিলাম/wX [^়]া
+SFX v া ছিলাম/wX [^য]়া
+SFX v া ছিলুম/wX [^়]া
+SFX v া ছিলুম/wX [^য]়া
+SFX v া ছিলেম/wX [^়]া
+SFX v া ছিলেম/wX [^য]়া
+SFX v য়া চ্ছিলাম/xX [^ও]য়া
+SFX v য়া চ্ছিলুম/xX [^ও]য়া
+SFX v য়া চ্ছিলেম/xX [^ও]য়া
+SFX v ওয়া চ্ছিলাম/ζX ওয়া
+SFX v ওয়া চ্ছিলুম/ζX ওয়া
+SFX v ওয়া চ্ছিলেম/ζX ওয়া
+SFX v ওয়া ইছিলাম/ηX ওয়া
+SFX v ওয়া ইছিলুম/ηX ওয়া
+SFX v ওয়া ইছিলেম/ηX ওয়া
+SFX v নো চ্ছিলাম/ZAX নো
+SFX v নো চ্ছিলুম/ZAX নো
+SFX v নো চ্ছিলেম/ZAX নো
+SFX v া ছিলি/wX [^়]া
+SFX v া ছিলি/wX [^য]়া
+SFX v য়া চ্ছিলি/xX [^ও]য়া
+SFX v ওয়া চ্ছিলি/ζX ওয়া
+SFX v ওয়া ইছিলি/ηX ওয়া
+SFX v নো চ্ছিলি/ZAX নো
+SFX v া ছিলে/wX [^়]া
+SFX v া ছিলে/wX [^য]়া
+SFX v য়া চ্ছিলে/xX [^ও]য়া
+SFX v ওয়া চ্ছিলে/ζX ওয়া
+SFX v ওয়া ইছিলে/ηX ওয়া
+SFX v নো চ্ছিলে/ZAX নো
+SFX v া ছিল/wX [^়]া
+SFX v া ছিল/wX [^য]়া
+SFX v য়া চ্ছিল/xX [^ও]য়া
+SFX v ওয়া চ্ছিল/ζX ওয়া
+SFX v ওয়া ইছিল/ηX ওয়া
+SFX v নো চ্ছিল/ZAX নো
+SFX v া ছিলেন/wX [^়]া
+SFX v া ছিলেন/wX [^য]়া
+SFX v য়া চ্ছিলেন/xX [^ও]য়া
+SFX v ওয়া চ্ছিলেন/ζX ওয়া
+SFX v ওয়া ইছিলেন/ηX ওয়া
+SFX v নো চ্ছিলেন/ZAX নো
+SFX v া িতেছিলাম/wX [^়]া
+SFX v া িতেছিলাম/wX [^য]়া
+SFX v য়া ইতেছিলাম/xX [^ও]য়া
+SFX v ওয়া তেছিলাম/βX ওয়া
+SFX v নো ইতেছিলাম/OX নো
+SFX v া িতেছিলি/wX [^়]া
+SFX v া িতেছিলি/wX [^য]়া
+SFX v য়া ইতেছিলি/xX [^ও]য়া
+SFX v ওয়া তেছিলি/βX ওয়া
+SFX v নো ইতেছিলি/OX নো
+SFX v া িতেছিলে/wX [^়]া
+SFX v া িতেছিলে/wX [^য]়া
+SFX v য়া ইতেছিলে/xX [^ও]য়া
+SFX v ওয়া তেছিলে/βX ওয়া
+SFX v নো ইতেছিলে/OX নো
+SFX v া িতেছিল/wX [^়]া
+SFX v া িতেছিল/wX [^য]়া
+SFX v য়া ইতেছিল/xX [^ও]য়া
+SFX v ওয়া তেছিল/βX ওয়া
+SFX v নো ইতেছিল/OX নো
+SFX v া িতেছিলেন/wX [^়]া
+SFX v া িতেছিলেন/wX [^য]়া
+SFX v য়া ইতেছিলেন/xX [^ও]য়া
+SFX v ওয়া তেছিলেন/βX ওয়া
+SFX v নো ইতেছিলেন/OX নো
+SFX v ওয়া ইছিলাম/UX ওয়া
+SFX v ওয়া ইছিলুম/UX ওয়া
+SFX v ওয়া ইছিলেম/UX ওয়া
+SFX v ওয়া ইছিলি/UX ওয়া
+SFX v ওয়া ইছিলে/UX ওয়া
+SFX v ওয়া ইছিল/UX ওয়া
+SFX v ওয়া ইছিলেন/UX ওয়া
+SFX v া েছি/lX [^়]া
+SFX v া েছি/lX [^য]়া
+SFX v য়া য়েছি/xX [^ও]য়া
+SFX v ওয়া য়েছি/yX ওয়া
+SFX v ানো িয়েছি/OX [^়]ানো
+SFX v ানো িয়েছি/OX [^য]়ানো
+SFX v ানো িয়েছি/zX [^ও]য়ানো
+SFX v ওয়ানো ইয়েছি/xX ওয়ানো
+SFX v া েছিস/lX [^়]া
+SFX v া েছিস/lX [^য]়া
+SFX v য়া য়েছিস/xX [^ও]য়া
+SFX v ওয়া য়েছিস/yX ওয়া
+SFX v ানো িয়েছিস/OX [^ও়]ানো
+SFX v ানো িয়েছিস/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছিস/xX ওয়ানো
+SFX v া েছ/lX [^়]া
+SFX v া েছ/lX [^য]়া
+SFX v য়া য়েছ/xX [^ও]য়া
+SFX v ওয়া য়েছ/yX ওয়া
+SFX v ানো িয়েছ/OX [^ও়]ানো
+SFX v ানো িয়েছ/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছ/xX ওয়ানো
+SFX v া েছে/lX [^়]া
+SFX v া েছে/lX [^য]়া
+SFX v য়া য়েছে/xX [^ও]য়া
+SFX v ওয়া য়েছে/yX ওয়া
+SFX v ানো িয়েছে/OX [^ও়]ানো
+SFX v ানো িয়েছে/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছে/xX ওয়ানো
+SFX v া েছেন/lX [^়]া
+SFX v া েছেন/lX [^য]়া
+SFX v য়া য়েছেন/xX [^ও]য়া
+SFX v ওয়া য়েছেন/yX ওয়া
+SFX v ানো িয়েছেন/OX [^ও়]ানো
+SFX v ানো িয়েছেন/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছেন/xX ওয়ানো
+SFX v া িয়াছি/wX [^়]া
+SFX v া িয়াছি/wX [^য]়া
+SFX v য়া ইয়াছি/xX [^ও]য়া
+SFX v ওয়া য়াছি/βX াওয়া
+SFX v নো ইয়াছি/OX নো
+SFX v া িয়াছিস/wX [^়]া
+SFX v া িয়াছিস/wX [^য]়া
+SFX v য়া ইয়াছিস/xX [^ও]য়া
+SFX v ওয়া য়াছিস/βX ওয়া
+SFX v নো ইয়াছিস/OX নো
+SFX v া িয়াছ/wX [^়]া
+SFX v া িয়াছ/wX [^য]়া
+SFX v য়া ইয়াছ/xX [^ও]য়া
+SFX v ওয়া য়াছ/βX ওয়া
+SFX v নো ইয়াছ/OX নো
+SFX v া িয়াছে/wX [^়]া
+SFX v া িয়াছে/wX [^য]়া
+SFX v য়া ইয়াছে/xX [^ও]য়া
+SFX v ওয়া য়াছে/βX ওয়া
+SFX v নো ইয়াছে/OX নো
+SFX v া িয়াছেন/wX [^়]া
+SFX v া িয়াছেন/wX [^য]়া
+SFX v য়া ইয়াছেন/xX [^ও]য়া
+SFX v ওয়া য়াছেন/βX ওয়া
+SFX v নো ইয়াছেন/OX নো
+SFX v ওয়া ছি/SX ওয়া
+SFX v ওয়া ছিস/SX ওয়া
+SFX v ওয়া ছ/SX ওয়া
+SFX v ওয়া ছে/SX ওয়া
+SFX v ওয়া ছেন/SX ওয়া
+SFX v া িনি/wX [^়]া
+SFX v া িনি/wX [^য]়া
+SFX v য়া ইনি/xX [^ও]য়া
+SFX v ওয়া ইনি/xXZA ওয়া
+SFX v নো ইনি/ZAX নো
+SFX v া িসনি/wX [^়]া
+SFX v া িসনি/wX [^য]়া
+SFX v য়া সনি/xX [^ও]য়া
+SFX v ওয়া সনি/xX ওয়া
+SFX v নো সনি/ZAX নো
+SFX v ওয়া োসনি [^া]ওয়া
+SFX v া নি/N [^়]া
+SFX v া নি/N [^য]়া
+SFX v য়া ওনি [^ও]য়া
+SFX v ওয়া ওনি/θX ওয়া
+SFX v নো ওনি/ZAX নো
+SFX v া েনি/N [^়]া
+SFX v া েনি/N [^য]়া
+SFX v য়া ননি [^ও]য়া
+SFX v ওয়া য়নি ওয়া
+SFX v নো য়নি/ZAX নো
+SFX v া েননি/N [^়]া
+SFX v া েননি/N [^য]়া
+SFX v য়া য়নি [^ও]য়া
+SFX v ওয়া ননি ওয়া
+SFX v নো ননি/ZAX নো
+SFX v া িওনি/wX [^়]া
+SFX v া িওনি/wX [^য]়া
+SFX v য়া ইওনি/xX [^ও]য়া
+SFX v ওয়া ইওনি/xX ওয়া
+SFX v নো ইওনি নো
+SFX v া িসওনি/wX [^়]া
+SFX v া িসওনি/wX [^য]়া
+SFX v য়া সওনি/xX [^ও]য়া
+SFX v ওয়া সওনি/xX ওয়া
+SFX v নো সওনি নো
+SFX v ওয়া োসওনি [^া]ওয়া
+SFX v া ওনি/N [^়]া
+SFX v া ওনি/N [^য]়া
+SFX v য়া ওওনি [^ও]য়া
+SFX v ওয়া ওওনি/θX ওয়া
+SFX v নো ওওনি নো
+SFX v া েওনি/N [^়]া
+SFX v া েওনি/N [^য]়া
+SFX v য়া নওনি [^ও]য়া
+SFX v ওয়া য়ওনি ওয়া
+SFX v নো য়ওনি নো
+SFX v া েনওনি/N [^়]া
+SFX v া েনওনি/N [^য]়া
+SFX v য়া য়ওনি [^ও]য়া
+SFX v ওয়া নওনি ওয়া
+SFX v নো নওনি নো
+SFX v া েছিলাম/lX [^়]া
+SFX v া েছিলাম/lX [^য]়া
+SFX v া েছিলুম/lX [^়]া
+SFX v া েছিলুম/lX [^য]়া
+SFX v া েছিলেম/lX [^়]া
+SFX v া েছিলেম/lX [^য]়া
+SFX v য়া য়েছিলাম/xX [^ও]য়া
+SFX v য়া য়েছিলুম/xX [^ও]য়া
+SFX v য়া য়েছিলেম/xX [^ও]য়া
+SFX v ওয়া য়েছিলাম/yX ওয়া
+SFX v ওয়া য়েছিলুম/yX ওয়া
+SFX v ওয়া য়েছিলেম/yX ওয়া
+SFX v ানো িয়েছিলাম/OX [^ও়]ানো
+SFX v ানো িয়েছিলাম/OX [^য]়ানো
+SFX v ানো িয়েছিলুম/OX [^ও়]ানো
+SFX v ানো িয়েছিলুম/OX [^য]়ানো
+SFX v ানো িয়েছিলেম/OX [^ও়]ানো
+SFX v ানো িয়েছিলেম/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছিলাম/xX ওয়ানো
+SFX v ওয়ানো ইয়েছিলুম/xX ওয়ানো
+SFX v ওয়ানো ইয়েছিলেম/xX ওয়ানো
+SFX v া েছিলি/lX [^়]া
+SFX v া েছিলি/lX [^য]়া
+SFX v য়া য়েছিলি/xX [^ও]য়া
+SFX v ওয়া য়েছিলি/yX ওয়া
+SFX v ানো িয়েছিলি/OX [^ও়]ানো
+SFX v ানো িয়েছিলি/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছিলি/xX ওয়ানো
+SFX v া েছিলে/lX [^়]া
+SFX v া েছিলে/lX [^য]়া
+SFX v য়া য়েছিলে/xX [^ও]য়া
+SFX v ওয়া য়েছিলে/yX ওয়া
+SFX v ানো িয়েছিলে/OX [^ও়]ানো
+SFX v ানো িয়েছিলে/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছিলে/xX ওয়ানো
+SFX v া েছিল/lX [^়]া
+SFX v া েছিল/lX [^য]়া
+SFX v য়া য়েছিল/xX [^ও]য়া
+SFX v ওয়া য়েছিল/yX ওয়া
+SFX v ানো িয়েছিল/OX [^ও়]ানো
+SFX v ানো িয়েছিল/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছিল/xX ওয়ানো
+SFX v া েছিলেন/lX [^়]া
+SFX v া েছিলেন/lX [^য]়া
+SFX v য়া য়েছিলেন/xX [^ও]য়া
+SFX v ওয়া য়েছিলেন/yX ওয়া
+SFX v ানো িয়েছিলেন/OX [^ও়]ানো
+SFX v ানো িয়েছিলেন/OX [^য]়ানো
+SFX v ওয়ানো ইয়েছিলেন/xX ওয়ানো
+SFX v া িয়াছিলাম/wX [^়]া
+SFX v া িয়াছিলাম/wX [^য]়া
+SFX v য়া ইয়াছিলাম/xX [^ও]য়া
+SFX v ওয়া য়াছিলাম/βX ওয়া
+SFX v নো ইয়াছিলাম/OX নো
+SFX v া িয়াছিলি/wX [^়]া
+SFX v া িয়াছিলি/wX [^য]়া
+SFX v য়া ইয়াছিলি/xX [^ও]য়া
+SFX v ওয়া য়াছিলি/βX ওয়া
+SFX v নো ইয়াছিলি/OX নো
+SFX v া িয়াছিলে/wX [^়]া
+SFX v া িয়াছিলে/wX [^য]়া
+SFX v য়া ইয়াছিলে/xX [^ও]য়া
+SFX v ওয়া য়াছিলে/βX ওয়া
+SFX v নো ইয়াছিলে/OX নো
+SFX v া িয়াছিল/wX [^়]া
+SFX v া িয়াছিল/wX [^য]়া
+SFX v য়া ইয়াছিল/xX [^ও]য়া
+SFX v ওয়া য়াছিল/βX ওয়া
+SFX v নো ইয়াছিল/OX নো
+SFX v া িয়াছিলেন/wX [^়]া
+SFX v া িয়াছিলেন/wX [^য]়া
+SFX v য়া ইয়াছিলেন/xX [^ও]য়া
+SFX v ওয়া য়াছিলেন/βX ওয়া
+SFX v নো ইয়াছিলেন/OX নো
+SFX v ওয়া ছিলাম/SX ওয়া
+SFX v ওয়া ছিলুম/SX ওয়া
+SFX v ওয়া ছিলেম/SX ওয়া
+SFX v ওয়া ছিলি/SX ওয়া
+SFX v ওয়া ছিলে/SX ওয়া
+SFX v ওয়া ছিল/SX ওয়া
+SFX v ওয়া ছিলেন/SX ওয়া
+SFX v া ো/zX [^়]া
+SFX v া ো/zX [^য]়া
+SFX v য়া য়ো/xX [^ও]য়া
+SFX v ওয়া ও/kX েওয়া
+SFX v ওয়া ও/kX াওয়া
+SFX v ওয়া য়ো/jDX ওয়া
+SFX v ানো িও/xX [^ও়]ানো
+SFX v ানো িও/xX [^য]়ানো
+SFX v ওয়ানো ইও ওয়ানো
+SFX v ওয়া য়ো/zX ওয়া
+SFX v ওয়ানো ইয়ো/xX ওয়ানো
+SFX v া িও/wX [^়]া
+SFX v া িও/wX [^য]়া
+SFX v য়া ইও/xX [^ও]য়া
+SFX v ওয়া ও/βX ওয়া
+SFX v নো ইও/OX নো
+SFX v ওয়া স/βX [^া]ওয়া
+SFX v া স/xX া
+SFX v ানো াস/ZAX ানো
+SFX v া ে/zXi [^়]া
+SFX v া ে/zXi [^য]়া
+SFX v য়া য়ে/xXi [^ও]য়া
+SFX v ওয়া য়ে/zXi ওয়া
+SFX v ওয়া য়েi [^া]ওয়া
+SFX v ানো িয়ে/xXiZA [^়]ানো
+SFX v ানো িয়ে/xXiZA [^য]়ানো
+SFX v ওয়ানো ইয়েi ওয়ানো
+SFX v া িয়া/wXi [^়]া
+SFX v া িয়া/wXi [^য]়া
+SFX v য়া ইয়া/xXi [^ও]য়া
+SFX v ওয়া য়া/βXi ওয়া
+SFX v নো ইয়া/OXi নো
+SFX v 0 0/xX [^়]া
+SFX v 0 0/xX [^য]়া
+SFX v ওয়া হা [^া]ওয়া
+SFX v 0 0/zX নো
+SFX v া িবার/wX [^়]া
+SFX v া িবার/wX [^য]়া
+SFX v য়া ইবার/xX [^ও]য়া
+SFX v ওয়া বার/βX ওয়া
+SFX v নো ইবার/OX নো
+SFX v া বার/xX [^়]া
+SFX v া বার/xX [^য]়া
+SFX v া বার [^়]া
+SFX v া বার [^য]়া
+SFX v য়া বার [^ও]য়া
+SFX v ওয়া বার/δX ওয়া
+SFX v নো বার নো
+SFX v নো বার/zX নো
+SFX v া ার া
+SFX v 0 র ওয়া
+
+SFX V Y 120
+SFX V 0 র/i .
+SFX V 0 টা/i .
+SFX V 0 কে/i .
+SFX V 0 তে/i .
+SFX V 0 তো/i .
+SFX V নো ই নো
+SFX V নো ই/xX নো
+SFX V নো স নো
+SFX V নো স/xX নো
+SFX V নো ও নো
+SFX V নো ও/xX নো
+SFX V নো ন নো
+SFX V নো ন/xX নো
+SFX V নো য় নো
+SFX V নো য়/xX নো
+SFX V নো 0 নো
+SFX V নো 0/xX নো
+SFX V নো ক নো
+SFX V নো ক/xX নো
+SFX V নো চ্ছি নো
+SFX V নো চ্ছিস নো
+SFX V নো চ্ছ নো
+SFX V নো চ্ছে নো
+SFX V নো চ্ছেন নো
+SFX V নো ইতেছি/xX নো
+SFX V নো ইতেছিস/xX নো
+SFX V নো ইতেছ/xX নো
+SFX V নো ইতেছে/xX নো
+SFX V নো ইতেছেন/xX নো
+SFX V নো ব নো
+SFX V নো বো নো
+SFX V নো বি নো
+SFX V নো বা নো
+SFX V নো বে নো
+SFX V নো বেন নো
+SFX V নো ইব/xX নো
+SFX V নো ইবি/xX নো
+SFX V নো ইবা/xX নো
+SFX V নো ইবে/xX নো
+SFX V নো ইবেন/xX নো
+SFX V নো লাম নো
+SFX V নো লুম নো
+SFX V নো লেম নো
+SFX V নো লি নো
+SFX V নো লে নো
+SFX V নো ল নো
+SFX V নো লো নো
+SFX V নো লেন নো
+SFX V নো ইলাম/xX নো
+SFX V নো ইলি/xX নো
+SFX V নো ইলে/xX নো
+SFX V নো ইল/xX নো
+SFX V নো ইলো/xX নো
+SFX V নো ইলেন/xX নো
+SFX V নো তাম নো
+SFX V নো তুম নো
+SFX V নো তেম নো
+SFX V নো তিস নো
+SFX V নো তি নো
+SFX V নো ত নো
+SFX V নো তে/i নো
+SFX V নো তো নো
+SFX V নো তেন নো
+SFX V নো ইতাম/xX নো
+SFX V নো ইতিস/xX নো
+SFX V নো ইতে/xXi নো
+SFX V নো ইত/xX নো
+SFX V নো ইতেন/xX নো
+SFX V নো চ্ছিলাম নো
+SFX V নো চ্ছিলুম নো
+SFX V নো চ্ছিলেম নো
+SFX V নো চ্ছিলি নো
+SFX V নো চ্ছিলে নো
+SFX V নো চ্ছিল নো
+SFX V নো চ্ছিলেন নো
+SFX V নো ইতেছিলাম/xX নো
+SFX V নো ইতেছিলি/xX নো
+SFX V নো ইতেছিলে/xX নো
+SFX V নো ইতেছিল/xX নো
+SFX V নো ইতেছিলেন/xX নো
+SFX V ানো েছি/xX ানো
+SFX V ানো েছিস/xX ানো
+SFX V ানো েছ/xX ানো
+SFX V ানো েছে/xX ানো
+SFX V ানো েছেন/xX ানো
+SFX V নো ইয়াছি/xX নো
+SFX V নো ইয়াছিস/xX নো
+SFX V নো ইয়াছ/xX নো
+SFX V নো ইয়াছে/xX নো
+SFX V নো ইয়াছেন/xX নো
+SFX V নো ইনি নো
+SFX V নো সনি নো
+SFX V নো ওনি নো
+SFX V নো য়নি নো
+SFX V নো ননি নো
+SFX V নো ইওনি নো
+SFX V নো সওনি নো
+SFX V নো ওওনি নো
+SFX V নো য়ওনি নো
+SFX V নো নওনি নো
+SFX V ানো েছিলাম/xX ানো
+SFX V ানো েছিলুম/xX ানো
+SFX V ানো েছিলেম/xX ানো
+SFX V ানো েছিলি/xX ানো
+SFX V ানো েছিলে/xX ানো
+SFX V ানো েছিল/xX ানো
+SFX V ানো েছিলেন/xX ানো
+SFX V নো ইয়াছিলাম/xX নো
+SFX V নো ইয়াছিলি/xX নো
+SFX V নো ইয়াছিলে/xX নো
+SFX V নো ইয়াছিল/xX নো
+SFX V নো ইয়াছিলেন/xX নো
+SFX V ানো িও/xX ানো
+SFX V নো ইও/xX নো
+SFX V ানো ে/xX ানো
+SFX V নো ইয়া/xX নো
+SFX V 0 0/WX নো
+SFX V নো ইবার/xX নো
+SFX V নো বার নো
+SFX V নো বার/WX নো
+
+PFX N Y 2
+PFX N কি কে/i কি
+PFX N 0 0 [^কি]
+
+PFX W Y 38
+PFX W আ এ/X আ
+PFX W ও উ/X ও
+PFX W জা জে/X জা
+PFX W বল বল/X বল
+PFX W চে চি/X চে
+PFX W খো খু/X খো
+PFX W খা খে/X খা
+PFX W চা চে/X চা
+PFX W বো বু/X বো
+PFX W ঘু ঘু/X ঘু
+PFX W পৌ পৌ/X পৌ
+PFX W দৌ দৌ/X দৌ
+PFX W কর কর/X কর
+PFX W ধা ধে/X ধা
+PFX W গ্যাঁ গ্যাঁ/X গ্যাঁ
+PFX W ঘা ঘা/X ঘা
+PFX W না না/X না
+PFX W যা গি/X যা
+PFX W ক কো/X ক
+PFX W ক্ষ ক্ষো/X ক্ষ
+PFX W খ খো/X খ[^া]
+PFX W খা খা/X খা
+PFX W গা গা/X গা
+PFX W চা চা/X চা
+PFX W ছা ছা/X ছা
+PFX W তা তা/X তা
+PFX W দে দি/X দে
+PFX W ধা ধা/X ধা
+PFX W নে নি/X নে
+PFX W পা পা/X পা
+PFX W ব বো/X ব[^া]
+PFX W বা বা/X বা
+PFX W ম মো/X ম
+PFX W যা যা/X যা
+PFX W র রো/X র
+PFX W ল লো/X ল
+PFX W স সো/X স
+PFX W হ হো/X হ
+
+PFX l Y 127
+PFX l আ এ/X আ
+PFX l ও উ/X ও
+PFX l 0 0/X ক[^ােো]
+PFX l ক কো/X ক[^ােো]
+PFX l কা কে/X কা
+PFX l কে কি/X কে
+PFX l কো কু/X কো
+PFX l 0 0/X ক্ষ[^ােো]
+PFX l ক্ষা ক্ষে/X ক্ষা
+PFX l ক্ষে ক্ষি/X ক্ষে
+PFX l ক্ষো ক্ষু/X ক্ষো
+PFX l 0 0/X খ[^াো]
+PFX l খা খে/X খা
+PFX l খো খু/X খো
+PFX l 0 0/X গ[^ােো]
+PFX l গা গে/X গা
+PFX l গে গি/X গে
+PFX l গো গু/X গো
+PFX l 0 0/X ঘ[^ােো]
+PFX l ঘা ঘে/X ঘা
+PFX l ঘে ঘি/X ঘে
+PFX l ঘো ঘু/X ঘো
+PFX l 0 0/X চ[^ােো]
+PFX l চা চে/X চা
+PFX l চে চি/X চে
+PFX l চো চু/X চো
+PFX l 0 0/X ছ[^ােো]
+PFX l ছা ছে/X ছা
+PFX l ছে ছি/X ছে
+PFX l ছো ছু/X ছো
+PFX l 0 0/X জ[^ােো]
+PFX l জা জে/X জা
+PFX l জে জি/X জে
+PFX l জো জু/X জো
+PFX l 0 0/X ঝ[^ােো]
+PFX l ঝা ঝে/X ঝা
+PFX l ঝে ঝি/X ঝে
+PFX l ঝো ঝু/X ঝো
+PFX l 0 0/X ট[^ােো]
+PFX l টা টে/X টা
+PFX l টে টি/X টে
+PFX l টো টু/X টো
+PFX l 0 0/X ঠ[^ােো]
+PFX l ঠা ঠে/X ঠা
+PFX l ঠে ঠি/X ঠে
+PFX l ঠো ঠু/X ঠো
+PFX l 0 0/X ড[^ােো]
+PFX l ডা ডে/X ডা
+PFX l ডে ডি/X ডে
+PFX l ডো ডু/X ডো
+PFX l 0 0/X ড়[^ােো]
+PFX l ড়া ড়ে/X ড়া
+PFX l ড়ে ড়ি/X ড়ে
+PFX l ড়ো ড়ু/X ড়ো
+PFX l 0 0/X ঢ[^ােো]
+PFX l ঢা ঢে/X ঢা
+PFX l ঢে ঢি/X ঢে
+PFX l ঢো ঢু/X ঢো
+PFX l 0 0/X ত[^ােো]
+PFX l তা তে/X তা
+PFX l তে তি/X তে
+PFX l তো তু/X তো
+PFX l 0 0/X থ[^ােো]
+PFX l থ থো/X থ[^িীুূৃেৈোৌ]
+PFX l থা থে/X থা
+PFX l থে থি/X থে
+PFX l থো থু/X থো
+PFX l 0 0/X দ[^ােো]
+PFX l দা দে/X দা
+PFX l দে দে/X দে
+PFX l দো দু/X দো
+PFX l 0 0/X ধ[^ােো]
+PFX l ধা ধে/X ধা
+PFX l ধে ধি/X ধে
+PFX l ধো ধু/X ধো
+PFX l 0 0/X ন[^ােো]
+PFX l না নে/X না
+PFX l নে নি/X নে
+PFX l নো নু/X নো
+PFX l 0 0/X প[^ােো]
+PFX l পা পে/X পা
+PFX l পে পি/X পে
+PFX l পো পু/X পো
+PFX l 0 0/X ফ[^ােো]
+PFX l ফা ফে/X ফা
+PFX l ফে ফে/X ফে
+PFX l ফো ফু/X ফো
+PFX l ব ব/X ব[^ােো]
+PFX l বা বে/X বা
+PFX l বে বি/X বে
+PFX l বো বু/X বো
+PFX l 0 0/X ভ[^ােো]
+PFX l ভা ভে/X ভা
+PFX l ভে ভি/X ভে
+PFX l ভো ভু/X ভো
+PFX l 0 0/X ম[^ােো]
+PFX l মা মে/X মা
+PFX l মে মি/X মে
+PFX l মো মু/X মো
+PFX l 0 0/X য[^ােো]
+PFX l যা গি/X যা
+PFX l যে যি/X যে
+PFX l যো যু/X যো
+PFX l 0 0/X র[^ােো]
+PFX l রা রে/X রা
+PFX l রে রি/X রে
+PFX l রো রু/X রো
+PFX l 0 0/X ল[^ােো]
+PFX l লা লে/X লা
+PFX l লে লি/X লে
+PFX l লো লু/X লো
+PFX l 0 0/X শ[^ােো]
+PFX l শা শে/X শা
+PFX l শে শি/X শে
+PFX l শো শু/X শো
+PFX l 0 0/X ষ[^ােো]
+PFX l ষা ষে/X ষা
+PFX l ষে ষি/X ষে
+PFX l ষো ষু/X ষো
+PFX l 0 0/X স[^ােো]
+PFX l সা সে/X সা
+PFX l সে সি/X সে
+PFX l সো সু/X সো
+PFX l 0 0/X হ[^ােো]
+PFX l হা হে/X হা
+PFX l হে হি/X হে
+PFX l হো হু/X হো
+
+PFX y Y 128
+PFX y আ এ/X আ
+PFX y ও উ/X ও
+PFX y 0 0/X ক[^ােো]
+PFX y ক কো/X ক[^ােো]
+PFX y কা কে/X কা
+PFX y কে কি/X কে
+PFX y কো কু/X কো
+PFX y 0 0/X ক্ষ[^ােো]
+PFX y ক্ষা ক্ষে/X ক্ষা
+PFX y ক্ষে ক্ষি/X ক্ষে
+PFX y ক্ষো ক্ষু/X ক্ষো
+PFX y 0 0/X খ[^াো]
+PFX y খা খে/X খা
+PFX y খে খি/X খে
+PFX y খো খু/X খো
+PFX y 0 0/X গ[^ােো]
+PFX y গা গে/X গা
+PFX y গে গি/X গে
+PFX y গো গু/X গো
+PFX y 0 0/X ঘ[^ােো]
+PFX y ঘা ঘে/X ঘা
+PFX y ঘে ঘি/X ঘে
+PFX y ঘো ঘু/X ঘো
+PFX y 0 0/X চ[^ােো]
+PFX y চা চে/X চা
+PFX y চে চি/X চে
+PFX y চো চু/X চো
+PFX y 0 0/X ছ[^ােো]
+PFX y ছা ছে/X ছা
+PFX y ছে ছি/X ছে
+PFX y ছো ছু/X ছো
+PFX y 0 0/X জ[^ােো]
+PFX y জা জে/X জা
+PFX y জে জি/X জে
+PFX y জো জু/X জো
+PFX y 0 0/X ঝ[^ােো]
+PFX y ঝা ঝে/X ঝা
+PFX y ঝে ঝি/X ঝে
+PFX y ঝো ঝু/X ঝো
+PFX y 0 0/X ট[^ােো]
+PFX y টা টে/X টা
+PFX y টে টি/X টে
+PFX y টো টু/X টো
+PFX y 0 0/X ঠ[^ােো]
+PFX y ঠা ঠে/X ঠা
+PFX y ঠে ঠি/X ঠে
+PFX y ঠো ঠু/X ঠো
+PFX y 0 0/X ড[^ােো]
+PFX y ডা ডে/X ডা
+PFX y ডে ডি/X ডে
+PFX y ডো ডু/X ডো
+PFX y 0 0/X ড়[^ােো]
+PFX y ড়া ড়ে/X ড়া
+PFX y ড়ে ড়ি/X ড়ে
+PFX y ড়ো ড়ু/X ড়ো
+PFX y 0 0/X ঢ[^ােো]
+PFX y ঢা ঢে/X ঢা
+PFX y ঢে ঢি/X ঢে
+PFX y ঢো ঢু/X ঢো
+PFX y 0 0/X ত[^ােো]
+PFX y তা তে/X তা
+PFX y তে তি/X তে
+PFX y তো তু/X তো
+PFX y 0 0/X থ[^ােো]
+PFX y থ থো/X থ[^িীুূৃেৈোৌ]
+PFX y থা থে/X থা
+PFX y থে থি/X থে
+PFX y থো থু/X থো
+PFX y 0 0/X দ[^ােো]
+PFX y দা দে/X দা
+PFX y দে দি/X দে
+PFX y দো দু/X দো
+PFX y 0 0/X ধ[^ােো]
+PFX y ধা ধে/X ধা
+PFX y ধে ধি/X ধে
+PFX y ধো ধু/X ধো
+PFX y 0 0/X ন[^ােো]
+PFX y না নে/X না
+PFX y নে নি/X নে
+PFX y নো নু/X নো
+PFX y 0 0/X প[^ােো]
+PFX y পা পে/X পা
+PFX y পে পি/X পে
+PFX y পো পু/X পো
+PFX y 0 0/X ফ[^ােো]
+PFX y ফা ফে/X ফা
+PFX y ফে ফি/X ফে
+PFX y ফো ফু/X ফো
+PFX y ব ব/X ব[^ােো]
+PFX y বা বে/X বা
+PFX y বে বি/X বে
+PFX y বো বু/X বো
+PFX y 0 0/X ভ[^ােো]
+PFX y ভা ভে/X ভা
+PFX y ভে ভি/X ভে
+PFX y ভো ভু/X ভো
+PFX y 0 0/X ম[^ােো]
+PFX y মা মে/X মা
+PFX y মে মি/X মে
+PFX y মো মু/X মো
+PFX y 0 0/X য[^ােো]
+PFX y যা গি/X যা
+PFX y যে যি/X যে
+PFX y যো যু/X যো
+PFX y 0 0/X র[^ােো]
+PFX y রা রে/X রা
+PFX y রে রি/X রে
+PFX y রো রু/X রো
+PFX y 0 0/X ল[^ােো]
+PFX y লা লে/X লা
+PFX y লে লি/X লে
+PFX y লো লু/X লো
+PFX y 0 0/X শ[^ােো]
+PFX y শা শে/X শা
+PFX y শে শি/X শে
+PFX y শো শু/X শো
+PFX y 0 0/X ষ[^ােো]
+PFX y ষা ষে/X ষা
+PFX y ষে ষি/X ষে
+PFX y ষো ষু/X ষো
+PFX y 0 0/X স[^ােো]
+PFX y সা সে/X সা
+PFX y সে সি/X সে
+PFX y সো সু/X সো
+PFX y 0 0/X হ[^ােো]
+PFX y হা হে/X হা
+PFX y হে হি/X হে
+PFX y হো হু/X হো
+
+PFX z Y 157
+PFX z আ এ/X আ
+PFX z ও উ/X ও
+PFX z 0 0/X ক[িীুূৃৈৌ]
+PFX z ক কো/X ক[^িীুূৃেৈোৌ]
+PFX z কা কে/X কা
+PFX z কে কি/X কে
+PFX z কো কু/X কো
+PFX z 0 0/X ক্ষ[িীুূৃৈৌ]
+PFX z ক্ষ ক্ষো/X ক্ষ[^িীুূৃেৈোৌ]
+PFX z ক্ষা ক্ষে/X ক্ষা
+PFX z ক্ষে ক্ষি/X ক্ষে
+PFX z ক্ষো ক্ষু/X ক্ষো
+PFX z 0 0/X খ[িীুূৃৈৌ]
+PFX z খ খো/X খ[^িীুূৃেৈোৌ]
+PFX z খা খে/X খা
+PFX z খে খি/X খে
+PFX z খো খু/X খো
+PFX z 0 0/X গ[িীুূৃৈৌ]
+PFX z গ গো/X গ[^িীুূৃেৈোৌ]
+PFX z গা গে/X গা
+PFX z গে গি/X গে
+PFX z গো গু/X গো
+PFX z 0 0/X ঘ[িীুূৃৈৌ]
+PFX z ঘ ঘো/X ঘ[^িীুূৃেৈোৌ]
+PFX z ঘা ঘে/X ঘা
+PFX z ঘে ঘি/X ঘে
+PFX z ঘো ঘু/X ঘো
+PFX z 0 0/X চ[িীুূৃৈৌ]
+PFX z চ চো/X চ[^িীুূৃেৈোৌ]
+PFX z চা চে/X চা
+PFX z চে চি/X চে
+PFX z চো চু/X চো
+PFX z 0 0/X ছ[িীুূৃৈৌ]
+PFX z ছ ছো/X ছ[^িীুূৃেৈোৌ]
+PFX z ছা ছে/X ছা
+PFX z ছে ছি/X ছে
+PFX z ছো ছু/X ছো
+PFX z 0 0/X জ[িীুূৃৈৌ]
+PFX z জ জো/X জ[^িীুূৃেৈোৌ]
+PFX z জা জে/X জা
+PFX z জে জি/X জে
+PFX z জো জু/X জো
+PFX z 0 0/X ঝ[িীুূৃৈৌ]
+PFX z ঝ ঝো/X ঝ[^িীুূৃেৈোৌ]
+PFX z ঝা ঝে/X ঝা
+PFX z ঝে ঝি/X ঝে
+PFX z ঝো ঝু/X ঝো
+PFX z 0 0/X ট[িীুূৃৈৌ]
+PFX z ট টো/X ট[^িীুূৃেৈোৌ]
+PFX z টা টে/X টা
+PFX z টে টি/X টে
+PFX z টো টু/X টো
+PFX z 0 0/X ঠ[িীুূৃৈৌ]
+PFX z ঠ ঠো/X ঠ[^িীুূৃেৈোৌ]
+PFX z ঠা ঠে/X ঠা
+PFX z ঠে ঠি/X ঠে
+PFX z ঠো ঠু/X ঠো
+PFX z 0 0/X ড[িীুূৃৈৌ]
+PFX z ড ডো/X ড[^িীুূৃেৈোৌ]
+PFX z ডা ডে/X ডা
+PFX z ডে ডি/X ডে
+PFX z ডো ডু/X ডো
+PFX z 0 0/X ড়[িীুূৃৈৌ]
+PFX z ড় ড়ো/X ড়[^িীুূৃেৈোৌ]
+PFX z ড়া ড়ে/X ড়া
+PFX z ড়ে ড়ি/X ড়ে
+PFX z ড়ো ড়ু/X ড়ো
+PFX z 0 0/X ঢ[িীুূৃৈৌ]
+PFX z ঢ ঢো/X ঢ[^িীুূৃেৈোৌ]
+PFX z ঢা ঢে/X ঢা
+PFX z ঢে ঢি/X ঢে
+PFX z ঢো ঢু/X ঢো
+PFX z 0 0/X ত[িীুূৃৈৌ]
+PFX z ত তো/X ত[^িীুূৃেৈোৌ]
+PFX z তা তে/X তা
+PFX z তে তি/X তে
+PFX z তো তু/X তো
+PFX z 0 0/X থ[িীুূৃৈৌ]
+PFX z থ থো/X থ[^িীুূৃেৈোৌ]
+PFX z থা থে/X থা
+PFX z থে থি/X থে
+PFX z থো থু/X থো
+PFX z 0 0/X দ[িীুূৃৈৌ]
+PFX z দ দো/X দ[^িীুূৃেৈোৌ]
+PFX z দা দে/X দা
+PFX z দে দি/X দে
+PFX z দো দু/X দো
+PFX z 0 0/X ধ[িীুূৃৈৌ]
+PFX z ধ ধো/X ধ[^িীুূৃেৈোৌ]
+PFX z ধা ধে/X ধা
+PFX z ধে ধি/X ধে
+PFX z ধো ধু/X ধো
+PFX z 0 0/X ন[িীুূৃৈৌ]
+PFX z ন নো/X ন[^িীুূৃেৈোৌ]
+PFX z না নে/X না
+PFX z নে নি/X নে
+PFX z নো নু/X নো
+PFX z 0 0/X প[িীুূৃৈৌ]
+PFX z প পো/X প[^িীুূৃেৈোৌ]
+PFX z পা পে/X পা
+PFX z পে পি/X পে
+PFX z পো পু/X পো
+PFX z 0 0/X ফ[িীুূৃৈৌ]
+PFX z ফ ফো/X ফ[^িীুূৃেৈোৌ]
+PFX z ফা ফে/X ফা
+PFX z ফে ফি/X ফে
+PFX z ফো ফু/X ফো
+PFX z 0 0/X ব[িীুূৃৈৌ]
+PFX z ব বো/X ব[^িীুূৃেৈোৌ]
+PFX z বা বে/X বা
+PFX z বে বি/X বে
+PFX z বো বু/X বো
+PFX z 0 0/X ভ[িীুূৃৈৌ]
+PFX z ভ ভো/X ভ[^িীুূৃেৈোৌ]
+PFX z ভা ভে/X ভা
+PFX z ভে ভি/X ভে
+PFX z ভো ভু/X ভো
+PFX z 0 0/X ম[িীুূৃৈৌ]
+PFX z ম মো/X ম[^িীুূৃেৈোৌ]
+PFX z মা মে/X মা
+PFX z মে মি/X মে
+PFX z মো মু/X মো
+PFX z 0 0/X য[িীুূৃৈৌ]
+PFX z য যো/X য[^িীুূৃেৈোৌ]
+PFX z যা গি/X যা
+PFX z যে যি/X যে
+PFX z যো যু/X যো
+PFX z 0 0/X র[িীুূৃৈৌ]
+PFX z র রো/X র[^িীুূৃেৈোৌ]
+PFX z রা রে/X রা
+PFX z রে রি/X রে
+PFX z রো রু/X রো
+PFX z 0 0/X ল[িীুূৃৈৌ]
+PFX z ল লো/X ল[^িীুূৃেৈোৌ]
+PFX z লা লে/X লা
+PFX z লে লি/X লে
+PFX z লো লু/X লো
+PFX z 0 0/X শ[িীুূৃৈৌ]
+PFX z শ শো/X শ[^িীুূৃেৈোৌ]
+PFX z শা শে/X শা
+PFX z শে শি/X শে
+PFX z শো শু/X শো
+PFX z 0 0/X ষ[িীুূৃৈৌ]
+PFX z ষ ষো/X ষ[^িীুূৃেৈোৌ]
+PFX z ষা ষে/X ষা
+PFX z ষে ষি/X ষে
+PFX z ষো ষু/X ষো
+PFX z 0 0/X স[িীুূৃৈৌ]
+PFX z স সো/X স[^িীুূৃেৈোৌ]
+PFX z সা সে/X সা
+PFX z সে সি/X সে
+PFX z সো সু/X সো
+PFX z 0 0/X হ[িীুূৃৈৌ]
+PFX z হ হো/X হ[^িীুূৃেৈোৌ]
+PFX z হা হে/X হা
+PFX z হে হি/X হে
+PFX z হো হু/X হো
+
+PFX A Y 102
+PFX A 0 0/X [অআএও]
+PFX A উ ও/X উ
+PFX A ই এ/X ই
+PFX A ক ক/X ক[^ুি]
+PFX A কি কে/X কি
+PFX A কু কো/X কু
+PFX A ক্ষ ক্ষ/X ক্ষ[^ুি]
+PFX A ক্ষি ক্ষে/X ক্ষি
+PFX A ক্ষু ক্ষো/X ক্ষু
+PFX A গ গ/X গ[^ুি]
+PFX A গি গে/X গি
+PFX A গু গো/X গু
+PFX A খ খ/X খ[^ুি]
+PFX A খি খে/X খি
+PFX A খু খো/X খু
+PFX A ঘ ঘ/X ঘ[^ুি]
+PFX A ঘি ঘে/X ঘি
+PFX A ঘু ঘু/X ঘু
+PFX A চ চ/X চ[^ুি]
+PFX A চি চে/X চি
+PFX A চু চো/X চু
+PFX A ছ ছ/X ছ[^ুি]
+PFX A ছি ছে/X ছি
+PFX A ছু ছো/X ছু
+PFX A জ জ/X জ[^ুি]
+PFX A জি জে/X জি
+PFX A জু জো/X জু
+PFX A ঝ ঝ/X ঝ[^ুি]
+PFX A ঝি ঝে/X ঝি
+PFX A ঝু ঝো/X ঝু
+PFX A ঞ ঞ/X ঞ[^ুি]
+PFX A ঞি ঞে/X ঞি
+PFX A ঞু ঞো/X ঞু
+PFX A ট ট/X ট[^ুি]
+PFX A টি টে/X টি
+PFX A টু টো/X টু
+PFX A ঠ ঠ/X ঠ[^ুি]
+PFX A ঠি ঠে/X ঠি
+PFX A ঠু ঠো/X ঠু
+PFX A ড ড/X ড[^ুি]
+PFX A ডি ডে/X ডি
+PFX A ডু ডো/X ডু
+PFX A ড় ড়/X ড়[^ুি]
+PFX A ড়ি ড়ে/X ড়ি
+PFX A ড়ু ড়ো/X ড়ু
+PFX A ঢ ঢ/X ঢ[^ুি]
+PFX A ঢি ঢে/X ঢি
+PFX A ঢু ঢো/X ঢু
+PFX A ণ ণ/X ণ[^ুি]
+PFX A ণি ণে/X ণি
+PFX A ণু ণো/X ণু
+PFX A ত ত/X ত[^ুি]
+PFX A তি তে/X তি
+PFX A তু তো/X তু
+PFX A থ থ/X থ[^ুি]
+PFX A থি থে/X থি
+PFX A থু থো/X থু
+PFX A দ দ/X দ[^ুি]
+PFX A দি দে/X দি
+PFX A দু দো/X দু
+PFX A ধ ধ/X ধ[^ুি]
+PFX A ধি ধে/X ধি
+PFX A ধু ধো/X ধু
+PFX A ন ন/X ন[^ুি]
+PFX A নি নে/X নি
+PFX A নু নো/X নু
+PFX A প প/X প[^ুি]
+PFX A পি পে/X পি
+PFX A পু পো/X পু
+PFX A ফ ফ/X ফ[^ুি]
+PFX A ফি ফে/X ফি
+PFX A ফু ফো/X ফু
+PFX A ব ব/X ব[^ুি]
+PFX A বি বে/X বি
+PFX A বু বো/X বু
+PFX A ভ ভ/X ভ[^ুি]
+PFX A ভি ভে/X ভি
+PFX A ভু ভো/X ভু
+PFX A ম ম/X ম[^ুি]
+PFX A মি মে/X মি
+PFX A মু মো/X মু
+PFX A য য/X য[^ুি]
+PFX A যি যে/X যি
+PFX A যু যো/X যু
+PFX A র র/X র[^ুি]
+PFX A রি রে/X রি
+PFX A রু রো/X রু
+PFX A ল ল/X ল[^ুি]
+PFX A লি লে/X লি
+PFX A লু লো/X লু
+PFX A শ শ/X শ[^ুি]
+PFX A শি শে/X শি
+PFX A শু শো/X শু
+PFX A ষ ষ/X ষ[^ুি]
+PFX A ষি ষে/X ষি
+PFX A ষু ষো/X ষু
+PFX A স স/X স[^ুি]
+PFX A সি সে/X সি
+PFX A সু সো/X সু
+PFX A হ হ/X হ[^ুি]
+PFX A হি হে/X হি
+PFX A হু হো/X হু
+
+PFX x Y 100
+PFX x 0 0/X [অআউএও]
+PFX x ক ক/X ক[^েো]
+PFX x কি কে/X কি
+PFX x কো কু/X কো
+PFX x ক্ষ ক্ষ/X ক্ষ[^েো]
+PFX x ক্ষে ক্ষি/X ক্ষে
+PFX x ক্ষো ক্ষু/X ক্ষো
+PFX x গ গ/X গ[^েো]
+PFX x গে গি/X গে
+PFX x গো গু/X গো
+PFX x খ খ/X খ[^েো]
+PFX x খে খি/X খে
+PFX x খো খু/X খো
+PFX x ঘ ঘ/X ঘ[^েো]
+PFX x ঘে ঘি/X ঘে
+PFX x ঘো ঘু/X ঘো
+PFX x চ চ/X চ[^েো]
+PFX x চে চি/X চে
+PFX x চো চু/X চো
+PFX x ছ ছ/X ছ[^েো]
+PFX x ছে ছি/X ছে
+PFX x ছো ছু/X ছো
+PFX x জ জ/X জ[^েো]
+PFX x জে জি/X জে
+PFX x জো জু/X জো
+PFX x ঝ ঝ/X ঝ[^েো]
+PFX x ঝে ঝি/X ঝে
+PFX x ঝো ঝু/X ঝো
+PFX x ঞ ঞ/X ঞ[^েো]
+PFX x ঞে ঞি/X ঞে
+PFX x ঞো ঞু/X ঞো
+PFX x ট ট/X ট[^েো]
+PFX x টে টি/X টে
+PFX x টো টু/X টো
+PFX x ঠ ঠ/X ঠ[^েো]
+PFX x ঠে ঠি/X ঠে
+PFX x ঠো ঠু/X ঠো
+PFX x ড ড/X ড[^েো]
+PFX x ডে ডি/X ডে
+PFX x ডো ডু/X ডো
+PFX x ড় ড়/X ড়[^েো]
+PFX x ড়ে ড়ি/X ড়ে
+PFX x ড়ো ড়ু/X ড়ো
+PFX x ঢ ঢ/X ঢ[^েো]
+PFX x ঢে ঢি/X ঢে
+PFX x ঢো ঢু/X ঢো
+PFX x ণ ণ/X ণ[^েো]
+PFX x ণে ণি/X ণে
+PFX x ণো ণু/X ণো
+PFX x ত ত/X ত[^েো]
+PFX x তে তি/X তে
+PFX x তো তু/X তো
+PFX x থ থ/X থ[^েো]
+PFX x থে থি/X থে
+PFX x থো থু/X থো
+PFX x দ দ/X দ[^েো]
+PFX x দে দি/X দে
+PFX x দো দু/X দো
+PFX x ধ ধ/X ধ[^েো]
+PFX x ধে ধি/X ধে
+PFX x ধো ধু/X ধো
+PFX x ন ন/X ন[^েো]
+PFX x নে নি/X নে
+PFX x নো নু/X নো
+PFX x প প/X প[^েো]
+PFX x পে পি/X পে
+PFX x পো পু/X পো
+PFX x ফ ফ/X ফ[^েো]
+PFX x ফে ফি/X ফে
+PFX x ফো ফু/X ফো
+PFX x ব ব/X ব[^েো]
+PFX x বে বি/X বে
+PFX x বো বু/X বো
+PFX x ভ ভ/X ভ[^েো]
+PFX x ভে ভি/X ভে
+PFX x ভো ভু/X ভো
+PFX x ম ম/X ম[^েো]
+PFX x মে মি/X মে
+PFX x মো মু/X মো
+PFX x য য/X য[^েো]
+PFX x যে যি/X যে
+PFX x যো যু/X যো
+PFX x র র/X র[^েো]
+PFX x রে রি/X রে
+PFX x রো রু/X রো
+PFX x ল ল/X ল[^েো]
+PFX x লে লি/X লে
+PFX x লো লু/X লো
+PFX x শ শ/X শ[^েো]
+PFX x শে শি/X শে
+PFX x শো শু/X শো
+PFX x ষ ষ/X ষ[^েো]
+PFX x ষে ষি/X ষে
+PFX x ষো ষু/X ষো
+PFX x স স/X স[^েো]
+PFX x সে সি/X সে
+PFX x সো সু/X সো
+PFX x হ হ/X হ[^েো]
+PFX x হে হি/X হে
+PFX x হো হু/X হো
+
+PFX O Y 100
+PFX O 0 0/X [অআউএও]
+PFX O ক ক/X ক[^েো]
+PFX O কে কি/X কে
+PFX O কো কু/X কো
+PFX O ক্ষ ক্ষ/X ক্ষ[^েো]
+PFX O ক্ষে ক্ষি/X ক্ষে
+PFX O ক্ষো ক্ষু/X ক্ষো
+PFX O গ গ/X গ[^েো]
+PFX O গে গি/X গে
+PFX O গো গু/X গো
+PFX O খ খ/X খ[^েো]
+PFX O খে খি/X খে
+PFX O খো খু/X খো
+PFX O ঘ ঘ/X ঘ[^েো]
+PFX O ঘে ঘি/X ঘে
+PFX O ঘো ঘু/X ঘো
+PFX O চ চ/X চ[^েো]
+PFX O চে চি/X চে
+PFX O চো চু/X চো
+PFX O ছ ছ/X ছ[^েো]
+PFX O ছে ছি/X ছে
+PFX O ছো ছু/X ছো
+PFX O জ জ/X জ[^েো]
+PFX O জে জি/X জে
+PFX O জো জু/X জো
+PFX O ঝ ঝ/X ঝ[^েো]
+PFX O ঝে ঝি/X ঝে
+PFX O ঝো ঝু/X ঝো
+PFX O ঞ ঞ/X ঞ[^েো]
+PFX O ঞে ঞি/X ঞে
+PFX O ঞো ঞু/X ঞো
+PFX O ট ট/X ট[^েো]
+PFX O টে টি/X টে
+PFX O টো টু/X টো
+PFX O ঠ ঠ/X ঠ[^েো]
+PFX O ঠে ঠি/X ঠে
+PFX O ঠো ঠু/X ঠো
+PFX O ড ড/X ড[^েো]
+PFX O ডে ডি/X ডে
+PFX O ডো ডু/X ডো
+PFX O ড় ড়/X ড়[^েো]
+PFX O ড়ে ড়ি/X ড়ে
+PFX O ড়ো ড়ু/X ড়ো
+PFX O ঢ ঢ/X ঢ[^েো]
+PFX O ঢে ঢি/X ঢে
+PFX O ঢো ঢু/X ঢো
+PFX O ণ ণ/X ণ[^েো]
+PFX O ণে ণি/X ণে
+PFX O ণো ণু/X ণো
+PFX O ত ত/X ত[^েো]
+PFX O তে তি/X তে
+PFX O তো তু/X তো
+PFX O থ থ/X থ[^েো]
+PFX O থে থি/X থে
+PFX O থো থু/X থো
+PFX O দ দ/X দ[^েো]
+PFX O দে দে/X দে
+PFX O দো দু/X দো
+PFX O ধ ধ/X ধ[^েো]
+PFX O ধে ধি/X ধে
+PFX O ধো ধু/X ধো
+PFX O ন ন/X ন[^েো]
+PFX O নে নি/X নে
+PFX O নো নু/X নো
+PFX O প প/X প[^েো]
+PFX O পে পি/X পে
+PFX O পো পু/X পো
+PFX O ফ ফ/X ফ[^েো]
+PFX O ফে ফি/X ফে
+PFX O ফো ফু/X ফো
+PFX O ব ব/X ব[^েো]
+PFX O বে বি/X বে
+PFX O বো বু/X বো
+PFX O ভ ভ/X ভ[^েো]
+PFX O ভে ভি/X ভে
+PFX O ভো ভু/X ভো
+PFX O ম ম/X ম[^েো]
+PFX O মে মি/X মে
+PFX O মো মু/X মো
+PFX O য য/X য[^েো]
+PFX O যে যি/X যে
+PFX O যো যু/X যো
+PFX O র র/X র[^েো]
+PFX O রে রি/X রে
+PFX O রো রু/X রো
+PFX O ল ল/X ল[^েো]
+PFX O লে লি/X লে
+PFX O লো লু/X লো
+PFX O শ শ/X শ[^েো]
+PFX O শে শি/X শে
+PFX O শো শু/X শো
+PFX O ষ ষ/X ষ[^েো]
+PFX O ষে ষি/X ষে
+PFX O ষো ষু/X ষো
+PFX O স স/X স[^েো]
+PFX O সে সি/X সে
+PFX O সো সু/X সো
+PFX O হ হ/X হ[^েো]
+PFX O হে হি/X হে
+PFX O হো হু/X হো
+
+PFX w Y 63
+PFX w 0 0/X [অআউএও]
+PFX w ক ক/X ক[^ো]
+PFX w কো কু/X কো
+PFX w ক্ষ ক্ষ/X ক্ষ[^ো]
+PFX w ক্ষো ক্ষু/X ক্ষো
+PFX w গ গ/X গ[^ো]
+PFX w গো গু/X গো
+PFX w খ খ/X খ[^ো]
+PFX w খো খু/X খো
+PFX w ঘ ঘ/X ঘ[^ো]
+PFX w ঘো ঘু/X ঘো
+PFX w চ চ/X চ[^ো]
+PFX w চো চু/X চো
+PFX w ছ ছ/X ছ[^ো]
+PFX w ছো ছু/X ছো
+PFX w জ জ/X জ[^ো]
+PFX w জো জু/X জো
+PFX w ঝ ঝ/X ঝ[^ো]
+PFX w ঝো ঝু/X ঝো
+PFX w ট ট/X ট[^ো]
+PFX w টো টু/X টো
+PFX w ঠ ঠ/X ঠ[^ো]
+PFX w ঠো ঠু/X ঠো
+PFX w ড ড/X ড[^ো]
+PFX w ডো ডু/X ডো
+PFX w ড় ড়/X ড়[^ো]
+PFX w ড়ো ড়ু/X ড়ো
+PFX w ঢ ঢ/X ঢ[^ো]
+PFX w ঢো ঢু/X ঢো
+PFX w ত ত/X ত[^ো]
+PFX w তো তু/X তো
+PFX w থ থ/X থ[^ো]
+PFX w থো থু/X থো
+PFX w দ দ/X দ[^ো]
+PFX w দো দু/X দো
+PFX w ধ ধ/X ধ[^ো]
+PFX w ধো ধু/X ধো
+PFX w ন ন/X ন[^ো]
+PFX w নো নু/X নো
+PFX w প প/X প[^ো]
+PFX w পো পু/X পো
+PFX w ফ ফ/X ফ[^ো]
+PFX w ফো ফু/X ফো
+PFX w ব ব/X ব[^ো]
+PFX w বো বু/X বো
+PFX w ভ ভ/X ভ[^ো]
+PFX w ভো ভু/X ভো
+PFX w ম ম/X ম[^ো]
+PFX w মো মু/X মো
+PFX w য য/X য[^ো]
+PFX w যো যু/X যো
+PFX w র র/X র[^ো]
+PFX w রো রু/X রো
+PFX w ল ল/X ল[^ো]
+PFX w লো লু/X লো
+PFX w শ শ/X শ[^ো]
+PFX w শো শু/X শো
+PFX w ষ ষ/X ষ[^ো]
+PFX w ষো ষু/X ষো
+PFX w স স/X স[^ো]
+PFX w সো সু/X সো
+PFX w হ হ/X হ[^ো]
+PFX w হো হু/X হো
+
+PFX G Y 1
+PFX G চে চি/X চে
+
+PFX α Y 26
+PFX α ক কই/X ক
+PFX α ক্ষ ক্ষ/X ক্ষ
+PFX α 0 0/X খ[^া]
+PFX α খা খে/X খা
+PFX α গা গাই/X গা
+PFX α চা চাই/X চা
+PFX α চা চে/X চা
+PFX α ছা ছে/X ছা
+PFX α তা তে/X তা
+PFX α দে দি/X দে
+PFX α ধা ধে/X ধা
+PFX α না নাই/X না
+PFX α নে নি/X নে
+PFX α পা পে/X পা
+PFX α 0 0/X ব[^া]
+PFX α ব বই/X ব
+PFX α যা যে/X যা
+PFX α ভ ভ/X ভ
+PFX α ম ম/X ম
+PFX α য য/X য
+PFX α র রই/X র
+PFX α ল লই/X ল
+PFX α শ শ/X শ
+PFX α ষ ষ/X ষ
+PFX α স সই/X স
+PFX α হ হ/X হ
+
+PFX ε Y 25
+PFX ε ক কই/X ক
+PFX ε ক্ষ ক্ষ/X ক্ষ
+PFX ε 0 0/X খ[^া]
+PFX ε খা খে/X খা
+PFX ε গা গাই/X গা
+PFX ε চা চাই/X চা
+PFX ε ছা ছে/X ছা
+PFX ε তা তে/X তা
+PFX ε দে দি/X দে
+PFX ε ধা ধে/X ধা
+PFX ε না নাই/X না
+PFX ε নে নি/X নে
+PFX ε পা পে/X পা
+PFX ε 0 0/X ব[^া]
+PFX ε ম ম/X ম
+PFX ε ব বই/X ব
+PFX ε যা গে/X যা
+PFX ε ভ ভ/X ভ
+PFX ε য য/X য
+PFX ε র রই/X র
+PFX ε ল লই/X ল
+PFX ε শ শ/X শ
+PFX ε ষ ষ/X ষ
+PFX ε স সই/X স
+PFX ε হ হ/X হ
+
+PFX B Y 15
+PFX B ক কই/X ক
+PFX B ক্ষ ক্ষ/X ক্ষ
+PFX B 0 0/X খ[^া]
+PFX B খা খা/X খা
+PFX B গা গাই/X গা
+PFX B চা চাই/X চা
+PFX B চা চা/X চা
+PFX B 0 0/X [তছধমপহভষশযব]
+PFX B দে দি/X দে
+PFX B না নাই/X না
+PFX B নে নি/X নে
+PFX B ব বই/X ব
+PFX B র রই/X র
+PFX B ল লই/X ল
+PFX B স সই/X স
+
+PFX γ Y 16
+PFX γ ক কই/X ক
+PFX γ ক্ষ ক্ষ/X ক্ষ
+PFX γ 0 0/X খ[^া]
+PFX γ খা খা/X খা
+PFX γ গা গাই/X গা
+PFX γ চা চাই/X চা
+PFX γ চা চা/X চা
+PFX γ 0 0/X [তছধমপহভষশযব]
+PFX γ দে দে/X দে
+PFX γ না নাই/X না
+PFX γ নে নে/X নে
+PFX γ ব বই/X ব
+PFX γ র রই/X র
+PFX γ ল লই/X ল
+PFX γ স সই/X স
+PFX γ দে দি/X দে
+
+PFX δ Y 13
+PFX δ চা চাই/X চা
+PFX δ চা চা/X চা
+PFX δ গা গাই/X গা
+PFX δ না নাই/X না
+PFX δ 0 0/X খ[^া]
+PFX δ খা খা/X খা
+PFX δ যা যা/X যা
+PFX δ ক ক/X ক
+PFX δ ব ব/X ব
+PFX δ র র/X র
+PFX δ স স/X স
+PFX δ ল ল/X ল
+PFX δ 0 0/X [^চগনখষকবরসল]
+
+PFX θ Y 2
+PFX θ 0 0/X [^দে]
+PFX θ দে দা/X দে
+
+PFX U Y 3
+PFX U চা চা/X চা
+PFX U গা গা/X গা
+PFX U না না/X না
+
+PFX ζ Y 16
+PFX ζ খ খ/X খ[^া]
+PFX ζ খা খা/X খা
+PFX ζ গা গা/X গা
+PFX ζ চা চা/X চা
+PFX ζ ছা ছা/X ছা
+PFX ζ তা তা/X তা
+PFX ζ দে দি/X দে
+PFX ζ ধা ধা/X ধা
+PFX ζ না না/X না
+PFX ζ নে নি/X নে
+PFX ζ পা পা/X পা
+PFX ζ বা বা/X বা
+PFX ζ যা যা/X যা
+PFX ζ হ হ/X হ
+PFX ζ ম ম/X ম
+PFX ζ ক্ষ ক্ষ/X ক্ষ
+
+PFX η Y 5
+PFX η ক ক/X ক
+PFX η ব ব/X ব[^া]
+PFX η র র/X র
+PFX η ল ল/X ল
+PFX η স স/X স
+
+PFX D Y 9
+PFX D খ খো/X খ[^া]
+PFX D হ হো/X হ
+PFX D ম মো/X ম
+PFX D ক্ষ ক্ষো/X ক্ষ
+PFX D ক কো/X ক
+PFX D ব বো/X ব[^া]
+PFX D র রো/X র
+PFX D ল লো/X ল
+PFX D স সো/X স
+
+PFX k Y 12
+PFX k খা খে/X খা
+PFX k গা গে/X গা
+PFX k চা চে/X চা
+PFX k ছা ছে/X ছা
+PFX k তা তে/X তা
+PFX k দে দি/X দে
+PFX k ধা ধে/X ধা
+PFX k না নে/X না
+PFX k নে নি/X নে
+PFX k পা পে/X পা
+PFX k বা বে/X বা
+PFX k যা যে/X যা
+
+PFX β Y 26
+PFX β ক কই/X ক
+PFX β ক্ষ ক্ষই/X ক্ষ
+PFX β খ খই/X খ
+PFX β খা খাই/X খা
+PFX β গা গাহি/X গা
+PFX β চা চাহি/X চা
+PFX β ছা ছাই/X ছা
+PFX β তা তাই/X তা
+PFX β দে দেই/X দে
+PFX β ধা ধাই/X ধা
+PFX β না নাহি/X না
+PFX β নে নি/X নে
+PFX β পা পাই/X পা
+PFX β ব বহি/X ব[^া]
+PFX β বা বাই/X বা
+PFX β ম মই/X ম
+PFX β যা গি/X যা
+PFX β র রহি/X র
+PFX β ল লই/X ল
+PFX β স সই/X স
+PFX β হ হই/X হ
+PFX β ভ ভই/X ভ
+PFX β যা যাই/X যা
+PFX β র রই/X র
+PFX β শ শই/X শ
+PFX β ষ ষই/X ষ
+
+PFX S Y 1
+PFX S যা গে/X যা
+
+SFX Z Y 2
+SFX Z 0 ই 0
+SFX Z 0 ও 0
+
+SFX ধ Y 1
+SFX ধ 0 জীবী/h .
+
+SFX ব Y 1
+SFX ব 0 কারী/h .
+
+SFX ভ Y 2
+SFX ভ 0 ওয়ালা/h .
+SFX ভ 0 নির্ভর .
+
+SFX দ Y 1
+SFX দ 0 ী .
+
+SFX ণ Y 1
+SFX ণ 0 শীল/h .
+
+SFX ন Y 1
+SFX ন 0 পূর্ণ .
+
+SFX থ Y 1
+SFX থ 0 ময় .
+
+SFX ত Y 1
+SFX ত 0 ভাবে/i .
+
+SFX ঢ Y 1
+SFX ঢ 0 বিষয়ক .
+
+SFX ড Y 1
+SFX ড 0 প্রাপ্ত .
+
+SFX ঠ Y 1
+SFX ঠ 0 সম্পন্ন .
+
+SFX ট Y 1
+SFX ট 0 সংক্রান্ত .
+
+SFX ঙ Y 1
+SFX ঙ 0 সংশ্লিষ্ট .
+
+SFX ঝ Y 1
+SFX ঝ 0 সংলগ্ন .
+
+SFX জ Y 1
+SFX জ 0 পূর্ণ .
+
+SFX চ Y 1
+SFX চ 0 হীন .
+
+SFX ছ Y 1
+SFX ছ 0 বিহীন .
+
+SFX খ Y 1
+SFX খ 0 সহকারে .
+
+SFX গ Y 1
+SFX গ 0 বহ .
+
+SFX ঘ Y 1
+SFX ঘ 0 বাহী .
+
+PFX অ Y 1
+PFX অ 0 অ .
+
+SFX র Y 1
+SFX র 0 রত .
+
+SFX শ Y 2
+SFX শ 0 বাদ .
+SFX শ 0 বাদী/h .
+
+SFX F Y 90
+SFX F 0 ে [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তে ৎ
+SFX F 0 েই [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তেই ৎ
+SFX F 0 েও [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তেও ৎ
+SFX F 0 ের [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তের ৎ
+SFX F 0 েরই [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তেরই ৎ
+SFX F 0 েরও [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তেরও ৎ
+SFX F 0 কে [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 কেই [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 কেও [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 রা [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 রাও [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 রাই [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 দের [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 দেরও [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 দেরই [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 দেরকে [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ়]
+SFX F 0 েরা [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তেরা ৎ
+SFX F 0 েরাও [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তেরাও ৎ
+SFX F 0 েরাই [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX F ৎ তেরাই ৎ
+SFX F 0 য় [াোুূৃেৈৌ]
+SFX F 0 তে [াোুূৃেৈৌ]
+SFX F 0 তেই [াোুূৃেৈৌ]
+SFX F 0 তেও [াোুূৃেৈৌ]
+SFX F 0 র [াোুূৃেৈৌ]
+SFX F 0 রই [াোুূৃেৈৌ]
+SFX F 0 রও [াোুূৃেৈৌ]
+SFX F 0 কে [াোুূৃেৈৌ]
+SFX F 0 কেই [াোুূৃেৈৌ]
+SFX F 0 কেও [াোুূৃেৈৌ]
+SFX F 0 রা [াোুূৃেৈৌ]
+SFX F 0 রাও [াোুূৃেৈৌ]
+SFX F 0 রাই [াোুূৃেৈৌ]
+SFX F 0 দের [াোুূৃেৈৌ]
+SFX F 0 দেরও [াোুূৃেৈৌ]
+SFX F 0 দেরই [াোুূৃেৈৌ]
+SFX F 0 দেরকে [াোুূৃেৈৌ]
+SFX F 0 তে [িী]
+SFX F 0 তেই [িী]
+SFX F 0 তেও [িী]
+SFX F 0 র [িী]
+SFX F 0 রই [িী]
+SFX F 0 রও [িী]
+SFX F 0 কে [িী]
+SFX F 0 কেই [িী]
+SFX F 0 কেও [িী]
+SFX F 0 রা [িী]
+SFX F 0 রাও [িী]
+SFX F 0 রাই [িী]
+SFX F 0 দের [িী]
+SFX F 0 দেরও [িী]
+SFX F 0 দেরই [িী]
+SFX F 0 দেরকে [িী]
+SFX F 0 য়ে [অআইঈউঊএঐওঔ]
+SFX F 0 য়ের [অআইঈউঊএঐওঔ]
+SFX F 0 য়েরই [অআইঈউঊএঐওঔ]
+SFX F 0 য়েরও [অআইঈউঊএঐওঔ]
+SFX F 0 তে [অআইঈউঊএঐওঔ]
+SFX F 0 তেই [অআইঈউঊএঐওঔ]
+SFX F 0 তেও [অআইঈউঊএঐওঔ]
+SFX F 0 কে [অআইঈউঊএঐওঔ]
+SFX F 0 কেই [অআইঈউঊএঐওঔ]
+SFX F 0 কেও [অআইঈউঊএঐওঔ]
+SFX F 0 রা [অআইঈউঊএঐওঔ]
+SFX F 0 রাও [অআইঈউঊএঐওঔ]
+SFX F 0 রাই [অআইঈউঊএঐওঔ]
+SFX F 0 দের [অআইঈউঊএঐওঔ]
+SFX F 0 দেরও [অআইঈউঊএঐওঔ]
+SFX F 0 দেরই [অআইঈউঊএঐওঔ]
+SFX F 0 দেরকে [অআইঈউঊএঐওঔ]
+SFX F 0 য়ে ং
+SFX F 0 য়ের ং
+SFX F 0 কে ং
+SFX F 0 রা ং
+SFX F 0 দের ং
+SFX F 0 য়ে ঁ
+SFX F 0 য়ের ঁ
+SFX F 0 র ঁ
+SFX F 0 কে ঁ
+SFX F 0 রা ঁ
+SFX F 0 দের ঁ
+SFX F 0 র াহ
+
+SFX H Y 3
+SFX H 0 ীয় [কখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহ়]
+SFX H ৎ তীয় ৎ
+SFX H 0 ীয় ং

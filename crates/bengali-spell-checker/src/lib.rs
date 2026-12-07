@@ -1,4 +1,6 @@
 mod checker;
+#[cfg(feature = "embedded-dictionary")]
+mod embedded;
 mod normalize;
 mod suggest;
 mod tokenize;
