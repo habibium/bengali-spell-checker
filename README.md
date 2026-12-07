@@ -21,7 +21,9 @@ The checker normalizes text to NFC before lookup. It folds ত + hasant + ZWJ, a
 
 ## Install and usage
 
-The npm package, the Rust crates, and the VS Code extension are not published yet. The install commands below work after the first release. From a clone, build the dictionary first. That writes `packages/bengali-spell-checker/dictionary`, which the command-line tool and the API read.
+Version 0.1.0 was released on 2026-12-06 to npm, crates.io, the Visual Studio Marketplace, Open VSX, and the GitHub Container Registry. Prebuilt `bnspell` binaries are attached to each [GitHub release](https://github.com/habibium/bengali-spell-checker/releases).
+
+From a clone, build the dictionary before you use the JavaScript package or run its tests. The build writes `packages/bengali-spell-checker/dictionary` and refreshes the copy in `crates/bengali-spell-checker/dictionary` that the Rust binaries embed. Commit that copy when it changes; CI fails when it does not match the build.
 
 ```sh
 pnpm --filter bengali-spell-checker build:dictionary
@@ -34,8 +36,6 @@ dictionary: 87640 entries -> 100907 (7525 duplicates merged, 475 rejected, 766 u
 Node.js 20.11 or newer is required for the JavaScript package. This repository uses pnpm 10.
 
 ### npm
-
-After the first release:
 
 ```sh
 npm install bengali-spell-checker
@@ -77,8 +77,6 @@ const checker = await loadSpellChecker("/dictionary/", {
 
 ### Rust
 
-After the first release:
-
 ```sh
 cargo add bengali-spell-checker
 ```
@@ -102,9 +100,19 @@ checker.set_strict(true);
 
 `suggest` returns nothing when the word is already accepted or when `limit` is 0.
 
+From 0.1.1, the `embedded-dictionary` feature compiles the built dictionary into the library (about 6 MB) and adds `SpellChecker::embedded()`, which loads it with every table:
+
+```sh
+cargo add bengali-spell-checker --features embedded-dictionary
+```
+
+```rust
+let checker = bengali_spell_checker::SpellChecker::embedded()?;
+```
+
 ### Command line
 
-After the first release, `cargo install bnspell-cli` installs the `bnspell` binary. From a clone, `cargo run -p bnspell-cli --` takes the same arguments after `--`. `--dict DIR` selects a dictionary directory. The default is `packages/bengali-spell-checker/dictionary`.
+`cargo install bnspell-cli` installs the `bnspell` binary, and each GitHub release has prebuilt archives for Linux, macOS, and Windows. From a clone, `cargo run -p bnspell-cli --` takes the same arguments after `--`. From 0.1.1 the binary embeds the dictionary, so it works from any directory with no setup. `--dict DIR` or `BNSPELL_DICT` points it at another directory of `bn_BD.aff`, `bn_BD.dic`, and the optional tables. In 0.1.0, which has no embedded dictionary, pass `--dict` with the npm package's `dictionary/` folder or a repository build.
 
 `check` reads a file, or stdin when the file is omitted or `-`. The columns are the word, byte start, byte end, UTF-16 start, UTF-16 end, then up to five suggestions.
 
@@ -156,7 +164,7 @@ bnspell suggest জানুয়ারী --strict --limit 5
 
 ### HTTP API
 
-Build the dictionary, then start the server from the repository root. `PORT` defaults to 8787 and `HOST` to `0.0.0.0`. `BNSPELL_DICT` overrides the dictionary directory.
+Start the server from a clone. `PORT` defaults to 8787 and `HOST` to `0.0.0.0`. The binary embeds the dictionary; `BNSPELL_DICT` loads a dictionary directory instead.
 
 ```sh
 cargo run -p bnspell-api
@@ -199,7 +207,7 @@ See [crates/bnspell-api/README.md](crates/bnspell-api/README.md) for the route d
 
 ### VS Code
 
-The extension is not on the Visual Studio Marketplace or Open VSX yet. Both are coming soon.
+Install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=habibium.bengali-spell-checker-vscode) or [Open VSX](https://open-vsx.org/extension/habibium/bengali-spell-checker-vscode).
 
 To install a local build from this repository:
 
@@ -243,6 +251,8 @@ The checker does not detect real-word errors. In `সে তার বইটা 
 The project license is [GPL-3.0-only](LICENSE).
 
 The base dictionary is the Bengali (Bangladesh) spellchecking dictionary by Jacob Thomas, version 0.01 (2 August 2022), licensed GPL-2.0-or-later. Copyright © 2022 Jacob Thomas <jacob dot hosanna@gmail.com>. The [Copyright](dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01/Copyright) file is the license; [README-bn_BD.txt](dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01/README-bn_BD.txt) describes the dictionary. It was built for Bangla Academy rules and Prothom Alo practice. Source: http://banglatypefoundry.com/spellchecker/
+
+The built dictionary is embedded in the `bnspell` and `bnspell-api` binaries. Its license files (`COPYING`, `Copyright`, `README-bn_BD.txt`) ship in `dictionary/` of the npm package and of the `bengali-spell-checker` crate, and in `licenses/bn_BD/` of each `bnspell` release archive, next to the project's `LICENSE`.
 
 Word frequencies in [word-frequency.tsv](packages/bengali-spell-checker/data/word-frequency.tsv) are derived from Bengali Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), using the dumps at https://dumps.wikimedia.org/bnwiki/. The built dictionary ships them as `bn_BD.freq`. [wiki-standard.txt](packages/bengali-spell-checker/data/wiki-standard.txt) lists standard spellings found from those frequencies and then reviewed. The typo set [wiki-typos.tsv](packages/bengali-spell-checker/eval/data/wiki-typos.tsv) is derived from Bengali Wikipedia revision history and is also CC BY-SA 4.0.
 

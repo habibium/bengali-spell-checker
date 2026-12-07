@@ -64,6 +64,14 @@ jobs:
           wasm-bindgen --version
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter bengali-spell-checker build:dictionary
+      - name: Check the embedded dictionary matches the build
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain -- crates/bengali-spell-checker/dictionary)" ]; then
+            git status --short -- crates/bengali-spell-checker/dictionary
+            echo "crates/bengali-spell-checker/dictionary is out of date. Run pnpm --filter bengali-spell-checker build:dictionary and commit it." >&2
+            exit 1
+          fi
       - run: pnpm --filter bengali-spell-checker build:wasm
       - run: pnpm test
       - run: pnpm --filter bengali-spell-checker check:data

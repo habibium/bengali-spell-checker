@@ -21,13 +21,13 @@ async fn run() -> Result<(), String> {
     let server = ServerConfig::from_env()?;
     let config = Config::from_env()?;
     let started = Instant::now();
-    let checker = Arc::new(load_checker(&config.dict)?);
+    let checker = Arc::new(load_checker(config.dict.as_deref())?);
     let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
-    tracing::info!(
-        elapsed_ms,
-        dict = %config.dict.display(),
-        "dictionary loaded"
-    );
+    let dict = config
+        .dict
+        .as_deref()
+        .map_or_else(|| "embedded".to_string(), |dir| dir.display().to_string());
+    tracing::info!(elapsed_ms, dict = %dict, "dictionary loaded");
 
     let listener = TcpListener::bind((config.host.as_str(), config.port))
         .await

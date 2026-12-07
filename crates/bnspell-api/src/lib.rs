@@ -34,7 +34,8 @@ const LIMIT_ERROR: &str = "limit must be an integer from 1 to 20";
 pub struct Config {
     pub host: String,
     pub port: u16,
-    pub dict: std::path::PathBuf,
+    /// `None` means the embedded dictionary.
+    pub dict: Option<std::path::PathBuf>,
 }
 
 impl Config {

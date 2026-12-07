@@ -415,7 +415,14 @@ def flagged_lines(checker: Path, words: list[str]) -> set[int]:
         path = Path(tmp) / "words.txt"
         path.write_text("\n".join(words) + "\n", encoding="utf-8")
         result = subprocess.run(
-            [str(checker), "check", str(path), "--json"],
+            [
+                str(checker),
+                "check",
+                str(path),
+                "--json",
+                "--dict",
+                str(root / "packages" / "bengali-spell-checker" / "dictionary"),
+            ],
             cwd=root,
             check=False,
             capture_output=True,
