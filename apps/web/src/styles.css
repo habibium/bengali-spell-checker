@@ -179,25 +179,36 @@ input {
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  flex: 1 1 12rem;
-  margin: 0;
-  font-size: 1.05rem;
-  font-weight: 600;
-  line-height: 1.3;
+  gap: 0.6rem;
+  flex: 1 1 auto;
+  min-inline-size: 0;
 }
 
 .brand-icon {
   flex: none;
 }
 
-.counts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
+.brand-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.brand-tagline {
   margin: 0;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.icon {
+  flex: none;
 }
 
 .count-num {
@@ -210,7 +221,7 @@ input {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-block-size: 2.75rem;
   padding-inline: 0.9rem;
   border: 1px solid var(--line);
@@ -227,6 +238,11 @@ input {
 .tool {
   font-weight: 600;
   cursor: pointer;
+}
+
+.tool.icon-only {
+  inline-size: 2.75rem;
+  padding: 0;
 }
 
 .strict-toggle input {
@@ -296,22 +312,123 @@ input {
   background: var(--button-hover);
 }
 
-.loading {
-  display: inline-flex;
+.statusbar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem 1rem;
+  min-block-size: 3.25rem;
+  padding: 0.25rem max(1rem, env(safe-area-inset-right)) 0.25rem max(1rem, env(safe-area-inset-left));
+  border-top: 1px solid var(--line);
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
 }
 
-progress {
-  inline-size: 7rem;
+.stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.statusbar .strict-toggle {
+  margin-inline-start: auto;
+}
+
+.loading progress {
+  inline-size: 6rem;
   block-size: 0.4rem;
   accent-color: var(--accent);
 }
 
-.notice {
-  min-block-size: 1.5rem;
-  margin: 0;
+.flag-num {
+  color: var(--error);
+}
+
+.clean {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--ink);
+}
+
+.clean .icon {
+  color: var(--accent);
+}
+
+.nav {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--button);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.nav:first-of-type {
+  margin-inline-start: 0.25rem;
+}
+
+.nav:hover {
+  background: var(--button-hover);
+}
+
+.toast-region {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 1rem;
+  display: flex;
+  justify-content: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-inline-size: 32rem;
+  padding: 0.6rem 0.6rem 0.6rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.18);
+  pointer-events: auto;
+}
+
+.toast:not(:has(button)) {
+  padding-inline-end: 1rem;
+}
+
+.toast-action {
+  min-block-size: 2.75rem;
+  padding-inline: 0.9rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toast-action:focus-visible {
+  outline-color: var(--paper);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 160ms ease-out;
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
 }
 
 .banner {
@@ -330,6 +447,7 @@ progress {
 }
 
 .editor-shell {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -404,6 +522,23 @@ progress {
   color: var(--muted);
 }
 
+.empty-hint {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  white-space: normal;
+}
+
+.empty-title {
+  color: var(--ink);
+}
+
+.empty-detail {
+  max-inline-size: 30rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
 .editor-host .cm-lintRange {
   background-image: none;
   text-underline-offset: 0.28em;
@@ -439,10 +574,15 @@ progress {
   }
 
   .tool,
+  .nav,
   .strict-toggle,
   .suggest-popover,
   .switch-track {
     border-color: ButtonText;
+  }
+
+  .toast {
+    border: 1px solid CanvasText;
   }
 
   .switch-track {
@@ -464,14 +604,15 @@ progress {
 }
 
 .footer {
-  padding: 0.6rem max(1rem, env(safe-area-inset-right)) 0.75rem max(1rem, env(safe-area-inset-left));
+  padding: 0.4rem max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .footer p {
-  margin: 0.15rem 0;
+  margin: 0;
 }
 
 .footer a {
@@ -580,8 +721,74 @@ progress {
 }
 
 @media (max-width: 720px) {
-  .brand {
-    flex-basis: 100%;
+  .toolbar {
+    gap: 0.5rem;
+  }
+
+  .actions {
+    order: 1;
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+
+  .actions .tool {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    padding-inline: 0.5rem;
+    gap: 0.35rem;
+  }
+
+  .statusbar {
+    gap: 0.25rem 0.75rem;
+  }
+
+  .footer {
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .statusbar {
+    gap: 0.25rem 0.6rem;
+    font-size: 0.875rem;
+  }
+
+  .nav {
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+  }
+
+  /* Next wraps around, so every flag stays reachable without the previous button. */
+  .nav-prev,
+  .load-extra {
+    display: none;
+  }
+
+  .nav:not(.nav-prev) {
+    margin-inline-start: 0.25rem;
+  }
+
+  .loading progress {
+    inline-size: 3rem;
+  }
+
+  .statusbar .strict-toggle {
+    padding-inline: 0.25rem;
+    border-color: transparent;
+    background: transparent;
+  }
+}
+
+@media (max-width: 389px) {
+  .actions .icon {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  .footer,
+  .brand-tagline {
+    display: none;
   }
 }
 

@@ -11,3 +11,16 @@ export async function readTextFile(file: File): Promise<string> {
   }
   return new TextDecoder("utf-8").decode(bytes);
 }
+
+export function saveTextFile(text: string, name: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Revoking in the same task can cancel the download in some browsers.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

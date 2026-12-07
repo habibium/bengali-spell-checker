@@ -76,9 +76,15 @@ test("strict mode underlines an accepted variant", async ({ page }) => {
   await page.keyboard.insertText("ব্যাবহার ব্যাবহারিক");
   await expect(page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ })).toBeVisible();
   await expect(page.locator(".cm-spelling-variant")).toHaveCount(0);
-  await page.getByRole("checkbox", { name: "Strict" }).or(page.getByRole("switch", { name: "Strict" })).click();
+  const toggle = page.getByRole("checkbox", { name: "Strict" }).or(page.getByRole("switch", { name: "Strict" }));
+  await toggle.click();
   await expect(page.locator(".cm-spelling-variant", { hasText: "ব্যাবহারিক" })).toBeVisible();
   await expect(page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ })).toBeVisible();
+
+  await page.reload();
+  await ready(page);
+  await expect(toggle).toBeChecked();
+  await expect(page.locator(".cm-spelling-variant", { hasText: "ব্যাবহারিক" })).toBeVisible();
 });
 
 test("moves by grapheme cluster and keeps joiners", async ({ page }, testInfo) => {
@@ -149,8 +155,7 @@ test("remembers a word added to the dictionary", async ({ page }) => {
 
   await page.reload();
   await ready(page);
-  await page.locator(".cm-content").click();
-  await page.keyboard.insertText("ব্যাবহার বাংলাদেস");
+  await expect(page.locator(".cm-content")).toHaveText("ব্যাবহার বাংলাদেস");
   await expect(page.locator(".cm-lintRange-error", { hasText: "বাংলাদেস" })).toBeVisible();
   await expect(page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ })).toHaveCount(0);
 });
@@ -158,7 +163,7 @@ test("remembers a word added to the dictionary", async ({ page }) => {
 test("fits a phone width", async ({ page }) => {
   await page.locator(".cm-content").click();
   await page.keyboard.insertText("আমি বাংলায় লিখছি এবং লাইনটি বড় হলেও পাতাটি পাশে সরে না। ".repeat(4));
-  for (const width of [375, 390]) {
+  for (const width of [320, 360, 375, 390]) {
     await page.setViewportSize({ width, height: 844 });
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -172,4 +177,70 @@ test("fits a phone width", async ({ page }) => {
     expect(wrapped).toBe(true);
   }
   await page.screenshot({ path: "test-results/phone.png" });
+});
+
+test("steps through misspellings and fixes them in order", async ({ page }) => {
+  await page.locator(".cm-content").click();
+  await page.keyboard.insertText("ব্যাবহার করার আগে বাংলাদেস দেখো।");
+  await expect(page.locator(".cm-lintRange-error")).toHaveCount(2);
+  await expect(page.locator(".statusbar")).toContainText("2 misspellings");
+
+  await page.getByRole("button", { name: "Next misspelling" }).click();
+  const first = suggestion(page, "ব্যবহার");
+  await expect(first).toBeFocused();
+  await first.press("Enter");
+
+  const second = suggestion(page, "বাংলাদেশ");
+  await expect(second).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".cm-content")).toHaveText("ব্যবহার করার আগে বাংলাদেশ দেখো।");
+  await expect(page.getByRole("status")).toContainText("No more misspellings");
+  await expect(page.locator(".statusbar")).toContainText("No misspellings");
+});
+
+test("F8 and Shift+F8 move between misspellings", async ({ page }) => {
+  await page.locator(".cm-content").click();
+  await page.keyboard.insertText("ব্যাবহার করার আগে বাংলাদেস দেখো।");
+  await expect(page.locator(".cm-lintRange-error")).toHaveCount(2);
+  await page.keyboard.press("F8");
+  await expect(page.locator(".suggest-word")).toHaveText("ব্যাবহার");
+  await page.keyboard.press("F8");
+  await expect(page.locator(".suggest-word")).toHaveText("বাংলাদেস");
+  await page.keyboard.press("Shift+F8");
+  await expect(page.locator(".suggest-word")).toHaveText("ব্যাবহার");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".suggest-popover")).toBeHidden();
+  await expect(page.locator(".cm-content")).toBeFocused();
+});
+
+test("keeps the text between visits and can undo Clear", async ({ page }) => {
+  await page.locator(".cm-content").click();
+  await page.keyboard.insertText("আমি বাংলায় লিখি।");
+  await expect(page.locator(".statusbar")).toContainText("No misspellings");
+  await page.reload();
+  await ready(page);
+  await expect(page.locator(".cm-content")).toHaveText("আমি বাংলায় লিখি।");
+
+  await page.getByRole("button", { name: "Clear" }).click();
+  await expect(page.locator(".cm-content")).not.toContainText("আমি");
+  await page.getByRole("status").getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator(".cm-content")).toHaveText("আমি বাংলায় লিখি।");
+});
+
+test("opens a text file and saves the text", async ({ page }) => {
+  await page.locator("#open-file").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("\uFEFFবাংলাদেস আমার দেশ।", "utf8"),
+  });
+  await expect(page.locator(".cm-content")).toHaveText("বাংলাদেস আমার দেশ।");
+  await expect(page.locator(".cm-lintRange-error", { hasText: "বাংলাদেস" })).toBeVisible();
+
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("notes.txt");
+  const path = await file.path();
+  const { readFile } = await import("node:fs/promises");
+  expect(await readFile(path, "utf8")).toBe("বাংলাদেস আমার দেশ।");
 });
