@@ -24,7 +24,7 @@
     position: absolute; inset: -40px -20px;
     display: grid; grid-template-columns: repeat(14, 1fr);
     font: 300 58px/104px "Noto Serif Bengali"; text-align: center;
-    color: #b6f5cc; opacity: .085;
+    color: #b6f5cc; opacity: .15;
     -webkit-mask-image: radial-gradient(760px 520px at 74% 50%, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 80%);
   }
 
@@ -37,8 +37,10 @@
   .tile img { width: 72px; }
   h1 { font: 600 66px/1 Fraunces; letter-spacing: -1.4px; color: #fbfaf4; }
   .tagline { font: 600 50px/1.2 "Hind Siliguri"; color: #7fe6a5; margin-top: 18px; }
-  .chips { margin-top: 30px; display: flex; gap: 10px; }
-  .chips span { font: 500 17px Inter; color: #d9f3e2; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(190, 255, 215, .16); }
+  .chips { margin-top: 30px; display: flex; gap: 8px; }
+  .chips span { display: flex; align-items: center; gap: 7px; font: 500 16px Inter; color: #d9f3e2; padding: 7px 13px 7px 11px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(190, 255, 215, .16); }
+  .chips svg { width: 18px; height: 18px; fill: none; stroke: #7fe6a5; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .note { margin-top: 16px; font: 500 16px Inter; color: rgba(217, 243, 226, .62); }
 
   .term {
     position: absolute; left: 748px; top: 82px; width: 472px; height: 200px; padding: 16px 24px; border-radius: 18px;
@@ -55,7 +57,7 @@
   .bar { display: flex; align-items: center; gap: 10px; padding: 18px 28px; border-bottom: 1px solid #ebe6d9; font: 500 16px Inter, "Noto Sans Bengali"; color: #6f7b73; }
   .bar i { width: 9px; height: 9px; border-radius: 50%; background: #18c048; box-shadow: 0 0 0 4px rgba(24, 192, 72, .16); }
   .bar span { margin-left: auto; color: #b4402f; }
-  .text { font: 500 31px/1.8 "Noto Sans Bengali"; padding: 18px 32px 0; }
+  .text { font: 500 31px/1.8 "Noto Sans Bengali"; padding: 18px 32px 0; white-space: nowrap; }
   .typo { position: relative; }
   .typo::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 8px;
@@ -74,16 +76,23 @@
   <div class="tile"><img src="icon.png" alt=""></div>
   <h1>Bengali Spell Checker</h1>
   <div class="tagline">বাংলা বানান যাচাই</div>
-  <div class="chips"><span>Offline</span><span>Open source</span><span>Web · VS Code · CLI · npm</span></div>
+  <div class="chips">
+    <span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>Web</span>
+    <span><svg viewBox="0 0 24 24"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>VS Code</span>
+    <span><svg viewBox="0 0 24 24"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>CLI</span>
+    <span><svg viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><polyline points="3.29 7 12 12 20.71 7"/><path d="m7.5 4.27 9 5.15"/></svg>npm</span>
+    <span><svg viewBox="0 0 24 24"><path d="M2.97 12.92A2 2 0 0 0 2 14.63v3.24a2 2 0 0 0 .97 1.71l3 1.8a2 2 0 0 0 2.06 0L12 19v-5.5l-5-3z"/><path d="m7 16.5-4.74-2.85"/><path d="m7 16.5 5-3"/><path d="M7 16.5v5.17"/><path d="M12 13.5V19l3.97 2.38a2 2 0 0 0 2.06 0l3-1.8a2 2 0 0 0 .97-1.71v-3.24a2 2 0 0 0-.97-1.71L17 10.5z"/><path d="m17 16.5-5-3"/><path d="m17 16.5 4.74-2.85"/><path d="M17 16.5v5.17"/><path d="M7.97 4.42A2 2 0 0 0 7 6.13v4.37l5 3 5-3V6.13a2 2 0 0 0-.97-1.71l-3-1.8a2 2 0 0 0-2.06 0z"/><path d="M12 8 7.26 5.15"/><path d="m12 8 4.74-2.85"/><path d="M12 13.5V8"/></svg>Rust</span>
+  </div>
+  <div class="note">Offline · Open source</div>
 </div>
-<div class="term"><b>$</b> bnspell check রচনা.txt</div>
+<div class="term"><b>$</b> bnspell check রসায়ন.txt</div>
 <div class="editor">
-  <div class="bar"><i></i>রচনা.txt<span>১টি ভুল বানান</span></div>
-  <div class="text">ছয় ঋতুর পালাবদলে প্রকৃতি এখানে<br>নতুন রূপে সাজে। নদীমাতৃক এই<br>দেশের নাম <span class="typo" id="typo">বাংলাদেস</span>।</div>
+  <div class="bar"><i></i>রসায়ন.txt<span>১টি ভুল বানান</span></div>
+  <div class="text">পানির অণুতে দুটি হাইড্রোজেন ও<br>একটি অক্সিজেন পরমাণু থাকে।<br><span class="typo" id="typo">ইলেকট্রণ</span> ঘোরে নিউক্লিয়াসের চারপাশে।</div>
 </div>
 <div class="menu" id="menu">
-  <div class="pick">বাংলাদেশ<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#12a646"/><path d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div>বাংলাদের</div>
+  <div class="pick">ইলেকট্রন<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#12a646"/><path d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div>ইলেকট্রনে</div>
 </div>
 <script>
   const letters = [..."অআইঈউঊএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ"];
