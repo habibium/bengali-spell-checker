@@ -164,22 +164,24 @@ bnspell suggest জানুয়ারী --strict --limit 5
 
 ### HTTP API
 
+A free public instance runs at https://bnspell-api.habibium.com, with an interactive reference at https://bnspell-api.habibium.com/docs. Any website may call it. It allows 30 requests a minute and 3000 a day per client, and `text` up to 20000 characters; responses carry `RateLimit` and `RateLimit-Policy` headers, and a 429 or 503 carries `Retry-After`. For bulk or heavier use, run your own copy.
+
 Start the server from a clone. `PORT` defaults to 8787 and `HOST` to `0.0.0.0`. The binary embeds the dictionary; `BNSPELL_DICT` loads a dictionary directory instead.
 
 ```sh
 cargo run -p bnspell-api
 ```
 
-Docker. The image builds the dictionary itself, so a clean clone is enough:
+Docker. The image builds the dictionary itself, so a clean clone is enough. `ghcr.io/habibium/bnspell-api:latest` is the same image, prebuilt.
 
 ```sh
 docker build -f crates/bnspell-api/Dockerfile -t bnspell-api .
 docker run --rm -p 8787:8787 bnspell-api
 ```
 
-`GET /api/health` returns `{"ready":true}`.
+`GET /docs` is the API reference and `GET /openapi.json` the OpenAPI 3.1 document. `GET /api/health` returns `{"ready":true}`.
 
-`POST /api/check` takes JSON. `text` is a string of at most 100000 UTF-16 code units. `suggestions` is an optional boolean and defaults to true. `strict` is an optional boolean and defaults to false. `limit` is an optional integer from 1 to 20 and defaults to 5. Offsets in the response are UTF-16.
+`POST /api/check` takes JSON. `text` is a string of at most 100000 UTF-16 code units by default. `suggestions` is an optional boolean and defaults to true. `strict` is an optional boolean and defaults to false. `limit` is an optional integer from 1 to 20 and defaults to 5. Offsets in the response are UTF-16.
 
 ```sh
 curl -s -H 'content-type: application/json' \
@@ -203,7 +205,7 @@ curl -s -G --data-urlencode 'word=জানুয়ারী' \
 {"word":"জানুয়ারী","correct":false,"suggestions":["জানুয়ারি"]}
 ```
 
-See [crates/bnspell-api/README.md](crates/bnspell-api/README.md) for the route details.
+See [crates/bnspell-api/README.md](crates/bnspell-api/README.md) for the route details, the rate limits and their environment variables, and deployment behind a proxy.
 
 ### VS Code
 

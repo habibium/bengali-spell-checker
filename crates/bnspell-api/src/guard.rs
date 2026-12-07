@@ -1,28 +1,41 @@
-use std::collections::HashMap;
-use std::net::IpAddr;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::net::{IpAddr, Ipv6Addr};
+use std::time::Duration;
 
-use axum::http::{HeaderMap, HeaderValue, Method};
+use axum::http::{HeaderMap, HeaderName, HeaderValue, Method, header};
 use tower_http::cors::{AllowOrigin, Any, CorsLayer};
 
+use crate::limit::{MAX_CLIENTS, Policy, Quota, RATELIMIT, RATELIMIT_POLICY, RateLimiter};
+
 pub(crate) const DEFAULT_MAX_BODY_BYTES: usize = 1024 * 1024;
+pub(crate) const DEFAULT_MAX_TEXT_LENGTH: usize = 100_000;
 const MAX_CONFIGURABLE_BODY_BYTES: u64 = 8 * 1024 * 1024;
+const MAX_CONFIGURABLE_TEXT_LENGTH: u64 = 1_000_000;
 const DEFAULT_TIMEOUT_SECS: u64 = 30;
 const DEFAULT_RATE_LIMIT: u32 = 60;
 const DEFAULT_RATE_WINDOW_SECS: u64 = 60;
+const DEFAULT_QUEUE_TIMEOUT_MS: u64 = 2_000;
+const MAX_QUEUE_TIMEOUT_MS: u64 = 60_000;
 const MAX_WINDOW_SECS: u64 = 24 * 60 * 60;
-const MAX_RATE_KEYS: usize = 10_000;
+const DAY: Duration = Duration::from_secs(24 * 60 * 60);
+const PREFLIGHT_MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// HTTP limits for one process. Defaults allow localhost browser callers and a
 /// modest per-IP rate. `from_env` is what the binary uses.
 pub struct ServerConfig {
     pub(crate) max_body_bytes: usize,
+    pub(crate) max_text_length: usize,
     pub(crate) request_timeout: Duration,
     pub(crate) cors: CorsPolicy,
     pub(crate) rate_limit_requests: u32,
     pub(crate) rate_limit_window: Duration,
+    pub(crate) daily_limit: u32,
+    pub(crate) client_concurrency: u32,
+    pub(crate) max_concurrency: usize,
+    pub(crate) queue_timeout: Duration,
     pub(crate) trust_proxy: bool,
+    pub(crate) client_ip_header: Option<HeaderName>,
+    /// The `servers` URL in the OpenAPI document; `None` serves a relative `/`.
+    pub(crate) public_url: Option<String>,
 }
 
 #[derive(Clone)]
@@ -30,45 +43,97 @@ pub(crate) enum CorsPolicy {
     /// Any http(s) origin whose host is localhost, 127.0.0.1, or ::1.
     Localhost,
     Allowlist(Vec<HeaderValue>),
+    /// `Access-Control-Allow-Origin: *`, never with credentials.
+    Public,
 }
 
 impl Default for ServerConfig {
     fn default() -> Self {
         Self {
             max_body_bytes: DEFAULT_MAX_BODY_BYTES,
+            max_text_length: DEFAULT_MAX_TEXT_LENGTH,
             request_timeout: Duration::from_secs(DEFAULT_TIMEOUT_SECS),
             cors: CorsPolicy::Localhost,
             rate_limit_requests: DEFAULT_RATE_LIMIT,
             rate_limit_window: Duration::from_secs(DEFAULT_RATE_WINDOW_SECS),
+            daily_limit: 0,
+            client_concurrency: 0,
+            max_concurrency: default_concurrency(),
+            queue_timeout: Duration::from_millis(DEFAULT_QUEUE_TIMEOUT_MS),
             trust_proxy: false,
+            client_ip_header: None,
+            public_url: None,
         }
     }
 }
 
+#[derive(Default)]
 struct EnvSettings<'a> {
     cors_origins: Option<&'a str>,
     trusted_proxy: Option<&'a str>,
+    client_ip_header: Option<&'a str>,
     max_body_bytes: Option<&'a str>,
+    max_text_length: Option<&'a str>,
     request_timeout_secs: Option<&'a str>,
     rate_limit: Option<&'a str>,
     rate_window_secs: Option<&'a str>,
+    daily_limit: Option<&'a str>,
+    client_concurrency: Option<&'a str>,
+    max_concurrency: Option<&'a str>,
+    queue_timeout_ms: Option<&'a str>,
+    public_url: Option<&'a str>,
 }
 
 impl ServerConfig {
     pub fn from_env() -> Result<Self, String> {
-        let cors_origins = optional_var("BNSPELL_CORS_ORIGINS")?;
-        let trusted_proxy = optional_var("BNSPELL_TRUSTED_PROXY")?;
-        let max_body_bytes = optional_var("BNSPELL_MAX_BODY_BYTES")?;
-        let request_timeout_secs = optional_var("BNSPELL_REQUEST_TIMEOUT_SECS")?;
-        let rate_limit = optional_var("BNSPELL_RATE_LIMIT")?;
-        let rate_window_secs = optional_var("BNSPELL_RATE_WINDOW_SECS")?;
+        let names = [
+            "BNSPELL_CORS_ORIGINS",
+            "BNSPELL_TRUSTED_PROXY",
+            "BNSPELL_CLIENT_IP_HEADER",
+            "BNSPELL_MAX_BODY_BYTES",
+            "BNSPELL_MAX_TEXT_LENGTH",
+            "BNSPELL_REQUEST_TIMEOUT_SECS",
+            "BNSPELL_RATE_LIMIT",
+            "BNSPELL_RATE_WINDOW_SECS",
+            "BNSPELL_DAILY_LIMIT",
+            "BNSPELL_CLIENT_CONCURRENCY",
+            "BNSPELL_MAX_CONCURRENCY",
+            "BNSPELL_QUEUE_TIMEOUT_MS",
+            "BNSPELL_PUBLIC_URL",
+        ];
+        let mut values: [Option<String>; 13] = Default::default();
+        for (value, name) in values.iter_mut().zip(names) {
+            *value = optional_var(name)?;
+        }
+        let [
+            cors_origins,
+            trusted_proxy,
+            client_ip_header,
+            max_body_bytes,
+            max_text_length,
+            request_timeout_secs,
+            rate_limit,
+            rate_window_secs,
+            daily_limit,
+            client_concurrency,
+            max_concurrency,
+            queue_timeout_ms,
+            public_url,
+        ] = &values;
         Self::from_settings(EnvSettings {
             cors_origins: cors_origins.as_deref(),
             trusted_proxy: trusted_proxy.as_deref(),
+            client_ip_header: client_ip_header.as_deref(),
             max_body_bytes: max_body_bytes.as_deref(),
+            max_text_length: max_text_length.as_deref(),
             request_timeout_secs: request_timeout_secs.as_deref(),
             rate_limit: rate_limit.as_deref(),
             rate_window_secs: rate_window_secs.as_deref(),
+            daily_limit: daily_limit.as_deref(),
+            client_concurrency: client_concurrency.as_deref(),
+            max_concurrency: max_concurrency.as_deref(),
+            queue_timeout_ms: queue_timeout_ms.as_deref(),
+            public_url: public_url.as_deref(),
         })
     }
 
@@ -78,16 +143,23 @@ impl ServerConfig {
             settings.max_body_bytes,
             DEFAULT_MAX_BODY_BYTES as u64,
         )?;
-        if max_body == 0 {
-            return Err("BNSPELL_MAX_BODY_BYTES must be at least 1".to_string());
-        }
-        if max_body > MAX_CONFIGURABLE_BODY_BYTES {
-            return Err(format!(
-                "BNSPELL_MAX_BODY_BYTES must be at most {MAX_CONFIGURABLE_BODY_BYTES}"
-            ));
-        }
-        let max_body_bytes = usize::try_from(max_body)
-            .map_err(|_| "BNSPELL_MAX_BODY_BYTES does not fit in usize".to_string())?;
+        let max_body_bytes = usize::try_from(in_range(
+            "BNSPELL_MAX_BODY_BYTES",
+            max_body,
+            MAX_CONFIGURABLE_BODY_BYTES,
+        )?)
+        .map_err(|_| "BNSPELL_MAX_BODY_BYTES does not fit in usize".to_string())?;
+        let max_text = parse_u64(
+            "BNSPELL_MAX_TEXT_LENGTH",
+            settings.max_text_length,
+            DEFAULT_MAX_TEXT_LENGTH as u64,
+        )?;
+        let max_text_length = usize::try_from(in_range(
+            "BNSPELL_MAX_TEXT_LENGTH",
+            max_text,
+            MAX_CONFIGURABLE_TEXT_LENGTH,
+        )?)
+        .map_err(|_| "BNSPELL_MAX_TEXT_LENGTH does not fit in usize".to_string())?;
         let timeout_secs = parse_u64(
             "BNSPELL_REQUEST_TIMEOUT_SECS",
             settings.request_timeout_secs,
@@ -98,20 +170,53 @@ impl ServerConfig {
             settings.rate_window_secs,
             DEFAULT_RATE_WINDOW_SECS,
         )?;
-        let rate_limit = parse_u64(
-            "BNSPELL_RATE_LIMIT",
-            settings.rate_limit,
-            u64::from(DEFAULT_RATE_LIMIT),
+        let max_concurrency = parse_u64(
+            "BNSPELL_MAX_CONCURRENCY",
+            settings.max_concurrency,
+            default_concurrency() as u64,
         )?;
-        let rate_limit_requests = u32::try_from(rate_limit)
-            .map_err(|_| format!("BNSPELL_RATE_LIMIT must be at most {}", u32::MAX))?;
+        let max_concurrency = usize::try_from(in_range(
+            "BNSPELL_MAX_CONCURRENCY",
+            max_concurrency,
+            // tokio's Semaphore caps permits well above this.
+            1024,
+        )?)
+        .map_err(|_| "BNSPELL_MAX_CONCURRENCY does not fit in usize".to_string())?;
+        let queue_timeout_ms = parse_u64(
+            "BNSPELL_QUEUE_TIMEOUT_MS",
+            settings.queue_timeout_ms,
+            DEFAULT_QUEUE_TIMEOUT_MS,
+        )?;
+        if queue_timeout_ms > MAX_QUEUE_TIMEOUT_MS {
+            return Err(format!(
+                "BNSPELL_QUEUE_TIMEOUT_MS must be at most {MAX_QUEUE_TIMEOUT_MS}"
+            ));
+        }
         Ok(Self {
             max_body_bytes,
+            max_text_length,
             request_timeout: window_secs("BNSPELL_REQUEST_TIMEOUT_SECS", timeout_secs)?,
             cors: parse_cors(settings.cors_origins)?,
-            rate_limit_requests,
+            rate_limit_requests: parse_u32(
+                "BNSPELL_RATE_LIMIT",
+                settings.rate_limit,
+                DEFAULT_RATE_LIMIT,
+            )?,
             rate_limit_window: window_secs("BNSPELL_RATE_WINDOW_SECS", rate_window_secs)?,
+            daily_limit: parse_u32("BNSPELL_DAILY_LIMIT", settings.daily_limit, 0)?,
+            client_concurrency: parse_u32(
+                "BNSPELL_CLIENT_CONCURRENCY",
+                settings.client_concurrency,
+                0,
+            )?,
+            max_concurrency,
+            queue_timeout: Duration::from_millis(queue_timeout_ms),
             trust_proxy: parse_flag("BNSPELL_TRUSTED_PROXY", settings.trusted_proxy)?,
+            client_ip_header: parse_header_name(
+                "BNSPELL_CLIENT_IP_HEADER",
+                settings.client_ip_header,
+            )?,
+            public_url: parse_public_url(settings.public_url)?,
         })
     }
 
@@ -121,107 +226,99 @@ impl ServerConfig {
                 AllowOrigin::predicate(|origin, _| origin.to_str().is_ok_and(is_localhost_origin))
             }
             CorsPolicy::Allowlist(origins) => AllowOrigin::list(origins.clone()),
+            CorsPolicy::Public => AllowOrigin::any(),
         };
         CorsLayer::new()
             .allow_origin(origin)
-            .allow_methods([
-                Method::GET,
-                Method::HEAD,
-                Method::PUT,
-                Method::POST,
-                Method::DELETE,
-                Method::PATCH,
-            ])
+            .allow_methods([Method::GET, Method::HEAD, Method::POST, Method::OPTIONS])
             .allow_headers(Any)
+            .expose_headers([RATELIMIT, RATELIMIT_POLICY, header::RETRY_AFTER])
+            .max_age(PREFLIGHT_MAX_AGE)
+    }
+
+    pub(crate) fn policy(&self) -> Policy {
+        let mut quotas = Vec::new();
+        if self.rate_limit_requests > 0 {
+            quotas.push(Quota {
+                name: "burst",
+                limit: self.rate_limit_requests,
+                window: self.rate_limit_window,
+            });
+        }
+        if self.daily_limit > 0 {
+            quotas.push(Quota {
+                name: "daily",
+                limit: self.daily_limit,
+                window: DAY,
+            });
+        }
+        Policy {
+            quotas,
+            max_in_flight: self.client_concurrency,
+        }
     }
 
     pub(crate) fn rate_limiter(&self) -> RateLimiter {
-        RateLimiter {
-            max_requests: self.rate_limit_requests,
-            window: self.rate_limit_window,
+        RateLimiter::new(self.policy(), MAX_CLIENTS)
+    }
+
+    pub(crate) fn client_identity(&self) -> ClientIdentity {
+        ClientIdentity {
+            header: self.client_ip_header.clone(),
             trust_proxy: self.trust_proxy,
-            hits: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 }
 
+/// Resolves the key a request is metered under. An API-key tier would add a
+/// resolver here that returns `key:<id>` before falling back to the address.
 #[derive(Clone)]
-pub(crate) struct RateLimiter {
-    max_requests: u32,
-    window: Duration,
+pub(crate) struct ClientIdentity {
+    header: Option<HeaderName>,
     trust_proxy: bool,
-    hits: Arc<Mutex<HashMap<String, Window>>>,
 }
 
-struct Window {
-    start: Instant,
-    count: u32,
-}
-
-impl RateLimiter {
-    /// `Ok` when the request may proceed. `Err` is the Retry-After delay in seconds.
-    /// `/health` and `/api/health` are not counted.
-    pub(crate) fn check(
-        &self,
-        path: &str,
-        headers: &HeaderMap,
-        peer: Option<IpAddr>,
-    ) -> Result<(), u64> {
-        if self.max_requests == 0 || path == "/health" || path == "/api/health" {
-            return Ok(());
+impl ClientIdentity {
+    pub(crate) fn key(&self, headers: &HeaderMap, peer: Option<IpAddr>) -> String {
+        let from_header = self
+            .header
+            .as_ref()
+            .and_then(|name| headers.get(name))
+            .and_then(|value| value.to_str().ok())
+            .and_then(|value| parse_ip_token(value.trim()));
+        let from_proxy = if self.trust_proxy {
+            forwarded_ip(headers)
+        } else {
+            None
+        };
+        match from_header.or(from_proxy).or(peer) {
+            Some(ip) => format!("ip:{}", bucket(ip)),
+            None => "ip:unknown".to_string(),
         }
-        let key = client_key(headers, peer, self.trust_proxy);
-        let mut hits = self.hits.lock().unwrap_or_else(|err| err.into_inner());
-        let now = Instant::now();
-        if hits.len() >= MAX_RATE_KEYS {
-            let window = self.window;
-            hits.retain(|_, entry| now.saturating_duration_since(entry.start) < window);
-        }
-        if !hits.contains_key(&key) && hits.len() >= MAX_RATE_KEYS {
-            return Err(retry_after_secs(self.window));
-        }
-        let entry = hits.entry(key).or_insert(Window {
-            start: now,
-            count: 0,
-        });
-        if now.saturating_duration_since(entry.start) >= self.window {
-            entry.start = now;
-            entry.count = 0;
-        }
-        if entry.count >= self.max_requests {
-            let remaining = self
-                .window
-                .saturating_sub(now.saturating_duration_since(entry.start));
-            return Err(retry_after_secs(remaining));
-        }
-        entry.count += 1;
-        Ok(())
     }
+}
+
+/// One IPv6 subscriber usually holds a whole /64, so per-address keys would let
+/// a single client rotate through unlimited buckets.
+fn bucket(ip: IpAddr) -> String {
+    match ip {
+        IpAddr::V4(v4) => v4.to_string(),
+        IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
+            Some(v4) => v4.to_string(),
+            None => {
+                let prefix = u128::from(v6) & !((1u128 << 64) - 1);
+                format!("{}/64", Ipv6Addr::from(prefix))
+            }
+        },
+    }
+}
+
+fn default_concurrency() -> usize {
+    std::thread::available_parallelism().map_or(2, std::num::NonZero::get)
 }
 
 /// With one trusted reverse proxy, the rightmost X-Forwarded-For entry is the
 /// peer that proxy accepted. Entries to its left are whatever the client sent.
-fn client_key(headers: &HeaderMap, peer: Option<IpAddr>, trust_proxy: bool) -> String {
-    let from_proxy = if trust_proxy {
-        forwarded_ip(headers)
-    } else {
-        None
-    };
-    match from_proxy.or(peer) {
-        Some(ip) => ip.to_string(),
-        None => "unknown".to_string(),
-    }
-}
-
-fn retry_after_secs(remaining: Duration) -> u64 {
-    let whole = remaining.as_secs();
-    if remaining.subsec_nanos() == 0 {
-        whole.max(1)
-    } else {
-        whole.saturating_add(1)
-    }
-}
-
 fn forwarded_ip(headers: &HeaderMap) -> Option<IpAddr> {
     let value = headers.get("x-forwarded-for")?.to_str().ok()?;
     value
@@ -240,7 +337,7 @@ fn parse_ip_token(token: &str) -> Option<IpAddr> {
     if port.is_empty() || !port.bytes().all(|byte| byte.is_ascii_digit()) {
         return None;
     }
-    host.parse().ok()
+    host.trim_end_matches(']').parse().ok()
 }
 
 fn optional_var(name: &str) -> Result<Option<String>, String> {
@@ -255,6 +352,9 @@ fn parse_cors(value: Option<&str>) -> Result<CorsPolicy, String> {
     let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
         return Ok(CorsPolicy::Localhost);
     };
+    if value == "*" {
+        return Ok(CorsPolicy::Public);
+    }
     let mut origins = Vec::new();
     for entry in value.split(',') {
         let entry = entry.trim();
@@ -272,7 +372,7 @@ fn parse_cors(value: Option<&str>) -> Result<CorsPolicy, String> {
 fn parse_origin(value: &str) -> Result<HeaderValue, String> {
     if value.contains('*') {
         return Err(
-            "BNSPELL_CORS_ORIGINS must list exact origins; a wildcard is not allowed".to_string(),
+            "BNSPELL_CORS_ORIGINS must be `*` alone or a list of exact origins".to_string(),
         );
     }
     if !(value.starts_with("http://") || value.starts_with("https://")) {
@@ -336,6 +436,30 @@ fn host_of(authority: &str) -> &str {
     }
 }
 
+fn parse_public_url(value: Option<&str>) -> Result<Option<String>, String> {
+    let Some(value) = value.map(str::trim).filter(|value| !value.is_empty()) else {
+        return Ok(None);
+    };
+    let rest = value
+        .strip_prefix("https://")
+        .or_else(|| value.strip_prefix("http://"));
+    match rest {
+        Some(rest) if !rest.is_empty() && !rest.contains(['?', '#', ' ', '@']) => {
+            Ok(Some(value.trim_end_matches('/').to_string()))
+        }
+        _ => Err(format!("invalid BNSPELL_PUBLIC_URL: {value}")),
+    }
+}
+
+fn parse_header_name(name: &str, value: Option<&str>) -> Result<Option<HeaderName>, String> {
+    match value.map(str::trim) {
+        None | Some("") => Ok(None),
+        Some(text) => HeaderName::try_from(text)
+            .map(Some)
+            .map_err(|_| format!("invalid {name}: {text}")),
+    }
+}
+
 fn parse_flag(name: &str, value: Option<&str>) -> Result<bool, String> {
     match value.map(str::trim) {
         None | Some("") | Some("0") | Some("false") => Ok(false),
@@ -353,51 +477,68 @@ fn parse_u64(name: &str, value: Option<&str>, default: u64) -> Result<u64, Strin
     }
 }
 
-fn window_secs(name: &str, value: u64) -> Result<Duration, String> {
+fn parse_u32(name: &str, value: Option<&str>, default: u32) -> Result<u32, String> {
+    let parsed = parse_u64(name, value, u64::from(default))?;
+    u32::try_from(parsed).map_err(|_| format!("{name} must be at most {}", u32::MAX))
+}
+
+fn in_range(name: &str, value: u64, max: u64) -> Result<u64, String> {
     if value == 0 {
         return Err(format!("{name} must be at least 1"));
     }
-    if value > MAX_WINDOW_SECS {
-        return Err(format!("{name} must be at most {MAX_WINDOW_SECS}"));
+    if value > max {
+        return Err(format!("{name} must be at most {max}"));
     }
-    Ok(Duration::from_secs(value))
+    Ok(value)
+}
+
+fn window_secs(name: &str, value: u64) -> Result<Duration, String> {
+    Ok(Duration::from_secs(in_range(name, value, MAX_WINDOW_SECS)?))
 }
 
 #[cfg(test)]
 mod tests {
     use super::{
-        ServerConfig, client_key, is_localhost_origin, parse_cors, parse_flag, parse_ip_token,
+        ClientIdentity, EnvSettings, ServerConfig, is_localhost_origin, parse_cors, parse_flag,
+        parse_ip_token,
     };
-    use axum::http::{HeaderMap, HeaderValue};
+    use axum::http::{HeaderMap, HeaderName, HeaderValue};
     use std::net::IpAddr;
     use std::time::Duration;
 
-    fn settings_default() -> ServerConfig {
-        ServerConfig::from_settings(super::EnvSettings {
-            cors_origins: None,
-            trusted_proxy: None,
-            max_body_bytes: None,
-            request_timeout_secs: None,
-            rate_limit: None,
-            rate_window_secs: None,
-        })
-        .unwrap()
+    fn identity(header: Option<&'static str>, trust_proxy: bool) -> ClientIdentity {
+        ClientIdentity {
+            header: header.map(HeaderName::from_static),
+            trust_proxy,
+        }
     }
 
     #[test]
     fn unset_env_matches_the_defaults() {
-        let config = settings_default();
+        let config = ServerConfig::from_settings(EnvSettings::default()).unwrap();
         assert_eq!(config.max_body_bytes, super::DEFAULT_MAX_BODY_BYTES);
+        assert_eq!(config.max_text_length, 100_000);
         assert_eq!(config.request_timeout, Duration::from_secs(30));
         assert_eq!(config.rate_limit_requests, 60);
         assert_eq!(config.rate_limit_window, Duration::from_secs(60));
+        assert_eq!(config.daily_limit, 0);
+        assert_eq!(config.client_concurrency, 0);
+        assert!(config.max_concurrency >= 1);
+        assert_eq!(config.queue_timeout, Duration::from_secs(2));
         assert!(!config.trust_proxy);
+        assert!(config.client_ip_header.is_none());
         assert!(matches!(config.cors, super::CorsPolicy::Localhost));
+        assert_eq!(config.policy().quotas.len(), 1);
     }
 
     #[test]
-    fn cors_allowlist_rejects_a_wildcard_and_a_path() {
-        assert!(parse_cors(Some("*")).is_err());
+    fn cors_star_alone_is_public_and_anything_else_with_a_star_is_rejected() {
+        assert!(matches!(
+            parse_cors(Some(" * ")).unwrap(),
+            super::CorsPolicy::Public
+        ));
+        assert!(parse_cors(Some("*, https://app.example.com")).is_err());
+        assert!(parse_cors(Some("https://*.example.com")).is_err());
         assert!(parse_cors(Some("https://example.com/app")).is_err());
         assert!(parse_cors(Some("example.com")).is_err());
         let policy = parse_cors(Some(" https://app.example.com, http://localhost:3000 ")).unwrap();
@@ -411,7 +552,7 @@ mod tests {
                     ]
                 );
             }
-            super::CorsPolicy::Localhost => panic!("expected an allowlist"),
+            _ => panic!("expected an allowlist"),
         }
     }
 
@@ -438,31 +579,82 @@ mod tests {
 
     #[test]
     fn numeric_settings_reject_zero_and_garbage() {
-        let err = ServerConfig::from_settings(super::EnvSettings {
-            cors_origins: None,
-            trusted_proxy: Some("yes"),
-            max_body_bytes: Some("0"),
-            request_timeout_secs: None,
-            rate_limit: None,
-            rate_window_secs: None,
-        });
-        assert!(err.is_err());
+        for settings in [
+            EnvSettings {
+                trusted_proxy: Some("yes"),
+                ..EnvSettings::default()
+            },
+            EnvSettings {
+                max_body_bytes: Some("0"),
+                ..EnvSettings::default()
+            },
+            EnvSettings {
+                max_text_length: Some("0"),
+                ..EnvSettings::default()
+            },
+            EnvSettings {
+                max_concurrency: Some("0"),
+                ..EnvSettings::default()
+            },
+            EnvSettings {
+                queue_timeout_ms: Some("60001"),
+                ..EnvSettings::default()
+            },
+            EnvSettings {
+                daily_limit: Some("-1"),
+                ..EnvSettings::default()
+            },
+            EnvSettings {
+                client_ip_header: Some("bad header"),
+                ..EnvSettings::default()
+            },
+            EnvSettings {
+                public_url: Some("bnspell-api.example.com"),
+                ..EnvSettings::default()
+            },
+        ] {
+            assert!(ServerConfig::from_settings(settings).is_err());
+        }
         assert!(parse_flag("BNSPELL_TRUSTED_PROXY", Some("true")).unwrap());
         assert!(!parse_flag("BNSPELL_TRUSTED_PROXY", Some("false")).unwrap());
-        let config = ServerConfig::from_settings(super::EnvSettings {
-            cors_origins: None,
+        let config = ServerConfig::from_settings(EnvSettings {
             trusted_proxy: Some("1"),
+            client_ip_header: Some("CF-Connecting-IP"),
             max_body_bytes: Some("4096"),
+            max_text_length: Some("20000"),
             request_timeout_secs: Some("5"),
             rate_limit: Some("0"),
             rate_window_secs: Some("10"),
+            daily_limit: Some("2000"),
+            client_concurrency: Some("2"),
+            max_concurrency: Some("3"),
+            queue_timeout_ms: Some("0"),
+            public_url: Some("https://bnspell-api.example.com/"),
+            ..EnvSettings::default()
         })
         .unwrap();
         assert!(config.trust_proxy);
+        assert_eq!(
+            config.client_ip_header,
+            Some(HeaderName::from_static("cf-connecting-ip"))
+        );
         assert_eq!(config.max_body_bytes, 4096);
+        assert_eq!(config.max_text_length, 20_000);
         assert_eq!(config.request_timeout, Duration::from_secs(5));
         assert_eq!(config.rate_limit_requests, 0);
         assert_eq!(config.rate_limit_window, Duration::from_secs(10));
+        assert_eq!(config.daily_limit, 2000);
+        assert_eq!(config.client_concurrency, 2);
+        assert_eq!(config.max_concurrency, 3);
+        assert_eq!(config.queue_timeout, Duration::ZERO);
+        assert_eq!(
+            config.public_url.as_deref(),
+            Some("https://bnspell-api.example.com")
+        );
+        let policy = config.policy();
+        assert_eq!(policy.quotas.len(), 1);
+        assert_eq!(policy.quotas[0].name, "daily");
+        assert_eq!(policy.max_in_flight, 2);
     }
 
     #[test]
@@ -473,31 +665,65 @@ mod tests {
             HeaderValue::from_static("9.9.9.9, 203.0.113.8"),
         );
         let peer: IpAddr = "198.51.100.4".parse().unwrap();
-        assert_eq!(client_key(&headers, Some(peer), false), "198.51.100.4");
-        assert_eq!(client_key(&headers, Some(peer), true), "203.0.113.8");
+        assert_eq!(
+            identity(None, false).key(&headers, Some(peer)),
+            "ip:198.51.100.4"
+        );
+        assert_eq!(
+            identity(None, true).key(&headers, Some(peer)),
+            "ip:203.0.113.8"
+        );
         assert_eq!(
             parse_ip_token("203.0.113.8:443").unwrap().to_string(),
             "203.0.113.8"
         );
-        assert_eq!(client_key(&HeaderMap::new(), None, false), "unknown");
+        assert_eq!(
+            parse_ip_token("[2001:db8::1]:443").unwrap().to_string(),
+            "2001:db8::1"
+        );
+        assert_eq!(
+            identity(None, false).key(&HeaderMap::new(), None),
+            "ip:unknown"
+        );
     }
 
     #[test]
-    fn rate_limiter_resets_per_key_and_skips_health() {
-        let limiter = ServerConfig {
-            rate_limit_requests: 1,
-            trust_proxy: true,
-            ..ServerConfig::default()
-        }
-        .rate_limiter();
-        let mut first = HeaderMap::new();
-        first.insert("x-forwarded-for", HeaderValue::from_static("203.0.113.1"));
-        let mut second = HeaderMap::new();
-        second.insert("x-forwarded-for", HeaderValue::from_static("203.0.113.2"));
-        assert!(limiter.check("/api/check", &first, None).is_ok());
-        assert!(limiter.check("/api/check", &first, None).is_err());
-        assert!(limiter.check("/health", &first, None).is_ok());
-        assert!(limiter.check("/api/health", &first, None).is_ok());
-        assert!(limiter.check("/api/suggest", &second, None).is_ok());
+    fn a_named_client_ip_header_wins_and_falls_back_when_missing_or_invalid() {
+        let edge: IpAddr = "172.71.0.9".parse().unwrap();
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", HeaderValue::from_static("172.71.0.9"));
+        headers.insert(
+            "cf-connecting-ip",
+            HeaderValue::from_static(" 203.0.113.7 "),
+        );
+        let cloudflare = identity(Some("cf-connecting-ip"), true);
+        assert_eq!(cloudflare.key(&headers, Some(edge)), "ip:203.0.113.7");
+        assert_eq!(
+            identity(None, true).key(&headers, Some(edge)),
+            "ip:172.71.0.9"
+        );
+
+        headers.insert("cf-connecting-ip", HeaderValue::from_static("not an ip"));
+        assert_eq!(cloudflare.key(&headers, Some(edge)), "ip:172.71.0.9");
+        headers.remove("cf-connecting-ip");
+        assert_eq!(cloudflare.key(&headers, Some(edge)), "ip:172.71.0.9");
+        assert_eq!(
+            identity(Some("cf-connecting-ip"), false).key(&headers, Some(edge)),
+            "ip:172.71.0.9"
+        );
+    }
+
+    #[test]
+    fn ipv6_clients_share_a_64_and_mapped_v4_is_plain_v4() {
+        let headers = HeaderMap::new();
+        let a: IpAddr = "2001:db8:1:2:aaaa::1".parse().unwrap();
+        let b: IpAddr = "2001:db8:1:2:bbbb::2".parse().unwrap();
+        let other: IpAddr = "2001:db8:1:3::1".parse().unwrap();
+        let mapped: IpAddr = "::ffff:203.0.113.4".parse().unwrap();
+        let id = identity(None, false);
+        assert_eq!(id.key(&headers, Some(a)), "ip:2001:db8:1:2::/64");
+        assert_eq!(id.key(&headers, Some(a)), id.key(&headers, Some(b)));
+        assert_ne!(id.key(&headers, Some(a)), id.key(&headers, Some(other)));
+        assert_eq!(id.key(&headers, Some(mapped)), "ip:203.0.113.4");
     }
 }

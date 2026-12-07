@@ -1,3 +1,4 @@
+use std::net::SocketAddr;
 use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::Instant;
@@ -37,7 +38,8 @@ async fn run() -> Result<(), String> {
         .map_err(|err| format!("local address: {err}"))?;
     tracing::info!("listening on http://{addr}");
 
-    axum::serve(listener, router_with(checker, server))
+    let app = router_with(checker, server).into_make_service_with_connect_info::<SocketAddr>();
+    axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await
         .map_err(|err| format!("server: {err}"))
