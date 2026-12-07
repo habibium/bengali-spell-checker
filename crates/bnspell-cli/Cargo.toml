@@ -16,7 +16,7 @@ name = "bnspell"
 path = "src/main.rs"
 
 [dependencies]
-bengali-spell-checker = { version = "0.1.0", path = "../bengali-spell-checker" }
+bengali-spell-checker = { version = "0.1.0", path = "../bengali-spell-checker", features = ["embedded-dictionary"] }
 clap = { version = "4.6.10", features = ["derive"] }
 icu_collator = "2.4.0"
 icu_locale_core = "2.4.0"

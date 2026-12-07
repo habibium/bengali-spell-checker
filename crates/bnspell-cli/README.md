@@ -1,17 +1,13 @@
 # bnspell
 
-Command-line Bengali spell checker. `cargo install bnspell-cli` installs the `bnspell` binary.
+Command-line Bengali spell checker. `cargo install bnspell-cli` installs the `bnspell` binary. Prebuilt archives for Linux, macOS, and Windows are on the [GitHub releases](https://github.com/habibium/bengali-spell-checker/releases) page.
 
-The binary does not contain the word list. Point it at a directory of `bn_BD.aff` and `bn_BD.dic` with `--dict` or `BNSPELL_DICT`. Optional files in that directory are `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, `bn_BD.names`, and `bn_BD.compounds`.
-
-Get the directory in either of these ways:
-
-- From this repository: `pnpm --filter bengali-spell-checker build:dictionary` writes `packages/bengali-spell-checker/dictionary`. Inside the repository, with no flag and no `BNSPELL_DICT`, `bnspell` walks up to that directory.
-- From npm: `npm install bengali-spell-checker` ships the same files in `node_modules/bengali-spell-checker/dictionary`.
+The binary embeds the dictionary, so it works from any directory with no setup. To use a different one, pass a directory of `bn_BD.aff` and `bn_BD.dic` with `--dict` or `BNSPELL_DICT` (`--dict` wins). Optional files in that directory are `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, `bn_BD.names`, and `bn_BD.compounds`. The npm package `bengali-spell-checker` ships the same files in `dictionary/`, and `pnpm --filter bengali-spell-checker build:dictionary` writes them to `packages/bengali-spell-checker/dictionary` in a clone.
 
 ```sh
 bnspell check notes.txt
 bnspell check --json --strict < notes.txt
+bnspell suggest বাংলাদেস
 bnspell suggest --dict /path/to/dictionary বাংলাদেস
 ```
 
@@ -19,4 +15,4 @@ bnspell suggest --dict /path/to/dictionary বাংলাদেস
 
 `eval` and `corpus` score the dictionary. They expect this repository's layout (the package directory and its eval files), so they are for development rather than for a `cargo install` of the binary alone.
 
-GPL-3.0-only. The word list itself is a separate GPL-2.0-or-later work and is not in the crate.
+GPL-3.0-only. The embedded word list is built from the Bengali (Bangladesh) dictionary by Jacob Thomas, GPL-2.0-or-later. Its license files are in `dictionary/` of the `bengali-spell-checker` crate and in `licenses/bn_BD/` of each release archive.

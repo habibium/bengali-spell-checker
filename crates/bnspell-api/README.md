@@ -2,13 +2,13 @@
 
 HTTP API for the Bengali spell checker. The process loads the dictionary, then serves `GET /health`, `GET /api/health`, `POST /api/check`, and `GET /api/suggest`. `SIGINT` and `SIGTERM` stop the server after in-flight requests finish.
 
-From the repository root, after the dictionary exists (`pnpm --filter bengali-spell-checker build:dictionary`):
+From a clone:
 
 ```sh
 cargo run -p bnspell-api
 ```
 
-`cargo install bnspell-api` installs the same binary. The crate does not embed the word list. Set `BNSPELL_DICT` to a directory from the npm package `bengali-spell-checker` (`dictionary/` inside the package) or from a repository build (`packages/bengali-spell-checker/dictionary`).
+`cargo install bnspell-api` installs the same binary. The binary embeds the dictionary. Set `BNSPELL_DICT` to load a directory instead, for example `dictionary/` from the npm package `bengali-spell-checker` or `packages/bengali-spell-checker/dictionary` from a repository build.
 
 ## Endpoints
 
@@ -53,7 +53,7 @@ Every error body is `{"error": "..."}`.
 | --- | --- | --- |
 | `HOST` | `0.0.0.0` | Bind address. |
 | `PORT` | `8787` | Bind port. |
-| `BNSPELL_DICT` | walk up to the workspace dictionary | Directory of `bn_BD.aff` and `bn_BD.dic`. Optional files in that directory: `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, `bn_BD.names`, `bn_BD.compounds`. |
+| `BNSPELL_DICT` | the embedded dictionary | Directory of `bn_BD.aff` and `bn_BD.dic`. Optional files in that directory: `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, `bn_BD.names`, `bn_BD.compounds`. |
 | `BNSPELL_CORS_ORIGINS` | localhost only | Comma-separated exact origins, for example `https://app.example.com, http://localhost:3000`. Unset allows any `http` or `https` origin whose host is `localhost`, `127.0.0.1`, or `::1`. A wildcard is rejected. Setting the variable replaces the localhost default; it does not add to it. |
 | `BNSPELL_TRUSTED_PROXY` | `false` | Set to `true` or `1` only when every request arrives through one reverse proxy. The client address is then the rightmost `X-Forwarded-For` entry, which is the peer that proxy accepted. Leave this unset when the port is reachable directly: clients can otherwise pick their own rate-limit bucket. |
 | `BNSPELL_MAX_BODY_BYTES` | `1048576` | Request body cap. `1` through `8388608`. |
@@ -93,7 +93,7 @@ The release workflow also pushes `ghcr.io/habibium/bnspell-api` (tags `0.1.0`, `
 
 ## Credits and licenses
 
-The image builds the dictionary from the word lists in this repository. The project license is [GPL-3.0-only](../../LICENSE).
+The binary embeds the dictionary built from the word lists in this repository; its license files are in `dictionary/` of the `bengali-spell-checker` crate. The image builds the same dictionary into `/opt/bnspell/dictionary`. The project license is [GPL-3.0-only](../../LICENSE).
 
 The base dictionary is the Bengali (Bangladesh) spellchecking dictionary by Jacob Thomas, version 0.01 (2 August 2022), licensed GPL-2.0-or-later. See its [Copyright](../../dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01/Copyright) file. Source: http://banglatypefoundry.com/spellchecker/
 

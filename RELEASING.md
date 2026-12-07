@@ -62,7 +62,7 @@ Once all three crates have the publisher, delete the Actions secret `CARGO_REGIS
 
 The job runs `rust-lang/crates-io-auth-action` before each crate, because a trusted publishing token expires after 30 minutes. It publishes `bengali-spell-checker`, then `bnspell-cli`, then `bnspell-api`, and `scripts/publish-crate.sh` retries each one so the index can catch up.
 
-`cargo install bnspell-cli` and `cargo install bnspell-api` do not include the word list. Users pass `--dict` or `BNSPELL_DICT`. The directory comes from `pnpm --filter bengali-spell-checker build:dictionary` or from the npm package's `dictionary/` folder. The Docker image and the npm package are the distributions that contain the dictionary.
+From 0.1.1, `bnspell-cli` and `bnspell-api` embed the dictionary through the `embedded-dictionary` feature of `bengali-spell-checker`. That crate packages the committed copy in `crates/bengali-spell-checker/dictionary` (about 1.2 MiB compressed, under the 10 MB crates.io limit), because `cargo publish` cannot run the TypeScript build. The release's `dictionary` job rebuilds the dictionary and fails when the committed copy differs; `crates` and `cli` wait for it. `bnspell-cli` and `bnspell-api` need the feature from the same release, so they must publish after `bengali-spell-checker`.
 
 ### Visual Studio Marketplace
 

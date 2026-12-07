@@ -36,4 +36,6 @@ cargo run -p bnspell-cli -- eval
 
 `check:data` rejects a bad line, a word that is not already NFC, a joiner character (it prints the fixed form), a duplicate, a word that is both added and removed, an added word the dictionary still rejects, and a removal the dictionary still accepts.
 
+A change under `data/` or `dictionaries/` also changes the dictionary that the Rust binaries embed. Run `pnpm --filter bengali-spell-checker build:dictionary` (`pnpm eval` runs it too) and commit the updated files in `crates/bengali-spell-checker/dictionary`. CI rebuilds the dictionary and fails when that directory differs.
+
 If the dictionary or the engine changed, put the new `pnpm eval` and `bnspell eval` numbers in the pull request. `pnpm` 10 takes script arguments directly, with no `--` before them. The `--` in the `cargo run` line belongs to Cargo.
