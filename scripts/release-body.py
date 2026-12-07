@@ -2,7 +2,7 @@
 """Write the GitHub release body for the tag in GITHUB_REF_NAME.
 
 v0.1.0 uses the hand-written changelog section. Later tags keep the git-cliff
-notes already written to the output file. Both are followed by the install block.
+notes already written to the output file. Both get the project icon above and the install block below.
 """
 
 import os
@@ -11,6 +11,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CHANGELOG = ROOT / "CHANGELOG.md"
+ICON = "https://raw.githubusercontent.com/habibium/bengali-spell-checker/{tag}/docs/icon.png"
 INSTALL = (ROOT / "scripts" / "release-install.md").read_text(encoding="utf-8").strip() + "\n"
 
 
@@ -52,7 +53,8 @@ def main() -> None:
         notes = out.read_text(encoding="utf-8").strip() + "\n"
         if notes.strip() == "":
             fail("git-cliff wrote an empty changelog")
-    out.write_text(notes.rstrip() + "\n\n" + INSTALL, encoding="utf-8")
+    icon = f'<img src="{ICON.format(tag=tag)}" alt="" width="96" height="96">\n\n'
+    out.write_text(icon + notes.rstrip() + "\n\n" + INSTALL, encoding="utf-8")
 
 
 if __name__ == "__main__":
