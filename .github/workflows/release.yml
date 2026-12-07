@@ -83,44 +83,29 @@ jobs:
   crates:
     needs: version
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
-      - id: gate
-        env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: |
-          set -euo pipefail
-          if [ -n "${CARGO_REGISTRY_TOKEN}" ]; then
-            echo "publish=true" >> "${GITHUB_OUTPUT}"
-          else
-            echo "CARGO_REGISTRY_TOKEN is unset; skipping crates.io."
-            echo "publish=false" >> "${GITHUB_OUTPUT}"
-          fi
       - uses: dtolnay/rust-toolchain@stable
-        if: steps.gate.outputs.publish == 'true'
       - uses: Swatinem/rust-cache@v2
-        if: steps.gate.outputs.publish == 'true'
-      - if: steps.gate.outputs.publish == 'true'
+      # A trusted publishing token expires after 30 minutes, so each crate gets its own.
+      - id: auth-core
+        uses: rust-lang/crates-io-auth-action@v1
+      - run: bash scripts/publish-crate.sh bengali-spell-checker
         env:
-          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: |
-          set -euo pipefail
-          publish() {
-            local crate="$1"
-            local attempt=1
-            while [ "${attempt}" -le 8 ]; do
-              if cargo publish -p "${crate}" --locked; then
-                return 0
-              fi
-              echo "cargo publish ${crate} failed (attempt ${attempt}); waiting for the crates.io index"
-              attempt=$((attempt + 1))
-              sleep 20
-            done
-            return 1
-          }
-          publish bengali-spell-checker
-          publish bnspell-cli
-          publish bnspell-api
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth-core.outputs.token }}
+      - id: auth-cli
+        uses: rust-lang/crates-io-auth-action@v1
+      - run: bash scripts/publish-crate.sh bnspell-cli
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth-cli.outputs.token }}
+      - id: auth-api
+        uses: rust-lang/crates-io-auth-action@v1
+      - run: bash scripts/publish-crate.sh bnspell-api
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth-api.outputs.token }}
 
   vscode:
     needs: version
