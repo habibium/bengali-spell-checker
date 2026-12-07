@@ -4,6 +4,7 @@ import {
   insertNewline,
   isolateHistory,
   standardKeymap,
+  undo,
 } from "@codemirror/commands";
 import { linter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { EditorState, Prec } from "@codemirror/state";
@@ -18,9 +19,11 @@ import {
 import { normalize, tokenize } from "bengali-spell-checker";
 import { deleteByCluster, moveByCluster, moveToLineEdge, selectByCluster, selectToLineEdge } from "./graphemes.ts";
 import { loadUserWords, saveUserWords } from "../dictionary.ts";
+import { saveDraft } from "../prefs.ts";
 import { SpellClient, Stopped } from "../spell/client.ts";
 import {
   afterEdit,
+  gaps,
   markAt,
   mergeRanges,
   pickChunk,
@@ -39,18 +42,29 @@ export interface SuggestionTarget {
   kind: FlagKind;
   rect: { left: number; top: number; width: number; height: number };
   keyboard: boolean;
+  /** Opened by misspelling navigation, so acting on it moves on to the next one. */
+  review: boolean;
 }
 
 export interface EditorCallbacks {
   onWords: (count: number) => void;
-  onFlags: (count: number) => void;
+  /** `done` is false while part of the text is still waiting to be checked. */
+  onFlags: (count: number, done: boolean) => void;
   onStatus: (status: "loading" | "ready" | "error", message?: string) => void;
   onOpen: (target: SuggestionTarget | null) => void;
 }
 
+export interface EditorOptions {
+  doc: string;
+  strict: boolean;
+}
+
 export interface EditorHandle {
   setStrict: (strict: boolean) => void;
-  replace: (from: number, to: number, word: string, insert: string) => boolean;
+  replace: (from: number, to: number, word: string, insert: string, focus?: boolean) => boolean;
+  /** Selects and opens the next or previous flag once the text is fully checked. False when none is left. */
+  next: (direction: 1 | -1, review: boolean) => Promise<boolean>;
+  undo: () => void;
   ignore: (word: string) => void;
   addWord: (word: string) => Promise<boolean>;
   openFile: (text: string) => void;
@@ -62,11 +76,11 @@ export interface EditorHandle {
   destroy: () => void;
 }
 
-export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): EditorHandle {
+export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, options: EditorOptions): EditorHandle {
   const userWords = loadUserWords();
   const ignored: string[] = [];
   const client = new SpellClient(userWords);
-  let strict = false;
+  let strict = options.strict;
   let ready = false;
   let failed = false;
   let epoch = 0;
@@ -77,12 +91,35 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
   let menuOpen = false;
   let down: { x: number; y: number } | null = null;
   let schedule = (_delay: number) => {};
+  let quietUntil = 0;
+  let draftTimer = 0;
+  let waiters: (() => void)[] = [];
+
+  const settled = () => ready && gaps(view.state.doc.length, covered).length === 0;
+
+  const release = () => {
+    const pending = waiters;
+    waiters = [];
+    for (const resolve of pending) resolve();
+  };
+
+  const reportFlags = () => {
+    const done = settled();
+    callbacks.onFlags(flags.length, done);
+    if (done || failed) release();
+  };
 
   const publish = () => {
     diagnostics = toDiagnostics(flags, view.state.doc.length);
-    callbacks.onFlags(flags.length);
+    reportFlags();
     // forceLinting only runs a linter that is already scheduled, so push the marks directly.
     view.dispatch(setDiagnostics(view.state, diagnostics));
+  };
+
+  const flushDraft = () => {
+    window.clearTimeout(draftTimer);
+    draftTimer = 0;
+    saveDraft(view.state.doc.toString());
   };
 
   const closeMenu = () => {
@@ -91,9 +128,7 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
     callbacks.onOpen(null);
   };
 
-  const openAt = (editor: EditorView, pos: number, keyboard: boolean): boolean => {
-    const flag = markAt(flags, pos);
-    if (!flag) return false;
+  const openFlag = (editor: EditorView, flag: Flag, keyboard: boolean, review: boolean): boolean => {
     const rect = flagRect(editor, flag);
     if (!rect) return false;
     menuOpen = true;
@@ -105,7 +140,38 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
       kind: flag.kind,
       rect,
       keyboard,
+      review,
     });
+    return true;
+  };
+
+  const openAt = (editor: EditorView, pos: number, keyboard: boolean): boolean => {
+    const flag = markAt(flags, pos);
+    return flag ? openFlag(editor, flag, keyboard, false) : false;
+  };
+
+  const go = (direction: 1 | -1, review: boolean): boolean => {
+    const { from, to } = view.state.selection.main;
+    let flag: Flag | undefined;
+    if (direction > 0) flag = flags.find((item) => item.from >= to) ?? flags[0];
+    else {
+      for (const item of flags) if (item.to <= from) flag = item;
+      flag ??= flags[flags.length - 1];
+    }
+    if (!flag) return false;
+    const target = flag;
+    closeMenu();
+    view.dispatch({
+      selection: { anchor: target.from, head: target.to },
+      effects: EditorView.scrollIntoView(target.from, { y: "center" }),
+    });
+    // Wait for CodeMirror's measure pass and the scroll it causes, so the popover anchors to the final spot.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        quietUntil = performance.now() + 200;
+        openFlag(view, target, true, review);
+      }),
+    );
     return true;
   };
 
@@ -149,10 +215,12 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
             covered = next.covered;
           }
           diagnostics = toDiagnostics(flags, text.length);
-          callbacks.onFlags(flags.length);
+          reportFlags();
           callbacks.onWords(tokenize(text).length);
           closeMenu();
-          this.arm(update.view.composing ? 200 : 300);
+          window.clearTimeout(draftTimer);
+          draftTimer = window.setTimeout(flushDraft, 400);
+          this.arm(update.view.composing ? 200 : waiters.length > 0 ? 0 : 300);
           return;
         }
         const text = update.state.doc.toString();
@@ -197,6 +265,7 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
         } catch (error) {
           if (error instanceof Stopped || this.dead) return;
           failed = true;
+          release();
           callbacks.onStatus("error", error instanceof Error ? error.message : "Spell checker failed");
         } finally {
           this.running = false;
@@ -217,12 +286,13 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
   const view = new EditorView({
     parent,
     state: EditorState.create({
-      doc: "",
+      doc: options.doc,
+      selection: { anchor: options.doc.length },
       extensions: [
         history(),
         drawSelection(),
         EditorView.lineWrapping,
-        placeholder("এখানে বাংলা লিখুন"),
+        placeholder(emptyHint()),
         EditorView.contentAttributes.of({
           "aria-label": "Bengali text",
           "aria-describedby": "editor-help",
@@ -276,7 +346,14 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
     }),
   });
 
-  view.scrollDOM.addEventListener("scroll", () => closeMenu(), { passive: true });
+  view.scrollDOM.addEventListener(
+    "scroll",
+    () => {
+      if (performance.now() >= quietUntil) closeMenu();
+    },
+    { passive: true },
+  );
+  window.addEventListener("pagehide", flushDraft);
   view.contentDOM.addEventListener("compositionend", () => schedule(0));
 
   const replaceDocument = (text: string, userEvent: string) => {
@@ -289,18 +366,20 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
     view.focus();
   };
 
-  callbacks.onWords(0);
-  callbacks.onFlags(0);
+  callbacks.onWords(tokenize(options.doc).length);
+  callbacks.onFlags(0, false);
   callbacks.onStatus("loading");
   void client.ready.then(
     () => {
       ready = true;
       callbacks.onStatus("ready");
+      reportFlags();
       schedule(0);
     },
     (error: unknown) => {
       if (error instanceof Stopped) return;
       failed = true;
+      release();
       callbacks.onStatus("error", error instanceof Error ? error.message : "The dictionary could not be loaded");
     },
   );
@@ -316,7 +395,7 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
       publish();
       schedule(0);
     },
-    replace(from, to, word, insert) {
+    replace(from, to, word, insert, focus = true) {
       if (view.state.doc.sliceString(from, to) !== word) return false;
       view.dispatch({
         changes: { from, to, insert },
@@ -325,8 +404,21 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
         userEvent: "replace",
         annotations: isolateHistory.of("full"),
       });
-      view.focus();
+      if (focus) view.focus();
       return true;
+    },
+    async next(direction, review) {
+      if (ready && !failed && !settled()) {
+        await new Promise<void>((resolve) => {
+          waiters.push(resolve);
+          schedule(0);
+        });
+      }
+      return go(direction, review);
+    },
+    undo() {
+      undo(view);
+      view.focus();
     },
     ignore(word) {
       epoch += 1;
@@ -385,10 +477,29 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks): Ed
       }
     },
     destroy() {
+      flushDraft();
+      window.removeEventListener("pagehide", flushDraft);
+      release();
       view.destroy();
       client.dispose();
     },
   };
+}
+
+function emptyHint(): HTMLElement {
+  const hint = document.createElement("span");
+  hint.className = "empty-hint";
+  const title = document.createElement("span");
+  title.className = "empty-title";
+  title.lang = "bn";
+  title.textContent = "এখানে বাংলা লিখুন বা পেস্ট করুন";
+  const detail = document.createElement("span");
+  detail.className = "empty-detail";
+  detail.lang = "en";
+  detail.textContent =
+    "Type or paste Bangla text. Misspelled words get a wavy underline; click or tap one for suggestions. Your text stays in this browser.";
+  hint.append(title, detail);
+  return hint;
 }
 
 function toDiagnostics(flags: Flag[], length: number): Diagnostic[] {
