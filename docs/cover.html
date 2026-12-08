@@ -5,12 +5,6 @@
 <link rel="stylesheet" href="cover.css">
 <style>
   html, body { width: 1280px; height: 640px; }
-  .aurora i:nth-child(1) { left: -220px; top: 330px; width: 760px; height: 420px; background: #13c56b; opacity: .8; }
-  .aurora i:nth-child(2) { left: 260px; top: 470px; width: 620px; height: 380px; background: #2b5cff; opacity: .85; }
-  .aurora i:nth-child(3) { left: 560px; top: 390px; width: 560px; height: 360px; background: #b23cf0; opacity: .75; }
-  .aurora i:nth-child(4) { left: 920px; top: 430px; width: 520px; height: 340px; background: #f0482f; opacity: .7; }
-  .aurora i:nth-child(5) { left: 1060px; top: 160px; width: 380px; height: 300px; background: #f5a524; opacity: .45; }
-  .aurora i:nth-child(6) { left: -160px; top: -200px; width: 640px; height: 420px; background: #0d7a4a; opacity: .5; }
   .field {
     --rows: 8; inset: -40px -20px; grid-template-columns: repeat(14, 1fr); font-size: 58px; line-height: 104px;
     -webkit-mask-image: radial-gradient(760px 520px at 74% 50%, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 80%);
@@ -28,9 +22,8 @@
   .menu div { padding: 8px 14px; font-size: 28px; }
   .menu svg { width: 26px; height: 26px; }
 </style>
-<div class="aurora"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<canvas class="sky"></canvas>
 <div class="field"></div>
-<div class="grain"></div>
 <div class="intro">
   <div class="tile"><img src="icon.png" alt=""></div>
   <h1>Bengali Spell Checker</h1>
@@ -40,4 +33,5 @@
 </div>
 <div class="editor">আলো সেকেন্ডে প্রায় তিন লক্ষ<br>কিলোমিটার পথ পাড়ি দেয়। তবে<br><span class="typo">শুন্য</span> মাধ্যমেই এর বেগ সর্বোচ্চ।</div>
 <div class="menu"></div>
+<script src="aurora.js"></script>
 <script src="cover.js"></script>
