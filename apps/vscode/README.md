@@ -36,6 +36,16 @@ Changing `userWords` or `ignoreWords` updates the running checker. Removing a wo
 
 Load time is written to the **Bengali Spell Checker** output channel.
 
+## Using it with Code Spell Checker
+
+[Code Spell Checker](https://marketplace.visualstudio.com/items?itemName=streetsidesoftware.code-spell-checker) (cSpell) checks every script with its English dictionary, so it marks each Bengali word as `Unknown word`. To let this extension handle Bengali text, add the Bengali block (U+0980 to U+09FF) and the zero-width joiner and non-joiner to cSpell's ignore patterns in your user `settings.json`:
+
+```json
+"cSpell.ignoreRegExpList": ["/[\\u0980-\\u09FF\\u200C\\u200D]+/gu"]
+```
+
+If the list already has entries, add the pattern to it. cSpell keeps checking English and code.
+
 ## License
 
 GPL-3.0-only. See [LICENSE](LICENSE).
