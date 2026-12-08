@@ -1,97 +1,36 @@
 <!doctype html>
-<!-- Render: pnpm --filter ./apps/web exec playwright screenshot --viewport-size=1280,640 --wait-for-selector=.ready "file://$PWD/docs/cover.html" "$PWD/docs/cover.png" -->
+<!-- Render: pnpm --filter ./apps/web exec playwright screenshot --viewport-size=1280,640 --wait-for-selector=.ready "file://$PWD/docs/cover.html" /tmp/cover.png && magick /tmp/cover.png -quality 90 docs/cover.jpg -->
 <meta charset="utf-8">
 <title>Bengali Spell Checker cover</title>
+<link rel="stylesheet" href="cover.css">
 <style>
-  @font-face { font-family: Fraunces; font-weight: 600; src: url(https://cdn.jsdelivr.net/npm/@fontsource/fraunces@5.1.0/files/fraunces-latin-600-normal.woff2); }
-  @font-face { font-family: Inter; font-weight: 500; src: url(https://cdn.jsdelivr.net/npm/@fontsource/inter@5.1.0/files/inter-latin-500-normal.woff2); }
-  @font-face { font-family: "Hind Siliguri"; font-weight: 600; src: url(https://cdn.jsdelivr.net/npm/@fontsource/hind-siliguri@5.1.0/files/hind-siliguri-bengali-600-normal.woff2); }
-  @font-face { font-family: "Noto Sans Bengali"; font-weight: 500; src: url(https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-bengali@5.1.0/files/noto-sans-bengali-bengali-500-normal.woff2); }
-  @font-face { font-family: "Noto Sans Bengali"; font-weight: 600; src: url(https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-bengali@5.1.0/files/noto-sans-bengali-bengali-600-normal.woff2); }
-  @font-face { font-family: "Noto Serif Bengali"; font-weight: 300; src: url(https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-bengali@5.1.0/files/noto-serif-bengali-bengali-300-normal.woff2); }
-  @font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url(https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.1.0/files/jetbrains-mono-latin-400-normal.woff2); }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 1280px; height: 640px; overflow: hidden; }
-  body {
-    position: relative; color: #fff;
-    background:
-      radial-gradient(640px 460px at 76% 52%, rgba(48, 208, 88, .2), transparent 70%),
-      radial-gradient(800px 640px at 0% 0%, rgba(0, 128, 64, .3), transparent 62%),
-      linear-gradient(155deg, #064227 0%, #032c19 52%, #011a0e 100%);
-  }
+  html, body { width: 1280px; height: 640px; }
   .field {
-    position: absolute; inset: -40px -20px;
-    display: grid; grid-template-columns: repeat(14, 1fr);
-    font: 300 58px/104px "Noto Serif Bengali"; text-align: center;
-    color: #b6f5cc; opacity: .085;
+    --rows: 8; inset: -40px -20px; grid-template-columns: repeat(14, 1fr); font-size: 58px; line-height: 104px;
     -webkit-mask-image: radial-gradient(760px 520px at 74% 50%, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 80%);
   }
-
-  .intro { position: absolute; left: 80px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; }
-  .tile {
-    width: 88px; height: 88px; border-radius: 24px; display: grid; place-items: center; margin-bottom: 34px;
-    background: linear-gradient(180deg, #fff, #e9f4ed);
-    box-shadow: 0 18px 36px -12px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .5) inset, 0 -2px 0 rgba(0, 60, 30, .12) inset;
-  }
-  .tile img { width: 72px; }
-  h1 { font: 600 66px/1 Fraunces; letter-spacing: -1.4px; color: #fbfaf4; }
-  .tagline { font: 600 50px/1.2 "Hind Siliguri"; color: #7fe6a5; margin-top: 18px; }
-  .chips { margin-top: 30px; display: flex; gap: 10px; }
-  .chips span { font: 500 17px Inter; color: #d9f3e2; padding: 7px 14px; border-radius: 999px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(190, 255, 215, .16); }
-
-  .term {
-    position: absolute; left: 748px; top: 82px; width: 472px; height: 200px; padding: 16px 24px; border-radius: 18px;
-    background: linear-gradient(180deg, #0f2a1d, #0a1f15); border: 1px solid rgba(190, 255, 215, .14);
-    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .6);
-    font: 400 17px/1.6 "JetBrains Mono", "Noto Sans Bengali"; color: #bfe3cc;
-  }
-  .term b { font-weight: inherit; color: #4fdc80; }
-  .editor {
-    position: absolute; left: 664px; top: 142px; width: 552px; padding-bottom: 32px; border-radius: 22px;
-    background: #fbf9f3; color: #18241d;
-    box-shadow: 0 60px 100px -36px rgba(0, 0, 0, .7), 0 22px 40px -20px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .6) inset;
-  }
-  .bar { display: flex; align-items: center; gap: 10px; padding: 18px 28px; border-bottom: 1px solid #ebe6d9; font: 500 16px Inter, "Noto Sans Bengali"; color: #6f7b73; }
-  .bar i { width: 9px; height: 9px; border-radius: 50%; background: #18c048; box-shadow: 0 0 0 4px rgba(24, 192, 72, .16); }
-  .bar span { margin-left: auto; color: #b4402f; }
-  .text { font: 500 31px/1.8 "Noto Sans Bengali"; padding: 18px 32px 0; }
-  .typo { position: relative; }
-  .typo::after {
-    content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 8px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M0 4.5 Q2.5 0.5 5 4.5 T10 4.5' fill='none' stroke='%23de3f2e' stroke-width='2.3'/%3E%3C/svg%3E") repeat-x;
-  }
-  .menu {
-    position: absolute; width: 280px; padding: 8px; border-radius: 16px; background: #fff; color: #18241d;
-    box-shadow: 0 36px 60px -16px rgba(0, 0, 0, .6), 0 10px 20px -10px rgba(0, 0, 0, .35), 0 0 0 1px rgba(0, 40, 20, .08);
-  }
-  .menu div { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-radius: 10px; font: 500 28px/1.3 "Noto Sans Bengali"; color: #58645c; }
-  .menu .pick { font-weight: 600; background: #e3f5e9; color: #005c31; }
+  .intro { position: absolute; left: 80px; top: 0; bottom: 0; width: 540px; display: flex; flex-direction: column; justify-content: center; }
+  .tile { width: 88px; height: 88px; margin-bottom: 34px; }
+  h1 { font-size: 66px; letter-spacing: -1.4px; }
+  .tagline { font-size: 50px; margin-top: 18px; }
+  .platforms { margin-top: 34px; gap: 26px; font-size: 17px; }
+  .platforms span { gap: 9px; }
+  .platforms svg { width: 20px; height: 20px; }
+  .editor { left: 664px; top: 178px; padding: 28px 32px 34px; font-size: 31px; line-height: 1.8; }
+  .menu { --gap: 10px; width: 240px; }
+  .menu div { padding: 8px 14px; font-size: 28px; }
   .menu svg { width: 26px; height: 26px; }
 </style>
-<div class="field" id="field"></div>
+<canvas class="sky"></canvas>
+<div class="field"></div>
+<div class="shade"></div>
 <div class="intro">
   <div class="tile"><img src="icon.png" alt=""></div>
   <h1>Bengali Spell Checker</h1>
   <div class="tagline">বাংলা বানান যাচাই</div>
-  <div class="chips"><span>Offline</span><span>Open source</span><span>Web · VS Code · CLI · npm</span></div>
+  <div class="platforms"></div>
 </div>
-<div class="term"><b>$</b> bnspell check রচনা.txt</div>
-<div class="editor">
-  <div class="bar"><i></i>রচনা.txt<span>১টি ভুল বানান</span></div>
-  <div class="text">ছয় ঋতুর পালাবদলে প্রকৃতি এখানে<br>নতুন রূপে সাজে। নদীমাতৃক এই<br>দেশের নাম <span class="typo" id="typo">বাংলাদেস</span>।</div>
-</div>
-<div class="menu" id="menu">
-  <div class="pick">বাংলাদেশ<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#12a646"/><path d="M7 12.5l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <div>বাংলাদের</div>
-</div>
-<script>
-  const letters = [..."অআইঈউঊএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎ"];
-  const field = document.getElementById("field");
-  for (let i = 0; i < 14 * 8; i++) field.append(Object.assign(document.createElement("div"), { textContent: letters[(i * 11) % letters.length] }));
-  Promise.all([...document.fonts].map((f) => f.load())).then(() => {
-    const r = document.getElementById("typo").getBoundingClientRect();
-    Object.assign(document.getElementById("menu").style, { left: `${r.left - 10}px`, top: `${r.bottom + 10}px` });
-    document.body.classList.add("ready");
-  });
-</script>
+<div class="editor">আলো সেকেন্ডে প্রায় তিন লক্ষ<br>কিলোমিটার পথ পাড়ি দেয়। তবে<br><span class="typo">শুন্য</span> মাধ্যমেই এর বেগ সর্বোচ্চ।</div>
+<div class="menu"></div>
+<script src="aurora.js"></script>
+<script src="cover.js"></script>
