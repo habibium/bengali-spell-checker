@@ -27,7 +27,8 @@ h1 { font-family: Fraunces; font-weight: 600; line-height: 1; color: #fbfaf4; }
 .platforms svg { flex: none; }
 .platforms .line { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
-.editor, .menu { opacity: .85; }
+.editor { opacity: .85; }
+.menu { opacity: .95; }
 .editor {
   position: absolute; border-radius: 22px; background: #fbf9f3; color: #18241d; white-space: nowrap;
   font-family: "Noto Sans Bengali"; font-weight: 500;
