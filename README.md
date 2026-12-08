@@ -1,4 +1,4 @@
-<img src="docs/cover.png" alt="Bengali Spell Checker (বাংলা বানান যাচাই): an editor underlines the misspelled ইলেকট্রণ and suggests ইলেকট্রন">
+<img src="docs/banner.jpg" alt="Bengali Spell Checker (বাংলা বানান যাচাই): an editor underlines the misspelled শুন্য and suggests শূন্য">
 
 # bengali-spell-checker
 
