@@ -1,0 +1,137 @@
+---
+import Code from "../../components/Code.astro";
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { REPO, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const node = `import { loadSpellChecker } from "bengali-spell-checker/node";
+
+const checker = await loadSpellChecker();
+console.log(checker.correct("ঢাকা"));
+console.log(checker.suggest("বাংলাদেস", 5));
+console.log(checker.check("ঢাকা শহরে বাংলাদেস।"));
+checker.setStrict(true);
+console.log(checker.suggest("জানুয়ারী", 5));`;
+
+const nodeOutput = `true
+[ 'বাংলাদেশ', 'বাংলাদের' ]
+[ { word: 'বাংলাদেস', start: 10, end: 18 } ]
+[ 'জানুয়ারি' ]`;
+
+const browser = `import { loadSpellChecker } from "bengali-spell-checker";
+
+const checker = await loadSpellChecker("/dictionary/", {
+  wasm: "/wasm/bengali_spell_checker_wasm_bg.wasm",
+});`;
+---
+
+<Site
+  lang={lang}
+  page="npm"
+  title={bn ? "npm প্যাকেজ · বাংলা বানান যাচাই" : "npm package · Bengali Spell Checker"}
+  description={bn
+    ? "bengali-spell-checker npm প্যাকেজ দিয়ে Node.js বা ব্রাউজারে বাংলা বানান যাচাই করুন।"
+    : "Check Bengali spelling in Node.js or the browser with the bengali-spell-checker npm package."}
+>
+  <article class="wrap doc">
+    <h1>{bn ? "npm প্যাকেজ" : "npm package"}</h1>
+    <p class="lead">
+      {
+        bn
+          ? "bengali-spell-checker একটি JavaScript লাইব্রেরি। ভেতরে WebAssembly-তে চলা বানান যাচাইকারী আর পুরো অভিধান আছে, তাই কোনো সার্ভার লাগে না।"
+          : "bengali-spell-checker is a JavaScript library. It ships the WebAssembly checker and the full dictionary, so it needs no server."
+      }
+    </p>
+    <p class="who">
+      {
+        bn
+          ? "যাঁরা Node.js-এ, ওয়েবসাইটে বা Electron অ্যাপে বাংলা বানান যাচাই যোগ করতে চান। Node.js 20.11 বা নতুন সংস্করণ লাগবে। TypeScript টাইপ সাথেই আছে।"
+          : "For developers adding Bengali spell checking to Node.js, a website or an Electron app. Requires Node.js 20.11 or newer. TypeScript types are included."
+      }
+    </p>
+
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "ইনস্টল করুন" : "Install"}>
+        <Code lang={lang} code="npm install bengali-spell-checker" />
+      </Step>
+      <Step lang={lang} title={bn ? "Node.js-এ চালান" : "Use it in Node.js"}>
+        <p>
+          {
+            bn
+              ? "bengali-spell-checker/node প্যাকেজের ভেতরের অভিধান নিজেই পড়ে নেয়। একটি demo.mjs ফাইলে লিখুন:"
+              : "bengali-spell-checker/node reads the dictionary shipped in the package. Put this in demo.mjs:"
+          }
+        </p>
+        <Code lang={lang} code={node} />
+        <p>{bn ? "node demo.mjs চালালে দেখাবে:" : "Running node demo.mjs prints:"}</p>
+        <Code lang={lang} code={nodeOutput} output />
+      </Step>
+    </ol>
+
+    <h2>{bn ? "মূল ফাংশনগুলো" : "The main methods"}</h2>
+    <ul>
+      <li><code>correct(word)</code>{bn ? ": শব্দটি ঠিক কি না, true বা false।" : ": whether one word is spelled correctly."}</li>
+      <li>
+        <code>suggest(word, limit)</code>{bn ? ": পরামর্শ, সবচেয়ে ভালোটা আগে। শুরুতে ৮টি।" : ": suggestions, best first. 8 by default."}
+      </li>
+      <li>
+        <code>check(text)</code>
+        {
+          bn
+            ? ": লেখার সব ভুল শব্দ, মূল লেখায় UTF-16 অবস্থানসহ (JavaScript-এর স্ট্রিং ইনডেক্সের মতোই)। পরামর্শ থাকে না।"
+            : ": every misspelled word, with UTF-16 offsets into the original string (the same indexes JavaScript uses). No suggestions."
+        }
+      </li>
+      <li><code>setStrict(true)</code>{bn ? ": প্রমিত বানান মোড চালু।" : ": turn on strict (Bangla Academy) mode."}</li>
+      <li>
+        <code>add(word)</code>, <code>remove(word)</code>{bn ? ": চলতি যাচাইকারীতে শব্দ যোগ বা বাদ।" : ": accept or reject a word in the running checker."}
+      </li>
+    </ul>
+
+    <h2>{bn ? "ব্রাউজারে" : "In the browser"}</h2>
+    <p>
+      {
+        bn
+          ? "প্যাকেজের dictionary/ আর wasm/ ফোল্ডার দুটি আপনার সাইট থেকে সার্ভ করুন। bn_BD.aff আর bn_BD.dic লাগবেই; bn_BD.freq, bn_BD.variants, bn_BD.removals, bn_BD.names আর bn_BD.compounds পাওয়া গেলে ব্যবহার হয়। wasm ফাইলের ঠিকানা না দিলে লোড হবে না।"
+          : "Serve the package's dictionary/ and wasm/ folders from your site. bn_BD.aff and bn_BD.dic are required; bn_BD.freq, bn_BD.variants, bn_BD.removals, bn_BD.names and bn_BD.compounds are used when they are found. Loading fails without the wasm file's URL."
+      }
+    </p>
+    <Code lang={lang} code={browser} />
+    <p>
+      {
+        bn
+          ? "অভিধান কয়েক মেগাবাইট, তাই বড় লেখা যাচাইয়ের কাজ Web Worker-এ চালানো ভালো। এই সাইটের এডিটর ঠিক তাই করে; কোড দেখুন "
+          : "The dictionary is a few megabytes, so run large checks in a Web Worker. This site's editor does exactly that; see "
+      }
+      <a href={`${REPO}/tree/main/apps/web/src/worker`} {...external}>apps/web/src/worker<span class="visually-hidden">{t.newTab}</span></a>.
+    </p>
+    <p>
+      {
+        bn
+          ? "নিজের ফাইল থেকে অভিধান দিতে চাইলে createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, { wasm }) ব্যবহার করুন।"
+          : "To pass the dictionary yourself, use createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, { wasm })."
+      }
+    </p>
+
+    <div class="note">
+      <p>
+        <a href="https://www.npmjs.com/package/bengali-spell-checker" {...external}
+          >{bn ? "npm-এ প্যাকেজের পাতা" : "The package on npm"}<span class="visually-hidden">{t.newTab}</span></a
+        >
+        ·
+        <a href={`${REPO}/tree/main/packages/bengali-spell-checker`} {...external}
+          >{bn ? "সোর্স কোড" : "Source code"}<span class="visually-hidden">{t.newTab}</span></a
+        >
+        ·
+        <a href={href(lang, "api")}>{bn ? "সার্ভার থেকে যাচাই চাইলে HTTP API" : "Prefer a server? The HTTP API"}</a>
+      </p>
+    </div>
+  </article>
+</Site>

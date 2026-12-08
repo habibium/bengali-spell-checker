@@ -1,0 +1,189 @@
+:root {
+  color-scheme: light dark;
+  --paper-light: #f6f2e7;
+  --paper-dark: #131a15;
+  --surface-light: #fffdf8;
+  --surface-dark: #1b241e;
+  --ink-light: #1c231e;
+  --ink-dark: #eef0e8;
+  --muted-light: #545a51;
+  --muted-dark: #c3c8bd;
+  --line-light: #8a7f70;
+  --line-dark: #75806f;
+  --rule-light: #ddd5c4;
+  --rule-dark: #2c3830;
+  --button-light: #fffaf3;
+  --button-dark: #1f2a22;
+  --button-hover-light: #efe7d7;
+  --button-hover-dark: #2d3a31;
+  --error-light: #9f1d1d;
+  --error-dark: #ffb4ab;
+  --variant-light: #8a4b08;
+  --variant-dark: #f6c177;
+  --focus-light: #0b4f9c;
+  --focus-dark: #9dc1ff;
+  --accent-light: #03773e;
+  --accent-dark: #6fdc98;
+  --accent-hover-light: #025c30;
+  --accent-hover-dark: #95e8b3;
+  --accent-ink-light: #ffffff;
+  --accent-ink-dark: #08200f;
+  --accent-soft-light: #e2f0e4;
+  --accent-soft-dark: #1d3325;
+  --selection-light: #cfe3d4;
+  --selection-dark: #2f5a45;
+  --code-light: #1c231e;
+  --code-dark: #0b100c;
+  --code-ink-light: #e9f2ea;
+  --code-ink-dark: #e9f2ea;
+  --scrollbar-track-light: #e6dfd2;
+  --scrollbar-track-dark: #222b25;
+  --scrollbar-thumb-light: #6f675c;
+  --scrollbar-thumb-dark: #a9b3a4;
+  --paper: var(--paper-light);
+  --surface: var(--surface-light);
+  --ink: var(--ink-light);
+  --muted: var(--muted-light);
+  --line: var(--line-light);
+  --rule: var(--rule-light);
+  --button: var(--button-light);
+  --button-hover: var(--button-hover-light);
+  --error: var(--error-light);
+  --variant: var(--variant-light);
+  --focus: var(--focus-light);
+  --accent: var(--accent-light);
+  --accent-hover: var(--accent-hover-light);
+  --accent-ink: var(--accent-ink-light);
+  --accent-soft: var(--accent-soft-light);
+  --selection: var(--selection-light);
+  --code: var(--code-light);
+  --code-ink: var(--code-ink-light);
+  --scrollbar-track: var(--scrollbar-track-light);
+  --scrollbar-thumb: var(--scrollbar-thumb-light);
+  --font-text: "Noto Sans Bengali", system-ui, sans-serif;
+  --font-head: "Hind Siliguri", "Noto Sans Bengali", system-ui, sans-serif;
+  --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans Bengali", monospace;
+  accent-color: var(--accent);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: var(--paper-dark);
+    --surface: var(--surface-dark);
+    --ink: var(--ink-dark);
+    --muted: var(--muted-dark);
+    --line: var(--line-dark);
+    --rule: var(--rule-dark);
+    --button: var(--button-dark);
+    --button-hover: var(--button-hover-dark);
+    --error: var(--error-dark);
+    --variant: var(--variant-dark);
+    --focus: var(--focus-dark);
+    --accent: var(--accent-dark);
+    --accent-hover: var(--accent-hover-dark);
+    --accent-ink: var(--accent-ink-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --selection: var(--selection-dark);
+    --code: var(--code-dark);
+    --code-ink: var(--code-ink-dark);
+    --scrollbar-track: var(--scrollbar-track-dark);
+    --scrollbar-thumb: var(--scrollbar-thumb-dark);
+  }
+}
+
+:root {
+  --paper: light-dark(var(--paper-light), var(--paper-dark));
+  --surface: light-dark(var(--surface-light), var(--surface-dark));
+  --ink: light-dark(var(--ink-light), var(--ink-dark));
+  --muted: light-dark(var(--muted-light), var(--muted-dark));
+  --line: light-dark(var(--line-light), var(--line-dark));
+  --rule: light-dark(var(--rule-light), var(--rule-dark));
+  --button: light-dark(var(--button-light), var(--button-dark));
+  --button-hover: light-dark(var(--button-hover-light), var(--button-hover-dark));
+  --error: light-dark(var(--error-light), var(--error-dark));
+  --variant: light-dark(var(--variant-light), var(--variant-dark));
+  --focus: light-dark(var(--focus-light), var(--focus-dark));
+  --accent: light-dark(var(--accent-light), var(--accent-dark));
+  --accent-hover: light-dark(var(--accent-hover-light), var(--accent-hover-dark));
+  --accent-ink: light-dark(var(--accent-ink-light), var(--accent-ink-dark));
+  --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+  --selection: light-dark(var(--selection-light), var(--selection-dark));
+  --code: light-dark(var(--code-light), var(--code-dark));
+  --code-ink: light-dark(var(--code-ink-light), var(--code-ink-dark));
+  --scrollbar-track: light-dark(var(--scrollbar-track-light), var(--scrollbar-track-dark));
+  --scrollbar-thumb: light-dark(var(--scrollbar-thumb-light), var(--scrollbar-thumb-dark));
+}
+
+/* Author color-scheme follows the meta tag, so a stored theme overrides the system one. */
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: light-dark(#1c231e, #eef0e8);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:where(a, button, input, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  inset-block-start: 0.75rem;
+  z-index: 20;
+  padding: 0.5rem 0.75rem;
+  background: var(--button);
+  color: var(--ink);
+  transform: translateY(-150%);
+}
+
+.skip:focus {
+  transform: none;
+}

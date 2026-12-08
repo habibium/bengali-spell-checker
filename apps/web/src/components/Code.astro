@@ -1,0 +1,25 @@
+---
+import { ui, type Lang } from "../site/i18n.ts";
+
+interface Props {
+  code: string;
+  lang: Lang;
+  /** Program output rather than something to type: no copy button. */
+  output?: boolean;
+  label?: string;
+}
+
+const { code, lang, output = false, label } = Astro.props;
+const t = ui[lang];
+---
+
+<div class:list={["code", { "code-output": output, "has-copy": !output }]}>
+  <pre tabindex="0" aria-label={label}><code>{code}</code></pre>
+  {
+    output ? null : (
+      <button type="button" class="code-copy" data-copy data-copied={t.copied}>
+        {t.copy}
+      </button>
+    )
+  }
+</div>

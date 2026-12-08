@@ -1,0 +1,77 @@
+---
+import "@fontsource/noto-sans-bengali/400.css";
+import "@fontsource/noto-sans-bengali/600.css";
+import "@fontsource/hind-siliguri/600.css";
+import "../styles/tokens.css";
+import { SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+  /** Null for pages without a counterpart URL, such as the 404 page. */
+  page: PageKey | null;
+  title: string;
+  description: string;
+  htmlClass?: string;
+  bodyClass?: string;
+  noindex?: boolean;
+}
+
+const { lang, page, title, description, htmlClass, bodyClass, noindex = false } = Astro.props;
+const canonical = page ? new URL(href(lang, page), SITE).href : null;
+const image = new URL("/og.jpg", SITE).href;
+---
+
+<!doctype html>
+<html lang={lang} dir="ltr" class={htmlClass}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        var stored = localStorage.getItem("color-scheme");
+        if (stored === "light" || stored === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = stored;
+        }
+      } catch (e) {}
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : null}
+    {canonical ? <link rel="canonical" href={canonical} /> : null}
+    {
+      page
+        ? langs.map((code) => (
+            <link rel="alternate" hreflang={code} href={new URL(href(code, page), SITE).href} />
+          ))
+        : null
+    }
+    {page ? <link rel="alternate" hreflang="x-default" href={new URL(href("bn", page), SITE).href} /> : null}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f2e7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131a15" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={lang === "bn" ? "বাংলা বানান যাচাই" : "Bengali Spell Checker"} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical ? <meta property="og:url" content={canonical} /> : null}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta
+      property="og:image:alt"
+      content={lang === "bn"
+        ? "বাংলা বানান যাচাই: এডিটরে ভুল বানান শুন্য-এর নিচে দাগ, পরামর্শ শূন্য"
+        : "Bengali Spell Checker: the editor underlines the misspelled শুন্য and suggests শূন্য"}
+    />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    <meta property="og:locale:alternate" content={ogLocale[other(lang)]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <slot />
+  </body>
+</html>

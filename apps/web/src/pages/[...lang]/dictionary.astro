@@ -1,0 +1,93 @@
+---
+import Site from "../../layouts/Site.astro";
+import { REPO, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+---
+
+<Site
+  lang={lang}
+  page="dictionary"
+  title={bn ? "অভিধান ডাউনলোড · বাংলা বানান যাচাই" : "Dictionary download · Bengali Spell Checker"}
+  description={bn
+    ? "বাংলা একাডেমির প্রমিত বানান মেনে তৈরি বাংলা শব্দতালিকা, অন্য সফটওয়্যারে ব্যবহারের জন্য। ডাউনলোড শিগগিরই আসছে।"
+    : "The Bengali word list behind this checker, following Bangla Academy spelling, for use in other software. Downloads are coming soon."}
+>
+  <article class="wrap doc">
+    <h1>{bn ? "অভিধান ডাউনলোড" : "Dictionary download"}</h1>
+    <p class="lead">
+      {
+        bn
+          ? "এই বানান যাচাইয়ের পেছনে যে শব্দতালিকা আছে, সেটা আপনিও নিজের কাজে ব্যবহার করতে পারবেন। বানানগুলো বাংলা একাডেমির প্রমিত রীতি মেনে বাছাই করা।"
+          : "You will be able to use the word list behind this checker in your own work. Its spellings follow the Bangla Academy standard."
+      }
+    </p>
+    <p class="who">
+      {
+        bn
+          ? "যাঁরা অন্য বানান-যাচাই সফটওয়্যার, অফিস সফটওয়্যার, কিবোর্ড অ্যাপ বা গবেষণার কাজে একটি পরিষ্কার বাংলা শব্দতালিকা চান।"
+          : "For people who want a clean Bengali word list for other spell-checking software, office software, keyboard apps or research."
+      }
+    </p>
+
+    <h2>{bn ? "ভেতরে কী আছে" : "What is in it"}</h2>
+    <ul>
+      <li>
+        {
+          bn
+            ? "মূল ভিত্তি জেকব টমাসের বাংলা (বাংলাদেশ) Hunspell অভিধান, যা বাংলা একাডেমির নিয়ম আর প্রথম আলোর রীতি মেনে তৈরি।"
+            : "The base is Jacob Thomas's Bengali (Bangladesh) Hunspell dictionary, built for Bangla Academy rules and Prothom Alo practice."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "এর সাথে যোগ হয়েছে বাংলা উইকিপিডিয়া থেকে বাছাই করা প্রমিত বানান, মানুষ, জায়গা ও প্রতিষ্ঠানের নামের তালিকা, প্রচলিত বিদেশি শব্দ আর যুক্তশব্দ।"
+            : "On top of that: standard spellings picked from Bengali Wikipedia, names of people, places and organizations, common loanwords and compound words."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "বহুল প্রচলিত বিকল্প বানান আর তার প্রমিত রূপের তালিকা, যেমন «জানুয়ারী» থেকে «জানুয়ারি»।"
+            : "A list of widely used variant spellings and their standard forms, such as জানুয়ারী to জানুয়ারি."
+        }
+      </li>
+    </ul>
+
+    <section class="soon-box" aria-labelledby="downloads">
+      <h2 id="downloads">{bn ? "ডাউনলোড শিগগিরই আসছে" : "Downloads are coming soon"}</h2>
+      <p>
+        {
+          bn
+            ? "ডাউনলোডের ফাইলগুলো এখন তৈরি হচ্ছে। তৈরি হলে এখানেই পাবেন।"
+            : "The download files are being prepared. They will appear here when they are ready."
+        }
+      </p>
+      <p>
+        {bn ? "এর মধ্যে ডেভেলপাররা অভিধানের ফাইল পেতে পারেন " : "Meanwhile, developers can get the dictionary files from the "}
+        <a href={href(lang, "npm")}>{bn ? "npm প্যাকেজের" : "npm package"}</a>
+        {bn ? " dictionary/ ফোল্ডার থেকে।" : "'s dictionary/ folder."}
+      </p>
+    </section>
+
+    <h2>{bn ? "লাইসেন্স" : "License"}</h2>
+    <p>
+      {
+        bn
+          ? "মূল অভিধান GPL-2.0-or-later লাইসেন্সে। উইকিপিডিয়া থেকে নেওয়া শব্দের ব্যবহার-সংখ্যা CC BY-SA 4.0, আর উইকিডেটার নাম CC0। ব্যবহারের আগে লাইসেন্সের শর্ত দেখে নিন।"
+          : "The base dictionary is GPL-2.0-or-later. Word frequencies derived from Wikipedia are CC BY-SA 4.0, and names from Wikidata are CC0. Check the license terms before you use it."
+      }
+    </p>
+    <p>
+      <a href={`${REPO}#credits-and-licenses`} {...external}
+        >{bn ? "পুরো কৃতজ্ঞতা আর লাইসেন্সের তথ্য" : "Full credits and license details"}<span class="visually-hidden">{t.newTab}</span></a
+      >
+    </p>
+  </article>
+</Site>

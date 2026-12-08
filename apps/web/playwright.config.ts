@@ -11,7 +11,7 @@ export default defineConfig({
     ...devices["Desktop Chrome"],
   },
   webServer: {
-    command: "pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    command: "pnpm exec astro preview --host 127.0.0.1 --port 4173 --ignore-lock",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: false,
     timeout: 30_000,

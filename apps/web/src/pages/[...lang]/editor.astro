@@ -1,0 +1,39 @@
+---
+import "../../styles/editor.css";
+import EditorIsland from "../../EditorIsland.tsx";
+import Base from "../../layouts/Base.astro";
+import { editorStrings } from "../../editor/strings.ts";
+import { href, langPaths, type Lang } from "../../site/i18n.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = editorStrings[lang];
+const copy = {
+  bn: {
+    title: "এডিটর · বাংলা বানান যাচাই",
+    description: "বাংলা লেখা লিখুন বা পেস্ট করুন। ভুল বানানের নিচে দাগ পড়বে, চাপ দিলে সঠিক বানান দেখাবে। লেখা আপনার ব্রাউজারেই থাকে।",
+    loading: "এডিটর লোড হচ্ছে…",
+    noscript: "এডিটর চালাতে ব্রাউজারে JavaScript চালু থাকতে হবে।",
+  },
+  en: {
+    title: "Editor · Bengali Spell Checker",
+    description: "Type or paste Bangla text. Misspelled words are underlined and a tap shows the right spelling. Your text stays in your browser.",
+    loading: "Loading the editor…",
+    noscript: "The editor needs JavaScript to load the dictionary in your browser.",
+  },
+}[lang];
+---
+
+<Base lang={lang} page="editor" title={copy.title} description={copy.description} htmlClass="editor-page">
+  <EditorIsland client:only="react" lang={lang}>
+    <div slot="fallback" class="editor-fallback">
+      <a href={href(lang, "home")}>
+        <img src="/icon.png" alt="" width="34" height="34" />
+        <span>{t.name}</span>
+      </a>
+      <p role="status">{copy.loading}</p>
+    </div>
+  </EditorIsland>
+  <noscript><p class="editor-fallback">{copy.noscript}</p></noscript>
+</Base>

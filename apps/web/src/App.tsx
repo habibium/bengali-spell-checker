@@ -4,6 +4,7 @@ import { Suggestions } from "./editor/Suggestions.tsx";
 import { mountEditor, type EditorHandle, type SuggestionTarget } from "./editor/mount.ts";
 import { readTextFile, saveTextFile } from "./files.ts";
 import { Icon } from "./icons.tsx";
+import type { EditorStrings } from "./editor/strings.ts";
 import { loadDraft, loadStrict, saveStrict } from "./prefs.ts";
 import { renderedScheme, subscribeScheme, toggleScheme, type Scheme } from "./theme.ts";
 
@@ -13,13 +14,11 @@ interface Notice {
   undo?: boolean;
 }
 
-const DEFAULT_FILE = "bangla-text.txt";
-
-export function App() {
+export function App({ strings: t }: { strings: EditorStrings }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<EditorHandle | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const fileName = useRef(DEFAULT_FILE);
+  const fileName = useRef(t.defaultFile);
   const noticeTimer = useRef(0);
   const noticeId = useRef(0);
   const flagTimer = useRef(0);
@@ -62,8 +61,11 @@ export function App() {
           setError(message ?? "");
         },
         onOpen: setTarget,
+        onDraft: (kept) => {
+          if (!kept) showNotice(t.draftTooLong, false, 10_000);
+        },
       },
-      { doc: loadDraft(), strict: loadStrict() },
+      { doc: loadDraft(), strict: loadStrict(), strings: t },
     );
     editorRef.current = handle;
     return () => {
@@ -80,25 +82,25 @@ export function App() {
     [],
   );
 
-  const showNotice = useCallback((text: string, undo = false) => {
+  const showNotice = useCallback((text: string, undo = false, duration = undo ? 8000 : 3000) => {
     window.clearTimeout(noticeTimer.current);
     noticeId.current += 1;
     setNotice({ id: noticeId.current, text, undo });
-    noticeTimer.current = window.setTimeout(() => setNotice(null), undo ? 8000 : 3000);
+    noticeTimer.current = window.setTimeout(() => setNotice(null), duration);
   }, []);
 
   const navigate = useCallback(
     async (direction: 1 | -1, review: boolean) => {
       if (statusRef.current === "loading") {
-        showNotice("The dictionary is still loading");
+        showNotice(t.stillLoading);
         return;
       }
       const found = await editorRef.current?.next(direction, review);
       if (found) return;
-      showNotice(review ? "No more misspellings" : "No misspellings found");
+      showNotice(review ? t.noMore : t.noneFound);
       editorRef.current?.focus();
     },
-    [showNotice],
+    [showNotice, t],
   );
 
   useEffect(() => {
@@ -114,31 +116,31 @@ export function App() {
   async function onCopy() {
     const text = editorRef.current?.text() ?? "";
     if (!text) {
-      showNotice("Nothing to copy yet");
+      showNotice(t.nothingToCopy);
       return;
     }
     const ok = await copyText(text);
-    showNotice(ok ? "Copied to clipboard" : "Could not copy. Select the text and copy it by hand.");
+    showNotice(ok ? t.copied : t.copyFailed);
   }
 
   function onSave() {
     const text = editorRef.current?.text() ?? "";
     if (!text) {
-      showNotice("Nothing to save yet");
+      showNotice(t.nothingToSave);
       return;
     }
     saveTextFile(text, fileName.current);
-    showNotice(`Saved ${fileName.current}`);
+    showNotice(t.saved(fileName.current));
   }
 
   function onClear() {
-    if (!editorRef.current?.text()) {
+    if (!editorRef.current || editorRef.current.isEmpty()) {
       editorRef.current?.focus();
       return;
     }
     editorRef.current.clear();
-    fileName.current = DEFAULT_FILE;
-    showNotice("Text cleared", true);
+    fileName.current = t.defaultFile;
+    showNotice(t.cleared, true);
   }
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
@@ -147,12 +149,12 @@ export function App() {
     if (!file) return;
     try {
       const text = await readTextFile(file);
-      const hadText = Boolean(editorRef.current?.text());
+      const hadText = editorRef.current ? !editorRef.current.isEmpty() : false;
       editorRef.current?.openFile(text);
       fileName.current = /\.txt$/i.test(file.name) ? file.name : `${file.name}.txt`;
-      showNotice(`Opened ${file.name}`, hadText);
+      showNotice(t.opened(file.name), hadText);
     } catch {
-      showNotice("Could not read that file");
+      showNotice(t.readFailed);
     }
   }
 
@@ -183,52 +185,54 @@ export function App() {
     setTarget(null);
     try {
       const saved = await editorRef.current?.addWord(current.word);
-      showNotice(
-        saved
-          ? `Added ${current.word} to your dictionary`
-          : "Could not save in this browser. The word will be ignored until you reload.",
-      );
+      showNotice(saved ? t.added(current.word) : t.addNotSaved);
     } catch {
-      showNotice("Could not add that word");
+      showNotice(t.addFailed);
     }
     afterAction(current);
   }
 
-  const themeLabel = scheme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+
+  const themeLabel = scheme === "dark" ? t.toLight : t.toDark;
+  const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
   return (
-    <div className="app">
+    <div className="app" lang={t.lang}>
       <a className="skip" href="#editor">
-        Skip to text
+        {t.skip}
       </a>
       <header className="toolbar">
-        <div className="brand">
+        <a className="brand" href={t.homeHref} title={t.home}>
           <img className="brand-icon" src="/icon.png" alt="" width="34" height="34" />
-          <div>
-            <h1 className="brand-name">Bengali Spell Checker</h1>
-            <p className="brand-tagline" lang="bn">
-              বাংলা বানান যাচাই
-            </p>
-          </div>
-        </div>
-        <div className="actions" role="group" aria-label="Text">
-          <button type="button" className="tool" onClick={() => fileRef.current?.click()}>
+          <span className="brand-text">
+            <span className="brand-name">{t.name}</span>
+            <span className="brand-tagline" lang={t.taglineLang}>
+              {t.tagline}
+            </span>
+          </span>
+          <span className="visually-hidden">: {t.home}</span>
+        </a>
+        <div className="actions" role="group" aria-label={t.toolsLabel}>
+          <button type="button" className="tool" title={t.openTitle} onClick={() => fileRef.current?.click()}>
             <Icon name="open" />
-            Open
+            {t.open}
           </button>
-          <button type="button" className="tool" onClick={onSave}>
+          <button type="button" className="tool" title={t.saveTitle} onClick={onSave}>
             <Icon name="save" />
-            Save
+            {t.save}
           </button>
-          <button type="button" className="tool" onClick={() => void onCopy()}>
+          <button type="button" className="tool" title={t.copyTitle} onClick={() => void onCopy()}>
             <Icon name="copy" />
-            Copy
+            {t.copy}
           </button>
-          <button type="button" className="tool" onClick={onClear}>
+          <button type="button" className="tool" title={t.clearTitle} onClick={onClear}>
             <Icon name="clear" />
-            Clear
+            {t.clear}
           </button>
         </div>
+        <a className="tool lang-switch" href={t.switchHref} hrefLang={t.taglineLang} lang={t.taglineLang}>
+          {t.switchLabel}
+        </a>
         <button
           type="button"
           className="tool icon-only"
@@ -244,16 +248,17 @@ export function App() {
       </header>
       {status === "error" ? (
         <div className="banner" role="alert">
-          <p>The dictionary could not be loaded. {error}</p>
+          <p>
+            {t.loadFailed} {error}
+          </p>
           <button type="button" className="tool" onClick={() => void editorRef.current?.retry()}>
-            Try again
+            {t.retry}
           </button>
         </div>
       ) : null}
       <main id="editor" className="editor-shell" aria-busy={status === "loading"}>
         <p id="editor-help" className="visually-hidden">
-          Flagged words are underlined. Press {shortcut} or the context menu key for suggestions, F8 for the next
-          misspelling and Shift+F8 for the previous one.
+          {t.help(shortcut)}
         </p>
         <div ref={hostRef} className="editor-host" />
         <div className="toast-region" role="status">
@@ -269,7 +274,7 @@ export function App() {
                     editorRef.current?.undo();
                   }}
                 >
-                  Undo
+                  {t.undo}
                 </button>
               ) : null}
             </div>
@@ -277,26 +282,23 @@ export function App() {
         </div>
       </main>
       <div className="statusbar">
-        <span className="stat">
-          <span className="count-num">{words}</span> {words === 1 ? "word" : "words"}
-        </span>
+        <span className="stat">{t.words(words)}</span>
         {status === "loading" ? (
           <span className="stat loading">
             <span id="load-label">
-              Loading dictionary<span className="load-extra">. You can start typing.</span>
+              {t.loading}
+              <span className="load-extra">{t.loadingExtra}</span>
             </span>
             <progress aria-labelledby="load-label" />
           </span>
         ) : status === "ready" && flags > 0 ? (
           <span className="stat flagged">
-            <span>
-              <span className="count-num flag-num">{flags}</span> {flags === 1 ? "misspelling" : "misspellings"}
-            </span>
+            <span className="flag-num">{t.misspellings(flags)}</span>
             <button
               type="button"
               className="nav nav-prev"
-              aria-label="Previous misspelling"
-              title="Previous misspelling (Shift+F8)"
+              aria-label={t.previous}
+              title={`${t.previous} (Shift+F8)`}
               aria-keyshortcuts="Shift+F8"
               onClick={() => void navigate(-1, true)}
             >
@@ -305,8 +307,8 @@ export function App() {
             <button
               type="button"
               className="nav"
-              aria-label="Next misspelling"
-              title="Next misspelling (F8)"
+              aria-label={t.next}
+              title={`${t.next} (F8)`}
               aria-keyshortcuts="F8"
               onClick={() => void navigate(1, true)}
             >
@@ -318,14 +320,14 @@ export function App() {
             {checked ? (
               <span className="clean">
                 <Icon name="check" />
-                No misspellings
+                {t.clean}
               </span>
             ) : (
-              "Checking…"
+              t.checking
             )}
           </span>
         ) : null}
-        <label className="strict-toggle" title="Also flag spellings that differ from the Bangla Academy standard">
+        <label className="strict-toggle" title={t.strictTitle}>
           <input
             type="checkbox"
             role="switch"
@@ -339,30 +341,26 @@ export function App() {
             }}
           />
           <span className="switch-track" aria-hidden="true" />
-          <span>Strict</span>
+          <span>{t.strict}</span>
         </label>
         <span id="strict-help" className="visually-hidden">
-          Also flags spellings that differ from the Bangla Academy standard.
+          {t.strictHelp}
         </span>
       </div>
       <footer className="footer">
         <p>
           © 2026 habibium · v{__CHECKER_VERSION__} ·{" "}
-          <a
-            href="https://github.com/habibium/bengali-spell-checker/blob/main/LICENSE"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            GPL-3.0
-            <span className="visually-hidden"> (opens in a new tab)</span>
+          <a href="https://github.com/habibium/bengali-spell-checker/blob/main/LICENSE" {...external}>
+            {t.license}
+            <span className="visually-hidden">{t.newTab}</span>
           </a>
           {" · "}
-          <a href="https://github.com/habibium/bengali-spell-checker" target="_blank" rel="noopener noreferrer">
+          <a href="https://github.com/habibium/bengali-spell-checker" {...external}>
             GitHub
-            <span className="visually-hidden"> (opens in a new tab)</span>
+            <span className="visually-hidden">{t.newTab}</span>
           </a>
           {" · "}
-          Dictionary: Jacob Thomas bn_BD, Wikipedia (CC BY-SA 4.0), Wikidata (CC0)
+          {t.dictionaryCredit}
         </p>
       </footer>
       <input
@@ -376,6 +374,7 @@ export function App() {
         onChange={(event) => void onFile(event)}
       />
       <Suggestions
+        strings={t}
         target={target}
         suggest={suggest}
         onClose={() => setTarget(null)}

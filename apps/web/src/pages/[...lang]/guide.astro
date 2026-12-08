@@ -1,0 +1,209 @@
+---
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+---
+
+<Site
+  lang={lang}
+  page="guide"
+  title={bn ? "এডিটর ব্যবহারের নিয়ম · বাংলা বানান যাচাই" : "How to use the editor · Bengali Spell Checker"}
+  description={bn
+    ? "ছবিসহ ধাপে ধাপে দেখুন: কীভাবে লেখা পেস্ট করবেন, ভুল বানান খুঁজবেন আর এক চাপে ঠিক করবেন।"
+    : "Step by step, with pictures: paste your text, find the misspellings and fix each one with a tap."}
+>
+  <article class="wrap doc">
+    <h1>{bn ? "এডিটর ব্যবহারের নিয়ম" : "How to use the editor"}</h1>
+    <p class="lead">
+      {
+        bn
+          ? "ফোন বা কম্পিউটার, দুটোতেই একইভাবে চলে। নিচের ধাপগুলো একে একে করুন।"
+          : "It works the same way on a phone and on a computer. Follow these steps in order."
+      }
+    </p>
+    <p class="who">
+      {
+        bn
+          ? "এই নিয়ম সবার জন্য। কিছু ইনস্টল করতে হবে না, অ্যাকাউন্টও লাগবে না।"
+          : "This guide is for everyone. There is nothing to install and no account to create."
+      }
+    </p>
+
+    <ol class="steps">
+      <Step
+        lang={lang}
+        title={bn ? "এডিটর খুলুন" : "Open the editor"}
+        shot="open"
+        phone
+        alt={bn ? "ওপরের ডান দিকে সবুজ «এডিটর খুলুন» বোতাম, চারপাশে হলুদ দাগ" : "The green Open the editor button at the top right, circled in yellow"}
+      >
+        <p>
+          {
+            bn
+              ? "যেকোনো পাতার ওপরে ডান দিকে সবুজ «এডিটর খুলুন» বোতামে চাপ দিন।"
+              : "Tap the green Open the editor button at the top right of any page."
+          }
+        </p>
+        <p><a class="button button-primary" href={href(lang, "editor")}>{t.cta}</a></p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "লেখা লিখুন বা পেস্ট করুন" : "Type or paste your text"}
+        shot="empty"
+        phone
+        alt={bn ? "ফাঁকা এডিটর, যেখানে লেখা আছে «এখানে বাংলা লিখুন বা পেস্ট করুন»" : "The empty editor with the hint এখানে বাংলা লিখুন বা পেস্ট করুন"}
+      >
+        <p>
+          {
+            bn
+              ? "সাদা জায়গায় একবার চাপ দিন। তারপর লিখুন। অন্য কোথাও লেখা থাকলে সেটা কপি করে এখানে পেস্ট করুন।"
+              : "Tap the empty area once, then type. If your text is somewhere else, copy it and paste it here."
+          }
+        </p>
+        <p>
+          {
+            bn
+              ? "ফোনে পেস্ট করতে: সাদা জায়গায় আঙুল চেপে ধরে রাখুন, তারপর «পেস্ট» চাপুন। কম্পিউটারে Ctrl+V চাপুন (Mac-এ ⌘V)।"
+              : "To paste on a phone, press and hold the empty area, then tap Paste. On a computer, press Ctrl+V (⌘V on a Mac)."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "লাল দাগ দেওয়া শব্দগুলো দেখুন" : "Look for red underlines"}
+        shot="underlined"
+        phone
+        alt={bn ? "দুটি শব্দের নিচে লাল ঢেউ-দাগ, নিচের সারিতে লেখা «২টি ভুল বানান»" : "Two words with red wavy underlines, and 2 misspellings in the bar at the bottom"}
+      >
+        <p>
+          {
+            bn
+              ? "যে শব্দের বানান ভুল, তার নিচে লাল ঢেউ-দাগ পড়বে। নিচের সারিতে লেখা থাকবে কয়টি ভুল পাওয়া গেল।"
+              : "Each misspelled word gets a red wavy underline. The bar at the bottom says how many were found."
+          }
+        </p>
+        <p>
+          {
+            bn
+              ? "প্রথমবার খুললে অভিধান নামতে কয়েক সেকেন্ড লাগতে পারে। এর মধ্যেই লেখা শুরু করতে পারেন।"
+              : "The first time, the dictionary can take a few seconds to load. You can start typing while it loads."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "শব্দে চাপ দিয়ে সঠিক বানান বেছে নিন" : "Tap the word and pick the right spelling"}
+        shot="suggestions"
+        phone
+        alt={bn ? "ভুল শব্দের নিচে খোলা তালিকা, প্রথমে সঠিক বানান «ব্যবহার»" : "A list under the misspelled word, with the right spelling ব্যবহার at the top"}
+      >
+        <p>
+          {
+            bn
+              ? "দাগ দেওয়া শব্দে চাপ দিন। একটা ছোট তালিকা খুলবে। সঠিক বানানে চাপ দিলেই শব্দটি বদলে যাবে।"
+              : "Tap the underlined word. A small list opens. Tap the right spelling and the word is replaced."
+          }
+        </p>
+        <p>
+          {
+            bn
+              ? "ভুল করে বদলে ফেললে? কম্পিউটারে Ctrl+Z চাপলে আগের লেখা ফিরে আসবে।"
+              : "Changed the wrong word? On a computer, Ctrl+Z brings it back."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "একটার পর একটা ভুলে যান" : "Go from one mistake to the next"}
+        shot="next"
+        phone
+        alt={bn ? "নিচের সারিতে নিচের দিকে তীর-চিহ্নের বোতাম, চারপাশে হলুদ দাগ" : "The down arrow button in the bottom bar, circled in yellow"}
+      >
+        <p>
+          {
+            bn
+              ? "লেখা লম্বা হলে নিচের সারির তীর-চিহ্নের বোতামে চাপ দিন। এডিটর নিজেই পরের ভুল শব্দে যাবে আর তালিকা খুলে দেবে।"
+              : "For a long text, tap the arrow button in the bottom bar. The editor jumps to the next mistake and opens its list."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "লেখা কপি বা সেভ করুন" : "Copy or save your text"}
+        shot="toolbar"
+        phone
+        alt={bn ? "ওপরের সারিতে খুলুন, সেভ, কপি আর মুছুন বোতাম" : "The Open, Save, Copy and Clear buttons in the top bar"}
+      >
+        <p>
+          {
+            bn
+              ? "কাজ শেষ হলে ওপরের «কপি» চাপুন। পুরো লেখা কপি হয়ে যাবে, এরপর যেখানে দরকার সেখানে পেস্ট করুন। «সেভ» চাপলে লেখাটি একটি ফাইল হিসেবে ফোনে বা কম্পিউটারে জমা হবে।"
+              : "When you are done, tap Copy at the top. All the text is copied, so you can paste it wherever you need it. Save downloads the text as a file to your phone or computer."
+          }
+        </p>
+      </Step>
+    </ol>
+
+    <h2>{bn ? "আরও কিছু কাজের কথা" : "Good to know"}</h2>
+
+    <h3>{bn ? "নাম বা নতুন শব্দ ভুল দেখাচ্ছে?" : "A name or a new word is flagged?"}</h3>
+    <p>
+      {
+        bn
+          ? "শব্দে চাপ দিয়ে «অভিধানে যোগ করুন» বেছে নিন। এই ব্রাউজারে এরপর আর সেটা ভুল দেখাবে না। শুধু এবারের জন্য বাদ দিতে চাইলে «এড়িয়ে যান» চাপুন।"
+          : "Tap the word and choose Add to dictionary. This browser will not flag it again. To skip it just this time, choose Ignore."
+      }
+    </p>
+
+    <h3>{bn ? "«প্রমিত বানান» সুইচ কী করে?" : "What does the Strict switch do?"}</h3>
+    <p>
+      {
+        bn
+          ? "স্বাভাবিকভাবে বহুল প্রচলিত কিছু বিকল্প বানান ঠিক ধরা হয়, যেমন «জানুয়ারী»। সুইচটি চালু করলে এমন বানানের নিচে বিন্দু-দাগ পড়বে, আর পরামর্শে বাংলা একাডেমির বানান «জানুয়ারি» আসবে।"
+          : "By default, some widely used variant spellings are accepted, such as জানুয়ারী. Turn the switch on and those get a dotted underline, with the Bangla Academy spelling জানুয়ারি as the suggestion."
+      }
+    </p>
+
+    <h3>{bn ? "আমার লেখা কোথায় থাকে?" : "Where does my text go?"}</h3>
+    <p>
+      {
+        bn
+          ? "কোথাও যায় না। বানান যাচাই হয় আপনার ব্রাউজারের ভেতরেই। পাতা বন্ধ করে আবার খুললে শেষ লেখাটা ফিরে আসে, কারণ সেটা এই ব্রাউজারেই রাখা থাকে। অনেক বড় লেখা (দশ লাখ অক্ষরের বেশি) রাখা হয় না, সেটা «সেভ» করে নিন।"
+          : "Nowhere. Spell checking runs inside your browser. When you come back, your last text is still there, because it is kept in this browser. Very long texts (over a million characters) are not kept, so use Save for those."
+      }
+    </p>
+
+    <h3>{bn ? "কম্পিউটারে দ্রুত কাজের জন্য" : "Keyboard shortcuts on a computer"}</h3>
+    <ul>
+      <li>{bn ? "F8: পরের ভুল বানান। Shift+F8: আগের ভুল বানান।" : "F8: next misspelling. Shift+F8: previous one."}</li>
+      <li>
+        {
+          bn
+            ? "Ctrl+. (Mac-এ ⌘.): কার্সর যে শব্দে আছে, তার পরামর্শ খুলুন।"
+            : "Ctrl+. (⌘. on a Mac): open suggestions for the word at the cursor."
+        }
+      </li>
+      <li>{bn ? "Esc: পরামর্শের তালিকা বন্ধ করুন।" : "Esc: close the suggestion list."}</li>
+    </ul>
+
+    <h3>{bn ? "কী ধরা পড়ে না" : "What it cannot catch"}</h3>
+    <p>
+      {
+        bn
+          ? "শব্দটি অভিধানে থাকলে ভুল জায়গায় বসলেও দাগ পড়ে না। যেমন «পরে» আর «পড়ে», বা «তার» আর «তাঁর», দুটোই ঠিক শব্দ, তাই বাক্যের অর্থ মিলিয়ে নিজে দেখে নিন।"
+          : "If a word is in the dictionary, it is not flagged even in the wrong place. পরে and পড়ে, or তার and তাঁর, are all real words, so read the sentence for meaning yourself."
+      }
+    </p>
+  </article>
+</Site>

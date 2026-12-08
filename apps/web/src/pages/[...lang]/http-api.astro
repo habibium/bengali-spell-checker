@@ -1,0 +1,172 @@
+---
+import Code from "../../components/Code.astro";
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { API, REPO, langPaths, ui, type Lang } from "../../site/i18n.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const check = `curl -s -H 'content-type: application/json' \\
+  --data '{"text":"ঢাকা শহরে বাংলাদেস।","limit":5}' \\
+  ${API}/api/check`;
+const checkOutput = `{"misspellings":[{"word":"বাংলাদেস","start":10,"end":18,"suggestions":["বাংলাদেশ","বাংলাদের"]}]}`;
+const suggest = `curl -s -G --data-urlencode 'word=জানুয়ারী' --data-urlencode 'strict=true' \\
+  ${API}/api/suggest`;
+const suggestOutput = `{"word":"জানুয়ারী","correct":false,"suggestions":["জানুয়ারি"]}`;
+const fetchExample = `const response = await fetch("${API}/api/check", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ text: "ঢাকা শহরে বাংলাদেস।", suggestions: false }),
+});
+const { misspellings } = await response.json();
+// [{ word: "বাংলাদেস", start: 10, end: 18 }]`;
+const docker = "docker run --rm -p 8787:8787 ghcr.io/habibium/bnspell-api:latest";
+
+const limits = [
+  { bn: "প্রতি মিনিটে, প্রতি ক্লায়েন্ট", en: "Requests per minute, per client", value: "30" },
+  { bn: "প্রতি ২৪ ঘণ্টায়, প্রতি ক্লায়েন্ট", en: "Requests per 24 hours, per client", value: "3000" },
+  { bn: "একসাথে চলমান অনুরোধ, প্রতি ক্লায়েন্ট", en: "Requests in flight at once, per client", value: "1" },
+  { bn: "/api/check-এ text-এর দৈর্ঘ্য", en: "Length of text on /api/check", value: bn ? "২০০০০ UTF-16 ইউনিট" : "20000 UTF-16 units" },
+  { bn: "প্রতি অনুরোধের সময়", en: "Time per request", value: bn ? "১০ সেকেন্ড" : "10 seconds" },
+];
+---
+
+<Site
+  lang={lang}
+  page="api"
+  title={bn ? "HTTP API · বাংলা বানান যাচাই" : "HTTP API · Bengali Spell Checker"}
+  description={bn
+    ? "যেকোনো প্রোগ্রামিং ভাষা থেকে HTTP দিয়ে বাংলা বানান যাচাই করুন। বিনা মূল্যের পাবলিক সার্ভার, নিজে চালানোর নিয়মও আছে।"
+    : "Check Bengali spelling over HTTP from any programming language. A free public server, and how to run your own."}
+>
+  <article class="wrap doc">
+    <h1>HTTP API</h1>
+    <p class="lead">
+      {
+        bn
+          ? "লেখা পাঠান, ভুল বানানের তালিকা আর পরামর্শ JSON-এ ফেরত পান। একটি বিনা মূল্যের পাবলিক সার্ভার চালু আছে, যেকোনো ওয়েবসাইট থেকে ডাকা যায়।"
+          : "Send text and get the misspellings and suggestions back as JSON. A free public server is running, and any website may call it."
+      }
+    </p>
+    <p class="who">
+      {
+        bn
+          ? "যাঁরা Python, PHP, Go বা অন্য যেকোনো ভাষা থেকে বানান যাচাই করতে চান, কিন্তু লাইব্রেরি বসাতে চান না।"
+          : "For developers who want spell checking from Python, PHP, Go or any other language without installing a library."
+      }
+    </p>
+
+    <p class="actions">
+      <a class="button button-primary" href={`${API}/docs`} {...external}
+        >{bn ? "API ডকুমেন্টেশন খুলুন" : "Open the API reference"}<span class="visually-hidden">{t.newTab}</span></a
+      >
+    </p>
+    <p class="muted">
+      {
+        bn
+          ? "ডকুমেন্টেশন পাতায় সব রুট, ফিল্ড আর এরর কোড আছে, সাথে ব্রাউজার থেকেই চালিয়ে দেখার «Try it» প্যানেল। OpenAPI 3.1 ফাইল: "
+          : "The reference lists every route, field and error code, with a Try it panel to call the API from your browser. OpenAPI 3.1 document: "
+      }
+      <code>{API}/openapi.json</code>
+    </p>
+
+    <h2>{bn ? "দুই ধাপে শুরু" : "Start in two steps"}</h2>
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "লেখা যাচাই করুন" : "Check some text"}>
+        <p>
+          {
+            bn
+              ? "POST /api/check-এ JSON পাঠান। start আর end হলো UTF-16 অবস্থান, অর্থাৎ JavaScript-এর স্ট্রিং ইনডেক্স।"
+              : "POST JSON to /api/check. start and end are UTF-16 offsets, the same indexes JavaScript uses."
+          }
+        </p>
+        <Code lang={lang} code={check} />
+        <Code lang={lang} code={checkOutput} output />
+      </Step>
+      <Step lang={lang} title={bn ? "একটি শব্দের পরামর্শ নিন" : "Get suggestions for one word"}>
+        <p>
+          {
+            bn
+              ? "GET /api/suggest-এ word দিন। strict=true দিলে প্রমিত বানান মোড।"
+              : "GET /api/suggest with word. strict=true turns on strict mode."
+          }
+        </p>
+        <Code lang={lang} code={suggest} />
+        <Code lang={lang} code={suggestOutput} output />
+      </Step>
+    </ol>
+
+    <h3>{bn ? "ব্রাউজার বা Node.js থেকে" : "From a browser or Node.js"}</h3>
+    <Code lang={lang} code={fetchExample} />
+
+    <h2>{bn ? "অনুরোধের ফিল্ড" : "Request fields"}</h2>
+    <ul>
+      <li><code>text</code>{bn ? ": যাচাইয়ের লেখা (দরকারি)।" : ": the text to check (required)."}</li>
+      <li>
+        <code>suggestions</code>
+        {
+          bn
+            ? ": পরামর্শ লাগবে কি না, শুরুতে true। শুধু দাগ দেখাতে চাইলে false দিন, তাতে সার্ভারের খাটুনি অনেক কমে।"
+            : ": whether to include suggestions, true by default. Send false when you only need the underlines; it costs the server far less."
+        }
+      </li>
+      <li><code>strict</code>{bn ? ": প্রমিত বানান মোড, শুরুতে false।" : ": strict mode, false by default."}</li>
+      <li><code>limit</code>{bn ? ": প্রতি শব্দে কয়টি পরামর্শ, ১ থেকে ২০, শুরুতে ৫।" : ": suggestions per word, 1 to 20, 5 by default."}</li>
+    </ul>
+
+    <h2>{bn ? "পাবলিক সার্ভারের সীমা" : "Public server limits"}</h2>
+    <p>
+      {
+        bn
+          ? "সার্ভারটি একটি ছোট মেশিনে চলে, তাই কিছু সীমা আছে। একটি IPv4 ঠিকানা বা একটি IPv6 /64 মানে একটি ক্লায়েন্ট।"
+          : "The server runs on one small machine, so it has limits. One client is one IPv4 address or one IPv6 /64."
+      }
+    </p>
+    <ul>
+      {limits.map((limit) => <li>{limit[lang]}: <strong>{limit.value}</strong></li>)}
+    </ul>
+    <p>
+      {
+        bn
+          ? "প্রতিটি উত্তরে RateLimit আর RateLimit-Policy হেডার থাকে। 429 বা 503 এলে Retry-After হেডারে যত সেকেন্ড লেখা, অন্তত ততক্ষণ অপেক্ষা করুন।"
+          : "Every response carries RateLimit and RateLimit-Policy headers. On a 429 or 503, wait at least as many seconds as Retry-After says."
+      }
+    </p>
+    <div class="note">
+      <h3>{bn ? "সবার জন্য সার্ভারটা চালু রাখতে" : "Please keep it fair"}</h3>
+      <ul>
+        <li>{bn ? "প্রতি কি-চাপে নয়, লেখা থামলে যাচাই করুন।" : "Check when the user pauses, not on every keystroke."}</li>
+        <li>{bn ? "শুধু দাগ দরকার হলে \"suggestions\": false পাঠান।" : "Send \"suggestions\": false when you only need the underlines."}</li>
+        <li>{bn ? "ব্যবহারকারী যে শব্দে চাপ দেন, শুধু তার জন্য /api/suggest ডাকুন।" : "Call /api/suggest for the word the user clicks."}</li>
+        <li>{bn ? "একসাথে অনেক ফাইল যাচাইয়ের মতো ভারী কাজে পাবলিক সার্ভার নয়, নিজের সার্ভার চালান।" : "For bulk or batch jobs, run your own server instead."}</li>
+      </ul>
+    </div>
+
+    <h2>{bn ? "নিজের সার্ভার চালান" : "Run your own server"}</h2>
+    <p>
+      {
+        bn
+          ? "একই API, আপনার নিজের সীমা। অভিধান ইমেজের ভেতরেই থাকে। Docker থাকলে:"
+          : "Same API, your own limits. The dictionary is built into the image. With Docker:"
+      }
+    </p>
+    <Code lang={lang} code={docker} />
+    <p>{bn ? "অথবা Rust দিয়ে:" : "Or with Rust:"}</p>
+    <Code lang={lang} code={"cargo install bnspell-api\nbnspell-api"} />
+    <p>
+      {
+        bn
+          ? "সার্ভার শুরুতে 8787 পোর্টে চলে। এনভায়রনমেন্ট ভেরিয়েবল, CORS আর প্রক্সির পেছনে চালানোর নিয়ম আছে "
+          : "It listens on port 8787 by default. Environment variables, CORS and running behind a proxy are covered in "
+      }
+      <a href={`${REPO}/blob/main/crates/bnspell-api/README.md`} {...external}
+        >{bn ? "bnspell-api README-তে" : "the bnspell-api README"}<span class="visually-hidden">{t.newTab}</span></a
+      >.
+    </p>
+  </article>
+</Site>

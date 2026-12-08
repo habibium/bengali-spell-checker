@@ -1,6 +1,21 @@
 # Bengali Spell Checker
 
-A static page for checking Bengali spelling in the browser. The dictionary and the WebAssembly checker stay on the device. Nothing is sent to a server.
+The website at https://bnspell.habibium.com, with the editor inside it. Bengali pages are at `/`, English pages under `/en/`. The editor (`/editor/`, `/en/editor/`) checks spelling in the browser: the dictionary and the WebAssembly checker stay on the device, and nothing is sent to a server.
+
+## Layout
+
+Astro builds every page to static HTML. The editor is a React island loaded with `client:only`, so it has no server-rendered markup; its spell checker runs in a Web Worker (`src/worker/spell.worker.ts`) that fetches the dictionary from `/bn_BD/`.
+
+| Path | What it contains |
+| --- | --- |
+| `src/pages/[...lang]/` | One file per page. `getStaticPaths` builds each in Bengali at the root and in English under `/en/`. |
+| `src/pages/404.astro`, `src/pages/en/404.astro` | Not-found pages. nginx picks one by path prefix. |
+| `src/pages/sitemap.xml.ts` | Sitemap with `hreflang` alternates. |
+| `src/site/i18n.ts` | Page slugs, URLs and the shared header and footer text. |
+| `src/editor/strings.ts` | Editor text in both languages. |
+| `src/assets/shots/` | Guide screenshots. `bn/` and `en/` come from `pnpm screenshots`; `any/` (VS Code) from `scripts/vscode-shots.ts`. |
+
+Typing cost does not grow with the document. Spell marks live in a CodeMirror state field that is mapped through each edit, the word count is updated from the text around each edit (`src/editor/wordcount.ts`), and the checker reads only the slice it checks. Drafts longer than 1,000,000 characters are not kept in `localStorage`; the editor says so and points to Save.
 
 ## Editor
 
@@ -28,6 +43,8 @@ pnpm --filter web build
 pnpm --filter web preview
 ```
 
+To refresh the editor guide screenshots, build, start `preview`, then run `pnpm --filter web screenshots http://127.0.0.1:4321`.
+
 ## Checks
 
 ```bash
@@ -37,6 +54,8 @@ pnpm --filter web build
 pnpm --filter web test:e2e
 ```
 
+`e2e/large-paste.spec.ts` pastes 2,000,000 characters with Chromium's CPU slowed down 6x and fails if typing latency goes over 100 ms at p95 or 200 ms at worst.
+
 ## Docker
 
 The image builds the dictionary, the WebAssembly module, and the page, then serves the files with nginx. Build it from the repository root so the Rust crate and the dictionary sources are in the context:
@@ -45,4 +64,4 @@ The image builds the dictionary, the WebAssembly module, and the page, then serv
 docker build -f apps/web/Dockerfile .
 ```
 
-The container listens on port 80. Hashed files are cached for a year. `index.html` is not cached. `.wasm` is served as `application/wasm`, with gzip and brotli.
+The container listens on port 80. Files under `/assets/` are hashed and cached for a year; HTML, the sitemap and the dictionary are revalidated on every load. A path without its trailing slash gets a 301 to the slash form, and a missing page gets the 404 page in the language of its path. `.wasm` is served as `application/wasm`, with gzip and brotli.

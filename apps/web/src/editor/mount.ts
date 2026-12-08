@@ -6,7 +6,6 @@ import {
   standardKeymap,
   undo,
 } from "@codemirror/commands";
-import { linter, setDiagnostics, type Diagnostic } from "@codemirror/lint";
 import { EditorState, Prec } from "@codemirror/state";
 import {
   drawSelection,
@@ -18,21 +17,28 @@ import {
 } from "@codemirror/view";
 import { normalize, tokenize } from "bengali-spell-checker";
 import { deleteByCluster, moveByCluster, moveToLineEdge, selectByCluster, selectToLineEdge } from "./graphemes.ts";
-import { loadUserWords, saveUserWords } from "../dictionary.ts";
-import { saveDraft } from "../prefs.ts";
-import { SpellClient, Stopped } from "../spell/client.ts";
 import {
-  afterEdit,
-  gaps,
+  clearMarks,
+  describeEdit,
+  dropMarks,
+  markAfter,
   markAt,
-  mergeRanges,
-  pickChunk,
-  replaceFlags,
-  snapRange,
-} from "../spell/coverage.ts";
+  markBefore,
+  markCount,
+  setMarks,
+  spellMarks,
+} from "./marks.ts";
+import type { EditorStrings } from "./strings.ts";
+import { WordCounter } from "./wordcount.ts";
+import { loadUserWords, saveUserWords } from "../dictionary.ts";
+import { clearDraft, saveDraft } from "../prefs.ts";
+import { SpellClient, Stopped } from "../spell/client.ts";
+import { coverAfterEdit, gaps, mergeRanges, pickChunk, snapDoc } from "../spell/coverage.ts";
 import type { Flag, FlagKind } from "../spell/protocol.ts";
 
 const CHUNK = 8_000;
+/** Longer drafts are not kept: copying and storing them would stall typing, and localStorage holds about 5M UTF-16 units. */
+const DRAFT_LIMIT = 1_000_000;
 
 export interface SuggestionTarget {
   id: number;
@@ -52,11 +58,14 @@ export interface EditorCallbacks {
   onFlags: (count: number, done: boolean) => void;
   onStatus: (status: "loading" | "ready" | "error", message?: string) => void;
   onOpen: (target: SuggestionTarget | null) => void;
+  /** False when the text is too long, or storage refused it, so it will not come back after a reload. */
+  onDraft: (kept: boolean) => void;
 }
 
 export interface EditorOptions {
   doc: string;
   strict: boolean;
+  strings: EditorStrings;
 }
 
 export interface EditorHandle {
@@ -70,6 +79,7 @@ export interface EditorHandle {
   openFile: (text: string) => void;
   clear: () => void;
   text: () => string;
+  isEmpty: () => boolean;
   focus: () => void;
   suggest: (word: string) => Promise<string[]>;
   retry: () => Promise<void>;
@@ -84,15 +94,15 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
   let ready = false;
   let failed = false;
   let epoch = 0;
-  let flags: Flag[] = [];
   let covered = [] as { from: number; to: number }[];
-  let diagnostics: Diagnostic[] = [];
   let nextId = 1;
   let menuOpen = false;
   let down: { x: number; y: number } | null = null;
   let schedule = (_delay: number) => {};
   let quietUntil = 0;
   let draftTimer = 0;
+  let draftDirty = false;
+  let draftKept = true;
   let waiters: (() => void)[] = [];
 
   const settled = () => ready && gaps(view.state.doc.length, covered).length === 0;
@@ -103,23 +113,33 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
     for (const resolve of pending) resolve();
   };
 
+  const marks = () => view.state.field(spellMarks);
+
   const reportFlags = () => {
     const done = settled();
-    callbacks.onFlags(flags.length, done);
+    callbacks.onFlags(markCount(marks()), done);
     if (done || failed) release();
-  };
-
-  const publish = () => {
-    diagnostics = toDiagnostics(flags, view.state.doc.length);
-    reportFlags();
-    // forceLinting only runs a linter that is already scheduled, so push the marks directly.
-    view.dispatch(setDiagnostics(view.state, diagnostics));
   };
 
   const flushDraft = () => {
     window.clearTimeout(draftTimer);
     draftTimer = 0;
-    saveDraft(view.state.doc.toString());
+    if (!draftDirty) return;
+    draftDirty = false;
+    const doc = view.state.doc;
+    let kept = false;
+    if (doc.length <= DRAFT_LIMIT) kept = saveDraft(doc.toString());
+    else clearDraft();
+    if (kept !== draftKept) {
+      draftKept = kept;
+      callbacks.onDraft(kept);
+    }
+  };
+
+  const scheduleDraft = (length: number) => {
+    draftDirty = true;
+    window.clearTimeout(draftTimer);
+    draftTimer = window.setTimeout(flushDraft, length > 100_000 ? 2000 : 400);
   };
 
   const closeMenu = () => {
@@ -146,18 +166,13 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
   };
 
   const openAt = (editor: EditorView, pos: number, keyboard: boolean): boolean => {
-    const flag = markAt(flags, pos);
+    const flag = markAt(editor.state.field(spellMarks), pos);
     return flag ? openFlag(editor, flag, keyboard, false) : false;
   };
 
   const go = (direction: 1 | -1, review: boolean): boolean => {
     const { from, to } = view.state.selection.main;
-    let flag: Flag | undefined;
-    if (direction > 0) flag = flags.find((item) => item.from >= to) ?? flags[0];
-    else {
-      for (const item of flags) if (item.to <= from) flag = item;
-      flag ??= flags[flags.length - 1];
-    }
+    const flag = direction > 0 ? markAfter(marks(), to) : markBefore(marks(), from);
     if (!flag) return false;
     const target = flag;
     closeMenu();
@@ -195,36 +210,19 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
       update(update: ViewUpdate) {
         if (this.dead || (!update.docChanged && !update.viewportChanged)) return;
         if (update.docChanged) {
-          let edits = 0;
-          let editFrom = 0;
-          let editTo = 0;
-          let inserted = "";
-          update.changes.iterChanges((fromA, toA, _fromB, _toB, insert) => {
-            edits += 1;
-            editFrom = fromA;
-            editTo = toA;
-            inserted = insert.toString();
-          });
-          const text = update.state.doc.toString();
-          if (edits > 1) {
-            flags = [];
-            covered = [];
-          } else if (edits === 1) {
-            const next = afterEdit(flags, covered, editFrom, editTo, inserted, text);
-            flags = next.flags;
-            covered = next.covered;
+          const edit = describeEdit(update.changes, update.state.doc);
+          if (edit.type === "reset") covered = [];
+          else if (edit.type === "single") {
+            covered = coverAfterEdit(covered, edit.from, edit.to, edit.inserted, edit.dirty);
           }
-          diagnostics = toDiagnostics(flags, text.length);
+          counter.update(update.changes, update.state.doc);
           reportFlags();
-          callbacks.onWords(tokenize(text).length);
           closeMenu();
-          window.clearTimeout(draftTimer);
-          draftTimer = window.setTimeout(flushDraft, 400);
+          scheduleDraft(update.state.doc.length);
           this.arm(update.view.composing ? 200 : waiters.length > 0 ? 0 : 300);
           return;
         }
-        const text = update.state.doc.toString();
-        if (pickChunk(text.length, covered, update.view.viewport, CHUNK)) this.arm(80);
+        if (pickChunk(update.state.doc.length, covered, update.view.viewport, CHUNK)) this.arm(80);
       }
 
       async run() {
@@ -238,14 +236,13 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
           this.again = true;
           return;
         }
-        const text = this.editor.state.doc.toString();
-        const chunk = pickChunk(text.length, covered, this.editor.viewport, CHUNK);
+        const doc = this.editor.state.doc;
+        const chunk = pickChunk(doc.length, covered, this.editor.viewport, CHUNK);
         if (!chunk) return;
-        const snapped = snapRange(text, chunk);
+        const snapped = snapDoc(doc, chunk);
         if (snapped.to <= snapped.from) return;
         // One extra character so an abbreviation dot after the slice is visible to the checker.
-        const slice = text.slice(snapped.from, Math.min(text.length, snapped.to + 1));
-        const doc = this.editor.state.doc;
+        const slice = doc.sliceString(snapped.from, Math.min(doc.length, snapped.to + 1));
         const seen = epoch;
         this.running = true;
         try {
@@ -258,9 +255,9 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
           const fresh = found
             .map((flag) => ({ ...flag, from: flag.from + snapped.from, to: flag.to + snapped.from }))
             .filter((flag) => flag.from >= snapped.from && flag.to <= snapped.to && flag.from < flag.to);
-          flags = replaceFlags(flags, snapped, fresh);
           covered = mergeRanges([...covered, snapped]);
-          publish();
+          this.editor.dispatch({ effects: setMarks.of({ range: snapped, flags: fresh }) });
+          reportFlags();
           if (pickChunk(this.editor.state.doc.length, covered, this.editor.viewport, CHUNK)) this.arm(0);
         } catch (error) {
           if (error instanceof Stopped || this.dead) return;
@@ -292,9 +289,9 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
         history(),
         drawSelection(),
         EditorView.lineWrapping,
-        placeholder(emptyHint()),
+        placeholder(emptyHint(options.strings)),
         EditorView.contentAttributes.of({
-          "aria-label": "Bengali text",
+          "aria-label": options.strings.editorLabel,
           "aria-describedby": "editor-help",
           lang: "bn",
           spellcheck: "false",
@@ -340,8 +337,8 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
             return true;
           },
         }),
+        spellMarks,
         driver,
-        linter(() => diagnostics, { delay: 0, tooltipFilter: () => [] }),
       ],
     }),
   });
@@ -366,7 +363,10 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
     view.focus();
   };
 
-  callbacks.onWords(tokenize(options.doc).length);
+  const counter = new WordCounter(view.state.doc, {
+    count: (text) => tokenize(text).length,
+    onCount: callbacks.onWords,
+  });
   callbacks.onFlags(0, false);
   callbacks.onStatus("loading");
   void client.ready.then(
@@ -389,10 +389,10 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
       if (strict === next) return;
       strict = next;
       epoch += 1;
-      flags = [];
       covered = [];
       closeMenu();
-      publish();
+      view.dispatch({ effects: clearMarks.of(null) });
+      reportFlags();
       schedule(0);
     },
     replace(from, to, word, insert, focus = true) {
@@ -424,8 +424,8 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
       epoch += 1;
       ignored.push(word);
       const key = normalize(word);
-      flags = flags.filter((flag) => normalize(flag.word) !== key);
-      publish();
+      view.dispatch({ effects: dropMarks.of((item) => normalize(item) === key) });
+      reportFlags();
       void client.add(word).catch((error: unknown) => {
         if (error instanceof Stopped) return;
         failed = true;
@@ -438,8 +438,8 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
       if (!userWords.some((item) => normalize(item) === key)) userWords.push(word);
       const saved = saveUserWords(userWords);
       await client.add(word);
-      flags = flags.filter((flag) => normalize(flag.word) !== key);
-      publish();
+      view.dispatch({ effects: dropMarks.of((item) => normalize(item) === key) });
+      reportFlags();
       return saved;
     },
     openFile(text) {
@@ -450,6 +450,9 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
     },
     text() {
       return view.state.doc.toString();
+    },
+    isEmpty() {
+      return view.state.doc.length === 0;
     },
     focus() {
       view.focus();
@@ -465,10 +468,10 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
       try {
         await client.restart([...userWords, ...ignored]);
         ready = true;
-        flags = [];
         covered = [];
         callbacks.onStatus("ready");
-        publish();
+        view.dispatch({ effects: clearMarks.of(null) });
+        reportFlags();
         schedule(0);
       } catch (error) {
         if (error instanceof Stopped) return;
@@ -479,6 +482,7 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
     destroy() {
       flushDraft();
       window.removeEventListener("pagehide", flushDraft);
+      counter.destroy();
       release();
       view.destroy();
       client.dispose();
@@ -486,36 +490,19 @@ export function mountEditor(parent: HTMLElement, callbacks: EditorCallbacks, opt
   };
 }
 
-function emptyHint(): HTMLElement {
+function emptyHint(strings: EditorStrings): HTMLElement {
   const hint = document.createElement("span");
   hint.className = "empty-hint";
   const title = document.createElement("span");
   title.className = "empty-title";
   title.lang = "bn";
-  title.textContent = "এখানে বাংলা লিখুন বা পেস্ট করুন";
+  title.textContent = strings.emptyTitle;
   const detail = document.createElement("span");
   detail.className = "empty-detail";
-  detail.lang = "en";
-  detail.textContent =
-    "Type or paste Bangla text. Misspelled words get a wavy underline; click or tap one for suggestions. Your text stays in this browser.";
+  detail.lang = strings.lang;
+  detail.textContent = strings.emptyDetail;
   hint.append(title, detail);
   return hint;
-}
-
-function toDiagnostics(flags: Flag[], length: number): Diagnostic[] {
-  return flags
-    .filter((flag) => flag.from >= 0 && flag.to <= length && flag.from < flag.to)
-    .map((flag) => ({
-      from: flag.from,
-      to: flag.to,
-      severity: flag.kind === "error" ? "error" : "warning",
-      markClass: flag.kind === "variant" ? "cm-spelling-variant" : undefined,
-      message:
-        flag.kind === "variant"
-          ? `${flag.word} is not the Bangla Academy spelling`
-          : `${flag.word} is misspelled`,
-      source: "bengali-spell-checker",
-    }));
 }
 
 function flagRect(view: EditorView, flag: Flag): SuggestionTarget["rect"] | null {

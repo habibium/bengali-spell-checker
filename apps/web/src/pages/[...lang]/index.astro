@@ -1,0 +1,257 @@
+---
+import Icon from "../../components/Icon.astro";
+import Site from "../../layouts/Site.astro";
+import { href, langPaths, ui, type Lang, type PageKey } from "../../site/i18n.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+
+type Way = { page: PageKey; icon: "browser" | "vscode" | "book" | "guide"; title: string; text: string; soon?: string };
+
+const copy = {
+  bn: {
+    title: "বাংলা বানান যাচাই: ভুল বানান খুঁজুন, সঠিক বানান জানুন",
+    description:
+      "বিনা মূল্যে বাংলা বানান যাচাই। লেখা পেস্ট করুন, ভুল বানানের নিচে দাগ পড়বে, চাপ দিলে সঠিক বানান দেখাবে। বাংলা একাডেমির প্রমিত বানান মেনে চলে।",
+    h1: "বাংলা বানান ঠিক আছে তো?",
+    lead: "স্বাগতম! এখানে বাংলা লেখা লিখুন বা পেস্ট করুন। ভুল বানানের নিচে লাল দাগ পড়বে, আর শব্দে চাপ দিলে সঠিক বানান দেখাবে।",
+    how: "কীভাবে ব্যবহার করবেন",
+    privacy: "বিনা মূল্যে, কোনো অ্যাকাউন্ট লাগে না। আপনার লেখা আপনার ফোন বা কম্পিউটারেই থাকে, কোথাও পাঠানো হয় না।",
+    demoLine1: "আলো সেকেন্ডে প্রায় তিন লক্ষ কিলোমিটার পথ পাড়ি দেয়।",
+    demoBefore: "তবে ",
+    demoWord: "শুন্য",
+    demoAfter: " মাধ্যমেই এর বেগ সর্বোচ্চ।",
+    demoFix: "শূন্য",
+    demoOther: "শুন",
+    demoIgnore: "এড়িয়ে যান",
+    demoCount: "১টি ভুল বানান",
+    demoWords: "১৫টি শব্দ",
+    demoLabel: "এডিটরের নমুনা: শুন্য শব্দের নিচে লাল দাগ, আর পরামর্শে সঠিক বানান শূন্য।",
+    stepsTitle: "তিন ধাপেই কাজ শেষ",
+    steps: [
+      ["এডিটর খুলুন", "ওপরের সবুজ বোতামে চাপ দিন। কিছু ইনস্টল করতে হবে না।"],
+      ["লেখা দিন", "নিজে লিখুন, অথবা অন্য কোথাও থেকে কপি করে পেস্ট করুন।"],
+      ["ভুল ঠিক করুন", "লাল দাগ দেওয়া শব্দে চাপ দিন, তারপর সঠিক বানানটি বেছে নিন।"],
+    ],
+    stepsMore: "ছবিসহ পুরো নিয়ম দেখুন",
+    waysTitle: "আরও যেভাবে ব্যবহার করা যায়",
+    waysText: "একই বানান যাচাই অন্য জায়গাতেও চলে। আপনার যেটা সুবিধা, সেটা বেছে নিন।",
+    ways: [
+      {
+        page: "guide",
+        icon: "guide",
+        title: "এডিটর ব্যবহারের নিয়ম",
+        text: "প্রথমবার? ফোনে বা কম্পিউটারে কোথায় চাপ দেবেন, ছবি দিয়ে দেখানো আছে।",
+      },
+      {
+        page: "vscode",
+        icon: "vscode",
+        title: "VS Code এক্সটেনশন",
+        text: "যাঁরা VS Code-এ বই, ব্লগ বা ডকুমেন্ট লেখেন। লিখতে লিখতেই ভুল বানান দেখাবে।",
+      },
+      {
+        page: "dictionary",
+        icon: "book",
+        title: "অভিধান ডাউনলোড",
+        text: "অন্য সফটওয়্যারে এই শব্দতালিকা ব্যবহার করতে চাইলে।",
+        soon: "শিগগিরই আসছে",
+      },
+    ] satisfies Way[],
+    devTitle: "ডেভেলপারদের জন্য",
+    devText: "নিজের অ্যাপ, ওয়েবসাইট বা স্ক্রিপ্টে বানান যাচাই যোগ করতে চাইলে।",
+    dev: {
+      cli: "টার্মিনাল থেকে ফাইল যাচাই করুন। Linux, macOS ও Windows-এ চলে।",
+      npm: "Node.js আর ব্রাউজারের জন্য JavaScript লাইব্রেরি, ভেতরে WebAssembly।",
+      rust: "মূল Rust লাইব্রেরি, অভিধানসহ বা অভিধান ছাড়া।",
+      api: "যেকোনো ভাষা থেকে HTTP দিয়ে যাচাই করুন। বিনা মূল্যের পাবলিক সার্ভার আছে।",
+    } satisfies Partial<Record<PageKey, string>>,
+    standardTitle: "কোন বানান ঠিক ধরা হয়?",
+    standard:
+      "বাংলা একাডেমির প্রমিত বানানই মান। বহুল প্রচলিত কিছু বিকল্প বানানও সাধারণভাবে ঠিক ধরা হয়। এডিটরের «প্রমিত বানান» সুইচ চালু করলে সেগুলোতেও দাগ পড়বে, আর পরামর্শে একাডেমির বানান আসবে।",
+    honest:
+      "একটা সীমা আছে: শব্দটি অভিধানে থাকলে ভুল জায়গায় বসলেও ধরা পড়ে না। যেমন «পরে» আর «পড়ে» দুটোই ঠিক শব্দ।",
+  },
+  en: {
+    title: "Bengali Spell Checker: find misspellings in Bangla text",
+    description:
+      "Free Bengali spell checking. Paste Bangla text, misspelled words get underlined, and a tap shows the right spelling. Follows Bangla Academy spelling.",
+    h1: "Is your Bangla spelled right?",
+    lead: "Welcome! Type or paste Bangla text here. Misspelled words get a red underline, and a tap on one shows the right spelling.",
+    how: "How to use it",
+    privacy: "Free, with no account. Your text stays on your phone or computer and is never sent anywhere.",
+    demoLine1: "আলো সেকেন্ডে প্রায় তিন লক্ষ কিলোমিটার পথ পাড়ি দেয়।",
+    demoBefore: "তবে ",
+    demoWord: "শুন্য",
+    demoAfter: " মাধ্যমেই এর বেগ সর্বোচ্চ।",
+    demoFix: "শূন্য",
+    demoOther: "শুন",
+    demoIgnore: "Ignore",
+    demoCount: "1 misspelling",
+    demoWords: "15 words",
+    demoLabel: "Editor example: শুন্য is underlined in red, and the suggestion is the right spelling, শূন্য.",
+    stepsTitle: "Three steps",
+    steps: [
+      ["Open the editor", "Tap the green button at the top. Nothing to install."],
+      ["Add your text", "Type it, or copy it from somewhere else and paste it in."],
+      ["Fix the mistakes", "Tap a word with a red underline, then pick the right spelling."],
+    ],
+    stepsMore: "See every step with pictures",
+    waysTitle: "Other ways to use it",
+    waysText: "The same checker works in other places too. Pick the one that suits you.",
+    ways: [
+      {
+        page: "guide",
+        icon: "guide",
+        title: "How to use the editor",
+        text: "First time? Pictures show where to tap on a phone or click on a computer.",
+      },
+      {
+        page: "vscode",
+        icon: "vscode",
+        title: "VS Code extension",
+        text: "For people who write books, blogs or documents in VS Code. Mistakes show up as you type.",
+      },
+      {
+        page: "dictionary",
+        icon: "book",
+        title: "Dictionary download",
+        text: "For using this word list in other software.",
+        soon: "Coming soon",
+      },
+    ] satisfies Way[],
+    devTitle: "For developers",
+    devText: "Add Bengali spell checking to your own app, website or script.",
+    dev: {
+      cli: "Check files from a terminal. Runs on Linux, macOS and Windows.",
+      npm: "JavaScript library for Node.js and browsers, built on WebAssembly.",
+      rust: "The core Rust library, with or without the dictionary built in.",
+      api: "Check text over HTTP from any language. A free public server is available.",
+    } satisfies Partial<Record<PageKey, string>>,
+    standardTitle: "Which spelling counts as right?",
+    standard:
+      "Bangla Academy spelling is the standard. Some widely used variant spellings are accepted by default. Turn on the Strict switch in the editor to flag those too and get the Academy spelling as the suggestion.",
+    honest:
+      "One limit: a real word in the wrong place is not caught. For example, পরে and পড়ে are both correct words.",
+  },
+}[lang];
+
+const devKeys = Object.keys(copy.dev) as PageKey[];
+---
+
+<Site lang={lang} page="home" title={copy.title} description={copy.description}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>{copy.h1}</h1>
+        <p class="lead">{copy.lead}</p>
+        <div class="hero-actions">
+          <a class="button button-primary button-large" href={href(lang, "editor")}>{t.cta}</a>
+          <a href={href(lang, "guide")}>{copy.how}</a>
+        </div>
+        <p class="privacy"><Icon name="lock" size={20} />{copy.privacy}</p>
+      </div>
+      <figure class="demo" aria-label={copy.demoLabel}>
+        <div class="demo-bar" aria-hidden="true">
+          <img src="/icon.png" alt="" width="24" height="24" />
+          <span lang="bn">বাংলা বানান যাচাই</span>
+        </div>
+        <div class="demo-text" lang="bn" aria-hidden="true">
+          {copy.demoLine1}<br />{copy.demoBefore}<span class="demo-miss"
+            >{copy.demoWord}<span class="demo-pop">
+              <span class="pick">{copy.demoFix}<Icon name="check" size={20} /></span>
+              <span>{copy.demoOther}</span>
+              <span class="rule"></span>
+              <span class="muted" lang={lang}>{copy.demoIgnore}</span>
+            </span></span
+          >{copy.demoAfter}
+        </div>
+        <div class="demo-status" aria-hidden="true">
+          <span>{copy.demoWords}</span>
+          <strong>{copy.demoCount}</strong>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="steps-title">{copy.stepsTitle}</h2>
+      </div>
+      <ol class="quick-steps">
+        {
+          copy.steps.map(([title, text]) => (
+            <li>
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+      <p><a href={href(lang, "guide")}>{copy.stepsMore}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ways-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ways-title">{copy.waysTitle}</h2>
+        <p>{copy.waysText}</p>
+      </div>
+      <ul class="ways">
+        {
+          copy.ways.map((way) => (
+            <li>
+              <a href={href(lang, way.page)}>
+                <span class="way-icon">
+                  <Icon name={way.icon} />
+                </span>
+                <span>
+                  <h3>{way.title}</h3>
+                  <p>
+                    {way.text}
+                    {way.soon ? <span class="soon"> {way.soon}</span> : null}
+                  </p>
+                </span>
+                <span class="arrow">
+                  <Icon name="arrow" size={22} />
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="standard-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="standard-title">{copy.standardTitle}</h2>
+      </div>
+      <p class="narrow">{copy.standard}</p>
+      <p class="narrow muted">{copy.honest}</p>
+    </div>
+  </section>
+
+  <section class="section dev" aria-labelledby="dev-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="dev-title">{copy.devTitle}</h2>
+        <p>{copy.devText}</p>
+      </div>
+      <ul class="dev-list">
+        {
+          devKeys.map((key) => (
+            <li>
+              <a href={href(lang, key)}>{t.labels[key]}</a>
+              <p>{copy.dev[key as keyof typeof copy.dev]}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Site>

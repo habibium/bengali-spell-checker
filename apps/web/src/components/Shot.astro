@@ -1,0 +1,28 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  phone?: boolean;
+  caption?: string;
+}
+
+const { image, alt, phone = false, caption } = Astro.props;
+const widths = phone ? [320, 640] : [480, 736, 1100];
+---
+
+<figure class:list={["shot", { "shot-phone": phone }]}>
+  <Image
+    src={image}
+    alt={alt}
+    widths={widths.filter((width) => width <= image.width)}
+    sizes={phone ? "(max-width: 400px) 100vw, 320px" : "(max-width: 760px) 100vw, 736px"}
+    format="webp"
+    quality={80}
+    loading="lazy"
+    decoding="async"
+  />
+  {caption ? <figcaption>{caption}</figcaption> : null}
+</figure>
