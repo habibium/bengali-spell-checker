@@ -1,4 +1,4 @@
-<img src="docs/cover.png" alt="Bengali Spell Checker (বাংলা বানান যাচাই): an editor underlines the misspelled বাংলাদেস and suggests বাংলাদেশ">
+<img src="docs/cover.png" alt="Bengali Spell Checker (বাংলা বানান যাচাই): an editor underlines the misspelled ইলেকট্রণ and suggests ইলেকট্রন">
 
 # bengali-spell-checker
 
