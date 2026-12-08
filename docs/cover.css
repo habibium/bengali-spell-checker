@@ -25,8 +25,8 @@ h1 { font-family: Fraunces; font-weight: 600; line-height: 1; color: #fbfaf4; }
 .platforms span { display: flex; align-items: center; }
 .platforms svg { flex: none; }
 .platforms .line { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.note { font-family: Inter; font-weight: 500; color: rgba(255, 255, 255, .55); }
 
+.editor, .menu { opacity: .75; }
 .editor {
   position: absolute; border-radius: 22px; background: #fbf9f3; color: #18241d; white-space: nowrap;
   font-family: "Noto Sans Bengali"; font-weight: 500;

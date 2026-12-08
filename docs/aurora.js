@@ -51,17 +51,3 @@ function curtain({ base, rise, height, alpha, top }) {
 curtain({ base: 0.84, rise: 0.46, height: 0.5, alpha: 0.4, top: "190, 70, 170" });
 curtain({ base: 1.04, rise: 0.58, height: 0.7, alpha: 0.85, top: "130, 80, 230" });
 
-const [noise, n] = layer();
-n.setTransform(1, 0, 0, 1, 0, 0);
-const img = n.createImageData(W * dpr, H * dpr);
-for (let i = 0; i < img.data.length; i += 4) {
-  const v = rand() * 255;
-  img.data.set([v, v, v, 255], i);
-}
-n.putImageData(img, 0, 0);
-ctx.globalCompositeOperation = "overlay";
-ctx.globalAlpha = 0.22;
-ctx.drawImage(noise, 0, 0, W, H);
-ctx.globalCompositeOperation = "source-over";
-ctx.globalAlpha = 0.018;
-ctx.drawImage(noise, 0, 0, W, H);

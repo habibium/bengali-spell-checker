@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Render: pnpm --filter ./apps/web exec playwright screenshot --viewport-size=1280,640 --wait-for-selector=.ready "file://$PWD/docs/cover.html" /tmp/cover.png && magick /tmp/cover.png -quality 90 docs/cover.jpg (JPEG keeps the grain under the 1 MB social preview limit) -->
+<!-- Render: pnpm --filter ./apps/web exec playwright screenshot --viewport-size=1280,640 --wait-for-selector=.ready "file://$PWD/docs/cover.html" /tmp/cover.png && magick /tmp/cover.png -quality 90 docs/cover.jpg -->
 <meta charset="utf-8">
 <title>Bengali Spell Checker cover</title>
 <link rel="stylesheet" href="cover.css">
@@ -16,7 +16,6 @@
   .platforms { margin-top: 34px; gap: 26px; font-size: 17px; }
   .platforms span { gap: 9px; }
   .platforms svg { width: 20px; height: 20px; }
-  .note { margin-top: 18px; font-size: 16px; }
   .editor { left: 664px; top: 178px; padding: 28px 32px 34px; font-size: 31px; line-height: 1.8; }
   .menu { --gap: 10px; width: 240px; }
   .menu div { padding: 8px 14px; font-size: 28px; }
@@ -29,7 +28,6 @@
   <h1>Bengali Spell Checker</h1>
   <div class="tagline">বাংলা বানান যাচাই</div>
   <div class="platforms"></div>
-  <div class="note">Offline · Open source</div>
 </div>
 <div class="editor">আলো সেকেন্ডে প্রায় তিন লক্ষ<br>কিলোমিটার পথ পাড়ি দেয়। তবে<br><span class="typo">শুন্য</span> মাধ্যমেই এর বেগ সর্বোচ্চ।</div>
 <div class="menu"></div>
