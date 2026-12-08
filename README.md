@@ -221,6 +221,27 @@ code --install-extension apps/vscode/bengali-spell-checker-vscode-0.1.0.vsix
 
 `package` runs `vsce package` in `apps/vscode`. Checking is offline. Strict mode is the setting `bengaliSpellChecker.strict`. See [apps/vscode/README.md](apps/vscode/README.md).
 
+### Dictionary for other software
+
+Each GitHub release has the dictionary in formats other programs read. [docs/dictionary-install.md](docs/dictionary-install.md) explains how to install them on each system.
+
+| File | For |
+| --- | --- |
+| `bn_BD-hunspell.zip` | `bn_BD.aff` and `bn_BD.dic` for Hunspell: macOS, Linux, Firefox, and other Hunspell programs |
+| `bn_BD.oxt` | LibreOffice 7 or newer, as an extension |
+| `bn_BD-words.zip` | Plain word lists, one word per line, most frequent first |
+
+To build them from a clone (this needs Rust and `wasm-bindgen`, like `pnpm eval`):
+
+```sh
+pnpm export:dictionary --out dist/dictionary
+python3 -I packages/bengali-spell-checker/scripts/check-export.py dist/dictionary
+```
+
+The second command needs `hunspell`. The export also writes `bn_BD-firefox-unsigned.xpi`, which Firefox installs only after Mozilla signs it.
+
+The Hunspell files are a translation of the engine. They take compounds, removals and input normalization from the engine, but Hunspell cannot rank suggestions by frequency and has no strict mode.
+
 ## Accuracy
 
 Numbers below are from 2026-12-03, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 415 Wikipedia pairs are spelling fixes from articles, counted once each.
@@ -254,7 +275,7 @@ The project license is [GPL-3.0-only](LICENSE).
 
 The base dictionary is the Bengali (Bangladesh) spellchecking dictionary by Jacob Thomas, version 0.01 (2 August 2022), licensed GPL-2.0-or-later. Copyright © 2022 Jacob Thomas <jacob dot hosanna@gmail.com>. The [Copyright](dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01/Copyright) file is the license; [README-bn_BD.txt](dictionaries/bn_BD.Jacob-Thomas.02-08-2022.v0.01/README-bn_BD.txt) describes the dictionary. It was built for Bangla Academy rules and Prothom Alo practice. Source: http://banglatypefoundry.com/spellchecker/
 
-The built dictionary is embedded in the `bnspell` and `bnspell-api` binaries. Its license files (`COPYING`, `Copyright`, `README-bn_BD.txt`) ship in `dictionary/` of the npm package and of the `bengali-spell-checker` crate, and in `licenses/bn_BD/` of each `bnspell` release archive, next to the project's `LICENSE`.
+The built dictionary is embedded in the `bnspell` and `bnspell-api` binaries. Its license files (`COPYING`, `Copyright`, `README-bn_BD.txt`) ship in `dictionary/` of the npm package and of the `bengali-spell-checker` crate, and in `licenses/bn_BD/` of each `bnspell` release archive, next to the project's `LICENSE`. The exported dictionary files (`bn_BD-hunspell.zip`, `bn_BD.oxt`, `bn_BD-words.zip`) carry the same files plus a `NOTICE.txt` that lists every source and its license.
 
 Word frequencies in [word-frequency.tsv](packages/bengali-spell-checker/data/word-frequency.tsv) are derived from Bengali Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), using the dumps at https://dumps.wikimedia.org/bnwiki/. The built dictionary ships them as `bn_BD.freq`. [wiki-standard.txt](packages/bengali-spell-checker/data/wiki-standard.txt) lists standard spellings found from those frequencies and then reviewed. The typo set [wiki-typos.tsv](packages/bengali-spell-checker/eval/data/wiki-typos.tsv) is derived from Bengali Wikipedia revision history and is also CC BY-SA 4.0.
 

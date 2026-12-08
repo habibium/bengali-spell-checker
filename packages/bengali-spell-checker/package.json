@@ -52,6 +52,7 @@
     "postpublish": "node scripts/publish-exports.mjs restore",
     "build:dictionary": "tsx scripts/build-dictionary.ts",
     "build:frequency": "tsx scripts/build-frequency.ts",
+    "export:dictionary": "pnpm build:dictionary && pnpm build:wasm && node --max-old-space-size=8192 --import tsx scripts/export-dictionary.ts",
     "build:wasm": "cargo build --release --target wasm32-unknown-unknown -p bengali-spell-checker-wasm --manifest-path ../../Cargo.toml && wasm-bindgen --target web --omit-default-module-path --out-dir wasm ../../target/wasm32-unknown-unknown/release/bengali_spell_checker_wasm.wasm && sh -c 'if command -v wasm-opt >/dev/null 2>&1; then wasm-opt -Oz wasm/bengali_spell_checker_wasm_bg.wasm -o wasm/bengali_spell_checker_wasm_bg.opt.wasm && mv wasm/bengali_spell_checker_wasm_bg.opt.wasm wasm/bengali_spell_checker_wasm_bg.wasm; else echo \"wasm-opt not installed; skipping\" >&2; fi'",
     "dump:forms": "tsx scripts/dump-forms.ts",
     "typecheck": "tsc --noEmit",

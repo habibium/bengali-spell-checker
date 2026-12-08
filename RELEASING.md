@@ -111,7 +111,8 @@ The npm job skips with a message when neither `NPM_TOKEN` nor `NPM_TRUSTED_PUBLI
 - Publishes the npm package with provenance when `NPM_TOKEN` is set, or when `NPM_TRUSTED_PUBLISHING` is `true`.
 - Publishes the three crates through crates.io trusted publishing.
 - Builds the VS Code extension, publishes it to the Marketplace through trusted publishing (or `VSCE_PAT` when set), and to Open VSX through trusted publishing (or `OVSX_PAT` when set).
-- Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives, the `.vsix`, and `SHA256SUMS` to a GitHub Release. The release notes are the hand-written 0.1.0 section, or the git-cliff entry for any later tag, followed by `scripts/release-install.md`.
+- Exports the dictionary with `pnpm export:dictionary`, checks it with real `hunspell`, and keeps `bn_BD-hunspell.zip`, `bn_BD.oxt` and `bn_BD-words.zip` for the release. The unsigned Firefox package stays out of the release; CI keeps it in the `dictionary-export` artifact.
+- Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives, the `.vsix`, the three dictionary files, and `SHA256SUMS` to a GitHub Release. The release notes are the hand-written 0.1.0 section, or the git-cliff entry for any later tag, followed by `scripts/release-install.md`.
 - Builds and pushes the API image to GHCR.
 
 Deploying the API on a Dokploy VPS is separate from the tag. The Dockerfile path, port, and environment variables are in [crates/bnspell-api/README.md](crates/bnspell-api/README.md). The public instance at https://bnspell-api.habibium.com uses the values in [crates/bnspell-api/.env.example](crates/bnspell-api/.env.example); a private deployment sets `BNSPELL_TRUSTED_PROXY=true` and `BNSPELL_CORS_ORIGINS` to the site that will call the API.

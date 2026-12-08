@@ -1,0 +1,36 @@
+Bengali Spell Checker {{version}}: dictionary files
+https://github.com/habibium/bengali-spell-checker
+
+The dictionary in this package is distributed under the GNU General Public
+License, version 3 only (GPL-3.0-only). The full text is in LICENSE.
+
+It combines material from these sources:
+
+1. Base dictionary: Bengali (Bangladesh) Spellchecking Dictionary, version 0.01
+   (2 August 2022), Copyright (C) 2022 Jacob Thomas <jacob dot hosanna@gmail.com>.
+   Licensed under the GNU General Public License, version 2 or (at your option)
+   any later version (GPL-2.0-or-later). This package uses it under version 3.
+   The original notice is licenses/bn_BD/Copyright, the GPL version 2 text is
+   licenses/bn_BD/COPYING, and the original description is
+   licenses/bn_BD/README-bn_BD.txt.
+   Source: http://banglatypefoundry.com/spellchecker/
+
+2. Changes and additions by the Bengali Spell Checker contributors
+   (corrected affix rules, added words, loanwords, older spellings, removals),
+   GPL-3.0-only.
+
+3. Word selection and word frequencies derived from Bengali Wikipedia,
+   by the Bengali Wikipedia contributors,
+   https://bn.wikipedia.org/ and https://dumps.wikimedia.org/bnwiki/,
+   licensed under the Creative Commons Attribution-ShareAlike 4.0 International
+   license (CC BY-SA 4.0), https://creativecommons.org/licenses/by-sa/4.0/.
+   Creative Commons lists GPL version 3 as a compatible license for
+   BY-SA 4.0 adaptations: https://creativecommons.org/compatible-licenses/
+   Changes: words were counted, filtered, normalized and reviewed.
+
+4. Proper names from Wikidata labels, https://www.wikidata.org/, dedicated to
+   the public domain under CC0 1.0,
+   https://creativecommons.org/publicdomain/zero/1.0/.
+
+The full source, including the scripts that build these files, is at
+https://github.com/habibium/bengali-spell-checker.

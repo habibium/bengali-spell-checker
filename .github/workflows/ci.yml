@@ -76,3 +76,15 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter bengali-spell-checker check:data
       - run: pnpm eval
+      - name: Install hunspell
+        run: sudo apt-get update && sudo apt-get install -y hunspell
+      - name: Export the dictionary
+        run: |
+          set -euo pipefail
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm export:dictionary --out dist/dictionary
+          python3 -I packages/bengali-spell-checker/scripts/check-export.py dist/dictionary
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dictionary-export
+          path: dist/dictionary/
+          if-no-files-found: error
