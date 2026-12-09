@@ -233,8 +233,41 @@ jobs:
           path: bnspell-${{ matrix.target }}.*
           if-no-files-found: error
 
+  dictionary-export:
+    needs: [version, dictionary]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: bash scripts/install-wasm-bindgen.sh
+      - run: pnpm install --frozen-lockfile
+      - name: Install hunspell
+        run: sudo apt-get update && sudo apt-get install -y hunspell
+      - name: Export the dictionary
+        run: |
+          set -euo pipefail
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" pnpm export:dictionary --out dist/dictionary
+          python3 -I packages/bengali-spell-checker/scripts/check-export.py dist/dictionary
+      # The unsigned Firefox package stays out of the release: release Firefox refuses unsigned dictionaries.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dictionary-export
+          path: |
+            dist/dictionary/bn_BD-hunspell.zip
+            dist/dictionary/bn_BD.oxt
+            dist/dictionary/bn_BD-words.zip
+          if-no-files-found: error
+
   release:
-    needs: [cli, vscode]
+    needs: [cli, vscode, dictionary-export]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -263,6 +296,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: vscode
+          path: release-assets
+      - uses: actions/download-artifact@v8
+        with:
+          name: dictionary-export
           path: release-assets
       - name: Checksums
         working-directory: release-assets
