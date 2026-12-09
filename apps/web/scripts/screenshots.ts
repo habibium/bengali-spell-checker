@@ -37,6 +37,7 @@ for (const lang of ["bn", "en"] as const) {
     viewport: { width: 390, height: 640 },
     deviceScaleFactor: 2,
     colorScheme: "light",
+    reducedMotion: "reduce",
     hasTouch: true,
     isMobile: true,
   });
@@ -53,20 +54,24 @@ for (const lang of ["bn", "en"] as const) {
   await page.goto(new URL(`${prefix}editor/`, base).href);
   await page.locator(".cm-content").waitFor();
   await page.getByRole("progressbar").waitFor({ state: "detached", timeout: 60_000 });
+  await page.locator(".empty-title").waitFor();
   await settle(page);
   await shot("empty");
 
   await page.locator(".cm-content").click();
   await page.keyboard.insertText(sample);
-  await page.locator(".cm-lintRange-error").nth(1).waitFor();
+  await page.locator(".cm-lintRange-error", { hasText: /^বাংলাদেস$/ }).waitFor();
+  await page.getByText(lang === "bn" ? "২টি ভুল বানান" : "2 misspellings", { exact: true }).waitFor();
   await page.locator(".cm-content").blur();
   await settle(page);
   await shot("underlined");
 
-  await page.locator(".cm-lintRange-error").first().click();
-  await page.locator(".suggest-popover button").first().waitFor();
+  await page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ }).click();
+  // Ignore and Add are in the menu before suggestions resolve.
+  const fix = page.locator(".suggest-popover button", { hasText: /^ব্যবহার$/ });
+  await fix.waitFor();
   await settle(page);
-  await mark(page.locator(".suggest-popover button").first());
+  await mark(fix);
   await shot("suggestions");
   await page.keyboard.press("Escape");
   await page.locator(".suggest-popover").waitFor({ state: "hidden" });
@@ -77,6 +82,7 @@ for (const lang of ["bn", "en"] as const) {
   await shot("next", { x: 0, y: 430, width: 390, height: 210 });
   await unmark(next);
 
+  await page.locator(".cm-content").blur();
   const tools = page.locator(".actions");
   await mark(tools);
   await settle(page);
