@@ -1,0 +1,34 @@
+# Bengali Spell Checker (বাংলা বানান যাচাই)
+
+> Free, open-source, offline Bengali (Bangla) spell checker built around Bangla Academy spelling rules. Runs locally in the browser with WebAssembly, in VS Code and Open VSX editors, from the command line, in Node.js and Rust, and over an HTTP API.
+
+## Core facts
+
+- Site: https://bnspell.habibium.com (Bengali default at `/`, English at `/en/`)
+- Source code: https://github.com/habibium/bengali-spell-checker
+- License: GPL-3.0-only
+- Privacy: The web editor and VS Code extension run 100% locally. No text is sent to any server.
+- Spelling standard: Bangla Academy rules. Default mode accepts common variants (such as `জানুয়ারী`); strict mode flags them and suggests the Academy spelling (`জানুয়ারি`).
+- Suggestions: Ranked by word frequency derived from Bengali Wikipedia (99,978 word frequencies).
+- Dictionary size: 100,907 root entries, 19,815 names, 466 curated loanwords, 53 compound word heads.
+
+## Pages
+
+- [Home (Bengali)](https://bnspell.habibium.com/): Overview, live preview, FAQ, and quick entry to the web editor.
+- [Home (English)](https://bnspell.habibium.com/en/): English overview and FAQ.
+- [Web Editor (Bengali)](https://bnspell.habibium.com/editor/): Offline CodeMirror + WebAssembly Bengali spell checker.
+- [Web Editor (English)](https://bnspell.habibium.com/en/editor/): English interface for the web editor.
+- [Usage Guide](https://bnspell.habibium.com/en/guide/): Step-by-step editor guide for phone and desktop.
+- [VS Code & Forks Extension](https://bnspell.habibium.com/en/vscode/): Install `habibium.bengali-spell-checker-vscode` in VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro.
+- [Dictionary Downloads](https://bnspell.habibium.com/en/dictionary/): `bn_BD.oxt` (LibreOffice), `bn_BD-hunspell.zip` (Linux, Firefox, Thunderbird), `bn_BD-words.zip` (plain word lists), plus OS compatibility notes.
+
+## Developer docs
+
+- [CLI (`bnspell`)](https://bnspell.habibium.com/en/cli/): Prebuilt binaries for Windows, macOS, and Linux, or `cargo install bnspell-cli`.
+- [npm package](https://bnspell.habibium.com/en/npm/): `npm install bengali-spell-checker` for Node.js and browsers.
+- [Rust crates](https://bnspell.habibium.com/en/rust/): `bengali-spell-checker`, `bnspell-cli`, and `bnspell-api`.
+- [HTTP API](https://bnspell.habibium.com/en/http-api/): Free public instance at https://bnspell-api.habibium.com and Docker self-hosting.
+
+## Full reference
+
+- [Full documentation for LLMs](https://bnspell.habibium.com/llms-full.txt)

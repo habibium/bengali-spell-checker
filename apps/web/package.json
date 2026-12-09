@@ -5,20 +5,29 @@
   "type": "module",
   "scripts": {
     "dictionary": "pnpm --filter bengali-spell-checker build:dictionary --out ../../apps/web/public/bn_BD && pnpm --filter bengali-spell-checker build:wasm && cp ../../packages/bengali-spell-checker/wasm/bengali_spell_checker_wasm_bg.wasm public/bn_BD/bengali_spell_checker_wasm_bg.wasm",
-    "dev": "pnpm dictionary && vite",
-    "build": "pnpm dictionary && vite build",
-    "preview": "vite preview",
+    "dev": "pnpm dictionary && astro dev",
+    "build": "pnpm dictionary && astro build",
+    "preview": "astro preview",
     "typecheck": "tsc --noEmit",
-    "test:unit": "node --experimental-strip-types --test src/spell/coverage.test.ts",
-    "test:e2e": "playwright test"
+    "test:unit": "node --experimental-strip-types --test src/spell/coverage.test.ts src/editor/wordcount.test.ts src/editor/marks.test.ts",
+    "test:e2e": "playwright test",
+    "screenshots": "node --experimental-strip-types scripts/screenshots.ts"
   },
   "dependencies": {
+    "@astrojs/react": "7.1.9",
+    "@astrojs/sitemap": "^3.7.7",
     "@codemirror/commands": "6.11.2",
-    "@codemirror/lint": "6.9.8",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
+    "@fontsource/hind-siliguri": "5.3.1",
+    "@fontsource/inter": "^5.3.1",
     "@fontsource/noto-sans-bengali": "5.3.0",
+    "@iconify-json/logos": "^1.2.21",
+    "@iconify-json/lucide": "^1.2.165",
+    "@iconify-json/simple-icons": "^1.2.106",
     "@oddbird/popover-polyfill": "0.7.3",
+    "astro": "7.4.14",
+    "astro-icon": "^1.2.0",
     "bengali-spell-checker": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -28,8 +37,6 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
-    "typescript": "7.0.2",
-    "vite": "8.4.1"
+    "typescript": "7.0.2"
   }
 }

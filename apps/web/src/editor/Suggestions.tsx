@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { SuggestionTarget } from "./mount.ts";
+import type { EditorStrings } from "./strings.ts";
 
 interface SuggestionsProps {
+  strings: EditorStrings;
   target: SuggestionTarget | null;
   suggest: (word: string) => Promise<string[]>;
   onClose: () => void;
@@ -12,6 +14,7 @@ interface SuggestionsProps {
 }
 
 export function Suggestions({
+  strings: t,
   target,
   suggest,
   onClose,
@@ -152,11 +155,11 @@ export function Suggestions({
               {target.word}
             </p>
             {target.kind === "variant" ? (
-              <p className="suggest-note">Bangla Academy prefers another spelling.</p>
+              <p className="suggest-note">{t.variantNote}</p>
             ) : null}
-            {suggestions === null ? <p className="suggest-note">Looking up suggestions…</p> : null}
-            {suggestions?.length === 0 ? <p className="suggest-note">No suggestions</p> : null}
-            <div ref={menuRef} aria-label={`Suggestions for ${target.word}`} aria-busy={suggestions === null}>
+            {suggestions === null ? <p className="suggest-note">{t.lookingUp}</p> : null}
+            {suggestions?.length === 0 ? <p className="suggest-note">{t.noSuggestions}</p> : null}
+            <div ref={menuRef} aria-label={t.suggestionsFor(target.word)} aria-busy={suggestions === null}>
               {suggestions?.map((suggestion) => (
                 <button key={suggestion} type="button" lang="bn" onClick={() => onReplace(suggestion)}>
                   {suggestion}
@@ -164,10 +167,10 @@ export function Suggestions({
               ))}
               {suggestions && suggestions.length > 0 ? <hr /> : null}
               <button type="button" onClick={onIgnore}>
-                Ignore
+                {t.ignore}
               </button>
               <button type="button" onClick={onAdd}>
-                Add to dictionary
+                {t.addWord}
               </button>
             </div>
           </>

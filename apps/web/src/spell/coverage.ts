@@ -1,5 +1,3 @@
-import type { Flag } from "./protocol.ts";
-
 export interface Range {
   from: number;
   to: number;
@@ -22,13 +20,6 @@ export function snapRange(text: string, range: Range): Range {
     while (to < text.length && isWordChar(text[to] ?? "")) to += 1;
   }
   return { from, to };
-}
-
-export function expandToLines(text: string, from: number, to: number): Range {
-  const start = text.lastIndexOf("\n", Math.max(0, from - 1)) + 1;
-  const endIndex = text.indexOf("\n", Math.min(Math.max(to, from), text.length));
-  const end = endIndex === -1 ? text.length : endIndex;
-  return { from: start, to: Math.max(end, Math.min(to, text.length)) };
 }
 
 export function mergeRanges(ranges: Range[]): Range[] {
@@ -87,32 +78,25 @@ function mapRanges(ranges: Range[], from: number, to: number, inserted: number):
   return out.filter((range) => range.to > range.from);
 }
 
-/** Map flags through one replacement and drop any flag on the edited lines so they are checked again. */
-export function afterEdit(
-  flags: Flag[],
-  covered: Range[],
-  from: number,
-  to: number,
-  inserted: string,
-  newText: string,
-): { flags: Flag[]; covered: Range[] } {
-  const oldLength = newText.length - inserted.length + (to - from);
-  if (from === 0 && to === oldLength) return { flags: [], covered: [] };
-  const delta = inserted.length - (to - from);
-  const shifted: Flag[] = [];
-  for (const flag of flags) {
-    if (flag.to <= from) shifted.push(flag);
-    else if (flag.from >= to) shifted.push({ ...flag, from: flag.from + delta, to: flag.to + delta });
-  }
-  const dirty = expandToLines(newText, from, from + inserted.length);
-  const nextFlags = shifted.filter(
-    (flag) => flag.to <= dirty.from || flag.from >= dirty.to,
-  );
-  const nextCovered = subtract(mapRanges(covered, from, to, inserted.length), dirty);
-  return {
-    flags: nextFlags.filter((flag) => flag.from >= 0 && flag.to <= newText.length && flag.from < flag.to),
-    covered: nextCovered.filter((range) => range.from >= 0 && range.to <= newText.length),
-  };
+/** Map coverage through one replacement, then uncover the edited lines so they are checked again. */
+export function coverAfterEdit(covered: Range[], from: number, to: number, inserted: number, dirty: Range): Range[] {
+  return subtract(mapRanges(covered, from, to, inserted), dirty);
+}
+
+export interface TextSlice {
+  readonly length: number;
+  sliceString(from: number, to: number): string;
+}
+
+const SNAP_REACH = 512;
+
+/** snapRange over a document, reading only a window around the range. */
+export function snapDoc(doc: TextSlice, range: Range): Range {
+  const from = Math.max(0, range.from - SNAP_REACH);
+  const to = Math.min(doc.length, range.to + SNAP_REACH);
+  const window = doc.sliceString(from, to);
+  const snapped = snapRange(window, { from: range.from - from, to: range.to - from });
+  return { from: snapped.from + from, to: snapped.to + from };
 }
 
 /** Prefer an uncovered slice inside the viewport, otherwise the next uncovered slice. */
@@ -127,20 +111,4 @@ export function pickChunk(length: number, covered: Range[], viewport: Range, lim
   const first = open[0];
   if (!first) return null;
   return { from: first.from, to: Math.min(first.to, first.from + limit) };
-}
-
-export function replaceFlags(flags: Flag[], range: Range, fresh: Flag[]): Flag[] {
-  return [
-    ...flags.filter((flag) => flag.to <= range.from || flag.from >= range.to),
-    ...fresh,
-  ].sort((a, b) => a.from - b.from || a.to - b.to);
-}
-
-export function markAt(flags: Flag[], pos: number): Flag | null {
-  return (
-    flags.find((flag) => pos > flag.from && pos < flag.to) ??
-    flags.find((flag) => pos === flag.from) ??
-    flags.find((flag) => pos === flag.to) ??
-    null
-  );
 }

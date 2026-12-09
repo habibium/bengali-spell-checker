@@ -28,7 +28,7 @@ RUN set -eu; \
 RUN rustup target add wasm32-unknown-unknown
 RUN pnpm install --frozen-lockfile
 RUN pnpm --filter web build
-RUN python3 -c 'import os, subprocess; root="/src/apps/web/dist"; exts={".html",".js",".css",".wasm",".svg",".txt",".aff",".dic",".freq",".variants",".removals",".names",".compounds",".json",".ico"}; \
+RUN python3 -c 'import os, subprocess; root="/src/apps/web/dist"; exts={".html",".js",".css",".wasm",".svg",".txt",".aff",".dic",".freq",".variants",".removals",".names",".compounds",".json",".ico",".xml"}; \
 [ (subprocess.check_call(["gzip","-9","-c",path], stdout=open(path+".gz","wb")), subprocess.check_call(["brotli","-q","11","-c",path], stdout=open(path+".br","wb")), (os.path.getsize(path+".gz")>=size and os.remove(path+".gz")), (os.path.getsize(path+".br")>=size and os.remove(path+".br"))) \
   for dirpath,_,files in os.walk(root) for name in files if os.path.splitext(name)[1] in exts and not name.endswith(".gz") and not name.endswith(".br") for path in [os.path.join(dirpath,name)] for size in [os.path.getsize(path)] ]'
 

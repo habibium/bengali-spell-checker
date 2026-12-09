@@ -9,13 +9,23 @@ export function loadDraft(): string {
   }
 }
 
+/** On failure the old draft is removed, so a reload never brings back stale text. */
 export function saveDraft(text: string): boolean {
   try {
     if (text) localStorage.setItem(DRAFT_KEY, text);
     else localStorage.removeItem(DRAFT_KEY);
     return true;
   } catch {
+    clearDraft();
     return false;
+  }
+}
+
+export function clearDraft(): void {
+  try {
+    localStorage.removeItem(DRAFT_KEY);
+  } catch {
+    // Storage is unavailable, so there is no draft to keep either.
   }
 }
 

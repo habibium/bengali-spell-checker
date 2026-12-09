@@ -1,0 +1,362 @@
+---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Code from "../../components/Code.astro";
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { RELEASES, REPO, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema } from "../../site/schema.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const title = bn
+  ? "বাংলা বানান অভিধান ডাউনলোড (LibreOffice, Linux, Firefox) | বাংলা বানান যাচাই"
+  : "Download Bengali Dictionary (LibreOffice, Hunspell, Word Lists) | Bengali Spell Checker";
+const description = bn
+  ? "LibreOffice, Linux এবং Firefox-এর জন্য bn_BD.oxt, bn_BD-hunspell.zip এবং bn_BD-words.zip ডাউনলোড করুন। ইনস্টলের সহজ ধাপ ও কোন সিস্টেমে কী কাজ করে তার পরিষ্কার তালিকা।"
+  : "Download bn_BD.oxt for LibreOffice, bn_BD-hunspell.zip for Linux and Firefox, and bn_BD-words.zip plain word lists. Clear install steps and honest platform limits.";
+
+const downloads = [
+  {
+    file: "bn_BD.oxt",
+    icon: "simple-icons:libreoffice",
+    descBn: "Windows, macOS ও Linux-এ LibreOffice এক্সটেনশন। সরাসরি Tools > Extensions থেকে যোগ করুন।",
+    descEn: "LibreOffice extension for Windows, macOS, and Linux. Install from Tools > Extensions.",
+  },
+  {
+    file: "bn_BD-hunspell.zip",
+    icon: "logos:firefox",
+    descBn: "Linux (Enchant/Hunspell), Firefox ও Thunderbird-এর জন্য bn_BD.aff এবং bn_BD.dic ফাইল।",
+    descEn: "Contains bn_BD.aff and bn_BD.dic for Linux apps (Enchant/Hunspell), Firefox, and Thunderbird.",
+  },
+  {
+    file: "bn_BD-words.zip",
+    icon: "lucide:file-text",
+    descBn: "UTF-8 প্লেইন টেক্সট ওয়ার্ড লিস্ট: প্রায় ১ লাখ প্রচলিত শব্দ ও ৭৫ লাখ গ্রহণযোগ্য রূপ।",
+    descEn: "Plain UTF-8 word lists: ~100,000 common Wikipedia words and ~7.5 million accepted forms.",
+  },
+];
+
+const matrix = [
+  {
+    whereBn: "LibreOffice (Windows, macOS, Linux)",
+    whereEn: "LibreOffice (Windows, macOS, Linux)",
+    ok: true,
+    statusBn: "কাজ করে (পরীক্ষিত)",
+    statusEn: "Yes (tested on 26.8)",
+    noteBn: "bn_BD.oxt ইনস্টল করুন",
+    noteEn: "Install bn_BD.oxt",
+  },
+  {
+    whereBn: "Linux ডেস্কটপ অ্যাপ (gedit, GNOME/Enchant)",
+    whereEn: "Linux desktop apps (gedit, GNOME/Enchant)",
+    ok: true,
+    statusBn: "কাজ করে",
+    statusEn: "Yes (via Enchant)",
+    noteBn: "bn_BD-hunspell.zip থেকে দুটি ফাইল কপি করুন",
+    noteEn: "Copy bn_BD.aff and bn_BD.dic into Hunspell folder",
+  },
+  {
+    whereBn: "Firefox ও Thunderbird (Windows, macOS, Linux)",
+    whereEn: "Firefox & Thunderbird (Windows, macOS, Linux)",
+    ok: true,
+    statusBn: "কাজ করে",
+    statusEn: "Yes (via about:config)",
+    noteBn: "spellchecker.dictionary_path সেটিং দিয়ে",
+    noteEn: "Set spellchecker.dictionary_path",
+  },
+  {
+    whereBn: "macOS সিস্টেম ও Safari / Chrome (Mac)",
+    whereEn: "macOS system, Safari & Chrome on Mac",
+    ok: false,
+    statusBn: "অনিশ্চিত",
+    statusEn: "Undocumented",
+    noteBn: "Apple Hunspell ফাইল সাপোর্ট ডকুমেন্ট করেনি, আমাদের পরীক্ষা করা নেই",
+    noteEn: "Apple does not document Hunspell files in ~/Library/Spelling; untested",
+  },
+  {
+    whereBn: "Windows, Edge ও Windows-এ Chrome",
+    whereEn: "Windows, Edge & Chrome on Windows",
+    ok: false,
+    statusBn: "কাজ করে না",
+    statusEn: "No",
+    noteBn: "Windows নিজস্ব বানান চেকার ব্যবহার করে, এই ফাইল লোড করতে পারে না",
+    noteEn: "Uses the built-in Windows checker and cannot load Hunspell files",
+  },
+  {
+    whereBn: "Linux-এ Chrome / Chromium",
+    whereEn: "Chrome & Chromium on Linux",
+    ok: false,
+    statusBn: "কাজ করে না",
+    statusEn: "No",
+    noteBn: "Linux-এর Chrome-এ বাংলা বানান চেক সাপোর্ট নেই",
+    noteEn: "Chrome on Linux has no Bengali spell-check support",
+  },
+  {
+    whereBn: "Microsoft Word (Windows ও Mac)",
+    whereEn: "Microsoft Word (Windows & Mac)",
+    ok: false,
+    statusBn: "কাজ করে না",
+    statusEn: "No",
+    noteBn: "Word-এ Windows-এ Microsoft-এর নিজস্ব বাংলা চেকার আছে; Mac-এ যোগ করা যায় না",
+    noteEn: "Word for Windows has Microsoft's own Bengali checker; Word for Mac cannot add one",
+  },
+  {
+    whereBn: "Android, iPhone ও iPad",
+    whereEn: "Android, iPhone & iPad",
+    ok: false,
+    statusBn: "কাজ করে না",
+    statusEn: "No",
+    noteBn: "আলাদা মোবাইল অ্যাপ লাগে, যা এখনো নেই; ফোনের ব্রাউজারে ওয়েব এডিটর ব্যবহার করুন",
+    noteEn: "Needs dedicated mobile apps, which do not exist yet; use the web editor in your browser",
+  },
+];
+---
+
+<Site
+  lang={lang}
+  page="dictionary"
+  title={title}
+  description={description}
+  schemas={[breadcrumbSchema(lang, "dictionary")]}
+>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="dictionary" />
+    <div class="doc-title-row">
+      <Icon name="lucide:book-open" aria-hidden="true" />
+      <h1>{bn ? "অভিধান ডাউনলোড" : "Dictionary downloads"}</h1>
+    </div>
+    <p class="lead">
+      {
+        bn
+          ? "বাংলা বানান যাচাইয়ের পেছনে থাকা অভিধানটি স্ট্যান্ডার্ড ফরম্যাটে ডাউনলোড করে LibreOffice, Linux অ্যাপ ও Firefox-এ ব্যবহার করতে পারবেন।"
+          : "Download the dictionary behind Bengali Spell Checker in standard formats for LibreOffice, Linux desktop apps, Firefox, and plain word-list tools."
+      }
+    </p>
+
+    <div class="download-grid">
+      {
+        downloads.map((item) => (
+          <div class="download-card">
+            <div class="download-card-head">
+              <Icon name={item.icon} aria-hidden="true" />
+              <h3>{item.file}</h3>
+            </div>
+            <p>{bn ? item.descBn : item.descEn}</p>
+            <a class="button button-primary" href={`${RELEASES}/${item.file}`}>
+              <Icon name="lucide:download" width="15" height="15" aria-hidden="true" />
+              <span>{bn ? "ডাউনলোড করুন" : "Download"}</span>
+            </a>
+          </div>
+        ))
+      }
+    </div>
+
+    <p class="muted">
+      {
+        bn
+          ? "প্রতিটি ফাইলের ভেতরে NOTICE.txt এবং GPL-3.0 লাইসেন্স আছে। যেকোনো অ্যাপে ব্যবহারের আগে নিচে দেখে নিন কোথায় এটি কাজ করে আর কোথায় করে না।"
+          : "Each archive includes NOTICE.txt and license files under GPL-3.0. Check the table below for what works and what does not."
+      }
+    </p>
+
+    <h2>{bn ? "কোথায় কাজ করে, কোথায় করে না" : "What works where"}</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{bn ? "সিস্টেম বা অ্যাপ" : "App or system"}</th>
+            <th>{bn ? "কাজ করে?" : "Works?"}</th>
+            <th>{bn ? "বিবরণ" : "Details"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            matrix.map((row) => (
+              <tr>
+                <td><strong>{bn ? row.whereBn : row.whereEn}</strong></td>
+                <td class={row.ok ? "status-yes" : "status-no"}>{bn ? row.statusBn : row.statusEn}</td>
+                <td>{bn ? row.noteBn : row.noteEn}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="libreoffice">{bn ? "LibreOffice-এ ইনস্টল (Windows, macOS, Linux)" : "Install in LibreOffice"}</h2>
+    <p>
+      {
+        bn
+          ? "LibreOffice 7.0 বা নতুন ভার্সনে চলে (আমরা LibreOffice 26.8-এ পরীক্ষা করে দেখেছি)।"
+          : "Requires LibreOffice 7.0 or newer (tested on LibreOffice 26.8 on Linux)."
+      }
+    </p>
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "bn_BD.oxt ডাউনলোড ও যোগ করুন" : "Download and add bn_BD.oxt"}>
+        <p>
+          {
+            bn
+              ? "ওপরের কার্ড থেকে bn_BD.oxt ডাউনলোড করুন। LibreOffice খুলে Tools > Extensions (পুরোনো ভার্সনে Tools > Extension Manager) এ যান। Add বাটনে ক্লিক করে bn_BD.oxt সিলেক্ট করুন। জানতে চাইলে «Only for me» বেছে নিন।"
+              : "Download bn_BD.oxt above. Open LibreOffice, go to Tools > Extensions (or Tools > Extension Manager in older versions), click Add, and pick bn_BD.oxt. Choose Only for me if asked."
+          }
+        </p>
+      </Step>
+      <Step lang={lang} title={bn ? "LibreOffice রিস্টার্ট করুন" : "Restart LibreOffice"}>
+        <p>
+          {
+            bn
+              ? "LibreOffice পুরোপুরি বন্ধ করে আবার খুলুন।"
+              : "Close LibreOffice completely and open it again."
+          }
+        </p>
+      </Step>
+      <Step lang={lang} title={bn ? "ডকুমেন্টের ভাষা বাংলা সেট করুন" : "Set document language to Bengali"}>
+        <p>
+          {
+            bn
+              ? "Tools > Options > Languages and Locales > General (Mac-এ LibreOffice > Settings > Languages and Locales > General) এ যান। Default languages for documents-এর নিচে Complex text layout হিসেবে Bengali (Bangladesh) সিলেক্ট করুন। অপশনটি না দেখলে ওই পেজেই complex বা bidirectional text চেকবক্সে টিক দিন।"
+              : "Open Tools > Options > Languages and Locales > General (on macOS: LibreOffice > Settings > Languages and Locales > General). Under Default languages for documents, set Complex text layout to Bengali (Bangladesh). Enable complex/bidirectional text on the same page if it is hidden."
+          }
+        </p>
+        <p>
+          {
+            bn
+              ? "আগে থেকে লেখা টেক্সটের জন্য লেখা সিলেক্ট করে Tools > Language > For Selection (অথবা পুরো ফাইলের জন্য For All Text) থেকে Bengali (Bangladesh) বেছে নিন। এরপর ভুল বানানের নিচে লাল দাগ পড়বে, রাইট-ক্লিক করলেই সাজেশন দেখাবে।"
+              : "For existing text, select it and choose Tools > Language > For Selection (or For All Text), then Bengali (Bangladesh). Misspelled words get red underlines; right-click for suggestions."
+          }
+        </p>
+      </Step>
+    </ol>
+    <div class="callout">
+      <p>
+        {
+          bn
+            ? "জেনে রাখা ভালো: নতুন LibreOffice-এ পুরোনো একটি বাংলা অভিধান আগে থেকে থাকতে পারে। দুটো বাংলা অভিধান একসাথে থাকলে যেকোনো একটিতে শব্দ ঠিক পেলেই LibreOffice ভুল দেখায় না। Windows-এ LibreOffice ইনস্টলার আবার চালিয়ে Modify > Optional Components > Dictionaries > Bengali বন্ধ করতে পারেন। Linux-এ সাধারণত hunspell-bn প্যাকেজটি সরাতে হয়।"
+            : "Note: Some LibreOffice builds ship an older Bengali dictionary. When two Bengali dictionaries are active, LibreOffice accepts any word listed in either one. On Windows, re-run the LibreOffice installer, choose Modify, and disable Optional Components > Dictionaries > Bengali. On Linux, remove the hunspell-bn package."
+        }
+      </p>
+    </div>
+
+    <h2 id="linux">{bn ? "Linux অ্যাপে ইনস্টল (gedit, GNOME ও Enchant)" : "Install on Linux"}</h2>
+    <p>
+      {
+        bn
+          ? "Linux-এর বেশিরভাগ ডেস্কটপ অ্যাপ Enchant লাইব্রেরির মাধ্যমে Hunspell অভিধান পড়ে। bn_BD-hunspell.zip ডাউনলোড করে এক্সট্র্যাক্ট করুন, তারপর নিচের যেকোনো একভাবে কপি করুন।"
+          : "Most Linux apps check spelling through Enchant and Hunspell. Download and extract bn_BD-hunspell.zip, then copy bn_BD.aff and bn_BD.dic."
+      }
+    </p>
+    <p>{bn ? "শুধু আপনার ইউজার অ্যাকাউন্টের জন্য:" : "For your user only:"}</p>
+    <Code lang={lang} code={"mkdir -p ~/.config/enchant/hunspell\ncp bn_BD.aff bn_BD.dic ~/.config/enchant/hunspell/"} />
+    <p>{bn ? "কম্পিউটারের সব ইউজারের জন্য (সিস্টেম লেভেলে):" : "For all users (requires sudo):"}</p>
+    <Code lang={lang} code="sudo cp bn_BD.aff bn_BD.dic /usr/share/hunspell/" />
+    <p>
+      {
+        bn
+          ? "কপি করার পর অ্যাপটি রিস্টার্ট করুন এবং বানান চেকারের ভাষা Bengali (Bangladesh) সিলেক্ট করুন। খেয়াল রাখুন, Linux-এ Google Chrome ও Chromium বাংলা বানান চেক সাপোর্ট করে না এবং নিজের যোগ করা অভিধান পড়ে না।"
+          : "Restart the app and select Bengali (Bangladesh) as its spelling language. Note that Chrome and Chromium on Linux do not support Bengali spell checking and ignore local Hunspell files."
+      }
+    </p>
+
+    <h2 id="firefox">{bn ? "Firefox ও Thunderbird-এ ইনস্টল" : "Install in Firefox and Thunderbird"}</h2>
+    <p>
+      {
+        bn
+          ? "Firefox নিজের বানান চেকার ব্যবহার করে। এখনো এক ক্লিকের Firefox অ্যাড-অন তৈরি হয়নি, তবে একটি সেটিং দিয়ে bn_BD-hunspell.zip ব্যবহার করা যায়।"
+          : "Firefox uses its own spell checker on Windows, macOS, and Linux. A signed Firefox add-on is not available yet, so you can point Firefox directly at the extracted folder."
+      }
+    </p>
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "ফাইল এক্সট্র্যাক্ট করে স্থায়ী ফোল্ডারে রাখুন" : "Extract to a folder you will keep"}>
+        <p>
+          {
+            bn
+              ? "bn_BD-hunspell.zip ডাউনলোড করে আপনার Documents ফোল্ডারের ভেতর bn_BD-dictionary নামের একটি ফোল্ডারে এক্সট্র্যাক্ট করুন।"
+              : "Download bn_BD-hunspell.zip and extract it to a permanent folder, such as a bn_BD-dictionary folder inside Documents."
+          }
+        </p>
+      </Step>
+      <Step lang={lang} title={bn ? "about:config-এ ফোল্ডারের প্যাথ যোগ করুন" : "Set spellchecker.dictionary_path"}>
+        <p>
+          {
+            bn
+              ? "Firefox-এর অ্যাড্রেস বারে about:config লিখে Enter চাপুন এবং সতর্কবার্তাটি গ্রহণ করুন। সার্চ বক্সে লিখুন spellchecker.dictionary_path। ধরন হিসেবে String সিলেক্ট করে + বাটনে ক্লিক করুন, তারপর ফোল্ডারের পুরো প্যাথ দিন:"
+              : "Type about:config in Firefox's address bar, press Enter, and accept the warning. Search for spellchecker.dictionary_path, choose String, click +, and enter the full folder path:"
+          }
+        </p>
+        <ul>
+          <li>Windows: <code>C:\Users\YourName\Documents\bn_BD-dictionary</code></li>
+          <li>macOS: <code>/Users/yourname/Documents/bn_BD-dictionary</code></li>
+          <li>Linux: <code>/home/yourname/Documents/bn_BD-dictionary</code></li>
+        </ul>
+      </Step>
+      <Step lang={lang} title={bn ? "Firefox রিস্টার্ট করে বাংলা চালু করুন" : "Restart Firefox and pick Bengali"}>
+        <p>
+          {
+            bn
+              ? "Firefox বন্ধ করে আবার খুলুন। যেকোনো লেখার বক্সে রাইট-ক্লিক করে Languages > Bengali (Bangladesh) টিক দিন। Thunderbird-এও একই সেটিং Settings > General > Config Editor-এ কাজ করে। Firefox for Android অভিধান সাপোর্ট করে না।"
+              : "Restart Firefox. Right-click inside any text box, open Languages, and check Bengali (Bangladesh). Thunderbird accepts the same preference under Settings > General > Config Editor. Firefox for Android does not support dictionaries."
+          }
+        </p>
+      </Step>
+    </ol>
+
+    <h2 id="limits">{bn ? "কোন কোন জায়গায় এই ফাইল কাজ করে না" : "Where these files do not work"}</h2>
+    <ul>
+      <li>
+        <strong>{bn ? "Windows, Microsoft Edge এবং Windows-এ Chrome:" : "Windows, Microsoft Edge, and Chrome on Windows:"}</strong>{" "}
+        {
+          bn
+            ? "Windows তার নিজের বানান চেকার ব্যবহার করে এবং Hunspell ফাইল যোগ করার কোনো ডকুমেন্টেড উপায় নেই। Edge আর Chrome-ও Windows-এর চেকার ব্যবহার করে, তাই সেখানেও এই ফাইল লোড করা যায় না। Windows-এ ব্যবহার করতে হলে LibreOffice বা Firefox ব্যবহার করুন।"
+            : "Windows uses its own spell checker and has no documented way to load Hunspell files. Edge and Chrome on Windows use the Windows checker too. Use LibreOffice, Firefox, or the web editor on Windows instead."
+        }
+      </li>
+      <li>
+        <strong>{bn ? "macOS সিস্টেম:" : "macOS:"}</strong>{" "}
+        {
+          bn
+            ? "Apple কখনো ~/Library/Spelling ফোল্ডারে Hunspell ফাইল রাখার নিয়ম ডকুমেন্ট করেনি। কিছু প্রজেক্টে এটি কাজ করার কথা বলা হলেও macOS 15 Sequoia-তে কাজ না করার রিপোর্ট আছে, আর আমরা নিজেরা এটি পরীক্ষা করিনি।"
+            : "Apple does not document placing Hunspell files in ~/Library/Spelling. Some projects report it working, one user reported it failed on macOS 15 Sequoia, and we have not tested it."
+        }
+      </li>
+      <li>
+        <strong>{bn ? "Microsoft Word:" : "Microsoft Word:"}</strong>{" "}
+        {
+          bn
+            ? "Word Hunspell বা .oxt ফাইল পড়ে না। Windows-এর Word-এ Microsoft-এর নিজস্ব বাংলা বানান চেকার আছে (Office-এর Bangla Language Accessory Pack ইনস্টল করে নিতে হয়)। আর Word for Mac-এ কোনো বাংলা বানান চেকার নেই এবং আলাদা করে যোগও করা যায় না।"
+            : "Word cannot read Hunspell or .oxt files. Word for Windows already has Microsoft's own Bengali spell checker via the Office Bangla Language Accessory Pack. Word for Mac has no Bengali spell checker and cannot add one."
+        }
+      </li>
+      <li>
+        <strong>{bn ? "Android এবং iOS (iPhone / iPad):" : "Android and iOS:"}</strong>{" "}
+        {
+          bn
+            ? "মোবাইলে শুধু অভিধানের ফাইল দিয়ে বানান চেক চালু করা যায় না। এর জন্য আলাদা অ্যাপ দরকার, যা এখনো তৈরি হয়নি। ফোনে বাংলা বানান চেক করতে সরাসরি "
+            : "A dictionary file cannot enable spell checking on Android or iOS; dedicated apps are needed and do not exist yet. Use the "
+        }
+        <a href={href(lang, "editor")}>{bn ? "ওয়েব এডিটর" : "web editor"}</a>
+        {bn ? " ব্যবহার করুন।" : " in your phone's browser instead."}
+      </li>
+    </ul>
+
+    <h2>{bn ? "ওয়েব এডিটরের সাথে ছোট পার্থক্য" : "Differences from the web editor"}</h2>
+    <p>
+      {
+        bn
+          ? "শব্দ গ্রহণ বা বাতিল করার ক্ষেত্রে এই ফাইলগুলো আমাদের সাধারণ মোডের মতোই কাজ করে (উইকিপিডিয়ার ৩৬,৮৩৩টি শব্দে পরীক্ষায় পুরোপুরি মিলেছে)। তবে দুটি পার্থক্য আছে: Hunspell অ্যাপগুলোতে সাজেশন ব্যবহারের হার অনুযায়ী সাজানো থাকে না, আর স্ট্রিক্ট মোড থাকে না।"
+          : "These files accept and reject the same words as default mode (verified with 100% agreement across 36,833 words of Bengali Wikipedia). Two differences apply: Hunspell apps do not rank suggestions by word frequency, and strict mode is not available."
+      }
+    </p>
+    <p>
+      <a href={`${REPO}#credits-and-licenses`} {...external}>
+        {bn ? "অভিধানের উৎস ও লাইসেন্সের বিস্তারিত" : "Full credits and license details"}
+        <span class="visually-hidden">{t.newTab}</span>
+      </a>
+    </p>
+  </article>
+</Site>

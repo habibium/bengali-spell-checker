@@ -1,0 +1,188 @@
+---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Code from "../../components/Code.astro";
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { RELEASES, REPO, SITE, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema, softwareAppSchema } from "../../site/schema.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+const asset = (target: string, ext = "tar.gz") => `bnspell-${target}.${ext}`;
+const download = (name: string) => `curl -LO ${RELEASES}/${name}`;
+const sample = "ঢাকা শহরে বাংলাদেস।";
+
+const title = bn
+  ? "কমান্ড লাইন টুল (bnspell CLI) | বাংলা বানান যাচাই"
+  : "Command Line Tool (bnspell CLI) | Bengali Spell Checker";
+const description = bn
+  ? "bnspell CLI দিয়ে টার্মিনাল থেকে বাংলা ফাইলের বানান চেক করুন। Windows, macOS ও Linux-এ ইনস্টল ও ব্যবহারের গাইড।"
+  : "Check Bengali spelling from a terminal with bnspell. Prebuilt binaries for Windows, macOS, and Linux, plus Cargo install and JSON output.";
+
+const schemas = [
+  breadcrumbSchema(lang, "cli"),
+  softwareAppSchema({
+    name: "bnspell CLI",
+    description,
+    url: new URL(href(lang, "cli"), SITE).href,
+    category: "DeveloperApplication",
+  }),
+];
+---
+
+<Site lang={lang} page="cli" title={title} description={description} schemas={schemas}>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="cli" dev />
+    <div class="doc-title-row">
+      <Icon name="lucide:terminal" aria-hidden="true" />
+      <h1>{bn ? "কমান্ড লাইন: bnspell" : "Command line: bnspell"}</h1>
+    </div>
+    <p class="lead">
+      {
+        bn
+          ? "টার্মিনাল থেকে বাংলা ফাইল বা স্ট্যান্ডার্ড ইনপুটের বানান চেক করার একক বাইনারি। অভিধান ভেতরেই থাকে, তাই ইন্টারনেট বা আলাদা সেটআপ লাগে না।"
+          : "A single offline binary for checking Bengali files or standard input from a terminal. The dictionary is compiled in, so no extra files are needed."
+      }
+    </p>
+    <p class="summary-bar">
+      {
+        bn
+          ? "অনেক ফাইল একসাথে চেক করতে, CI পাইপলাইনে চালাতে, অথবা স্ক্রিপ্টে বানান যাচাই যোগ করতে ব্যবহার করুন।"
+          : "Built for batch checks, scripts, and CI pipelines on Windows, macOS, and Linux."
+      }
+    </p>
+
+    <h2 id="pick">{bn ? "অপারেটিং সিস্টেম বেছে নিন" : "Choose your OS"}</h2>
+    <ul class="pick-os">
+      <li>
+        <a href="#windows">
+          <Icon name="logos:microsoft-windows-icon" aria-hidden="true" />
+          <span>Windows</span>
+        </a>
+      </li>
+      <li>
+        <a href="#macos">
+          <Icon name="simple-icons:apple" aria-hidden="true" />
+          <span>macOS</span>
+        </a>
+      </li>
+      <li>
+        <a href="#linux">
+          <Icon name="logos:linux-tux" aria-hidden="true" />
+          <span>Linux</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="callout">
+      <p>{bn ? "Rust ইনস্টল থাকলে যেকোনো সিস্টেমে এক কমান্ডেই ইনস্টল করতে পারবেন:" : "With Rust installed, one command works on every OS:"}</p>
+      <Code lang={lang} code="cargo install bnspell-cli" />
+      <p>
+        {bn ? "সব তৈরি বাইনারি ফাইল ও SHA256SUMS পাবেন " : "All prebuilt archives and SHA256SUMS are on "}
+        <a href={`${REPO}/releases/latest`} {...external}>
+          {bn ? "GitHub রিলিজ পেজে" : "GitHub Releases"}<span class="visually-hidden">{t.newTab}</span>
+        </a>.
+      </p>
+    </div>
+
+    <h2 id="windows">{bn ? "Windows-এ ইনস্টল" : "Install on Windows"}</h2>
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "ZIP ফাইল ডাউনলোড করুন" : "Download the ZIP archive"}>
+        <p>{bn ? "৬৪-বিট Windows-এর জন্য তৈরি বাইনারি ফাইল:" : "Prebuilt binary for 64-bit Windows:"}</p>
+        <p>
+          <a class="button button-primary" href={`${RELEASES}/${asset("x86_64-pc-windows-msvc", "zip")}`}>
+            <Icon name="lucide:download" width="15" height="15" aria-hidden="true" />
+            <span>{bn ? "Windows ZIP ডাউনলোড করুন" : "Download Windows ZIP"}</span>
+          </a>
+        </p>
+      </Step>
+      <Step lang={lang} title={bn ? "এক্সট্র্যাক্ট করে টার্মিনাল খুলুন" : "Extract and open a terminal"}>
+        <p>
+          {
+            bn
+              ? "Downloads ফোল্ডারে ZIP ফাইলটিতে রাইট-ক্লিক করে «Extract All…» সিলেক্ট করুন। ভেতরে bnspell.exe পাবেন। সেই ফোল্ডারে ফাঁকা জায়গায় রাইট-ক্লিক করে «Open in Terminal» (অথবা Shift + রাইট-ক্লিক করে PowerShell) খুলুন।"
+              : "Right-click the ZIP in Downloads and choose Extract All…. Open the extracted folder containing bnspell.exe, right-click an empty area, and choose Open in Terminal."
+          }
+        </p>
+      </Step>
+      <Step lang={lang} title={bn ? "ইনস্টল যাচাই করুন" : "Verify it runs"}>
+        <Code lang={lang} code=".\bnspell.exe --version" />
+        <Code lang={lang} code={`bnspell ${__CHECKER_VERSION__}`} output />
+      </Step>
+    </ol>
+
+    <h2 id="macos">{bn ? "macOS-এ ইনস্টল" : "Install on macOS"}</h2>
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "আর্কিটেকচার অনুযায়ী ডাউনলোড ও এক্সট্র্যাক্ট করুন" : "Download and unpack"}>
+        <p>{bn ? "Apple Silicon (M1, M2, M3, M4):" : "Apple Silicon (M1/M2/M3/M4):"}</p>
+        <Code lang={lang} code={`${download(asset("aarch64-apple-darwin"))}\ntar -xzf ${asset("aarch64-apple-darwin")}`} />
+        <p>{bn ? "Intel Mac:" : "Intel Mac:"}</p>
+        <Code lang={lang} code={`${download(asset("x86_64-apple-darwin"))}\ntar -xzf ${asset("x86_64-apple-darwin")}`} />
+      </Step>
+      <Step lang={lang} title={bn ? "PATH-এ রাখুন ও টেস্ট করুন" : "Move to PATH and verify"}>
+        <Code lang={lang} code={"sudo mkdir -p /usr/local/bin && sudo mv bnspell /usr/local/bin/\nbnspell --version"} />
+      </Step>
+    </ol>
+
+    <h2 id="linux">{bn ? "Linux-এ ইনস্টল" : "Install on Linux"}</h2>
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "আর্কিটেকচার দেখে ডাউনলোড করুন" : "Check architecture and download"}>
+        <p>{bn ? "uname -m চালিয়ে x86_64 না aarch64 দেখে নিন।" : "Run uname -m to check whether your machine is x86_64 or aarch64."}</p>
+        <p>x86_64:</p>
+        <Code lang={lang} code={`${download(asset("x86_64-unknown-linux-gnu"))}\ntar -xzf ${asset("x86_64-unknown-linux-gnu")}`} />
+        <p>aarch64:</p>
+        <Code lang={lang} code={`${download(asset("aarch64-unknown-linux-gnu"))}\ntar -xzf ${asset("aarch64-unknown-linux-gnu")}`} />
+      </Step>
+      <Step lang={lang} title={bn ? "ইনস্টল করে চালিয়ে দেখুন" : "Install and test"}>
+        <Code lang={lang} code={"sudo install -m 755 bnspell /usr/local/bin/bnspell\nbnspell --version"} />
+      </Step>
+    </ol>
+
+    <h2 id="use">{bn ? "ব্যবহারের উদাহরণ" : "Usage"}</h2>
+    <p>
+      {
+        bn
+          ? "Windows-এ নিচের কমান্ডগুলোতে bnspell-এর বদলে .\\bnspell.exe লিখুন।"
+          : "On Windows, substitute .\\bnspell.exe for bnspell in the commands below."
+      }
+    </p>
+
+    <h3>{bn ? "ফাইল চেক করা" : "Check a file"}</h3>
+    <Code lang={lang} code="bnspell check notes.txt" />
+    <p>
+      {
+        bn
+          ? "প্রতিটি ভুল এক লাইনে ট্যাব-সেপারেটেড কলামে আসে: শব্দ, বাইট শুরু/শেষ, UTF-16 শুরু/শেষ এবং সর্বোচ্চ ৫টি সাজেশন।"
+          : "Prints one tab-separated line per misspelling: word, byte start/end, UTF-16 start/end, and up to five suggestions."
+      }
+    </p>
+    <Code lang={lang} code={"বাংলাদেস\t26\t50\t10\t18\tবাংলাদেশ\tবাংলাদের"} output />
+
+    <h3>{bn ? "stdin ও JSON আউটপুট" : "Standard input and JSON output"}</h3>
+    <Code lang={lang} code={`printf '%s\\n' '${sample}' | bnspell check --json`} />
+    <Code
+      lang={lang}
+      code={'{"word":"বাংলাদেস","start":26,"end":50,"start_utf16":10,"end_utf16":18,"suggestions":["বাংলাদেশ","বাংলাদের"]}'}
+      output
+    />
+
+    <h3>{bn ? "একটি শব্দের সাজেশন ও স্ট্রিক্ট মোড" : "Single-word suggestions and strict mode"}</h3>
+    <Code lang={lang} code={"bnspell suggest বাংলাদেস --limit 5\nbnspell suggest জানুয়ারী --strict"} />
+    <Code lang={lang} code={"বাংলাদেশ\nবাংলাদের\nজানুয়ারি"} output />
+
+    <h3>{bn ? "নিজের অভিধান ফোল্ডার" : "Custom dictionary directory"}</h3>
+    <p>
+      {
+        bn
+          ? "ভেতরের অভিধানের বদলে অন্য bn_BD.aff ও bn_BD.dic ফোল্ডার ব্যবহার করতে --dict ফ্ল্যাগ বা BNSPELL_DICT ভেরিয়েবল দিন:"
+          : "Override the embedded dictionary with --dict or the BNSPELL_DICT environment variable:"
+      }
+    </p>
+    <Code lang={lang} code="bnspell check --dict /path/to/dictionary notes.txt" />
+  </article>
+</Site>

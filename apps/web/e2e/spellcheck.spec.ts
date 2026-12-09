@@ -44,7 +44,7 @@ function suggestion(page: Page, name: string) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/en/editor/");
   await ready(page);
 });
 

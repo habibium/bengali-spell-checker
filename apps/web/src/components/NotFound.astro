@@ -1,0 +1,34 @@
+---
+import Site from "../layouts/Site.astro";
+import { href, type Lang } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const bn = lang === "bn";
+---
+
+<Site
+  lang={lang}
+  page={null}
+  noindex
+  title={bn ? "পাতাটি পাওয়া যায়নি | বাংলা বানান যাচাই" : "Page not found | Bengali Spell Checker"}
+  description={bn ? "এই ঠিকানায় কোনো পাতা নেই।" : "There is no page at this address."}
+>
+  <div class="wrap lost">
+    <h1>{bn ? "পাতাটি পাওয়া যায়নি" : "Page not found"}</h1>
+    <p class="lead">
+      {
+        bn
+          ? "এই লিংকে কোনো পেজ নেই। ঠিকানাটা ভুল হতে পারে, অথবা পেজটি সরানো হয়েছে।"
+          : "There is no page at this address. The link may be mistyped or the page may have moved."
+      }
+    </p>
+    <div class="actions">
+      <a class="button button-primary button-md" href={href(lang, "editor")}>{bn ? "এডিটর খুলুন" : "Open editor"}</a>
+      <a class="button button-secondary button-md" href={href(lang, "home")}>{bn ? "হোম পেজে যান" : "Go to home"}</a>
+    </div>
+  </div>
+</Site>

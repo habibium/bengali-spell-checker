@@ -1,0 +1,228 @@
+---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema } from "../../site/schema.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const title = bn
+  ? "ওয়েব এডিটর ব্যবহারের গাইড | বাংলা বানান যাচাই"
+  : "How to Use the Web Editor | Bengali Spell Checker";
+const description = bn
+  ? "ফোন বা কম্পিউটারে অনলাইন বাংলা বানান যাচাই এডিটর ব্যবহারের সহজ গাইড। লেখা পেস্ট করা, ভুল বানান ঠিক করা, শর্টকাট ও সেভ করার নিয়ম।"
+  : "Step-by-step guide to checking Bengali spelling in the browser editor on phone or computer, including shortcuts, strict mode, and saving files.";
+---
+
+<Site
+  lang={lang}
+  page="guide"
+  title={title}
+  description={description}
+  schemas={[breadcrumbSchema(lang, "guide")]}
+>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="guide" />
+    <div class="doc-title-row">
+      <Icon name="lucide:globe" aria-hidden="true" />
+      <h1>{bn ? "ওয়েব এডিটর ব্যবহারের গাইড" : "How to use the web editor"}</h1>
+    </div>
+    <p class="lead">
+      {
+        bn
+          ? "ফোন আর কম্পিউটার, দুটোতেই এডিটর একইভাবে কাজ করে। নিচের ধাপগুলো দেখলেই কয়েক সেকেন্ডে ব্যবহার শুরু করতে পারবেন।"
+          : "The editor works the same way on phones and computers. Follow these steps to check and fix your Bangla text."
+      }
+    </p>
+    <p class="summary-bar">
+      {
+        bn
+          ? "কোনো অ্যাপ ইনস্টল করতে হবে না, অ্যাকাউন্টও খুলতে হবে না। আপনার লেখা আপনার ব্রাউজারেই থাকে।"
+          : "Nothing to install and no account needed. Everything runs locally in your browser."
+      }
+    </p>
+
+    <ol class="steps">
+      <Step
+        lang={lang}
+        title={bn ? "এডিটর খুলুন" : "Open the editor"}
+        shot="open"
+        phone
+        alt={bn ? "ওপরের ডান পাশে সবুজ এডিটর খুলুন বাটন" : "The Open editor button at the top right of the site"}
+      >
+        <p>
+          {
+            bn
+              ? "যেকোনো পেজের ওপরে ডান দিকে «এডিটর খুলুন» বাটনে ক্লিক করুন।"
+              : "Click the Open editor button in the top right of any page."
+          }
+        </p>
+        <p>
+          <a class="button button-primary" href={href(lang, "editor")}>
+            <span>{t.cta}</span>
+            <Icon name="lucide:arrow-right" width="15" height="15" aria-hidden="true" />
+          </a>
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "লেখা লিখুন বা পেস্ট করুন" : "Type or paste your text"}
+        shot="empty"
+        phone
+        alt={bn ? "ফাঁকা এডিটর, যেখানে বাংলা লেখার নির্দেশনা দেখাচ্ছে" : "The empty Bengali Spell Checker editor ready for input"}
+      >
+        <p>
+          {
+            bn
+              ? "সাদা জায়গায় ক্লিক করে সরাসরি বাংলা লিখুন। অথবা অন্য কোথাও থেকে লেখা কপি করে এখানে পেস্ট করুন।"
+              : "Click the blank area and start typing, or paste Bangla text copied from another app."
+          }
+        </p>
+        <p>
+          {
+            bn
+              ? "ফোনে পেস্ট করতে: সাদা জায়গায় আঙুল চেপে ধরে «পেস্ট» সিলেক্ট করুন। কম্পিউটারে Ctrl+V (Mac-এ ⌘V) চাপুন।"
+              : "On a phone, press and hold the writing area and tap Paste. On a computer, press Ctrl+V (⌘V on macOS)."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "লাল দাগ দেওয়া ভুলগুলো দেখুন" : "Spot red underlines"}
+        shot="underlined"
+        phone
+        alt={bn ? "ভুল বানানের নিচে লাল ঢেউ-দাগ এবং নিচের স্ট্যাটাস বারে ভুলের সংখ্যা" : "Misspelled Bengali words with red wavy underlines and the count in the status bar"}
+      >
+        <p>
+          {
+            bn
+              ? "ভুল বানানের নিচে লাল ঢেউ-দাগ পড়বে। নিচের স্ট্যাটাস বারে মোট কয়টি শব্দ আর কয়টি ভুল বানান আছে তা দেখাবে।"
+              : "Every misspelled word gets a red wavy underline. The bottom bar shows total word count and how many misspellings were found."
+          }
+        </p>
+        <p>
+          {
+            bn
+              ? "প্রথমবার খুললে অভিধান লোড হতে কয়েক সেকেন্ড লাগতে পারে। লোড চলা অবস্থাতেই আপনি লেখা শুরু করতে পারবেন।"
+              : "The dictionary takes a few seconds to load on the first visit. You can start typing right away while it loads."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "শব্দে ক্লিক করে সঠিক বানান নিন" : "Click a word to pick the fix"}
+        shot="suggestions"
+        phone
+        alt={bn ? "ভুল শব্দের নিচে খোলা সাজেশন মেনু, সবার ওপরে সঠিক বানান ব্যবহার" : "Suggestion menu opened below a misspelled word with ব্যবহার at the top"}
+      >
+        <p>
+          {
+            bn
+              ? "লাল দাগ দেওয়া শব্দটিতে ক্লিক করুন। ছোট একটি সাজেশন মেনু খুলবে। সঠিক বানানে ক্লিক করলেই শব্দটি বদলে যাবে।"
+              : "Click or tap any underlined word to open suggestions. Pick the right spelling to replace it in place."
+          }
+        </p>
+        <p>
+          {
+            bn
+              ? "ভুল করে অন্য শব্দ সিলেক্ট হয়ে গেলে কম্পিউটারে Ctrl+Z (Mac-এ ⌘Z) চেপে আগের অবস্থায় ফিরিয়ে আনুন।"
+              : "Picked the wrong suggestion? Press Ctrl+Z (⌘Z on macOS) to undo in one step."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "লম্বা লেখায় এক ভুল থেকে পরের ভুলে যান" : "Jump from one mistake to the next"}
+        shot="next"
+        phone
+        alt={bn ? "নিচের স্ট্যাটাস বারে পরের ভুল বানানে যাওয়ার তীর বাটন" : "Next misspelling arrow button in the bottom status bar"}
+      >
+        <p>
+          {
+            bn
+              ? "লেখা বড় হলে নিচের স্ট্যাটাস বারের তীর বাটনে ক্লিক করুন। এডিটর নিজেই পরের ভুল শব্দে নিয়ে যাবে এবং সাজেশন মেনু খুলে দেবে।"
+              : "For longer documents, click the arrow button in the status bar to jump straight to the next flagged word and open its suggestions."
+          }
+        </p>
+      </Step>
+
+      <Step
+        lang={lang}
+        title={bn ? "লেখা কপি বা ফাইল হিসেবে সেভ করুন" : "Copy or save your text"}
+        shot="toolbar"
+        phone
+        alt={bn ? "ওপরের টুলবারে খুলুন, সেভ, কপি এবং মুছুন বাটন" : "Top toolbar with Open, Save, Copy, and Clear buttons"}
+      >
+        <p>
+          {
+            bn
+              ? "চেক করা শেষ হলে ওপরের «কপি» বাটনে ক্লিক করে পুরো লেখা কপি করে নিন। আর «সেভ» বাটনে ক্লিক করলে লেখাটি .txt ফাইল হিসেবে আপনার ডিভাইসে ডাউনলোড হবে।"
+              : "Click Copy to copy all text to your clipboard, or click Save to download it as a .txt file."
+          }
+        </p>
+      </Step>
+    </ol>
+
+    <h2>{bn ? "কাজের কিছু ফিচার ও টিপস" : "Useful features"}</h2>
+
+    <h3>{bn ? "মানুষের নাম বা নতুন শব্দ ভুল দেখাচ্ছে?" : "Names and custom words"}</h3>
+    <p>
+      {
+        bn
+          ? "শব্দে ক্লিক করে «অভিধানে যোগ করুন» সিলেক্ট করুন। এই ব্রাউজারে শব্দটি সেভ থাকবে এবং আর ভুল দেখাবে না। শুধু এই সেশনের জন্য বাদ দিতে «এড়িয়ে যান» ক্লিক করুন।"
+          : "Click the word and select Add to dictionary to keep it accepted in this browser. Choose Ignore to skip it for the current session."
+      }
+    </p>
+
+    <h3>{bn ? "স্ট্রিক্ট মোড কী করে?" : "What Strict mode does"}</h3>
+    <p>
+      {
+        bn
+          ? "সাধারণ মোডে «জানুয়ারী»-র মতো বহুল প্রচলিত বিকল্প বানান ঠিক ধরা হয়। নিচের ডান দিকে স্ট্রিক্ট মোড চালু করলে সেগুলোর নিচে হলুদ বিন্দু-দাগ পড়বে এবং বাংলা একাডেমির বানান «জানুয়ারি» সাজেশনে আসবে।"
+          : "Default mode accepts common variants like জানুয়ারী. Turn on Strict mode in the status bar to mark variants with a dotted underline and suggest the Bangla Academy spelling জানুয়ারি."
+      }
+    </p>
+
+    <h3>{bn ? "প্রাইভেসি ও অটো-সেভ" : "Privacy and browser drafts"}</h3>
+    <p>
+      {
+        bn
+          ? "আপনার লেখা কোনো সার্ভারে যায় না। ব্রাউজার বন্ধ করে আবার খুললে শেষ লেখাটি ফিরে আসে, কারণ সেটি আপনার ব্রাউজারের লোকাল স্টোরেজে রাখা থাকে। দশ লাখ অক্ষরের বেশি বড় লেখা ব্রাউজারে জমা রাখা হয় না, তাই বড় ফাইল «সেভ» করে রাখুন।"
+          : "Your text never leaves your device. The editor keeps your latest draft in browser storage between visits. Texts longer than one million characters are not kept automatically, so use Save for very large files."
+      }
+    </p>
+
+    <h3>{bn ? "কিবোর্ড শর্টকাট (কম্পিউটার)" : "Keyboard shortcuts"}</h3>
+    <ul>
+      <li>
+        <code>F8</code> / <code>Shift+F8</code>:{" "}
+        {bn ? "পরের বা আগের ভুল বানানে যান।" : "Jump to the next or previous misspelling."}
+      </li>
+      <li>
+        <code>Ctrl+.</code> (Mac: <code>⌘.</code>):{" "}
+        {bn ? "কার্সর যে শব্দে আছে তার সাজেশন খুলুন।" : "Open suggestions for the word at the cursor."}
+      </li>
+      <li>
+        <code>Esc</code>: {bn ? "সাজেশন মেনু বন্ধ করুন।" : "Close the suggestion menu."}
+      </li>
+    </ul>
+
+    <h3>{bn ? "সীমাবদ্ধতা" : "What it cannot catch"}</h3>
+    <p>
+      {
+        bn
+          ? "শব্দটি অভিধানে থাকলে ভুল জায়গায় বসলেও লাল দাগ পড়বে না। যেমন «পরে» আর «পড়ে», বা «তার» আর «তাঁর» দুটোই সঠিক শব্দ। বাক্যের অর্থ মিলিয়ে সেগুলো নিজে দেখে নিন।"
+          : "Valid words used in the wrong place are not flagged. Both পরে and পড়ে, or তার and তাঁর, are real Bengali words, so proofread for context."
+      }
+    </p>
+  </article>
+</Site>

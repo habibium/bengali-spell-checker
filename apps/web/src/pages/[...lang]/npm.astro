@@ -1,0 +1,145 @@
+---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Code from "../../components/Code.astro";
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { REPO, SITE, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema, softwareAppSchema } from "../../site/schema.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const title = bn
+  ? "bengali-spell-checker npm প্যাকেজ (Node.js ও ব্রাউজার) | বাংলা বানান যাচাই"
+  : "bengali-spell-checker npm Package (Node.js & Browser) | Bengali Spell Checker";
+const description = bn
+  ? "JavaScript ও TypeScript-এ বাংলা বানান চেক করুন। WebAssembly-চালিত bengali-spell-checker npm প্যাকেজের ইনস্টল ও API ডকুমেন্টেশন।"
+  : "Check Bengali spelling in Node.js and browsers with the bengali-spell-checker WebAssembly npm package. Includes TypeScript types and full dictionary.";
+
+const node = `import { loadSpellChecker } from "bengali-spell-checker/node";
+
+const checker = await loadSpellChecker();
+console.log(checker.correct("ঢাকা"));
+console.log(checker.suggest("বাংলাদেস", 5));
+console.log(checker.check("ঢাকা শহরে বাংলাদেস।"));
+checker.setStrict(true);
+console.log(checker.suggest("জানুয়ারী", 5));`;
+
+const nodeOutput = `true
+[ 'বাংলাদেশ', 'বাংলাদের' ]
+[ { word: 'বাংলাদেস', start: 10, end: 18 } ]
+[ 'জানুয়ারি' ]`;
+
+const browser = `import { loadSpellChecker } from "bengali-spell-checker";
+
+const checker = await loadSpellChecker("/dictionary/", {
+  wasm: "/wasm/bengali_spell_checker_wasm_bg.wasm",
+});`;
+
+const schemas = [
+  breadcrumbSchema(lang, "npm"),
+  softwareAppSchema({
+    name: "bengali-spell-checker (npm)",
+    description,
+    url: new URL(href(lang, "npm"), SITE).href,
+    category: "DeveloperApplication",
+  }),
+];
+---
+
+<Site lang={lang} page="npm" title={title} description={description} schemas={schemas}>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="npm" dev />
+    <div class="doc-title-row">
+      <Icon name="logos:npm-icon" aria-hidden="true" />
+      <h1>{bn ? "npm প্যাকেজ" : "npm package"}</h1>
+    </div>
+    <p class="lead">
+      {
+        bn
+          ? "Node.js, ব্রাউজার ও Electron অ্যাপের জন্য WebAssembly-চালিত JavaScript লাইব্রেরি। পুরো অভিধান প্যাকেজের সাথেই থাকে, কোনো সার্ভার লাগে না।"
+          : "WebAssembly Bengali spell checker for Node.js, browsers, and Electron apps. Ships with the full dictionary and TypeScript definitions."
+      }
+    </p>
+    <p class="summary-bar">
+      {
+        bn
+          ? "Node.js 20.11 বা নতুন ভার্সন প্রয়োজন। TypeScript টাইপ বিল্ট-ইন আছে।"
+          : "Requires Node.js 20.11 or newer. TypeScript types are included."
+      }
+    </p>
+
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "প্যাকেজ ইনস্টল করুন" : "Install the package"}>
+        <Code lang={lang} code="npm install bengali-spell-checker" />
+      </Step>
+      <Step lang={lang} title={bn ? "Node.js-এ ব্যবহার করুন" : "Use it in Node.js"}>
+        <p>
+          {
+            bn
+              ? "bengali-spell-checker/node প্যাকেজের ভেতরের অভিধান নিজেই লোড করে নেয়:"
+              : "bengali-spell-checker/node loads the packaged dictionary and WASM binary automatically:"
+          }
+        </p>
+        <Code lang={lang} code={node} />
+        <p>{bn ? "আউটপুট:" : "Output:"}</p>
+        <Code lang={lang} code={nodeOutput} output />
+      </Step>
+    </ol>
+
+    <h2>{bn ? "মূল API মেথড" : "API methods"}</h2>
+    <ul>
+      <li><code>correct(word)</code>: {bn ? "শব্দটি সঠিক কি না (true বা false)।" : "returns true if the word is accepted."}</li>
+      <li><code>suggest(word, limit = 8)</code>: {bn ? "শব্দের ব্যবহারের হার অনুযায়ী সাজানো সাজেশন লিস্ট।" : "frequency-ranked suggestions (default limit 8)."}</li>
+      <li><code>check(text)</code>: {bn ? "সব ভুল শব্দ ও মূল স্ট্রিংয়ে UTF-16 ইনডেক্স ফেরত দেয় (সাজেশন ছাড়া)।" : "returns all misspelled words with UTF-16 start/end offsets (without suggestions)."}</li>
+      <li><code>setStrict(boolean)</code>: {bn ? "বাংলা একাডেমির স্ট্রিক্ট মোড চালু বা বন্ধ করে।" : "enables or disables Bangla Academy strict mode."}</li>
+      <li><code>add(word)</code>, <code>remove(word)</code>: {bn ? "চলমান চেকারে শব্দ যোগ বা বাদ দেয়।" : "adds or removes a word in the active checker instance."}</li>
+    </ul>
+
+    <h2>{bn ? "ব্রাউজারে ব্যবহার" : "Browser usage"}</h2>
+    <p>
+      {
+        bn
+          ? "প্যাকেজের dictionary/ আর wasm/ ফোল্ডার দুটি আপনার স্ট্যাটিক অ্যাসেট থেকে সার্ভ করুন। bn_BD.aff ও bn_BD.dic বাধ্যতামূলক; বাকি টেবিলগুলো (freq, variants, removals, names, compounds) থাকলে স্বয়ংক্রিয়ভাবে লোড হয়।"
+          : "Serve the package's dictionary/ and wasm/ directories from your site. bn_BD.aff and bn_BD.dic are required; optional tables (freq, variants, removals, names, compounds) are loaded when available."
+      }
+    </p>
+    <Code lang={lang} code={browser} />
+    <p>
+      {
+        bn
+          ? "অভিধান কয়েক মেগাবাইট, তাই UI ফ্রি রাখতে বড় টেক্সট Web Worker-এ চালানো উচিত। আমাদের ওয়েব এডিটরের ওয়ার্কার কোড দেখুন "
+          : "Because the dictionary is several megabytes, run checks inside a Web Worker for large inputs. See this site's worker implementation at "
+      }
+      <a href={`${REPO}/tree/main/apps/web/src/worker`} {...external}>
+        apps/web/src/worker<span class="visually-hidden">{t.newTab}</span>
+      </a>.
+    </p>
+    <p>
+      {
+        bn
+          ? "অভিধানের ডেটা নিজে স্ট্রিং হিসেবে দিতে চাইলে createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, { wasm }) ব্যবহার করুন।"
+          : "To pass dictionary strings directly, use createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, { wasm })."
+      }
+    </p>
+
+    <div class="callout">
+      <p>
+        <a href="https://www.npmjs.com/package/bengali-spell-checker" {...external}>
+          {bn ? "npm পেজ" : "Package on npm"}<span class="visually-hidden">{t.newTab}</span>
+        </a>
+        {" · "}
+        <a href={`${REPO}/tree/main/packages/bengali-spell-checker`} {...external}>
+          {bn ? "সোর্স কোড" : "Source code"}<span class="visually-hidden">{t.newTab}</span>
+        </a>
+        {" · "}
+        <a href={href(lang, "api")}>{bn ? "সার্ভার থেকে কল করতে HTTP API" : "Need HTTP instead? See HTTP API"}</a>
+      </p>
+    </div>
+  </article>
+</Site>

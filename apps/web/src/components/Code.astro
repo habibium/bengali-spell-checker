@@ -1,0 +1,27 @@
+---
+import { Icon } from "astro-icon/components";
+import { ui, type Lang } from "../site/i18n.ts";
+
+interface Props {
+  code: string;
+  lang: Lang;
+  /** Program output rather than a command to copy. */
+  output?: boolean;
+  label?: string;
+}
+
+const { code, lang, output = false, label } = Astro.props;
+const t = ui[lang];
+---
+
+<div class:list={["code", { "code-output": output, "has-copy": !output }]}>
+  <pre tabindex="0" aria-label={label}><code>{code}</code></pre>
+  {
+    output ? null : (
+      <button type="button" class="code-copy" data-copy data-copied={t.copied}>
+        <Icon name="lucide:copy" width="13" height="13" aria-hidden="true" />
+        <span class="copy-label">{t.copy}</span>
+      </button>
+    )
+  }
+</div>

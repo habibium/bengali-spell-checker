@@ -12,3 +12,4 @@ packages/bengali-spell-checker/wasm
 **/playwright-report
 **/test-results
 **/.turbo
+**/.astro

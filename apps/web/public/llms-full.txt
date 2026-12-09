@@ -1,0 +1,119 @@
+# Bengali Spell Checker (বাংলা বানান যাচাই) - Full Reference
+
+Website: https://bnspell.habibium.com
+English site: https://bnspell.habibium.com/en/
+Repository: https://github.com/habibium/bengali-spell-checker
+License: GPL-3.0-only
+Public HTTP API: https://bnspell-api.habibium.com (interactive docs at https://bnspell-api.habibium.com/docs)
+
+## What it is
+
+Bengali Spell Checker (বাংলা বানান যাচাই) is a free, open-source, offline spell checker for Bengali (Bangla) as written in Bangladesh and West Bengal. Bangla Academy spelling is the standard.
+
+The core checker is written in Rust (`bengali-spell-checker` crate). It drives the `bnspell` CLI and `bnspell-api` HTTP server directly, and compiles to WebAssembly for the npm package, the VS Code extension, and the browser editor.
+
+## Key verified facts
+
+- Offline and private: The web editor, VS Code extension, CLI, npm package, and Rust crate run completely on the user's device. Text typed in the web editor never leaves the browser.
+- Dictionary: 100,907 root entries built from Jacob Thomas's `bn_BD` Hunspell dictionary (GPL-2.0-or-later), plus 19,815 names of people, places, and organizations (hand-reviewed + Wikidata CC0), 466 curated loanwords, 53 compound word heads, and 264 variant mappings.
+- Frequency-ranked suggestions: Suggestions are ordered using 99,978 word frequencies derived from Bengali Wikipedia (CC BY-SA 4.0).
+- Default vs. strict mode: Default mode accepts Bangla Academy spellings and widely used variants such as `জানুয়ারী`. Strict mode flags accepted variants and suggests the Bangla Academy form (`জানুয়ারি`, including inflected forms such as `জানুয়ারীতে` -> `জানুয়ারিতে`).
+- Unicode normalization: Normalizes text to NFC before lookup, folds `ত + hasant + ZWJ` and non-conjunct word-final `ত্` to `ৎ`, preserves `ড়`/`ঢ়`/`য়`, and removes invisible joiners (ZWJ, ZWNJ, zero-width space, BOM).
+- Known limitation: Like any dictionary spell checker, it does not catch real-word errors where a correctly spelled word is used in the wrong context (for example, `পরে` vs `পড়ে` or `তার` vs `তাঁর`).
+
+## Benchmarks (from BENCHMARKS.md, 2026-12-03)
+
+Complex-words set (604 pairs):
+- Correct spelling accepted: 100.0% (default), 100.0% (strict)
+- Misspelling caught: 90.1% (default), 97.2% (strict)
+- Right fix is first suggestion: 75.3% (default), 82.1% (strict)
+- Right fix in top 5: 83.1% (default), 90.4% (strict)
+- False positives on formal text (294 words): 0.0%
+- False positives on informal text (127 words): 0.0%
+
+Wikipedia typos set (415 pairs):
+- Misspelling caught: 75.9% (default), 90.6% (strict)
+- Right fix is first suggestion: 70.4% (default), 84.3% (strict)
+- Right fix in top 5: 72.8% (default), 87.5% (strict)
+
+## Web Editor
+
+- Bengali URL: https://bnspell.habibium.com/editor/
+- English URL: https://bnspell.habibium.com/en/editor/
+- Runs CodeMirror 6 with spell checking in a Web Worker.
+- Handles very large pastes (tested at 2,000,000+ characters without blocking typing).
+- Features: red wavy underlines for misspellings, amber dotted underlines for variants in strict mode, one-click replacement with single-step undo, Ignore, Add to user dictionary (saved in browser storage), Open `.txt`, Save `.txt`, Copy, Clear (with undo), keyboard navigation (`F8`, `Shift+F8`, `Ctrl+.` / `⌘.`, `Esc`), light and dark themes.
+
+## VS Code and VS Code Forks
+
+Extension ID: `habibium.bengali-spell-checker-vscode`
+- Visual Studio Marketplace: https://marketplace.visualstudio.com/items?itemName=habibium.bengali-spell-checker-vscode
+- Open VSX Registry: https://open-vsx.org/extension/habibium/bengali-spell-checker-vscode
+- Requires VS Code 1.146.0 or newer; also runs in VS Code for the Web.
+
+Supported editors:
+- Visual Studio Code: Extensions view (`Ctrl+Shift+X` / `⌘⇧X`) or `code --install-extension habibium.bengali-spell-checker-vscode`
+- Cursor (Open VSX): Extensions view or `cursor --install-extension habibium.bengali-spell-checker-vscode`
+- Windsurf (Open VSX): Extensions view or `windsurf --install-extension habibium.bengali-spell-checker-vscode`
+- VSCodium (Open VSX): Extensions view or `codium --install-extension habibium.bengali-spell-checker-vscode`
+- Antigravity (Open VSX): Extensions view, `antigravity --install-extension habibium.bengali-spell-checker-vscode`, or VSIX from Open VSX
+- Trae (Open VSX): Extensions view or `··· > Install from VSIX` with the `.vsix` from Open VSX
+- Kiro (Open VSX): Extensions view, search `Bengali Spell Checker`
+
+Key settings:
+- `bengaliSpellChecker.enabled` (default `true`)
+- `bengaliSpellChecker.strict` (default `false`)
+- `bengaliSpellChecker.severity` (`Information` default; `Error`, `Warning`, `Hint`)
+- `bengaliSpellChecker.languages` (default: plaintext, markdown, latex, html, restructuredtext, git-commit; `"*"` for all)
+- `bengaliSpellChecker.maxDocumentSize` (default `1000000`)
+- `bengaliSpellChecker.userWords` / `bengaliSpellChecker.ignoreWords`
+
+## Dictionary Downloads
+
+Downloads from latest GitHub release (`https://github.com/habibium/bengali-spell-checker/releases/latest/download/<file>`):
+- `bn_BD.oxt`: LibreOffice extension (Windows, macOS, Linux; LibreOffice 7.0+, tested on 26.8).
+- `bn_BD-hunspell.zip`: `bn_BD.aff` and `bn_BD.dic` for Linux (Enchant/Hunspell), Firefox, and Thunderbird.
+- `bn_BD-words.zip`: Plain UTF-8 word lists (`bn_BD-words-common.txt` ~100,000 common Wikipedia words; `bn_BD-words.txt` ~7.5 million accepted forms).
+
+Honest platform compatibility:
+- LibreOffice (Windows, macOS, Linux): Supported via `bn_BD.oxt`.
+- Linux desktop apps (gedit, GNOME/Enchant apps): Supported via `/usr/share/hunspell/` or `~/.config/enchant/hunspell/`. Chrome/Chromium on Linux does not support Bengali spell check.
+- Firefox & Thunderbird (Windows, macOS, Linux): Supported by setting `spellchecker.dictionary_path` in `about:config` to the unzipped `bn_BD-hunspell.zip` folder. Firefox for Android is not supported.
+- Windows system / Edge / Chrome on Windows: Cannot load Hunspell files.
+- macOS system spell checker: Hunspell files in `~/Library/Spelling` are undocumented by Apple and untested by us.
+- Microsoft Word: Cannot load Hunspell or `.oxt` files. Word for Windows has Microsoft's own Bengali proofing tools; Word for Mac has no Bengali spell checker.
+- Android and iOS: Cannot load dictionary files; separate apps do not exist yet.
+
+## CLI (`bnspell`)
+
+- Install via Cargo: `cargo install bnspell-cli`
+- Prebuilt binaries for Windows (`x86_64`), macOS (`aarch64`, `x86_64`), and Linux (`x86_64`, `aarch64`) on GitHub Releases.
+- Dictionary is embedded in the binary.
+- Commands:
+  - `bnspell check notes.txt` (or read from stdin, `--json` for NDJSON, `--strict` for strict mode, `--dict DIR` for custom dictionary)
+  - `bnspell suggest বাংলাদেস --limit 5`
+
+## npm Package (`bengali-spell-checker`)
+
+- Install: `npm install bengali-spell-checker` (Node.js 20.11+, TypeScript types included)
+- Node.js: `import { loadSpellChecker } from "bengali-spell-checker/node";`
+- Browser: `import { loadSpellChecker } from "bengali-spell-checker";` serving `dictionary/` and `wasm/`.
+- Methods: `correct(word)`, `suggest(word, limit)`, `check(text)` (UTF-16 offsets), `setStrict(bool)`, `add(word)`, `remove(word)`.
+
+## Rust Crates
+
+- `bengali-spell-checker`: Core library. Add `--features embedded-dictionary` (~6 MB) for `SpellChecker::embedded()?`, or load external `bn_BD.aff`/`bn_BD.dic` with `SpellChecker::new(&aff, &dic)?`.
+- `bnspell-cli`: Command-line binary.
+- `bnspell-api`: HTTP server binary.
+
+## HTTP API
+
+- Free public server: https://bnspell-api.habibium.com
+- Interactive docs: https://bnspell-api.habibium.com/docs
+- OpenAPI 3.1 spec: https://bnspell-api.habibium.com/openapi.json
+- Endpoints:
+  - `GET /api/health` -> `{"ready":true}`
+  - `POST /api/check` -> JSON body `{ text, suggestions?, strict?, limit? }` -> returns UTF-16 offsets and suggestions
+  - `GET /api/suggest?word=...&strict=false&limit=5`
+- Public limits: 30 req/min, 3000 req/day, 1 in-flight per client, max 20,000 UTF-16 units per check, 10s timeout.
+- Self-host with Docker: `docker run --rm -p 8787:8787 ghcr.io/habibium/bnspell-api:latest`

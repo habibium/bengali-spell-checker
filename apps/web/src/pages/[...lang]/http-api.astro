@@ -1,0 +1,182 @@
+---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Code from "../../components/Code.astro";
+import Step from "../../components/Step.astro";
+import Site from "../../layouts/Site.astro";
+import { API, REPO, SITE, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema, softwareAppSchema } from "../../site/schema.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const title = bn
+  ? "বাংলা বানান চেক HTTP API ও Docker সার্ভার | বাংলা বানান যাচাই"
+  : "Bengali Spell Check HTTP API & Docker Server | Bengali Spell Checker";
+const description = bn
+  ? "Python, PHP, Go বা যেকোনো ভাষা থেকে HTTP JSON API দিয়ে বাংলা বানান চেক করুন। ফ্রি পাবলিক সার্ভার ও নিজের Docker সার্ভার চালানোর নিয়ম।"
+  : "Check Bengali spelling over HTTP JSON from any programming language. Free public endpoint at bnspell-api.habibium.com plus Docker self-hosting.";
+
+const check = `curl -s -H 'content-type: application/json' \\
+  --data '{"text":"ঢাকা শহরে বাংলাদেস।","limit":5}' \\
+  ${API}/api/check`;
+const checkOutput = `{"misspellings":[{"word":"বাংলাদেস","start":10,"end":18,"suggestions":["বাংলাদেশ","বাংলাদের"]}]}`;
+
+const suggest = `curl -s -G --data-urlencode 'word=জানুয়ারী' --data-urlencode 'strict=true' \\
+  ${API}/api/suggest`;
+const suggestOutput = `{"word":"জানুয়ারী","correct":false,"suggestions":["জানুয়ারি"]}`;
+
+const fetchExample = `const response = await fetch("${API}/api/check", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ text: "ঢাকা শহরে বাংলাদেস।", suggestions: false }),
+});
+const { misspellings } = await response.json();
+// [{ word: "বাংলাদেস", start: 10, end: 18 }]`;
+
+const docker = "docker run --rm -p 8787:8787 ghcr.io/habibium/bnspell-api:latest";
+
+const limits = [
+  { bn: "প্রতি মিনিটে অনুরোধ (প্রতি ক্লায়েন্ট)", en: "Requests per minute (per client)", value: "30" },
+  { bn: "প্রতি ২৪ ঘণ্টায় অনুরোধ (প্রতি ক্লায়েন্ট)", en: "Requests per 24 hours (per client)", value: "3,000" },
+  { bn: "একসাথে চলমান অনুরোধ (প্রতি ক্লায়েন্ট)", en: "Concurrent requests (per client)", value: "1" },
+  { bn: "/api/check-এ সর্বোচ্চ টেক্সট দৈর্ঘ্য", en: "Max text length on /api/check", value: bn ? "২০,০০০ UTF-16 ইউনিট" : "20,000 UTF-16 units" },
+  { bn: "প্রতি অনুরোধের টাইমআউট", en: "Timeout per request", value: bn ? "১০ সেকেন্ড" : "10 seconds" },
+];
+
+const schemas = [
+  breadcrumbSchema(lang, "api"),
+  softwareAppSchema({
+    name: "bnspell-api",
+    description,
+    url: new URL(href(lang, "api"), SITE).href,
+    category: "DeveloperApplication",
+  }),
+];
+---
+
+<Site lang={lang} page="api" title={title} description={description} schemas={schemas}>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="api" dev />
+    <div class="doc-title-row">
+      <Icon name="lucide:server" aria-hidden="true" />
+      <h1>HTTP API</h1>
+    </div>
+    <p class="lead">
+      {
+        bn
+          ? "যেকোনো প্রোগ্রামিং ভাষা (Python, PHP, Go, Ruby) থেকে HTTP রিকোয়েস্ট পাঠিয়ে JSON-এ ভুল বানান ও সাজেশন পান। একটি ফ্রি পাবলিক সার্ভার চালু আছে।"
+          : "Send Bangla text over HTTP from Python, PHP, Go, or any other language and receive misspellings and suggestions as JSON. A free public server is live."
+      }
+    </p>
+
+    <div class="actions">
+      <a class="button button-primary" href={`${API}/docs`} {...external}>
+        <span>{bn ? "ইন্টারেক্টিভ API ডকুমেন্টেশন" : "Interactive API docs"}</span>
+        <Icon name="lucide:external-link" width="14" height="14" aria-hidden="true" />
+        <span class="visually-hidden">{t.newTab}</span>
+      </a>
+      <a class="button button-secondary" href={`${API}/openapi.json`} {...external}>
+        <span>OpenAPI 3.1 JSON</span>
+        <span class="visually-hidden">{t.newTab}</span>
+      </a>
+    </div>
+
+    <h2>{bn ? "দ্রুত শুরু করুন" : "Quick start"}</h2>
+    <ol class="steps">
+      <Step lang={lang} title={bn ? "টেক্সট চেক করুন (POST /api/check)" : "Check text (POST /api/check)"}>
+        <p>
+          {
+            bn
+              ? "start ও end হলো UTF-16 ইনডেক্স, যা JavaScript স্ট্রিং ইনডেক্সের সমান।"
+              : "start and end are UTF-16 offsets matching JavaScript string indexes."
+          }
+        </p>
+        <Code lang={lang} code={check} />
+        <Code lang={lang} code={checkOutput} output />
+      </Step>
+      <Step lang={lang} title={bn ? "একটি শব্দের সাজেশন নিন (GET /api/suggest)" : "Suggest for one word (GET /api/suggest)"}>
+        <p>
+          {
+            bn
+              ? "strict=true পাঠালে বাংলা একাডেমির স্ট্রিক্ট মোডে যাচাই হবে।"
+              : "Pass strict=true to flag accepted variants and suggest the Bangla Academy spelling."
+          }
+        </p>
+        <Code lang={lang} code={suggest} />
+        <Code lang={lang} code={suggestOutput} output />
+      </Step>
+    </ol>
+
+    <h3>{bn ? "JavaScript / Node.js fetch উদাহরণ" : "JavaScript / Node.js fetch example"}</h3>
+    <Code lang={lang} code={fetchExample} />
+
+    <h2>{bn ? "রিকোয়েস্ট প্যারামিটার" : "Request fields"}</h2>
+    <ul>
+      <li><code>text</code>: {bn ? "চেক করার বাংলা লেখা (বাধ্যতামূলক)।" : "text to check (required)."}</li>
+      <li><code>suggestions</code>: {bn ? "বুলিয়ান, ডিফল্ট true। শুধু ভুলের অবস্থান চাইলে false পাঠান।" : "boolean, default true. Pass false if you only need underline ranges."}</li>
+      <li><code>strict</code>: {bn ? "বুলিয়ান, ডিফল্ট false। স্ট্রিক্ট মোড চালু করতে true দিন।" : "boolean, default false. Enables Bangla Academy strict mode."}</li>
+      <li><code>limit</code>: {bn ? "প্রতি শব্দে সাজেশন সংখ্যা (১ থেকে ২০, ডিফল্ট ৫)।" : "suggestions per word (1 to 20, default 5)."}</li>
+    </ul>
+
+    <h2>{bn ? "পাবলিক সার্ভারের লিমিট" : "Public instance limits"}</h2>
+    <p>
+      {
+        bn
+          ? "পাবলিক সার্ভারটি একটি ছোট মেশিনে চলে। প্রতিটি IPv4 বা IPv6 /64 ঠিকানা একটি ক্লায়েন্ট হিসেবে গণনা হয়। প্রতিটি রেসপন্সে RateLimit এবং RateLimit-Policy হেডার থাকে; 429 বা 503 পেলে Retry-After হেডার মেনে চলুন।"
+          : "The public instance runs on a small server. One client is one IPv4 address or IPv6 /64. Responses include RateLimit and RateLimit-Policy headers; respect Retry-After on 429 or 503."
+      }
+    </p>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{bn ? "লিমিট" : "Limit"}</th>
+            <th>{bn ? "মান" : "Value"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            limits.map((row) => (
+              <tr>
+                <td>{row[lang]}</td>
+                <td><strong>{row.value}</strong></td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <h3>{bn ? "সার্ভারের ওপর চাপ কম রাখার পরামর্শ" : "Fair-use practices"}</h3>
+      <ul>
+        <li>{bn ? "প্রতি অক্ষরে কল না করে ইউজার থামলে (debounce করে) চেক পাঠান।" : "Debounce input instead of sending a request on every keystroke."}</li>
+        <li>{bn ? "শুধু লাল দাগ দেখাতে \"suggestions\": false পাঠান, আর ইউজার শব্দে ক্লিক করলে /api/suggest কল করুন।" : "Send \"suggestions\": false for underline passes, then call /api/suggest when a user clicks a word."}</li>
+        <li>{bn ? "বাল্ক বা বড় কাজের জন্য নিচের নিয়মে নিজের সার্ভার চালান।" : "Self-host for bulk processing or high traffic."}</li>
+      </ul>
+    </div>
+
+    <h2>{bn ? "নিজের সার্ভার চালান (Docker বা Cargo)" : "Self-host with Docker or Cargo"}</h2>
+    <p>
+      {
+        bn
+          ? "Docker ইমেজের ভেতরেই অভিধান থাকে এবং ডিফল্টভাবে 8787 পোর্টে চলে:"
+          : "The prebuilt Docker image embeds the dictionary and listens on port 8787 by default:"
+      }
+    </p>
+    <Code lang={lang} code={docker} />
+    <p>{bn ? "অথবা Cargo দিয়ে:" : "Or install with Cargo:"}</p>
+    <Code lang={lang} code={"cargo install bnspell-api\nbnspell-api"} />
+    <p>
+      {bn ? "এনভায়রনমেন্ট ভেরিয়েবল, CORS ও প্রক্সি সেটআপের বিস্তারিত আছে " : "Environment variables, CORS, and reverse-proxy notes are documented in "}
+      <a href={`${REPO}/blob/main/crates/bnspell-api/README.md`} {...external}>
+        {bn ? "bnspell-api README-তে" : "the bnspell-api README"}<span class="visually-hidden">{t.newTab}</span>
+      </a>.
+    </p>
+  </article>
+</Site>

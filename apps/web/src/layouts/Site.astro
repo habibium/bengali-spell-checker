@@ -1,0 +1,274 @@
+---
+import "../styles/site.css";
+import { Icon } from "astro-icon/components";
+import Base from "./Base.astro";
+import { REPO, devPages, href, other, ui, type Lang, type PageKey } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+  page: PageKey | null;
+  title: string;
+  description: string;
+  noindex?: boolean;
+  switchHref?: string;
+  schemas?: Record<string, unknown>[];
+}
+
+const { lang, page, title, description, noindex, switchHref, schemas } = Astro.props;
+const t = ui[lang];
+const alt = other(lang);
+const switchTo = page ? href(alt, page) : (switchHref ?? href(alt, "home"));
+const external = { target: "_blank", rel: "noopener noreferrer" };
+const useLinks: PageKey[] = ["editor", "guide", "vscode", "dictionary"];
+const primaryLinks: PageKey[] = ["guide", "vscode", "dictionary"];
+const isDevPage = page !== null && devPages.includes(page);
+
+const devMeta: Record<(typeof devPages)[number], { icon: string; bn: string; en: string }> = {
+  cli: { icon: "lucide:terminal", bn: "টার্মিনাল টুল", en: "Terminal tool" },
+  npm: { icon: "logos:npm-icon", bn: "Node.js ও ব্রাউজার", en: "Node.js & browser" },
+  rust: { icon: "simple-icons:rust", bn: "মূল Rust লাইব্রেরি", en: "Core Rust library" },
+  api: { icon: "lucide:server", bn: "ফ্রি HTTP API", en: "Free HTTP API" },
+};
+---
+
+<Base
+  lang={lang}
+  page={page}
+  title={title}
+  description={description}
+  noindex={noindex}
+  bodyClass="site"
+  schemas={schemas}
+>
+  <a class="skip" href="#content">{t.skip}</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href={href(lang, "home")} aria-current={page === "home" ? "page" : undefined}>
+        <img src="/icon.png" alt="" width="26" height="26" />
+        <span class="logo-name">{t.name}</span>
+        {page !== "home" ? <span class="visually-hidden">: {t.home}</span> : null}
+      </a>
+
+      <nav class="site-nav" aria-label={t.nav}>
+        <ul class="site-nav-list">
+          {
+            primaryLinks.map((key) => (
+              <li>
+                <a class="nav-link" href={href(lang, key)} aria-current={page === key ? "page" : undefined}>
+                  {t.labels[key]}
+                </a>
+              </li>
+            ))
+          }
+          <li class="nav-dropdown">
+            <button
+              type="button"
+              class="nav-dropdown-trigger"
+              popovertarget="dev-menu"
+              aria-controls="dev-menu"
+              aria-expanded="false"
+              data-active={isDevPage ? "true" : undefined}
+            >
+              <span>{t.developers}</span>
+              <Icon name="lucide:chevron-down" aria-hidden="true" />
+            </button>
+            <ul id="dev-menu" class="nav-dropdown-menu" popover="auto">
+              {
+                devPages.map((key) => (
+                  <li>
+                    <a href={href(lang, key)} aria-current={page === key ? "page" : undefined}>
+                      <Icon name={devMeta[key].icon} width="16" height="16" aria-hidden="true" />
+                      <span>
+                        {t.labels[key]}
+                        <span class="nav-sub-desc">{devMeta[key][lang]}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-controls">
+        <button
+          type="button"
+          class="icon-btn theme-btn"
+          data-light={t.toLight}
+          data-dark={t.toDark}
+          aria-label={t.toDark}
+          title={t.toDark}
+        >
+          <span class="icon-sun" aria-hidden="true"><Icon name="lucide:sun" width="17" height="17" /></span>
+          <span class="icon-moon" aria-hidden="true"><Icon name="lucide:moon" width="17" height="17" /></span>
+        </button>
+        <a class="lang-link" href={switchTo} hreflang={alt} lang={alt} title={t.switchTitle}>{t.switchLabel}</a>
+        <a class="button button-primary header-cta" href={href(lang, "editor")}>{t.cta}</a>
+        <button
+          type="button"
+          class="icon-btn menu-btn"
+          popovertarget="mobile-menu"
+          aria-controls="mobile-menu"
+          aria-label={t.menu}
+          title={t.menu}
+        >
+          <Icon name="lucide:menu" width="18" height="18" aria-hidden="true" />
+        </button>
+      </div>
+
+      <nav id="mobile-menu" class="mobile-menu" popover="auto" aria-label={t.nav}>
+        <ul>
+          <li>
+            <a href={href(lang, "home")} aria-current={page === "home" ? "page" : undefined}>{t.labels.home}</a>
+          </li>
+          {
+            useLinks.map((key) => (
+              <li>
+                <a href={href(lang, key)} aria-current={page === key ? "page" : undefined}>{t.labels[key]}</a>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="mobile-menu-group">
+          <div class="mobile-menu-label">{t.developersHeading}</div>
+          <ul>
+            {
+              devPages.map((key) => (
+                <li>
+                  <a href={href(lang, key)} aria-current={page === key ? "page" : undefined}>{t.labels[key]}</a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="content" tabindex="-1">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-row">
+            <img src="/icon.png" alt="" width="22" height="22" />
+            <span>{t.name}</span>
+          </div>
+          <p>
+            {
+              lang === "bn"
+                ? "অফলাইন ও ওপেন সোর্স বাংলা বানান যাচাই। আপনার লেখা আপনার ডিভাইসেই থাকে।"
+                : "Offline, open-source Bengali spell checker. Your text stays on your device."
+            }
+          </p>
+        </div>
+
+        <nav aria-labelledby="footer-use">
+          <h2 id="footer-use">{t.footerUse}</h2>
+          <ul>
+            {useLinks.map((key) => <li><a href={href(lang, key)}>{t.labels[key]}</a></li>)}
+          </ul>
+        </nav>
+
+        <nav aria-labelledby="footer-dev">
+          <h2 id="footer-dev">{t.footerDev}</h2>
+          <ul>
+            {devPages.map((key) => <li><a href={href(lang, key)}>{t.labels[key]}</a></li>)}
+          </ul>
+        </nav>
+
+        <div>
+          <h2>{t.footerAbout}</h2>
+          <ul>
+            <li>
+              <a href={REPO} {...external}>
+                <Icon name="simple-icons:github" width="14" height="14" aria-hidden="true" />
+                {t.source}
+                <span class="visually-hidden">{t.newTab}</span>
+              </a>
+            </li>
+            <li>
+              <a href={`${REPO}/issues/new/choose`} {...external}>
+                {t.report}
+                <span class="visually-hidden">{t.newTab}</span>
+              </a>
+            </li>
+            <li>
+              <a href={`${REPO}/blob/main/LICENSE`} {...external}>
+                {t.license}
+                <span class="visually-hidden">{t.newTab}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 habibium · v{__CHECKER_VERSION__}</p>
+        <p>{t.credit}</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    import { renderedScheme, toggleScheme } from "../theme.ts";
+
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      void import("@oddbird/popover-polyfill");
+    }
+
+    const syncThemeButtons = () => {
+      const dark = renderedScheme() === "dark";
+      for (const button of document.querySelectorAll<HTMLButtonElement>(".theme-btn")) {
+        const text = (dark ? button.dataset.light : button.dataset.dark) ?? "";
+        button.setAttribute("aria-label", text);
+        button.setAttribute("title", text);
+      }
+    };
+
+    syncThemeButtons();
+    for (const button of document.querySelectorAll<HTMLButtonElement>(".theme-btn")) {
+      button.addEventListener("click", () => {
+        toggleScheme();
+        syncThemeButtons();
+      });
+    }
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeButtons);
+
+    const devMenu = document.getElementById("dev-menu");
+    const devTrigger = document.querySelector<HTMLButtonElement>('.nav-dropdown-trigger[popovertarget="dev-menu"]');
+    if (devMenu && devTrigger) {
+      devMenu.addEventListener("toggle", (event) => {
+        const open = (event as ToggleEvent).newState === "open";
+        devTrigger.setAttribute("aria-expanded", String(open));
+        if (open && !CSS.supports("position-area", "block-end")) {
+          const rect = devTrigger.getBoundingClientRect();
+          devMenu.style.top = `${rect.bottom + 6}px`;
+          devMenu.style.left = `${Math.min(rect.left, window.innerWidth - devMenu.offsetWidth - 12)}px`;
+        }
+      });
+    }
+
+    for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      button.addEventListener("click", async () => {
+        const code = button.closest(".code")?.querySelector("code")?.textContent ?? "";
+        try {
+          await navigator.clipboard.writeText(code);
+        } catch {
+          return;
+        }
+        const label = button.querySelector(".copy-label");
+        if (!label) return;
+        const original = label.textContent;
+        label.textContent = button.dataset.copied ?? original;
+        setTimeout(() => {
+          label.textContent = original;
+        }, 1500);
+      });
+    }
+  </script>
+</Base>

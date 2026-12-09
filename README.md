@@ -277,7 +277,7 @@ GitHub issue forms, in [`.github/ISSUE_TEMPLATE`](.github/ISSUE_TEMPLATE):
 
 | Directory | What it contains |
 | --- | --- |
-| `apps/web` | Web demo |
+| `apps/web` | Website and web editor (Bengali and English) |
 | `apps/vscode` | VS Code extension |
 | `crates/bengali-spell-checker` | Rust library |
 | `crates/bengali-spell-checker-wasm` | WebAssembly bindings |

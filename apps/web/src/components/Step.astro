@@ -1,0 +1,22 @@
+---
+import Shot from "./Shot.astro";
+import { shot as findShot } from "../site/shots.ts";
+import type { Lang } from "../site/i18n.ts";
+
+interface Props {
+  title: string;
+  lang: Lang;
+  shot?: string;
+  alt?: string;
+  phone?: boolean;
+}
+
+const { title, lang, shot, alt = "", phone = false } = Astro.props;
+const image = shot ? findShot(lang, shot) : undefined;
+---
+
+<li class="step">
+  <h3>{title}</h3>
+  <slot />
+  {image ? <Shot image={image} alt={alt} phone={phone} /> : null}
+</li>
