@@ -14,7 +14,7 @@ const bn = lang === "bn";
   lang={lang}
   page={null}
   noindex
-  title={bn ? "পাতাটি পাওয়া যায়নি · বাংলা বানান যাচাই" : "Page not found · Bengali Spell Checker"}
+  title={bn ? "পাতাটি পাওয়া যায়নি | বাংলা বানান যাচাই" : "Page not found | Bengali Spell Checker"}
   description={bn ? "এই ঠিকানায় কোনো পাতা নেই।" : "There is no page at this address."}
 >
   <div class="wrap lost">
@@ -22,13 +22,13 @@ const bn = lang === "bn";
     <p class="lead">
       {
         bn
-          ? "এই ঠিকানায় কোনো পাতা নেই। ঠিকানাটি হয়তো ভুল লেখা হয়েছে, অথবা পাতাটি সরানো হয়েছে।"
-          : "There is no page at this address. It may be mistyped, or the page may have moved."
+          ? "এই লিংকে কোনো পেজ নেই। ঠিকানাটা ভুল হতে পারে, অথবা পেজটি সরানো হয়েছে।"
+          : "There is no page at this address. The link may be mistyped or the page may have moved."
       }
     </p>
     <div class="actions">
-      <a class="button button-primary button-large" href={href(lang, "editor")}>{bn ? "এডিটর খুলুন" : "Open the editor"}</a>
-      <a class="button button-secondary button-large" href={href(lang, "home")}>{bn ? "মূল পাতায় যান" : "Go to the home page"}</a>
+      <a class="button button-primary button-md" href={href(lang, "editor")}>{bn ? "এডিটর খুলুন" : "Open editor"}</a>
+      <a class="button button-secondary button-md" href={href(lang, "home")}>{bn ? "হোম পেজে যান" : "Go to home"}</a>
     </div>
   </div>
 </Site>

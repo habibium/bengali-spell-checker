@@ -1,7 +1,13 @@
 ---
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
 import "@fontsource/noto-sans-bengali/400.css";
+import "@fontsource/noto-sans-bengali/500.css";
 import "@fontsource/noto-sans-bengali/600.css";
 import "@fontsource/hind-siliguri/600.css";
+import "@fontsource/hind-siliguri/700.css";
 import "../styles/tokens.css";
 import { SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
 
@@ -14,11 +20,16 @@ interface Props {
   htmlClass?: string;
   bodyClass?: string;
   noindex?: boolean;
+  schemas?: Record<string, unknown>[];
 }
 
-const { lang, page, title, description, htmlClass, bodyClass, noindex = false } = Astro.props;
+const { lang, page, title, description, htmlClass, bodyClass, noindex = false, schemas = [] } = Astro.props;
 const canonical = page ? new URL(href(lang, page), SITE).href : null;
 const image = new URL("/og.jpg", SITE).href;
+const imageAlt =
+  lang === "bn"
+    ? "বাংলা বানান যাচাই: এডিটরে ভুল বানান শুন্য-এর নিচে লাল দাগ এবং সঠিক বানান শূন্য"
+    : "Bengali Spell Checker: the editor underlines the misspelled শুন্য and suggests শূন্য";
 ---
 
 <!doctype html>
@@ -50,8 +61,8 @@ const image = new URL("/og.jpg", SITE).href;
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#f6f2e7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#131a15" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0e0d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={lang === "bn" ? "বাংলা বানান যাচাই" : "Bengali Spell Checker"} />
     <meta property="og:title" content={title} />
@@ -60,15 +71,19 @@ const image = new URL("/og.jpg", SITE).href;
     <meta property="og:image" content={image} />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
-    <meta
-      property="og:image:alt"
-      content={lang === "bn"
-        ? "বাংলা বানান যাচাই: এডিটরে ভুল বানান শুন্য-এর নিচে দাগ, পরামর্শ শূন্য"
-        : "Bengali Spell Checker: the editor underlines the misspelled শুন্য and suggests শূন্য"}
-    />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta property="og:locale" content={ogLocale[lang]} />
     <meta property="og:locale:alternate" content={ogLocale[other(lang)]} />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {
+      schemas.map((schema) => (
+        <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
     <slot name="head" />
   </head>
   <body class={bodyClass}>

@@ -1,194 +1,326 @@
 ---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
 import Code from "../../components/Code.astro";
 import Step from "../../components/Step.astro";
 import Site from "../../layouts/Site.astro";
-import { langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { EXTENSION_ID, MARKETPLACE, OPENVSX, SITE, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema, softwareAppSchema } from "../../site/schema.ts";
 
 export const getStaticPaths = langPaths;
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const bn = lang === "bn";
-const marketplace = "https://marketplace.visualstudio.com/items?itemName=habibium.bengali-spell-checker-vscode";
-const openVsx = "https://open-vsx.org/extension/habibium/bengali-spell-checker-vscode";
 const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const title = bn
+  ? "VS Code, Cursor ও অন্যান্য এডিটরের জন্য বাংলা বানান এক্সটেনশন | বাংলা বানান যাচাই"
+  : "VS Code, Cursor & Open VSX Extension | Bengali Spell Checker";
+const description = bn
+  ? "VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae এবং Kiro-তে অফলাইন বাংলা বানান চেক করুন। Visual Studio Marketplace ও Open VSX থেকে ইনস্টলের গাইড।"
+  : "Offline Bengali spell checking for VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro. Available on VS Code Marketplace and Open VSX.";
+
+interface ForkEditor {
+  name: string;
+  icon: string;
+  registry: string;
+  methodBn: string;
+  methodEn: string;
+  cli?: string;
+}
+
+const editors: ForkEditor[] = [
+  {
+    name: "Visual Studio Code",
+    icon: "logos:visual-studio-code",
+    registry: "VS Code Marketplace",
+    methodBn: "Extensions প্যানেলে (Ctrl+Shift+X) সার্চ করে ইনস্টল করুন। VS Code for the Web-এও চলে।",
+    methodEn: "Search in Extensions (Ctrl+Shift+X / ⌘⇧X). Also runs in VS Code for the Web.",
+    cli: `code --install-extension ${EXTENSION_ID}`,
+  },
+  {
+    name: "Cursor",
+    icon: "simple-icons:cursor",
+    registry: "Open VSX",
+    methodBn: "Extensions প্যানেলে Bengali Spell Checker লিখে সার্চ করুন, অথবা টার্মিনাল কমান্ড চালান।",
+    methodEn: "Search Bengali Spell Checker in Extensions, or install via CLI.",
+    cli: `cursor --install-extension ${EXTENSION_ID}`,
+  },
+  {
+    name: "Windsurf",
+    icon: "simple-icons:windsurf",
+    registry: "Open VSX",
+    methodBn: "Extensions প্যানেল থেকে সরাসরি ইনস্টল করুন, অথবা windsurf কমান্ড ব্যবহার করুন।",
+    methodEn: "Install directly from the Extensions panel, or use the windsurf CLI.",
+    cli: `windsurf --install-extension ${EXTENSION_ID}`,
+  },
+  {
+    name: "VSCodium",
+    icon: "simple-icons:vscodium",
+    registry: "Open VSX",
+    methodBn: "VSCodium ডিফল্টভাবে Open VSX ব্যবহার করে। Extensions প্যানেলে সার্চ করলেই পাবেন।",
+    methodEn: "VSCodium uses Open VSX by default. Search in Extensions or run codium CLI.",
+    cli: `codium --install-extension ${EXTENSION_ID}`,
+  },
+  {
+    name: "Antigravity",
+    icon: "lucide:code",
+    registry: "Open VSX",
+    methodBn: "Extensions প্যানেলে সার্চ করুন, CLI চালান, অথবা Open VSX থেকে .vsix ডাউনলোড করে ইনস্টল করুন।",
+    methodEn: "Search in Extensions, use the antigravity CLI, or install the .vsix from Open VSX.",
+    cli: `antigravity --install-extension ${EXTENSION_ID}`,
+  },
+  {
+    name: "Trae",
+    icon: "simple-icons:trae",
+    registry: "Open VSX",
+    methodBn: "বাঁ পাশের Extensions স্টোরে সার্চ করুন। না পেলে Open VSX থেকে .vsix নামিয়ে ··· > Install from VSIX দিন।",
+    methodEn: "Search in the left Extensions store, or download the .vsix from Open VSX and use ··· > Install from VSIX.",
+  },
+  {
+    name: "Kiro",
+    icon: "lucide:code",
+    registry: "Open VSX",
+    methodBn: "Kiro ডিফল্টভাবে Open VSX ব্যবহার করে। Extensions প্যানেলে Bengali Spell Checker সার্চ করে ইনস্টল করুন।",
+    methodEn: "Kiro uses Open VSX by default. Open Extensions and search for Bengali Spell Checker.",
+  },
+];
+
+const schemas = [
+  breadcrumbSchema(lang, "vscode"),
+  softwareAppSchema({
+    name: "Bengali Spell Checker for VS Code",
+    description,
+    url: new URL(href(lang, "vscode"), SITE).href,
+    category: "DeveloperApplication",
+  }),
+];
 ---
 
-<Site
-  lang={lang}
-  page="vscode"
-  title={bn ? "VS Code এক্সটেনশন · বাংলা বানান যাচাই" : "VS Code extension · Bengali Spell Checker"}
-  description={bn
-    ? "VS Code-এ বাংলা লিখতে লিখতেই ভুল বানান দেখুন। এক্সটেনশন ইনস্টল আর ব্যবহারের ধাপগুলো ছবিসহ।"
-    : "See Bengali misspellings in VS Code as you type. How to install and use the extension, with pictures."}
->
+<Site lang={lang} page="vscode" title={title} description={description} schemas={schemas}>
   <article class="wrap doc">
-    <h1>{bn ? "VS Code এক্সটেনশন" : "VS Code extension"}</h1>
+    <Breadcrumb lang={lang} page="vscode" />
+    <div class="doc-title-row">
+      <Icon name="logos:visual-studio-code" aria-hidden="true" />
+      <h1>{bn ? "VS Code ও অন্যান্য এডিটরের এক্সটেনশন" : "VS Code and forks extension"}</h1>
+    </div>
     <p class="lead">
       {
         bn
-          ? "Visual Studio Code-এ বাংলা লেখার সময় ভুল বানানের নিচে দাগ পড়বে, আর এক চাপে সঠিক বানান বসানো যাবে। ইন্টারনেট ছাড়াই চলে।"
-          : "While you write Bangla in Visual Studio Code, misspelled words get underlined and you can put in the right spelling with one click. It works offline."
-      }
-    </p>
-    <p class="who">
-      {
-        bn
-          ? "যাঁরা VS Code-এ বই, ব্লগ, ডকুমেন্টেশন বা নোট লেখেন, তাঁদের জন্য। VS Code 1.146 বা নতুন সংস্করণ লাগবে। VS Code for the Web-এও চলে।"
-          : "For people who write books, blogs, documentation or notes in VS Code. You need VS Code 1.146 or newer. It also runs in VS Code for the Web."
+          ? "VS Code এবং VS Code-ভিত্তিক যেকোনো এডিটরে (Cursor, Windsurf, VSCodium, Antigravity, Trae, Kiro) বাংলা লেখার সময় সাথে সাথে ভুল বানান ধরবে। পুরোপুরি অফলাইনে চলে।"
+          : "Check Bengali spelling as you type in Visual Studio Code and VS Code-based editors including Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro. Works offline."
       }
     </p>
 
-    <h2>{bn ? "ইনস্টল করুন" : "Install"}</h2>
+    <div class="actions">
+      <a class="button button-primary" href={MARKETPLACE} {...external}>
+        <Icon name="logos:visual-studio-code" width="16" height="16" aria-hidden="true" />
+        <span>{bn ? "VS Code Marketplace" : "VS Code Marketplace"}</span>
+        <span class="visually-hidden">{t.newTab}</span>
+      </a>
+      <a class="button button-secondary" href={OPENVSX} {...external}>
+        <Icon name="simple-icons:openvsx" width="15" height="15" aria-hidden="true" />
+        <span>{bn ? "Open VSX Registry" : "Open VSX Registry"}</span>
+        <span class="visually-hidden">{t.newTab}</span>
+      </a>
+    </div>
+
+    <p class="summary-bar">
+      {
+        bn
+          ? `এক্সটেনশন আইডি: ${EXTENSION_ID}। VS Code 1.146 বা নতুন ভার্সন লাগবে। এটি Visual Studio Marketplace এবং Open VSX, দুটোতেই প্রকাশিত আছে।`
+          : `Extension ID: ${EXTENSION_ID}. Requires VS Code 1.146 or newer. Published on both Visual Studio Marketplace and Open VSX.`
+      }
+    </p>
+
+    <h2 id="editors">{bn ? "কোন এডিটরে কীভাবে ইনস্টল করবেন" : "Supported editors and install paths"}</h2>
+    <p>
+      {
+        bn
+          ? "VS Code ব্যবহার করে Microsoft-এর Marketplace, আর Cursor, Windsurf, VSCodium, Trae, Kiro ও Antigravity ব্যবহার করে Open VSX। আমাদের এক্সটেনশন দুটোতেই আছে, তাই যেকোনো এডিটরের Extensions প্যানেলে Bengali Spell Checker লিখে সার্চ করলেই পাবেন।"
+          : "VS Code pulls from the Visual Studio Marketplace, while forks such as Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro pull from Open VSX. Because the extension is published to both, you can install it directly from Extensions in any of them."
+      }
+    </p>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>{bn ? "এডিটর" : "Editor"}</th>
+            <th>{bn ? "রেজিস্ট্রি" : "Registry"}</th>
+            <th>{bn ? "ইনস্টলের নিয়ম" : "How to install"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            editors.map((ed) => (
+              <tr>
+                <td>
+                  <span class="editor-cell">
+                    <Icon name={ed.icon} aria-hidden="true" />
+                    <span>{ed.name}</span>
+                  </span>
+                </td>
+                <td>{ed.registry}</td>
+                <td>
+                  <div>{bn ? ed.methodBn : ed.methodEn}</div>
+                  {ed.cli ? <div style="margin-block-start: 0.35rem;"><code>{ed.cli}</code></div> : null}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <h3>{bn ? "অন্য কোনো এডিটর বা অফলাইন ইনস্টল (.vsix)" : "Other editors or offline install (.vsix)"}</h3>
+      <p>
+        {
+          bn
+            ? "আপনার এডিটরের সার্চে না পেলে বা ইন্টারনেট ছাড়া ইনস্টল করতে চাইলে Open VSX পেজ থেকে .vsix ফাইলটি ডাউনলোড করুন। তারপর Command Palette (Ctrl+Shift+P) খুলে «Extensions: Install from VSIX…» রান করে ফাইলটি সিলেক্ট করুন।"
+            : "If your editor has marketplace search disabled or you are installing offline, download the .vsix file from Open VSX, then open the Command Palette (Ctrl+Shift+P) and run Extensions: Install from VSIX…"
+        }
+      </p>
+    </div>
+
+    <h2>{bn ? "ধাপে ধাপে ইনস্টল ও ব্যবহার" : "Step-by-step setup"}</h2>
     <ol class="steps">
       <Step
         lang={lang}
-        title={bn ? "Extensions খুলুন" : "Open Extensions"}
+        title={bn ? "Extensions প্যানেল খুলুন" : "Open Extensions"}
         shot="vscode-extensions"
-        alt={bn ? "VS Code-এর বাঁ পাশে Extensions আইকন, চারপাশে হলুদ দাগ" : "The Extensions icon on the left side of VS Code, circled in yellow"}
+        alt={bn ? "VS Code-এর বাঁ পাশে Extensions আইকন" : "The Extensions icon in the left activity bar of VS Code"}
       >
         <p>
           {
             bn
-              ? "VS Code খুলুন। বাঁ পাশের সারিতে চারটি ছোট বর্গের মতো Extensions আইকনে ক্লিক করুন। অথবা Ctrl+Shift+X চাপুন (Mac-এ ⌘⇧X)।"
-              : "Open VS Code. Click the Extensions icon, the one that looks like four small squares, in the bar on the left. Or press Ctrl+Shift+X (⌘⇧X on a Mac)."
+              ? "আপনার এডিটর খুলুন। বাঁ পাশের Extensions আইকনে ক্লিক করুন, অথবা Ctrl+Shift+X (Mac-এ ⌘⇧X) চাপুন।"
+              : "Open your editor and click the Extensions icon in the sidebar, or press Ctrl+Shift+X (⌘⇧X on macOS)."
           }
         </p>
       </Step>
+
       <Step
         lang={lang}
-        title={bn ? "খুঁজুন আর Install চাপুন" : "Search and click Install"}
+        title={bn ? "সার্চ করে Install ক্লিক করুন" : "Search and click Install"}
         shot="vscode-install"
-        alt={bn ? "সার্চ বক্সে Bengali Spell Checker, ফলাফলে habibium-এর এক্সটেনশন আর Install বোতাম" : "Bengali Spell Checker in the search box, with the extension by habibium and its Install button"}
+        alt={bn ? "সার্চ বক্সে Bengali Spell Checker এবং habibium-এর এক্সটেনশনের Install বাটন" : "Bengali Spell Checker by habibium in the Extensions search results with the Install button"}
       >
         <p>
           {
             bn
-              ? "ওপরের সার্চ বক্সে লিখুন Bengali Spell Checker। ফলাফলে habibium-এর «Bengali Spell Checker» দেখাবে। তার পাশের Install বোতামে ক্লিক করুন।"
-              : "Type Bengali Spell Checker in the search box at the top. Bengali Spell Checker by habibium appears in the results. Click its Install button."
+              ? "সার্চ বক্সে লিখুন Bengali Spell Checker। habibium-এর এক্সটেনশনটি এলে Install বাটনে ক্লিক করুন।"
+              : "Type Bengali Spell Checker in the search box. Find the extension published by habibium and click Install."
           }
         </p>
       </Step>
+
       <Step
         lang={lang}
-        title={bn ? "প্রকাশককে বিশ্বাস করুন" : "Trust the publisher"}
+        title={bn ? "পাবলিশার কনফার্ম করুন" : "Confirm the publisher"}
         shot="vscode-trust"
-        alt={bn ? "«Do you trust the publisher habibium?» বার্তা, Trust Publisher & Install বোতামের চারপাশে হলুদ দাগ" : "The Do you trust the publisher habibium? dialog, with Trust Publisher & Install circled in yellow"}
+        alt={bn ? "Trust Publisher & Install ডায়ালগ" : "The Trust Publisher & Install confirmation dialog for habibium"}
       >
         <p>
           {
             bn
-              ? "প্রথমবার VS Code জানতে চাইবে, আপনি habibium নামের প্রকাশককে বিশ্বাস করেন কি না। «Trust Publisher & Install» চাপুন। কয়েক সেকেন্ডে ইনস্টল শেষ হবে।"
-              : "The first time, VS Code asks whether you trust the publisher habibium. Click Trust Publisher & Install. Installing takes a few seconds."
+              ? "প্রথমবার ইনস্টলের সময় «Trust Publisher & Install» চাইলে তাতে ক্লিক করুন। কয়েক সেকেন্ডেই ইনস্টল হয়ে যাবে।"
+              : "If prompted to trust the publisher habibium, click Trust Publisher & Install."
           }
         </p>
       </Step>
+
       <Step
         lang={lang}
-        title={bn ? "বাংলা লেখা খুলুন" : "Open some Bangla text"}
+        title={bn ? "বাংলা ফাইল খুলে লিখুন" : "Open a file with Bangla text"}
         shot="vscode-underline"
-        alt={bn ? "VS Code-এ একটি .md ফাইলে ভুল বানানের নিচে দাগ" : "A .md file in VS Code with misspelled words underlined"}
+        alt={bn ? "একটি Markdown ফাইলে ভুল বাংলা শব্দের নিচে ঢেউ-দাগ" : "Misspelled Bengali words underlined inside a Markdown file in VS Code"}
       >
         <p>
           {
             bn
-              ? "একটি .txt বা .md ফাইল খুলে বাংলা লিখুন। ভুল বানানের নিচে নীল ঢেউ-দাগ পড়বে। নিচের স্ট্যাটাস বারে «Bengali: 2»-এর মতো করে মোট ভুলের সংখ্যা দেখাবে।"
-              : "Open a .txt or .md file and write some Bangla. Misspelled words get a blue wavy underline. The status bar at the bottom shows how many there are, for example Bengali: 2."
+              ? "যেকোনো .txt বা .md ফাইলে বাংলা লিখুন। ভুল বানানের নিচে নীল ঢেউ-দাগ পড়বে, আর নিচের স্ট্যাটাস বারে মোট ভুলের সংখ্যা দেখাবে (যেমন Bengali: 2)।"
+              : "Open a .txt or .md file containing Bangla. Misspelled words are underlined and the status bar shows the count (for example Bengali: 2)."
           }
         </p>
         <p class="muted">
           {
             bn
-              ? "দাগ নীল কারণ ভুলগুলো শুরুতে «Information» হিসেবে দেখানো হয়। লাল চাইলে নিচের সেটিংসে severity বদলে Error করুন।"
-              : "The underline is blue because misspellings are shown as Information by default. For red, set the severity to Error (see Settings below)."
+              ? "ডিফল্টভাবে ভুলগুলো Information (নীল দাগ) হিসেবে দেখায়। লাল দাগ চাইলে নিচের সেটিংসে severity বদলে Error করে দিন।"
+              : "Underlines are blue by default because diagnostics use Information severity. Set severity to Error in Settings for red underlines."
           }
         </p>
       </Step>
+
       <Step
         lang={lang}
-        title={bn ? "সঠিক বানান বসান" : "Put in the right spelling"}
+        title={bn ? "সঠিক বানান বসান" : "Apply a quick fix"}
         shot="vscode-fix"
-        alt={bn ? "Quick Fix মেনুতে Change to দিয়ে শুরু হওয়া পরামর্শ" : "The Quick Fix menu with Change to suggestions"}
+        alt={bn ? "Quick Fix মেনুতে Change to সাজেশন" : "The Quick Fix menu showing Change to spelling suggestions"}
       >
         <p>
           {
             bn
-              ? "দাগ দেওয়া শব্দে কার্সর রাখুন, তারপর Ctrl+. চাপুন (Mac-এ ⌘.)। অথবা শব্দের পাশে আসা হলুদ বাতির আইকনে ক্লিক করুন। «Change to …» দিয়ে শুরু হওয়া যেকোনো পরামর্শ বেছে নিন।"
-              : "Put the cursor on the underlined word and press Ctrl+. (⌘. on a Mac), or click the light bulb next to it. Pick one of the Change to … suggestions."
+              ? "দাগ দেওয়া শব্দে কার্সর রেখে Ctrl+. (Mac-এ ⌘.) চাপুন, অথবা পাশের লাইট বাল্ব আইকনে ক্লিক করুন। «Change to …» থেকে সঠিক বানান সিলেক্ট করুন।"
+              : "Place the cursor on a flagged word and press Ctrl+. (⌘. on macOS), or click the light bulb icon. Pick one of the Change to … fixes."
           }
         </p>
         <p>
           {
             bn
-              ? "একই মেনুতে আছে «Add to user dictionary» (সব জায়গায় ঠিক ধরা হবে) আর «Ignore in this workspace» (শুধু এই প্রজেক্টে)।"
-              : "The same menu has Add to user dictionary (accepted everywhere) and Ignore in this workspace (accepted in this project only)."
+              ? "একই মেনুতে «Add to user dictionary» (সব প্রজেক্টের জন্য) এবং «Ignore in this workspace» (শুধু বর্তমান প্রজেক্টের জন্য) পাবেন।"
+              : "The same menu includes Add to user dictionary (global) and Ignore in this workspace (current workspace only)."
           }
         </p>
       </Step>
     </ol>
 
-    <div class="note">
-      <h3>{bn ? "অন্য উপায়ে ইনস্টল" : "Other ways to install"}</h3>
-      <p>
-        {bn ? "ওয়েবসাইট থেকে: " : "From the web: "}
-        <a href={marketplace} {...external}>Visual Studio Marketplace<span class="visually-hidden">{t.newTab}</span></a>
-        {bn ? " অথবা " : " or "}
-        <a href={openVsx} {...external}>Open VSX<span class="visually-hidden">{t.newTab}</span></a>
-        {
-          bn
-            ? "। VSCodium-এর মতো যেসব এডিটর Open VSX ব্যবহার করে, সেগুলোতে Extensions-এ খুঁজলেই পাবেন।"
-            : ". Editors that use Open VSX, such as VSCodium, find it the same way in Extensions."
-        }
-      </p>
-      <p>{bn ? "টার্মিনাল থেকে:" : "From a terminal:"}</p>
-      <Code lang={lang} code="code --install-extension habibium.bengali-spell-checker-vscode" />
-    </div>
+    <h2>{bn ? "টার্মিনাল থেকে দ্রুত ইনস্টল" : "Quick CLI install"}</h2>
+    <Code
+      lang={lang}
+      code={`# Visual Studio Code\ncode --install-extension ${EXTENSION_ID}\n\n# Cursor, Windsurf, VSCodium, Antigravity\ncursor --install-extension ${EXTENSION_ID}\nwindsurf --install-extension ${EXTENSION_ID}\ncodium --install-extension ${EXTENSION_ID}\nantigravity --install-extension ${EXTENSION_ID}`}
+    />
 
-    <h2>{bn ? "কোন ফাইলে কাজ করে" : "Which files it checks"}</h2>
+    <h2>{bn ? "কোন ফাইলগুলো চেক হয়" : "Supported file types"}</h2>
     <p>
       {
         bn
-          ? "শুরুতে এই ধরনের ফাইল যাচাই হয়: সাধারণ লেখা (.txt), Markdown, LaTeX, HTML, reStructuredText আর git commit মেসেজ। দশ লাখ অক্ষরের বেশি বড় ফাইল বাদ যায়।"
-          : "By default it checks plain text, Markdown, LaTeX, HTML, reStructuredText and git commit messages. Files longer than a million characters are skipped."
+          ? "ডিফল্টভাবে plain text (.txt), Markdown, LaTeX, HTML, reStructuredText এবং git commit মেসেজ চেক হয়। ১০ লাখ অক্ষরের বড় ফাইল বাদ যায়।"
+          : "By default it checks plaintext, Markdown, LaTeX, HTML, reStructuredText, and git commit messages. Documents longer than 1,000,000 characters are skipped."
       }
     </p>
 
-    <h2>{bn ? "সেটিংস" : "Settings"}</h2>
+    <h2>{bn ? "দরকারি সেটিংস ও কমান্ড" : "Settings and commands"}</h2>
     <p>
       {
         bn
-          ? "Ctrl+, (Mac-এ ⌘,) চেপে Settings খুলুন, তারপর Bengali Spell Checker লিখে খুঁজুন। দরকারি কয়েকটি:"
-          : "Open Settings with Ctrl+, (⌘, on a Mac) and search for Bengali Spell Checker. The useful ones:"
+          ? "Ctrl+, (Mac-এ ⌘,) চেপে Settings খুলে Bengali Spell Checker সার্চ করুন:"
+          : "Open Settings with Ctrl+, (⌘, on macOS) and search for Bengali Spell Checker:"
       }
     </p>
     <ul>
       <li>
-        <code>bengaliSpellChecker.strict</code>
-        {
-          bn
-            ? ": চালু করলে বহুল প্রচলিত বিকল্প বানানেও দাগ পড়বে, আর বাংলা একাডেমির বানান পরামর্শে আসবে।"
-            : ": also flags widely used variant spellings and suggests the Bangla Academy form."
-        }
+        <code>bengaliSpellChecker.strict</code>:{" "}
+        {bn ? "স্ট্রিক্ট মোড চালু করলে প্রচলিত বিকল্প বানানেও দাগ পড়বে এবং বাংলা একাডেমির বানান দেখাবে।" : "Flag widely used variants and suggest the Bangla Academy spelling."}
       </li>
       <li>
-        <code>bengaliSpellChecker.severity</code>
-        {bn ? ": দাগের রং। Error হলে লাল, Warning হলে হলুদ।" : ": how flags are shown. Error is red, Warning is yellow."}
+        <code>bengaliSpellChecker.severity</code>:{" "}
+        {bn ? "দাগের রং ঠিক করুন: Error (লাল), Warning (হলুদ), Information (নীল) বা Hint।" : "Diagnostic level: Error (red), Warning (yellow), Information (blue), or Hint."}
       </li>
       <li>
-        <code>bengaliSpellChecker.languages</code>
-        {bn ? ": কোন ধরনের ফাইল যাচাই হবে। \"*\" দিলে সব ফাইল।" : ": which file types to check. \"*\" checks every file."}
+        <code>bengaliSpellChecker.languages</code>:{" "}
+        {bn ? "কোন ফাইল টাইপ চেক হবে। সব ফাইলের জন্য \"*\" দিন।" : "Language IDs to check. Use \"*\" to check every file type."}
       </li>
       <li>
-        <code>bengaliSpellChecker.userWords</code>
-        {bn ? ": আপনার নিজের শব্দের তালিকা।" : ": your own list of accepted words."}
+        <code>bengaliSpellChecker.userWords</code> / <code>ignoreWords</code>:{" "}
+        {bn ? "ইউজার বা প্রজেক্ট লেভেলে গ্রহণযোগ্য শব্দের লিস্ট।" : "Custom accepted words per user or per workspace."}
+      </li>
+      <li>
+        <code>bengaliSpellChecker.enabled</code>:{" "}
+        {bn ? "এক্সটেনশন চালু বা বন্ধ রাখুন। Command Palette-এ Bengali Spell Checker: Toggle দিয়েও বদলাতে পারবেন।" : "Turn checking on or off. Also available in the Command Palette as Bengali Spell Checker: Toggle."}
       </li>
     </ul>
-    <p>
-      {
-        bn
-          ? "কমান্ড প্যালেটে (Ctrl+Shift+P) «Bengali Spell Checker: Toggle» দিয়ে যাচাই চালু বা বন্ধ করা যায়।"
-          : "In the Command Palette (Ctrl+Shift+P), Bengali Spell Checker: Toggle turns checking on or off."
-      }
-    </p>
   </article>
 </Site>

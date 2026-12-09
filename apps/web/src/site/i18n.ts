@@ -6,6 +6,10 @@ export const SITE = "https://bnspell.habibium.com";
 export const REPO = "https://github.com/habibium/bengali-spell-checker";
 export const API = "https://bnspell-api.habibium.com";
 export const RELEASES = `${REPO}/releases/latest/download`;
+export const MARKETPLACE = "https://marketplace.visualstudio.com/items?itemName=habibium.bengali-spell-checker-vscode";
+export const OPENVSX = "https://open-vsx.org/extension/habibium/bengali-spell-checker-vscode";
+export const EXTENSION_ID = "habibium.bengali-spell-checker-vscode";
+
 export const langs: Lang[] = ["bn", "en"];
 
 export const pages = {
@@ -13,14 +17,16 @@ export const pages = {
   editor: "editor/",
   guide: "guide/",
   vscode: "vscode/",
+  dictionary: "dictionary/",
   cli: "cli/",
   npm: "npm/",
   rust: "rust/",
   api: "http-api/",
-  dictionary: "dictionary/",
 } as const;
 
 export type PageKey = keyof typeof pages;
+
+export const devPages: PageKey[] = ["cli", "npm", "rust", "api"];
 
 export function href(lang: Lang, page: PageKey): string {
   return `${lang === "bn" ? "/" : "/en/"}${pages[page]}`;
@@ -30,7 +36,7 @@ export function other(lang: Lang): Lang {
   return lang === "bn" ? "en" : "bn";
 }
 
-/** getStaticPaths for a page that exists in both languages: Bengali at the root, English under /en/. */
+/** getStaticPaths for pages served in both languages: Bengali at root, English under /en/. */
 export function langPaths() {
   return langs.map((lang) => ({ params: { lang: lang === "bn" ? undefined : lang }, props: { lang } }));
 }
@@ -41,35 +47,40 @@ export const ui = {
   bn: {
     name: "বাংলা বানান যাচাই",
     otherName: "Bengali Spell Checker",
-    skip: "মূল লেখায় যান",
-    home: "মূল পাতা",
+    skip: "মূল কনটেন্টে যান",
+    home: "হোম পেজ",
     cta: "এডিটর খুলুন",
     switchLabel: "English",
     switchTitle: "Read this page in English",
-    nav: "সাইটের পাতা",
+    nav: "প্রধান নেভিগেশন",
+    menu: "মেনু",
+    developers: "ডেভেলপার",
+    developersHeading: "ডেভেলপারদের জন্য",
     footerUse: "ব্যবহার করুন",
     footerDev: "ডেভেলপারদের জন্য",
-    footerAbout: "প্রকল্প",
+    footerAbout: "প্রজেক্ট",
     source: "সোর্স কোড (GitHub)",
-    report: "ভুল জানান",
+    report: "ভুল রিপোর্ট করুন",
     license: "লাইসেন্স: GPL-3.0",
-    credit: "অভিধান: জেকব টমাসের bn_BD (GPL-2.0-or-later), উইকিপিডিয়া (CC BY-SA 4.0), উইকিডেটা (CC0)।",
-    toLight: "লাইট থিম",
-    toDark: "ডার্ক থিম",
+    credit: "অভিধান: জেকব টমাসের bn_BD (GPL-2.0-or-later), উইকিপিডিয়া (CC BY-SA 4.0), Wikidata (CC0)।",
+    toLight: "লাইট থিম চালু করুন",
+    toDark: "ডার্ক থিম চালু করুন",
     newTab: " (নতুন ট্যাবে খুলবে)",
     copy: "কপি",
     copied: "কপি হয়েছে",
     step: "ধাপ",
+    breadcrumb: "নেভিগেশন পথ",
+    devNav: "ডেভেলপার ডকুমেন্টেশন",
     labels: {
-      home: "মূল পাতা",
-      editor: "এডিটর",
-      guide: "এডিটর ব্যবহারের নিয়ম",
+      home: "হোম",
+      editor: "ওয়েব এডিটর",
+      guide: "ব্যবহারের গাইড",
       vscode: "VS Code এক্সটেনশন",
-      cli: "কমান্ড লাইন (bnspell)",
+      dictionary: "অভিধান ডাউনলোড",
+      cli: "CLI (bnspell)",
       npm: "npm প্যাকেজ",
       rust: "Rust ক্রেট",
       api: "HTTP API",
-      dictionary: "অভিধান ডাউনলোড",
     } satisfies Record<PageKey, string>,
   },
   en: {
@@ -77,10 +88,13 @@ export const ui = {
     otherName: "বাংলা বানান যাচাই",
     skip: "Skip to content",
     home: "Home",
-    cta: "Open the editor",
+    cta: "Open editor",
     switchLabel: "বাংলা",
-    switchTitle: "এই পাতা বাংলায় পড়ুন",
-    nav: "Site pages",
+    switchTitle: "এই পেজ বাংলায় পড়ুন",
+    nav: "Primary navigation",
+    menu: "Menu",
+    developers: "Developers",
+    developersHeading: "For developers",
     footerUse: "Use it",
     footerDev: "For developers",
     footerAbout: "Project",
@@ -88,22 +102,24 @@ export const ui = {
     report: "Report a wrong result",
     license: "License: GPL-3.0",
     credit: "Dictionary: Jacob Thomas bn_BD (GPL-2.0-or-later), Wikipedia (CC BY-SA 4.0), Wikidata (CC0).",
-    toLight: "Light theme",
-    toDark: "Dark theme",
+    toLight: "Switch to light theme",
+    toDark: "Switch to dark theme",
     newTab: " (opens in a new tab)",
     copy: "Copy",
     copied: "Copied",
     step: "Step",
+    breadcrumb: "Breadcrumb",
+    devNav: "Developer documentation",
     labels: {
       home: "Home",
-      editor: "Editor",
-      guide: "How to use the editor",
+      editor: "Web editor",
+      guide: "Usage guide",
       vscode: "VS Code extension",
-      cli: "Command line (bnspell)",
+      dictionary: "Dictionary download",
+      cli: "CLI (bnspell)",
       npm: "npm package",
       rust: "Rust crates",
       api: "HTTP API",
-      dictionary: "Dictionary download",
     } satisfies Record<PageKey, string>,
   },
 } as const;

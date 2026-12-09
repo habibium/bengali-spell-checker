@@ -1,8 +1,11 @@
 ---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
 import Code from "../../components/Code.astro";
 import Step from "../../components/Step.astro";
 import Site from "../../layouts/Site.astro";
-import { REPO, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { REPO, SITE, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema, softwareAppSchema } from "../../site/schema.ts";
 
 export const getStaticPaths = langPaths;
 
@@ -10,6 +13,13 @@ const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const bn = lang === "bn";
 const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const title = bn
+  ? "bengali-spell-checker Rust ক্রেট | বাংলা বানান যাচাই"
+  : "bengali-spell-checker Rust Crates | Bengali Spell Checker";
+const description = bn
+  ? "Rust অ্যাপ ও সার্ভারে সরাসরি বাংলা বানান যাচাই যোগ করুন। bengali-spell-checker, bnspell-cli ও bnspell-api ক্রেটের ব্যবহার।"
+  : "Embed offline Bengali spell checking directly in Rust programs using the bengali-spell-checker crate, with optional embedded dictionary.";
 
 const embedded = `use bengali_spell_checker::SpellChecker;
 
@@ -42,110 +52,102 @@ let mut checker = SpellChecker::new(&aff, &dic)?
 const crates = [
   {
     name: "bengali-spell-checker",
-    bn: "মূল লাইব্রেরি। embedded-dictionary ফিচার দিলে অভিধান (প্রায় ৬ MB) লাইব্রেরির ভেতরেই থাকে।",
-    en: "The library. The embedded-dictionary feature compiles the dictionary (about 6 MB) into it.",
+    bn: "মূল লাইব্রেরি। embedded-dictionary ফিচার চালু করলে পুরো অভিধান (~৬ MB) বাইনারির ভেতরেই থাকে।",
+    en: "Core library. Enable embedded-dictionary (~6 MB) to compile the full dictionary into your binary.",
   },
   {
     name: "bnspell-cli",
-    bn: "bnspell কমান্ড। cargo install bnspell-cli দিয়ে ইনস্টল হয়।",
-    en: "The bnspell command. Install it with cargo install bnspell-cli.",
+    bn: "bnspell টার্মিনাল কমান্ড। cargo install bnspell-cli দিয়ে ইনস্টল হয়।",
+    en: "The bnspell CLI binary. Install with cargo install bnspell-cli.",
   },
   {
     name: "bnspell-api",
-    bn: "HTTP সার্ভার। cargo install bnspell-api দিয়ে নিজের সার্ভার চালান।",
-    en: "The HTTP server. Run your own with cargo install bnspell-api.",
+    bn: "HTTP সার্ভার বাইনারি। নিজের সার্ভার চালাতে cargo install bnspell-api ব্যবহার করুন।",
+    en: "HTTP API server binary. Install with cargo install bnspell-api.",
   },
+];
+
+const schemas = [
+  breadcrumbSchema(lang, "rust"),
+  softwareAppSchema({
+    name: "bengali-spell-checker (Rust)",
+    description,
+    url: new URL(href(lang, "rust"), SITE).href,
+    category: "DeveloperApplication",
+  }),
 ];
 ---
 
-<Site
-  lang={lang}
-  page="rust"
-  title={bn ? "Rust ক্রেট · বাংলা বানান যাচাই" : "Rust crates · Bengali Spell Checker"}
-  description={bn
-    ? "bengali-spell-checker Rust ক্রেট দিয়ে নিজের প্রোগ্রামে বাংলা বানান যাচাই যোগ করুন, অভিধানসহ।"
-    : "Add Bengali spell checking to your Rust program with the bengali-spell-checker crate, dictionary included."}
->
+<Site lang={lang} page="rust" title={title} description={description} schemas={schemas}>
   <article class="wrap doc">
-    <h1>{bn ? "Rust ক্রেট" : "Rust crates"}</h1>
+    <Breadcrumb lang={lang} page="rust" dev />
+    <div class="doc-title-row">
+      <Icon name="simple-icons:rust" aria-hidden="true" />
+      <h1>{bn ? "Rust ক্রেট" : "Rust crates"}</h1>
+    </div>
     <p class="lead">
       {
         bn
-          ? "বানান যাচাইয়ের মূল কাজটা Rust-এ লেখা। npm প্যাকেজ, VS Code এক্সটেনশন, কমান্ড লাইন আর এই সাইটের এডিটর, সবই এই লাইব্রেরির ওপর চলে।"
-          : "The spell checker itself is written in Rust. The npm package, the VS Code extension, the command line and this site's editor all run on this library."
-      }
-    </p>
-    <p class="who">
-      {
-        bn
-          ? "যাঁরা Rust প্রোগ্রামে বা সার্ভারে সরাসরি বাংলা বানান যাচাই চান।"
-          : "For developers who want Bengali spell checking directly in a Rust program or server."
+          ? "পুরো বানান যাচাই ইঞ্জিন Rust-এ লেখা। ওয়েব এডিটর, npm প্যাকেজ, VS Code এক্সটেনশন, CLI এবং HTTP API সবই এই মূল ক্রেটের ওপর চলে।"
+          : "The core spell-checking engine is written in Rust. The web editor, npm package, VS Code extension, CLI, and HTTP API all build on this crate."
       }
     </p>
 
     <ol class="steps">
       <Step lang={lang} title={bn ? "ক্রেট যোগ করুন" : "Add the crate"}>
-        <p>{bn ? "অভিধান সাথে নিয়ে যোগ করতে:" : "To add it with the dictionary built in:"}</p>
+        <p>{bn ? "অভিধানসহ ব্যবহার করতে embedded-dictionary ফিচার চালু করুন:" : "Add it with the built-in dictionary:"}</p>
         <Code lang={lang} code="cargo add bengali-spell-checker --features embedded-dictionary" />
       </Step>
-      <Step lang={lang} title={bn ? "ব্যবহার করুন" : "Use it"}>
+      <Step lang={lang} title={bn ? "কোডে ব্যবহার করুন" : "Call the checker"}>
         <Code lang={lang} code={embedded} />
-        <p>{bn ? "cargo run চালালে দেখাবে:" : "cargo run prints:"}</p>
+        <p>{bn ? "cargo run আউটপুট:" : "Output from cargo run:"}</p>
         <Code lang={lang} code={output} output />
         <p>
           {
             bn
-              ? "check-এর start আর end বাইট অবস্থান (UTF-8)। suggest শব্দ ঠিক থাকলে, বা limit 0 হলে, কিছুই দেয় না।"
-              : "start and end from check are byte offsets (UTF-8). suggest returns nothing when the word is already correct or when limit is 0."
+              ? "check() থেকে পাওয়া start ও end হলো UTF-8 বাইট অবস্থান। শব্দ ঠিক থাকলে বা limit 0 হলে suggest() খালি ভেক্টর দেয়।"
+              : "start and end returned by check() are UTF-8 byte offsets. suggest() returns an empty list when the word is already valid or limit is 0."
           }
         </p>
       </Step>
     </ol>
 
-    <h2>{bn ? "নিজের অভিধান ফাইল থেকে" : "From your own dictionary files"}</h2>
+    <h2>{bn ? "আলাদা ফাইল থেকে অভিধান লোড করা" : "Loading dictionary files manually"}</h2>
     <p>
       {
         bn
-          ? "embedded-dictionary ছাড়া অভিধান আপনার প্রোগ্রামের ভেতরে ঢোকে না। তখন bn_BD.aff আর bn_BD.dic পড়ে দিন, আর বাকি ফাইলগুলো থাকলে সেগুলোও দিন। SpellChecker::new একটি Result ফেরত দেয়।"
-          : "Without embedded-dictionary, the dictionary is not compiled into your program. Read bn_BD.aff and bn_BD.dic yourself and pass the other tables when you have them. SpellChecker::new returns a Result."
+          ? "বাইনারির সাইজ ছোট রাখতে চাইলে embedded-dictionary ছাড়া ক্রেট যোগ করুন এবং রানটাইমে bn_BD.aff ও bn_BD.dic ফাইল পড়ে দিন:"
+          : "Omit embedded-dictionary to load bn_BD.aff, bn_BD.dic, and optional tables from disk at runtime:"
       }
     </p>
     <Code lang={lang} code="cargo add bengali-spell-checker" />
     <Code lang={lang} code={fromFiles} />
-    <p>
-      {
-        bn
-          ? "অভিধানের ফাইলগুলো npm প্যাকেজের dictionary/ ফোল্ডারে আছে, অথবা রিপোজিটরি থেকে বিল্ড করে নিতে পারেন।"
-          : "The dictionary files are in the dictionary/ folder of the npm package, or you can build them from the repository."
-      }
-    </p>
 
-    <h2>{bn ? "তিনটি ক্রেট" : "Three crates"}</h2>
+    <h2>{bn ? "উপলব্ধ ক্রেটগুলো" : "Published crates"}</h2>
     <ul>
       {
         crates.map((crate) => (
           <li>
             <a href={`https://crates.io/crates/${crate.name}`} {...external}>
-              {crate.name}
-              <span class="visually-hidden">{t.newTab}</span>
-            </a>
-            : {crate[lang]}
+              <code>{crate.name}</code><span class="visually-hidden">{t.newTab}</span>
+            </a>:{" "}
+            {crate[lang]}
           </li>
         ))
       }
     </ul>
 
-    <div class="note">
+    <div class="callout">
       <p>
-        <a href="https://docs.rs/bengali-spell-checker" {...external}
-          >{bn ? "docs.rs-এ API ডকুমেন্টেশন" : "API documentation on docs.rs"}<span class="visually-hidden">{t.newTab}</span></a
-        >
-        ·
-        <a href={`${REPO}/tree/main/crates/bengali-spell-checker`} {...external}
-          >{bn ? "সোর্স কোড" : "Source code"}<span class="visually-hidden">{t.newTab}</span></a
-        >
-        ·
-        <a href={href(lang, "cli")}>{bn ? "কমান্ড লাইন" : "Command line"}</a>
+        <a href="https://docs.rs/bengali-spell-checker" {...external}>
+          {bn ? "docs.rs API ডকুমেন্টেশন" : "API docs on docs.rs"}<span class="visually-hidden">{t.newTab}</span>
+        </a>
+        {" · "}
+        <a href={`${REPO}/tree/main/crates/bengali-spell-checker`} {...external}>
+          {bn ? "সোর্স কোড" : "Source code"}<span class="visually-hidden">{t.newTab}</span>
+        </a>
+        {" · "}
+        <a href={href(lang, "cli")}>{bn ? "CLI গাইড" : "CLI guide"}</a>
       </p>
     </div>
   </article>

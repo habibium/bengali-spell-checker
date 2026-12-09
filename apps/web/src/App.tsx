@@ -203,7 +203,7 @@ export function App({ strings: t }: { strings: EditorStrings }) {
       </a>
       <header className="toolbar">
         <a className="brand" href={t.homeHref} title={t.home}>
-          <img className="brand-icon" src="/icon.png" alt="" width="34" height="34" />
+          <img className="brand-icon" src="/icon.png" alt="" width="28" height="28" />
           <span className="brand-text">
             <span className="brand-name">{t.name}</span>
             <span className="brand-tagline" lang={t.taglineLang}>

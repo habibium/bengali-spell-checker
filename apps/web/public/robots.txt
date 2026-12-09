@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://bnspell.habibium.com/sitemap.xml
+Sitemap: https://bnspell.habibium.com/sitemap-index.xml

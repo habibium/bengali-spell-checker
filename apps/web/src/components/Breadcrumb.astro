@@ -1,0 +1,48 @@
+---
+import { Icon } from "astro-icon/components";
+import { devPages, href, ui, type Lang, type PageKey } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+  dev?: boolean;
+}
+
+const { lang, page, dev = false } = Astro.props;
+const t = ui[lang];
+const devIcons: Record<(typeof devPages)[number], string> = {
+  cli: "lucide:terminal",
+  npm: "logos:npm-icon",
+  rust: "simple-icons:rust",
+  api: "lucide:server",
+};
+---
+
+<nav aria-label={t.breadcrumb}>
+  <ol class="breadcrumb">
+    <li><a href={href(lang, "home")}>{t.labels.home}</a></li>
+    {
+      dev ? (
+        <>
+          <li class="breadcrumb-sep" aria-hidden="true">/</li>
+          <li>{t.developers}</li>
+        </>
+      ) : null
+    }
+    <li class="breadcrumb-sep" aria-hidden="true">/</li>
+    <li aria-current="page">{t.labels[page]}</li>
+  </ol>
+</nav>
+
+{
+  dev ? (
+    <nav class="dev-subnav" aria-label={t.devNav}>
+      {devPages.map((key) => (
+        <a href={href(lang, key)} aria-current={page === key ? "page" : undefined}>
+          <Icon name={devIcons[key]} aria-hidden="true" />
+          {t.labels[key]}
+        </a>
+      ))}
+    </nav>
+  ) : null
+}
