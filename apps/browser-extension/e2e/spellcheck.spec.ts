@@ -33,6 +33,21 @@ async function clickMirrored(page: Page, word: string, field?: string): Promise<
   await page.mouse.click(x, y);
 }
 
+/** Underlines of `word` whose centre lies over `field`. */
+async function marksOver(page: Page, word: string, field: string): Promise<number> {
+  const area = await page.locator(field).boundingBox();
+  if (!area) return 0;
+  let count = 0;
+  for (const mark of await mirrored(page).filter({ hasText: word }).all()) {
+    const box = await mark.boundingBox();
+    if (!box) continue;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    if (x >= area.x && x <= area.x + area.width && y >= area.y && y <= area.y + area.height) count++;
+  }
+  return count;
+}
+
 async function clickWord(page: Page, root: string, word: string, frame?: Frame): Promise<void> {
   const box = await wordBox(frame ?? page, root, word);
   let offsetX = 0;
@@ -173,9 +188,11 @@ test("React: controlled textarea and input stay in sync", async ({ context }) =>
     await expect(page.locator(state)).toHaveText(SENTENCE);
   }
   // A value set from script fires no input event; the stale underline must still go.
+  await expect.poll(() => marksOver(page, TYPO, "#react-textarea")).toBe(1);
   await page.locator("#react-clear").click();
   await expect(page.locator("#react-textarea")).toHaveValue("");
-  await expect(mirrored(page).filter({ hasText: TYPO })).toHaveCount(0);
+  await expect.poll(() => marksOver(page, TYPO, "#react-textarea")).toBe(0);
+  await expect.poll(() => marksOver(page, TYPO, "#react-input")).toBe(1);
 });
 
 test("shadow DOM and iframe editors", async ({ context }) => {
