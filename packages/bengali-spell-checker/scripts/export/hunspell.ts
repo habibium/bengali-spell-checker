@@ -12,6 +12,10 @@ const ZWNJ = "\u200C";
 const ZWJ = "\u200D";
 const TA = "\u09A4";
 const KHANDA_TA = "\u09CE";
+// Hunspell 1.7.2 (Debian, Ubuntu) splits words at spacing vowel signs such as ি and ে unless WORDCHARS lists them.
+const BENGALI_MARKS = Array.from({ length: 0x80 }, (_, i) => String.fromCodePoint(0x0980 + i))
+  .filter((char) => /\p{M}/u.test(char))
+  .join("");
 
 // Letters Bengali writers confuse. Hunspell-only: the engine reranks by frequency instead.
 const SUGGEST_MAP = [
@@ -89,7 +93,7 @@ export function exportHunspell(input: HunspellInput): HunspellOutput {
     "FLAG UTF-8",
     "LANG bn_BD",
     tryLine,
-    `WORDCHARS ${ZWNJ}${ZWJ}`,
+    `WORDCHARS ${BENGALI_MARKS}${ZWNJ}${ZWJ}`,
     `FORBIDDENWORD ${FORBIDDEN}`,
     `COMPOUNDBEGIN ${COMPOUND_BEGIN}`,
     `COMPOUNDEND ${COMPOUND_END}`,
