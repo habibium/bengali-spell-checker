@@ -1,0 +1,120 @@
+name: Commit trailers
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commit-trailers-${{ github.event.pull_request.number || github.ref }}
+  # a newer PR head re-checks the whole PR; a push range is checked only once, so never cancel it
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  no-ai-attribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: tree:0
+          persist-credentials: false
+      - name: Reject AI co-author trailers and "Generated with" lines
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          set -euo pipefail
+          zero=0000000000000000000000000000000000000000
+          have() { git cat-file -e "$1^{commit}" 2>/dev/null; }
+
+          if [ "$EVENT_NAME" = pull_request ]; then
+            head=$PR_HEAD_SHA
+            exclude=()
+            have "$PR_BASE_SHA" && exclude+=("$PR_BASE_SHA")
+            if git rev-parse -q --verify "refs/remotes/origin/$PR_BASE_REF" >/dev/null; then
+              exclude+=("refs/remotes/origin/$PR_BASE_REF")
+            fi
+          else
+            head=$PUSH_AFTER
+            exclude=()
+            # a force-pushed-away tip can still be fetched by SHA
+            if [ "$PUSH_BEFORE" != "$zero" ] && ! have "$PUSH_BEFORE"; then
+              git fetch -q --no-tags --filter=tree:0 origin "$PUSH_BEFORE" 2>/dev/null || true
+            fi
+            if [ "$PUSH_BEFORE" != "$zero" ] && have "$PUSH_BEFORE"; then
+              exclude=("$PUSH_BEFORE")
+            else
+              # new branch (or unknown old tip): new commits are those no other branch has
+              mapfile -t exclude < <(git for-each-ref --format='%(refname)' refs/remotes/origin \
+                | grep -vxF -e "refs/remotes/origin/$GITHUB_REF_NAME" -e refs/remotes/origin/HEAD || true)
+            fi
+          fi
+
+          if [ ${#exclude[@]} -gt 0 ]; then
+            mapfile -t commits < <(git rev-list --topo-order "$head" --not "${exclude[@]}")
+          elif [ -s "$GITHUB_EVENT_PATH" ] && command -v jq >/dev/null; then
+            mapfile -t commits < <(jq -r '.commits[]?.id' "$GITHUB_EVENT_PATH")
+            [ ${#commits[@]} -gt 0 ] || commits=("$head")
+          else
+            commits=("$head")
+          fi
+          echo "Checking ${#commits[@]} commit(s)."
+
+          tools='claude|anthropic|cursor|copilot|codex|openai|chatgpt|gpt-?[0-9]|gemini|jules|devin|grok|xai|aider|windsurf|codeium|tabnine|codewhisperer|amazon q|openhands|cline|qwen|deepseek'
+          trailer_re='^[[:space:]]*(co-authored-by|assisted-by|generated-by)[[:space:]]*:[[:space:]]*(.*)$'
+          name_re="^(claude([ -](code|opus|sonnet|haiku|fable|[0-9]).*)?|cursor( ?agent)?|(github )?copilot.*|(openai )?codex.*|chatgpt.*|gpt-?[0-9].*|(google )?gemini.*|(google )?jules|devin( ai)?|grok.*|aider.*|windsurf.*|codeium.*|tabnine.*|amazon q.*|openhands.*|(claude|cursor|devin-ai-integration|google-labs-jules|openhands-agent|chatgpt-codex-connector)\[bot\])$"
+          email_re='(@anthropic\.com|@cursor\.(com|sh)|cursoragent|@openai\.com|@x\.ai|@cognition(-labs)?\.(ai|com)|@devin\.ai|@aider\.chat|@codeium\.com|@windsurf\.com|@all-hands\.dev|copilot|codex|gemini|grok|devin-ai)'
+          generated_re="^[^[:alnum:]]*(generated|created|written|made|authored|co-authored|assisted)[[:space:]]+(with|by|using)[[:space:]]+((the|github|google|openai|anthropic|amazon)[[:space:]]+)*[^[:alnum:]]*($tools)([^[:alnum:]]|$)"
+
+          shopt -s nocasematch
+          bad_lines=()
+          oldest=
+          for sha in "${commits[@]}"; do
+            hit=0
+            while IFS= read -r line || [ -n "$line" ]; do
+              line=${line%$'\r'}
+              offending=0
+              if [[ $line =~ $trailer_re ]]; then
+                who=${BASH_REMATCH[2]}
+                name=${who%%<*}
+                name=$(echo "$name" | sed -E 's/^[[:space:]]+|[[:space:]]+$//g')
+                email=
+                [[ $who == *"<"*">"* ]] && { email=${who#*<}; email=${email%%>*}; }
+                if [[ $name =~ $name_re ]] || [[ $email =~ $email_re ]]; then offending=1; fi
+              elif [[ $line =~ $generated_re ]]; then
+                offending=1
+              fi
+              if [ $offending = 1 ]; then
+                hit=1
+                bad_lines+=("$line")
+                msg="${sha:0:12}: $line"
+                msg=${msg//%/%25}
+                echo "::error title=AI attribution in commit message::$msg"
+              fi
+            done < <(git log -1 --format=%B "$sha")
+            [ $hit = 1 ] && oldest=$sha
+          done
+
+          if [ ${#bad_lines[@]} -eq 0 ]; then
+            echo "No AI attribution found."
+            exit 0
+          fi
+          short=${oldest:0:12}
+          if git rev-parse -q --verify "$oldest^" >/dev/null; then
+            rebase="git rebase -i --rebase-merges $short^" range="$short^..HEAD"
+          else
+            rebase="git rebase -i --rebase-merges --root" range="HEAD"
+          fi
+          filters=$(printf '%s\n' "${bad_lines[@]}" | sort -u | { grep -v "[\"'\`\$\\]" || true; } \
+            | sed -E 's/^(.*)$/-e "\1"/' | paste -sd' ' -)
+          echo "Fix: $rebase, reword each listed commit and delete the line, or run: git filter-branch -f --msg-filter 'grep -vF $filters || true' $range; then force-push."
+          exit 1
