@@ -6,7 +6,7 @@ use spellbook::Dictionary;
 use thiserror::Error;
 
 use crate::normalize::normalize;
-use crate::suggest::{parse_frequencies, parse_names, parse_variants, rank};
+use crate::suggest::{Accepted, parse_frequencies, parse_names, parse_variants, rank};
 use crate::tokenize::{Token, tokenize};
 
 #[derive(Debug, Error)]
@@ -133,7 +133,15 @@ impl SpellChecker {
             freq,
             variants,
             names,
-            |cand| self.is_correct_mode(cand, strict),
+            |cand| {
+                if self.word_accepts(cand, strict) {
+                    Some(Accepted::Word)
+                } else if self.compound_accepts(cand, strict) {
+                    Some(Accepted::Compound)
+                } else {
+                    None
+                }
+            },
             limit,
         );
         // A suggestion is what the user will type, so offer the Academy form of a variant.
@@ -905,6 +913,20 @@ mod tests {
         assert!(checker.correct("ইসলামবাদের"));
         assert!(!checker.correct("কাঠবাদাম"));
         assert!(!checker.correct("কাঠবাদামের"));
+    }
+
+    #[test]
+    fn a_compound_split_ranks_below_a_frequent_dictionary_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nTRY য়লর\nSFX ক Y 1\nSFX ক 0 র .\n";
+        let dic = "3\nবিশ্ব\nবিদ্যা/ক\nবিশ্ববিদ্যালয়\n";
+        let checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_frequencies("বিশ্ববিদ্যালয়\t1000\n")
+            .with_compounds("বিদ্যা\n");
+        assert!(checker.correct("বিশ্ববিদ্যার"));
+        let suggestions = checker.suggest("বিশ্ববিদ্যাল", 4);
+        assert_eq!(suggestions.first().map(String::as_str), Some("বিশ্ববিদ্যালয়"));
+        assert!(suggestions.iter().any(|s| s == "বিশ্ববিদ্যার"));
     }
 
     #[test]

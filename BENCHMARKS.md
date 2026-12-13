@@ -16,10 +16,11 @@ Test data:
 - `packages/bengali-spell-checker/eval/data/wiki-typos.tsv`: 415 real misspelling/correction pairs from Bengali Wikipedia spelling fixes. Each pair counts once. The revision count in the file is not a weight. "Among caught" uses only the misspellings the checker flagged.
 - `packages/bengali-spell-checker/eval/data/correct-text.txt`: 40 sentences of correctly spelled modern Bengali, reviewed by a native speaker; every flagged word is a false positive.
 - `packages/bengali-spell-checker/eval/data/informal-text.txt`: one social-media post in informal Bangladeshi spelling, with colloquial futures and loanwords kept; every flagged word is a false positive.
+- `packages/bengali-spell-checker/eval/data/science-text.txt`: 648 sentences (10,601 words) from 72 Bengali Wikipedia articles in physics, chemistry, biology, mathematics, geography and ICT, up to ten per article. Misspellings and non-Academy spellings in the source were changed to the Academy form, so every flagged word is a false positive. Science words were added to the dictionary only from other articles; these 72 were held out.
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়. When the listed correction is itself a variant in `data/variants.txt` (five Wikipedia pairs, such as সঙ্গিত → সঙ্গীত), its Academy form also counts as the right fix, because suggestions offer the Academy form.
 
-Results from 2026-12-03 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 24.20.0, Linux). This `build:dictionary` run wrote 100,907 entries, after `data/loanwords.txt`.
+Results from 2026-12-13 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.0, Linux). This `build:dictionary` run wrote 102,052 entries.
 
 | Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |
 |---|---|---|---|
@@ -29,31 +30,47 @@ Results from 2026-12-03 (nspell 2.1.5 for the source column, Rust core via WebAs
 | Right fix in the top 5 | 67.4% | 83.1% | 90.4% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
-| Dictionary load | 3.2 s | 0.2 s | — |
+| False positives on science text (10601 words) | 22.9% (2428) | 4.8% (512) | 5.5% (578) |
+| Dictionary load | 3.2 s | 0.1 s | — |
 | Heap after load | 379 MB | 0 MB | — |
-| Check, per word | 0.1 µs | 2.4 µs | 3.3 µs |
-| Suggest, median / p95 | 2 / 233 ms | 34 / 117 ms | 32 / 116 ms |
+| Check, per word | 0.1 µs | 2.4 µs | 3.6 µs |
+| Suggest, median / p95 | 2 / 233 ms | 35 / 120 ms | 32 / 119 ms |
 
 Real typos (Wikipedia), 415 pairs. Both columns are the built dictionary. Default is the usual policy; strict flags variants.
 
 | Metric | Default | Strict |
 |---|---|---|
 | Misspelling caught | 75.9% | 90.6% |
-| Right fix is the first suggestion | 70.4% | 84.3% |
+| Right fix is the first suggestion | 70.6% | 84.6% |
 | Right fix in the top 5 | 72.8% | 87.5% |
-| Right fix is the first suggestion, among caught | 92.7% | 93.1% |
+| Right fix is the first suggestion, among caught | 93.0% | 93.4% |
 | Right fix in the top 5, among caught | 95.9% | 96.5% |
-| Suggest, median / p95 | 40 / 140 ms | 39 / 138 ms |
+| Suggest, median / p95 | 41 / 149 ms | 39 / 143 ms |
 
 Ten future-tense conditions in the source affix file are missing an opening bracket (`^য়া]া` instead of `[^য়া]া`); the dictionary build repairs that typo before rewriting conditions.
 
 The system `hunspell` binary (1.7.5) on the formal text: 45 words flagged with the source dictionary, 1 (কিনে) with an earlier built dictionary. This eval flagged none.
 
-The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 639,565 bytes, 214,029 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 75.3% (strict 82.1%) and the top 5 at 83.1% (strict 90.4%). Native suggest was 30.4 ms median and 80.5 ms p95 in default mode, and 27.9 ms median and 81.8 ms p95 in strict mode. Dictionary load was 0.114 s, and RSS grew by 18,665,472 bytes (high-water mark 28,680,192). On the 415 Wikipedia pairs, `bnspell eval` scored the first suggestion at 70.4% (strict 84.3%) and the top 5 at 72.8% (strict 87.5%). Native suggest there was 34.0 ms median and 97.5 ms p95 in default mode, and 32.7 ms median and 99.8 ms p95 in strict mode.
+The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 643,693 bytes, 214,821 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 75.3% (strict 82.1%) and the top 5 at 83.1% (strict 90.4%). Native suggest was 32.4 ms median and 89.1 ms p95 in default mode, and 29.1 ms median and 84.5 ms p95 in strict mode. Dictionary load was 0.112 s, and RSS grew by 18,653,184 bytes (high-water mark 28,626,944). On the 415 Wikipedia pairs, `bnspell eval` scored the first suggestion at 70.6% (strict 84.6%) and the top 5 at 72.8% (strict 87.5%). Native suggest there was 36.3 ms median and 103.4 ms p95 in default mode, and 34.9 ms median and 105.9 ms p95 in strict mode.
 
 Strict mode caught 43 misspellings the default policy accepts, so misspelling-caught rises from 90.1% to 97.2%. Every listed correction in `complex-words.txt` is accepted in both modes.
 
 Known weaknesses: 9.9% of the `complex-words.txt` misspellings are accepted by default (affix overgeneration, or the misspelling is itself a dictionary entry). Strict mode still accepts 2.8%. On the Wikipedia pairs, default mode accepts 24.1% and strict mode 9.4%. In the training half, the largest group of those accepted misspellings is an ী/ি swap. A restored hasant, a রেফ, a doubled consonant, or an Avro/Bijoy key slip outranks a frequent unrelated edit, but two repairs in the same tier are still ordered by Wikipedia frequency. The runtime engine does not expand every affixed form at load time.
+
+On the science text, the built dictionary flagged 6.3% of words (667) before the science additions and 4.8% (512) after; strict mode went from 6.9% (733) to 5.5% (578). What is still flagged is mostly terms that appear only in those held-out articles, such as কাইনেজ, নিউক্লাইড and ইউক্যারিওটিক.
+
+## Hunspell export
+
+`pnpm export:dictionary` writes the Hunspell files. Hunspell cannot rank suggestions by frequency: it lists REP replacements in table order, then MAP, KEY and TRY edits, and uses n-grams only when nothing else matched. The export therefore orders REP: the engine's one-letter confusion swaps first, then the repairs in `data/hunspell-rep.tsv`, chosen from Bengali Wikipedia misspellings, then the source dictionary's REP entries that help more than they hurt on those misspellings. KEY lists the engine's keyboard slips. Scored with libhunspell 1.7.6 on the same pairs as the engine, 10 suggestions each, inputs normalized:
+
+| Metric | Engine | Hunspell export before | Hunspell export now |
+|---|---|---|---|
+| Right fix is the first suggestion (604 pairs) | 75.3% | 70.2% | 74.2% |
+| Right fix in the top 5 (604 pairs) | 83.1% | 76.0% | 78.0% |
+| Right fix is the first suggestion (415 Wikipedia pairs) | 70.6% | 63.6% | 67.5% |
+| Right fix in the top 5 (415 Wikipedia pairs) | 72.8% | 68.7% | 71.1% |
+
+Misspelling caught is 90.1% and 75.9% for all three. Hunspell accepts 7,625,848 of the 7,625,877 forms the engine accepts (99.9996%), and on 39,994 random Bengali Wikipedia tokens the two disagree on 8 (6 before). MAXNGRAMSUGS 0 or 2, MAXDIFF 3 or 7, ONLYMAXDIFF, and TRY ordered by error frequency were tried and gave no gain or a loss. The order of `bn_BD.dic` made no difference: Hunspell does not rerank edit suggestions, and the dictionary order only breaks ties between n-gram candidates in the same hash bucket. The suggestion code in the Hunspell 1.7.2 source works the same way; the scores above were measured with 1.7.6 only.
 
 ## Engine comparison
 

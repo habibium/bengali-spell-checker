@@ -436,6 +436,40 @@
 পৃথ্বীরাজ/noun
 প্লেটো/noun
 সেসিল/noun
+# Scientists and places named in Bengali Wikipedia science articles, reviewed. Each appears in two or more of those articles and in five or more Wikipedia articles.
+পিথাগোরাস/noun
+অ্যারিস্টটল/noun
+কেপলার/noun
+হাবল/noun
+লিনিয়াস/noun
+অয়লার/noun
+ইউলার/noun
+গ্যালেন/noun
+প্লিনি/noun
+টুরিং/noun
+হেরোডোটাস/noun
+ফার্মি/noun
+ডিরাক/noun
+দেকার্ত/noun
+আর্কিমিডিস/noun
+আর্যভট্ট/noun
+হিলবার্ট/noun
+লাইবনিৎস/noun
+লাইবনিজ/noun
+খোয়ারিজমি/noun
+মেন্ডেল/noun
+রিম্যান/noun
+ফিবোনাচ্চি/noun
+আসিমভ/noun
+ব্রহ্মগুপ্ত/noun
+বিরুনি/noun
+বাল্টিক/noun
+জিব্রাল্টার/noun
+দানিউব/noun
+বুখারেস্ট/noun
+অরলিন্স/noun
+ইউরেশিয়া/noun
+ক্যালেডোনিয়া/noun
 
 # From Wikidata labels (CC0), filtered by Wikipedia frequency
 ডাব্লিউডাব্লিউই/noun
