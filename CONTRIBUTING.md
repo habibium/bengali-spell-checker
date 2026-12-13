@@ -10,9 +10,9 @@ Open the GitHub issue form that matches the case. Include the word, an example s
 
 A correct word was flagged. Add it to `packages/bengali-spell-checker/data/additions.txt`, one word per line. End the line with `/noun` when the word takes the usual noun endings.
 
-A wrong word was accepted. Add it to `data/removals.txt`. A line that is just the word forbids that surface form. A line `word/stem` removes that stem from the dictionary, so every affixed form of it disappears too.
+A wrong word was accepted. Add it to `data/removals.txt`. A line that is just the word forbids that surface form. A line `word/stem` removes that stem from the dictionary, so every affixed form of it disappears too. If another list also adds the word, it comes back with only that list's flags, which is how to clear a wrong affix class from a source entry.
 
-An older spelling should stay accepted, and strict mode should suggest the Academy form. Add `variant<TAB>standard` to `data/variants.txt`. The variant may end with `/noun`. The standard is the Academy spelling, with no flag.
+An older spelling should stay accepted, and strict mode should suggest the Academy form. Add `variant<TAB>standard` to `data/variants.txt`. The variant may end with `/noun`. The standard is the Academy spelling, with no flag. If strict mode reads a standard word as a variant plus a suffix (দেয়াল as দেয়া + ল), add the word on both sides: `দেয়াল<TAB>দেয়াল`.
 
 A name is missing. Add the base form to `data/names.txt`, with `/noun` when it takes noun endings.
 

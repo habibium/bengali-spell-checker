@@ -18,6 +18,8 @@ export interface BuildStats {
   nounCaseFromFrequency: number;
   /** High-vowel stems of the কেনা class that gained the verb flag. */
   verbClassStems: number;
+  /** Stems that lost the bare ী suffix because Wikipedia writes stem+ি more often. */
+  longISuffixDropped: number;
 }
 
 export interface BuildResult {
@@ -50,8 +52,11 @@ type Position =
   | { kind: "class"; negated: boolean; members: string[] };
 
 const WS = /\s+/;
-// Must start with a Bengali letter; '.', '-' and '’' occur in abbreviations, compounds and loanwords.
-const VALID_WORD = /^[\u0985-\u09B9\u09CE\u09DC-\u09DF\u09F0\u09F1][\u0980-\u09FF.\-\u2019]*$/u;
+// Must start with a Bengali letter; '.' and '-' occur in abbreviations and compounds. U+09E4/U+09E5 are
+// unassigned danda slots. The tokenizer splits at ’, so a word containing it could never be checked.
+const VALID_WORD = /^[\u0985-\u09B9\u09CE\u09DC-\u09DF\u09F0\u09F1][\u0980-\u09E3\u09E6-\u09FF.\-]*$/u;
+// অনুবাদক৤ and সাভার। in the source end in a danda typed into the word.
+const TRAILING_DANDA = /[\u0964\u0965\u09E4\u09E5]+$/u;
 const ALIAS_POOL = [..."ABDFHKQY123456789"];
 
 function conditionBalanced(condition: string): boolean {
@@ -411,6 +416,30 @@ function attestedIyya(stem: string, frequent: Map<string, number>): boolean {
   const last = chars[chars.length - 1] ?? "";
   if (!CONSONANT_CHARS.has(last) && last !== "ং") return false;
   return (frequent.get(stem + normalize("ীয়")) ?? 0) > 0;
+}
+
+// The source's bare ী suffix also lands on loanwords and tadbhava stems, where the Academy writes ি
+// (জাপানি, পার্টি, মাটি). Keep it only where Wikipedia does not prefer stem+ি.
+function pruneLongISuffix(
+  words: Map<string, Set<string>>,
+  groups: Map<string, AffixGroup>,
+  frequent: Map<string, number>,
+): number {
+  const longI = normalize("ী");
+  const shortI = normalize("ি");
+  const flags = [...groups.values()]
+    .filter((g) => g.type === "SFX" && g.rules.length === 1)
+    .filter(({ rules: [r] }) => r.strip === "" && r.add === longI && r.condition === "." && !r.continuation)
+    .map((g) => g.flag);
+  let dropped = 0;
+  for (const [word, wordFlags] of words) {
+    const flag = flags.find((f) => wordFlags.has(f));
+    if (!flag) continue;
+    if ((frequent.get(word + shortI) ?? 0) <= (frequent.get(word + longI) ?? 0)) continue;
+    wordFlags.delete(flag);
+    dropped++;
+  }
+  return dropped;
 }
 
 function hasWeakNounFlag(flags: Set<string>): boolean {
@@ -773,7 +802,9 @@ export function buildDictionary(
   let unknownFlagsDropped = 0;
   for (const line of dicLines) {
     const slash = line.indexOf("/");
-    const word = normalize(slash < 0 ? line : line.slice(0, slash)).trim();
+    const word = normalize(slash < 0 ? line : line.slice(0, slash))
+      .trim()
+      .replace(TRAILING_DANDA, "");
     if (!VALID_WORD.test(word)) {
       rejected.push(line);
       continue;
@@ -788,6 +819,11 @@ export function buildDictionary(
     words.set(word, merged);
   }
 
+  // A stem removal goes first, so an extra list can add the word back with only its own flags.
+  const parsedRemovals = parseRemovals(removals);
+  for (const { word, stem } of parsedRemovals) {
+    if (stem) words.delete(word);
+  }
   // Extra lists add words deliberately. A line without /noun stays uninflected.
   const bareSources = new Set<string>();
   for (const [word, flags] of words) if (flags.size === 0) bareSources.add(word);
@@ -796,15 +832,13 @@ export function buildDictionary(
     if (noun && defined.has("L")) flags.add("L");
     words.set(word, flags);
   }
-  const parsedRemovals = parseRemovals(removals);
-  for (const { word, stem } of parsedRemovals) {
-    if (stem) words.delete(word);
-  }
   // Before case flags: কেনা is exactly i+ট, and the case flag would hide that shape.
   const verbClassStems = grantVerbClass(words, groups);
+  const frequent = frequencyCounts(frequency);
   const nounFlags = nounCase
-    ? grantNounFlags(words, nounCase, frequencyCounts(frequency), bareSources, abbreviations)
+    ? grantNounFlags(words, nounCase, frequent, bareSources, abbreviations)
     : { plural: 0, case: 0, fromFrequency: 0 };
+  const longISuffixDropped = pruneLongISuffix(words, groups, frequent);
   const dicLinesOut = [String(words.size)];
   for (const [word, flags] of words) dicLinesOut.push(flags.size ? `${word}/${[...flags].join("")}` : word);
   const removalLines = ["# Exact surface forms forbidden at runtime."];
@@ -832,6 +866,7 @@ export function buildDictionary(
       nounCaseFlagsAdded: nounFlags.case,
       nounCaseFromFrequency: nounFlags.fromFrequency,
       verbClassStems,
+      longISuffixDropped,
     },
   };
 }

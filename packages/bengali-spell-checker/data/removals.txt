@@ -113,3 +113,28 @@
 পরিপক্ক/stem
 অক্ষুন্ন/stem
 অপরিপক্ক/stem
+# A doubled consonant after রেফ is not Academy spelling (পর্যন্ত, not পর্য্যন্ত). Names with it are variants instead.
+পর্য্যন্ত/stem
+অর্ব্বুদ/stem
+আর্য্য
+মাধুর্য্য
+# Stems with a confusable spelling at least 9 times more frequent in Bengali Wikipedia.
+বিষদ/stem
+অন্তঃসত্তা/stem
+বন্দোপাধ্যায়/stem
+কম্পানি/stem
+ঘুসখোর/stem
+প্রমূখ/stem
+# গনা and গনানো (for গোনা) take the verb class, which builds গনিত and গন.
+গনা/stem
+গনানো/stem
+# The source gives আরো the human-noun class (আরোও, আরোরা). variants.txt adds it back uninflected.
+আরো/stem
+# Wikidata name tokens that are misspellings of common words or places.
+স্তান
+আফগানিস্থান
+নর্ত
+তাইল্যান্ড
+কর্ণেল
+শিক্ষন
+সমর্পন

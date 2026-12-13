@@ -70,6 +70,9 @@ interface VariantRow {
   standard: string;
 }
 
+// A line whose two sides match marks a standard word that begins with a variant (দেয়াল, দেয়া).
+const standardLines: { line: number; word: string }[] = [];
+
 function parseVariants(text: string): VariantRow[] {
   const file = "variants.txt";
   const out: VariantRow[] = [];
@@ -101,7 +104,7 @@ function parseVariants(text: string): VariantRow[] {
     const standard = surface(file, lineNo, right);
     if (!variant || !standard) continue;
     if (variant === standard) {
-      problem(`${file}:${lineNo}: variant and standard are the same`);
+      standardLines.push({ line: lineNo, word: variant });
       continue;
     }
     out.push({ line: lineNo, variant, standard });
@@ -201,9 +204,15 @@ for (const entry of [...additions, ...wiki, ...names, ...loanwords]) {
 for (const row of variants) {
   claim(added, row.variant, `variants.txt:${row.line}`);
 }
+for (const { line, word } of standardLines) {
+  if (!variants.some((row) => word.startsWith(row.variant))) {
+    problem(`variants.txt:${line}: ${word} does not begin with a listed variant`);
+  }
+}
 for (const removal of removals) {
   const loc = added.get(removal.word);
-  if (loc) problem(`removals.txt:${removal.line}: ${removal.word} is also in ${loc}`);
+  // `word/stem` plus a list entry resets the word to the list's flags.
+  if (loc && !removal.stem) problem(`removals.txt:${removal.line}: ${removal.word} is also in ${loc}`);
   const previous = removals.find((other) => other.word === removal.word && other.line < removal.line);
   if (previous) {
     problem(`removals.txt:${removal.line}: duplicate of removals.txt:${previous.line} (${removal.word})`);
@@ -238,7 +247,13 @@ if (errors.length === 0) {
         problem(`variants.txt:${row.line}: standard form not accepted: ${row.standard}`);
       }
     }
+    checker.setStrict(true);
+    for (const { line, word } of standardLines) {
+      if (!checker.correct(word)) problem(`variants.txt:${line}: standard word flagged in strict mode: ${word}`);
+    }
+    checker.setStrict(false);
     for (const removal of removals) {
+      if (added.has(removal.word)) continue;
       if (checker.correct(removal.word)) problem(`removals.txt:${removal.line}: still accepted: ${removal.word}`);
     }
   }

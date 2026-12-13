@@ -6,7 +6,9 @@ use spellbook::Dictionary;
 use thiserror::Error;
 
 use crate::normalize::normalize;
-use crate::suggest::{Accepted, parse_frequencies, parse_names, parse_variants, rank};
+use crate::suggest::{
+    Accepted, is_name, parse_frequencies, parse_names, parse_standard_lines, parse_variants, rank,
+};
 use crate::tokenize::{Token, tokenize};
 
 #[derive(Debug, Error)]
@@ -26,6 +28,8 @@ pub struct SpellChecker {
     added: HashSet<String>,
     freq: HashMap<String, u64>,
     variants: HashMap<String, String>,
+    /// Standard words that begin with a variant. Strict mode does not split them.
+    standards: Vec<String>,
     names: HashSet<String>,
     compounds: HashSet<String>,
     strict: bool,
@@ -42,6 +46,7 @@ impl SpellChecker {
             added: HashSet::new(),
             freq: HashMap::new(),
             variants: HashMap::new(),
+            standards: Vec::new(),
             names: HashSet::new(),
             compounds: HashSet::new(),
             strict: false,
@@ -56,9 +61,11 @@ impl SpellChecker {
 
     /// Suggests the standard spelling for `variant<TAB>standard` lines.
     ///
-    /// A `/flag` on the variant is ignored. `#` lines are comments.
+    /// A `/flag` on the variant is ignored. `#` lines are comments. A line whose two
+    /// sides are the same word marks a standard word that begins with a variant.
     pub fn with_variants(mut self, variants_tsv: &str) -> Self {
         self.variants = parse_variants(variants_tsv);
+        self.standards = parse_standard_lines(variants_tsv);
         self
     }
 
@@ -289,7 +296,8 @@ impl SpellChecker {
                 }
                 candidate
             };
-            if replacement == word {
+            if replacement == word || (!suffix.is_empty() && self.not_a_variant_form(word, variant))
+            {
                 continue;
             }
             let len = variant.len();
@@ -303,6 +311,14 @@ impl SpellChecker {
             }
         }
         best
+    }
+
+    /// দেয়াল is not দেয়া plus ল, and the name এলিসন is not the variant এলিস plus ন.
+    fn not_a_variant_form(&self, word: &str, variant: &str) -> bool {
+        is_name(&self.names, word)
+            || self.standards.iter().any(|standard| {
+                standard.len() > variant.len() && word.starts_with(standard.as_str())
+            })
     }
 
     fn accepts(&self, text: &str, token: &Token, strict: bool) -> bool {
@@ -947,5 +963,47 @@ mod tests {
         assert!(!checker.correct("জগৎের"));
         checker.add("জগৎের");
         assert!(checker.correct("জগৎের"));
+    }
+
+    #[test]
+    fn strict_mode_does_not_split_a_listed_standard_word() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 2\nSFX ক 0 ে .\nSFX ক 0 ের .\n";
+        let short = normalize("দেয়া");
+        let short_standard = normalize("দেওয়া");
+        let wall = normalize("দেয়াল");
+        let wall_other = normalize("দেওয়াল");
+        let dic = format!("4\n{short}\n{short_standard}\n{wall}/ক\n{wall_other}/ক\n");
+        let pair = format!("{short}\t{short_standard}\n");
+        let mut split = SpellChecker::new(aff, &dic)
+            .expect("dictionary")
+            .with_variants(&pair);
+        split.set_strict(true);
+        assert!(
+            !split.correct(&wall),
+            "without the standard line the prefix rule fires"
+        );
+
+        let mut checker = SpellChecker::new(aff, &dic)
+            .expect("dictionary")
+            .with_variants(&format!("{pair}{wall}\t{wall}\n"));
+        checker.set_strict(true);
+        assert!(!checker.correct(&short));
+        for word in [wall.clone(), format!("{wall}ে"), format!("{wall}ের")] {
+            assert!(checker.correct(&word), "{word}");
+        }
+    }
+
+    #[test]
+    fn strict_mode_does_not_split_a_name() {
+        let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 ের .\n";
+        let dic = "4\nএলিস/ক\nঅ্যালিস/ক\nএলিসন/ক\nঅ্যালিসন/ক\n";
+        let mut checker = SpellChecker::new(aff, dic)
+            .expect("dictionary")
+            .with_variants("এলিস\tঅ্যালিস\n")
+            .with_names("এলিসন\n");
+        checker.set_strict(true);
+        assert!(!checker.correct("এলিসের"));
+        assert!(checker.correct("এলিসন"));
+        assert!(checker.correct("এলিসনের"));
     }
 }

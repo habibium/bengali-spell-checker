@@ -78,6 +78,7 @@ console.log(
     `REP: ${s.repIn} -> ${s.repOut}`,
     `noun flags: plural ${s.nounPluralFlagsAdded}, case ${s.nounCaseFlagsAdded} (${s.nounCaseFromFrequency} from frequency)`,
     `verb class stems flagged: ${s.verbClassStems}`,
+    `ী suffix dropped (stem+ি more frequent): ${s.longISuffixDropped}`,
     `names: ${nameTokens.length}`,
     `compounds: ${compoundTokens.length}`,
     `written to: ${outDirs.join(", ")}`,

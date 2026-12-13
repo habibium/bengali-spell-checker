@@ -113,6 +113,27 @@ pub(crate) fn parse_variants(text: &str) -> HashMap<String, String> {
     map
 }
 
+/// `word<TAB>word` lines: standard words that begin with a variant, such as দেয়াল after দেয়া.
+pub(crate) fn parse_standard_lines(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        let Some((left, right)) = line.split_once('\t') else {
+            continue;
+        };
+        let word = normalize(left.split('/').next().unwrap_or("").trim());
+        if !word.is_empty() && word == normalize(right.trim()) {
+            out.push(word);
+        }
+    }
+    out.sort();
+    out.dedup();
+    out
+}
+
 // Case endings the dictionary build attaches to name stems; বিপনে is the name বিপন inflected.
 const NAME_ENDINGS: [&str; 16] = [
     "ে",
@@ -133,7 +154,7 @@ const NAME_ENDINGS: [&str; 16] = [
     "েরও",
 ];
 
-fn is_name(names: &HashSet<String>, word: &str) -> bool {
+pub(crate) fn is_name(names: &HashSet<String>, word: &str) -> bool {
     names.contains(word)
         || NAME_ENDINGS.iter().any(|ending| {
             word.strip_suffix(ending)

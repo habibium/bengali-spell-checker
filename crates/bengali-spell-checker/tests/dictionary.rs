@@ -47,6 +47,65 @@ fn built_dictionary_accepts_and_rejects_the_same_words() {
     }
 }
 
+fn read(dir: &std::path::Path, name: &str) -> String {
+    std::fs::read_to_string(dir.join(name)).expect(name)
+}
+
+// Misspellings the source dictionary accepted through a junk entry or an over-general affix rule.
+const REJECT_BOTH_MODES: &[&str] = &[
+    "জাপানী",
+    "পার্টী",
+    "উসমানী",
+    "পর্য্যন্ত",
+    "বিষদ",
+    "অন্তঃসত্তা",
+    "বন্দোপাধ্যায়",
+    "কম্পানির",
+    "গনিত",
+    "আরোও",
+    "আফগানিস্থান",
+    "কর্ণেল",
+    "প্রমূখ",
+];
+// Variants default mode keeps and strict mode flags.
+const VARIANTS: &[&str] = &["খ্রিষ্টান", "খ্রিষ্টপূর্ব", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
+const STANDARD: &[&str] = &[
+    "জাপানি",
+    "জ্ঞানী",
+    "দেয়াল",
+    "দেয়ালে",
+    "দেয়ালের",
+    "অনুবাদক",
+    "বিদআত",
+    "খ্রিস্টান",
+];
+
+#[test]
+fn built_dictionary_flags_the_fixed_misspellings() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("dictionary");
+    let mut checker = SpellChecker::new(&read(&dir, "bn_BD.aff"), &read(&dir, "bn_BD.dic"))
+        .expect("built dictionary")
+        .with_variants(&read(&dir, "bn_BD.variants"))
+        .with_names(&read(&dir, "bn_BD.names"))
+        .with_removals(&read(&dir, "bn_BD.removals"));
+    for strict in [false, true] {
+        checker.set_strict(strict);
+        for word in REJECT_BOTH_MODES {
+            assert!(!checker.correct(word), "{word} accepted, strict {strict}");
+        }
+        for word in STANDARD {
+            assert!(checker.correct(word), "{word} rejected, strict {strict}");
+        }
+        for word in VARIANTS {
+            assert_eq!(checker.correct(word), !strict, "{word}, strict {strict}");
+        }
+    }
+    assert_eq!(
+        checker.suggest("খ্রিষ্টান", 3).first().map(String::as_str),
+        Some("খ্রিস্টান")
+    );
+}
+
 #[cfg(feature = "embedded-dictionary")]
 #[test]
 fn embedded_dictionary_loads_every_table() {

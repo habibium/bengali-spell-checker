@@ -1,5 +1,6 @@
 // Usage: node --expose-gc --import tsx eval/run.ts [--verbose]
 import nspell from "nspell";
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -119,6 +120,13 @@ async function loadEngine(kind: "source" | "built") {
   gc?.();
   const heapMb = gc ? (process.memoryUsage().heapUsed - heapBefore) / 1e6 : null;
   return { engine, loadMs, heapMb, checker };
+}
+
+type WikiHalf = "training" | "held-out";
+
+// Fixed split of the Wikipedia pairs: SHA-256 of `misspelling<TAB>correction`, even first byte = training.
+function wikiHalf([wrong, right]: [string, string]): WikiHalf {
+  return createHash("sha256").update(`${wrong}\t${right}`).digest()[0] % 2 === 0 ? "training" : "held-out";
 }
 
 async function readTypos(): Promise<[string, string][]> {
@@ -271,10 +279,14 @@ const builtRun = await evaluate("built");
 if (!builtRun.checker) throw new Error("built checker missing");
 const wikiPairs = await readTypos();
 if (wikiPairs.length === 0) throw new Error("wiki typos produced no pairs");
+const HALVES: WikiHalf[] = ["training", "held-out"];
+const halfPairs = (half: WikiHalf) => wikiPairs.filter((pair) => wikiHalf(pair) === half);
 const wikiDefault = scoreTypos(asEngine(builtRun.checker), wikiPairs);
+const halvesDefault = HALVES.map((half) => scoreTypos(asEngine(builtRun.checker!), halfPairs(half)));
 builtRun.checker.setStrict(true);
 const strictReport = await score(asEngine(builtRun.checker), 0, null, true);
 const wikiStrict = scoreTypos(asEngine(builtRun.checker), wikiPairs);
+const halvesStrict = HALVES.map((half) => scoreTypos(asEngine(builtRun.checker!), halfPairs(half)));
 const source = sourceRun.report;
 const built = builtRun.report;
 const strict = strictReport;
@@ -319,6 +331,14 @@ console.log("| Metric | Default | Strict |");
 console.log("|---|---|---|");
 for (const [label, f] of wikiRows) console.log(`| ${label} | ${f(wikiDefault)} | ${f(wikiStrict)} |`);
 
+console.log(`\nReal typos by half (${HALVES.map((half, i) => `${half} ${halvesDefault[i].pairs}`).join(", ")} pairs)`);
+console.log("| Metric | Training, default | Training, strict | Held-out, default | Held-out, strict |");
+console.log("|---|---|---|---|---|");
+for (const [label, f] of wikiRows.slice(0, 3)) {
+  const cells = HALVES.flatMap((_, i) => [f(halvesDefault[i]), f(halvesStrict[i])]);
+  console.log(`| ${label} | ${cells.join(" | ")} |`);
+}
+
 for (const [name, report] of [
   ["built", built],
   ["strict", strict],
@@ -351,6 +371,11 @@ if (values.verbose) {
     console.log(score.rejectedCorrect.join(" "));
     console.log(`\nMisspellings accepted (Wikipedia, ${name}, ${score.acceptedMisspelling.length}):`);
     console.log(score.acceptedMisspelling.join(" "));
+    HALVES.forEach((half, i) => {
+      const accepted = (name === "default" ? halvesDefault : halvesStrict)[i].acceptedMisspelling;
+      console.log(`\nMisspellings accepted (Wikipedia ${half}, ${name}, ${accepted.length}):`);
+      console.log(accepted.join(" "));
+    });
     console.log(`\nRight fix not first (Wikipedia, ${name}, ${score.notFirst.length}):`);
     console.log(score.notFirst.join("\n"));
   }
