@@ -59,6 +59,7 @@ PATH_DEPS = (
 CHECKS = {
     "packages/bengali-spell-checker/package.json": json_version,
     "apps/vscode/package.json": json_version,
+    "apps/browser-extension/package.json": json_version,
     "Cargo.toml": workspace_version,
     "crates/bengali-spell-checker/Cargo.toml": cargo_version,
     "crates/bnspell-cli/Cargo.toml": cargo_version,

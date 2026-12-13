@@ -1,0 +1,148 @@
+---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Site from "../../layouts/Site.astro";
+import { API, REPO, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema } from "../../site/schema.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const title = bn ? "প্রাইভেসি পলিসি | বাংলা বানান যাচাই" : "Privacy Policy | Bengali Spell Checker";
+const description = bn
+  ? "ব্রাউজার এক্সটেনশন, ওয়েব এডিটর, HTTP API আর অন্যান্য টুল কোন তথ্য দেখে, কোথায় রাখে আর কী কখনো পাঠায় না।"
+  : "What the browser extension, web editor, HTTP API and other tools see, where they keep it, and what they never send.";
+---
+
+<Site lang={lang} page="privacy" title={title} description={description} schemas={[breadcrumbSchema(lang, "privacy")]}>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="privacy" />
+    <div class="doc-title-row">
+      <Icon name="lucide:shield-check" aria-hidden="true" />
+      <h1>{bn ? "প্রাইভেসি পলিসি" : "Privacy policy"}</h1>
+    </div>
+    <p class="lead">
+      {
+        bn
+          ? "বাংলা বানান যাচাই একটা ওপেন সোর্স প্রজেক্ট। এখানে কোনো অ্যাকাউন্ট, বিজ্ঞাপন, অ্যানালিটিক্স বা কুকি নেই। নিচে প্রতিটা টুল আলাদা করে লেখা আছে।"
+          : "Bengali Spell Checker is an open-source project. It has no accounts, ads, analytics or cookies. Each tool is covered separately below."
+      }
+    </p>
+    <p class="summary-bar">{bn ? "কার্যকর: ১৩ ডিসেম্বর ২০২৬" : "Effective 13 December 2026"}</p>
+
+    <h2 id="browser-extension">{bn ? "ব্রাউজার এক্সটেনশন (Chrome, Edge, Firefox)" : "Browser extension (Chrome, Edge, Firefox)"}</h2>
+    <ul>
+      <li>
+        {
+          bn
+            ? "এক্সটেনশন শুধু সেই টেক্সট বক্সের লেখা পড়ে, যেখানে আপনি ক্লিক করেন বা লেখেন। সেই লেখা এক্সটেনশনের ভেতরের বানান যাচাই ইঞ্জিনে যাচাই হয়, আপনার কম্পিউটারেই।"
+            : "The extension reads only the text fields you focus or type into. That text is checked by the spell checking engine inside the extension, on your computer."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "এক্সটেনশন কোনো নেটওয়ার্ক রিকোয়েস্ট পাঠায় না। আপনার লেখা, ব্রাউজিং হিস্ট্রি বা অন্য কোনো তথ্য কোথাও পাঠানো, বিক্রি বা শেয়ার করা হয় না।"
+            : "The extension makes no network requests. Your text, browsing history and any other data are never sent, sold or shared."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "যাচাই করা লেখা সেভ করা হয় না। সেটিংস (স্ট্রিক্ট মোড, ভাষা, যেসব সাইটে বন্ধ) আর আপনার অভিধানের শব্দ ব্রাউজারের এক্সটেনশন স্টোরেজে থাকে। প্রতি ট্যাবের ভুলের সংখ্যা সেশন স্টোরেজে থাকে, ব্রাউজার বন্ধ করলে মুছে যায়। এক্সটেনশন আনইনস্টল করলে সব মুছে যায়।"
+            : "Checked text is not stored. Settings (strict mode, language, sites where it is off) and the words in your dictionary are kept in the browser's extension storage. Per-tab mistake counts are kept in session storage and cleared when the browser closes. Uninstalling the extension removes everything."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "এক্সটেনশন Chrome Web Store User Data Policy মেনে চলে, Limited Use শর্তসহ। ব্যবহারকারীর তথ্য শুধু বানান যাচাইয়ের কাজে, ডিভাইসের ভেতরে ব্যবহার হয়।"
+            : "The use of information received by the extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements. User data is used only to check spelling, on the device."
+        }
+      </li>
+    </ul>
+
+    <h2 id="website">{bn ? "ওয়েবসাইট ও ওয়েব এডিটর" : "Website and web editor"}</h2>
+    <ul>
+      <li>
+        {
+          bn
+            ? "এডিটরে লেখা আপনার ব্রাউজারেই যাচাই হয়, কোনো সার্ভারে যায় না। ব্রাউজার প্রথমবার অভিধান আর ইঞ্জিনের ফাইল এই সাইট থেকে ডাউনলোড করে।"
+            : "Text in the editor is checked in your browser and is not sent to any server. The browser downloads the dictionary and engine files from this site on the first visit."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "শেষ লেখাটা (১০ লাখ অক্ষর পর্যন্ত), স্ট্রিক্ট মোড, থিম আর আপনার অভিধানের শব্দ ব্রাউজারের লোকাল স্টোরেজে থাকে। এগুলো আপনার ডিভাইস থেকে বের হয় না।"
+            : "Your latest draft (up to one million characters), strict mode, theme and the words in your dictionary are kept in the browser's local storage. They never leave your device."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "সাইটে কোনো অ্যানালিটিক্স, ট্র্যাকার, বিজ্ঞাপন বা কুকি নেই। ফন্টসহ সব ফাইল এই সাইট থেকেই আসে।"
+            : "The site has no analytics, trackers, ads or cookies. Every file, fonts included, is served from this site."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "সাইট আর API চলে আমাদের নিজের সার্ভারে, সামনে থাকে Cloudflare। অন্য যেকোনো ওয়েবসাইটের মতো সার্ভার, রিভার্স প্রক্সি আর Cloudflare প্রতিটা রিকোয়েস্টের সাধারণ তথ্য (IP ঠিকানা, সময়, কোন পেজ, ব্রাউজারের নাম) দেখে এবং লগে রাখতে পারে। এই লগ শুধু সাইট চালানো আর অপব্যবহার ঠেকানোর কাজে লাগে, কাউকে ট্র্যাক করতে বা প্রোফাইল বানাতে নয়, আর কারো সাথে শেয়ার করা হয় না।"
+            : "The site and the API run on our own server behind Cloudflare. Like any website, the server, its reverse proxy and Cloudflare see and may log standard request data: IP address, time, the address requested and the browser's user agent. These logs are used only to run the service and stop abuse, never to track or profile anyone, and are not shared."
+        }
+      </li>
+    </ul>
+
+    <h2 id="http-api">HTTP API</h2>
+    <ul>
+      <li>
+        {
+          bn
+            ? `${API}-এ পাঠানো লেখা মেমরিতে যাচাই হয়ে উত্তর ফেরত যায়। লেখা সেভ বা লগ করা হয় না।`
+            : `Text sent to ${API} is checked in memory and the result is returned. The text is not stored or logged.`
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "সার্ভারের লগে প্রতিটা রিকোয়েস্টের মেথড, ঠিকানা (URL), রেসপন্স কোড আর সময় লেখা হয়। /api/check-এর লেখা রিকোয়েস্ট বডিতে যায় বলে লগে আসে না। /api/suggest-এর শব্দটা ঠিকানার অংশ, তাই সেটা লগে থাকে।"
+            : "The server log records each request's method, address (URL), response code and duration. Text sent to /api/check travels in the request body and is not logged. The word sent to /api/suggest is part of the address, so it appears in the log."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "রেট লিমিটের জন্য সার্ভার আপনার IP ঠিকানা (IPv6 হলে /64 অংশ) আর রিকোয়েস্টের সংখ্যা মেমরিতে রাখে, সর্বোচ্চ এক দিন। এটা ডিস্কে লেখা হয় না।"
+            : "For rate limiting, the server keeps your IP address (the /64 prefix for IPv6) and a request count in memory for at most one day. This is never written to disk."
+        }
+      </li>
+    </ul>
+
+    <h2 id="other-tools">{bn ? "VS Code এক্সটেনশন, CLI, npm প্যাকেজ ও Rust ক্রেট" : "VS Code extension, CLI, npm package and Rust crates"}</h2>
+    <p>
+      {
+        bn
+          ? "এগুলো পুরোপুরি আপনার কম্পিউটারে চলে। কোনো টেলিমেট্রি নেই, আমাদের বা অন্য কারো কাছে কিছু পাঠায় না। VS Code এক্সটেনশন আপনার অভিধানের শব্দ VS Code-এর সেটিংসে রাখে।"
+          : "These run entirely on your computer. They have no telemetry and send nothing to us or anyone else. The VS Code extension keeps your dictionary words in VS Code's settings."
+      }
+    </p>
+
+    <h2 id="contact">{bn ? "পরিবর্তন ও যোগাযোগ" : "Changes and contact"}</h2>
+    <p>
+      {
+        bn
+          ? "এই পলিসি বদলালে এই পেজে নতুন তারিখসহ জানানো হবে, আর পুরনো ভার্সন GitHub-এর ইতিহাসে থাকবে। প্রশ্ন থাকলে GitHub-এ ইস্যু খুলুন।"
+          : "Changes to this policy are posted on this page with a new date, and earlier versions stay in the GitHub history. For questions, open an issue on GitHub."
+      }{" "}
+      <a href={`${REPO}/issues`} {...external}>
+        {bn ? "GitHub ইস্যু" : "GitHub issues"}
+        <span class="visually-hidden">{t.newTab}</span>
+      </a>
+    </p>
+  </article>
+</Site>

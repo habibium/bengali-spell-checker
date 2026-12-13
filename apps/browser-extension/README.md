@@ -19,7 +19,7 @@ The build compiles the dictionary and the WebAssembly module first if `packages/
 - Chrome or Edge: open `chrome://extensions` (or `edge://extensions`), turn on developer mode, choose "Load unpacked" and pick `dist/chrome`.
 - Firefox 140 or newer: open `about:debugging#/runtime/this-firefox`, choose "Load Temporary Add-on" and pick `dist/firefox/manifest.json`. You can also run `pnpm exec web-ext run --source-dir dist/firefox` from this directory.
 
-Store publishing is not set up yet.
+Each release tag builds both packages with `scripts/release-build.sh`, attaches them to the GitHub Release as `bnspell-chrome.zip` and `bnspell-firefox.zip`, and submits them to the Chrome Web Store, Firefox Add-ons and Edge Add-ons. [PUBLISHING.md](PUBLISHING.md) has the store setup, and `store/` has the listing text, screenshots and privacy answers. Install steps for users are at https://bnspell.habibium.com/en/browser-extension/.
 
 ## Where it works
 
@@ -80,6 +80,7 @@ pnpm --filter browser-extension typecheck
 pnpm --filter browser-extension lint:firefox     # web-ext lint
 pnpm --filter browser-extension test:unit
 pnpm --filter browser-extension test:e2e         # needs: pnpm exec playwright install chromium firefox
+pnpm --filter browser-extension store:shots      # retakes the store screenshots and the website picture
 ```
 
 `scripts/build.mjs` bundles each entry with esbuild and writes a manifest per browser from `scripts/manifest.mjs`. The only source difference between the two builds is `src/background/route.ts`: the build points it at the offscreen route for Chrome and at the in-page engine for Firefox.
@@ -87,7 +88,7 @@ pnpm --filter browser-extension test:e2e         # needs: pnpm exec playwright i
 ## Tests
 
 - `test/core.test.ts`: the diff, the mark store, settings parsing, the personal dictionary and site keys.
-- `test/strings.test.ts`: runs every Bengali string in the interface, the store description and the HTML pages through the project's own spell checker, and fails on any flagged word.
+- `test/strings.test.ts`: runs every Bengali string in the interface, the manifest description, the HTML pages, the store listing and the screenshot captions through the project's own spell checker, and fails on any flagged word.
 - `e2e/spellcheck.spec.ts`: Chromium with the unpacked extension in a persistent context. Covers typing, underlines, the menu (click, right-click, keyboard), replacing and undo for every editor above, React state, ignore, add and remove dictionary words across tabs, and the real toolbar popup (opened with `chrome.action.openPopup()` and driven over DevTools): count, badge, strict mode, language and the per-site switch.
 - `e2e/large-paste.spec.ts`: pastes 300,000 characters through the real clipboard into a textarea and into a contenteditable. It then types 30 keys at 6× CPU slowdown, once with the site switched off and once with it on, and compares keydown-to-next-frame latency. It also waits until the badge count covers every mistake in the pasted text. Chrome's own editing takes about 0.7 s a key in a 2-million-character textarea at this slowdown with no extension at all, so the test uses a size the browser itself handles.
 - `e2e/firefox.spec.ts`: installs `dist/firefox` as a temporary add-on in Playwright's Firefox over the remote debugging protocol, then checks the event-page engine, both underline styles, replacing and undo.

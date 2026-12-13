@@ -150,3 +150,6 @@ target/
 packages/bengali-spell-checker/data/generated/
 __pycache__/
 *.vsix
+
+# Generated credentials from google-github-actions/auth
+gha-creds-*.json

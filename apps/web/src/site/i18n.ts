@@ -10,6 +10,22 @@ export const MARKETPLACE = "https://marketplace.visualstudio.com/items?itemName=
 export const OPENVSX = "https://open-vsx.org/extension/habibium/bengali-spell-checker-vscode";
 export const EXTENSION_ID = "habibium.bengali-spell-checker-vscode";
 
+/** Browser store listings. An empty URL makes the install button download the release zip instead. */
+export const BROWSER_STORES = {
+  chrome: "",
+  edge: "",
+  firefox: "",
+} as const;
+
+export type BrowserStore = keyof typeof BROWSER_STORES;
+
+/** Release zips for each browser; Edge installs the Chrome build. */
+export const BROWSER_ZIPS: Record<BrowserStore, string> = {
+  chrome: `${RELEASES}/bnspell-chrome.zip`,
+  edge: `${RELEASES}/bnspell-chrome.zip`,
+  firefox: `${RELEASES}/bnspell-firefox.zip`,
+};
+
 export const langs: Lang[] = ["bn", "en"];
 
 export const pages = {
@@ -17,11 +33,13 @@ export const pages = {
   editor: "editor/",
   guide: "guide/",
   vscode: "vscode/",
+  extension: "browser-extension/",
   dictionary: "dictionary/",
   cli: "cli/",
   npm: "npm/",
   rust: "rust/",
   api: "http-api/",
+  privacy: "privacy/",
 } as const;
 
 export type PageKey = keyof typeof pages;
@@ -71,16 +89,20 @@ export const ui = {
     step: "ধাপ",
     breadcrumb: "নেভিগেশন পথ",
     devNav: "ডেভেলপার ডকুমেন্টেশন",
+    /** Shorter labels for the desktop header, which has room for little else. */
+    navLabels: { guide: "গাইড", extension: "ব্রাউজার এক্সটেনশন", vscode: "VS Code", dictionary: "অভিধান" },
     labels: {
       home: "হোম",
       editor: "ওয়েব এডিটর",
       guide: "ব্যবহারের গাইড",
       vscode: "VS Code এক্সটেনশন",
+      extension: "ব্রাউজার এক্সটেনশন",
       dictionary: "অভিধান ডাউনলোড",
       cli: "CLI (bnspell)",
       npm: "npm প্যাকেজ",
       rust: "Rust ক্রেট",
       api: "HTTP API",
+      privacy: "প্রাইভেসি পলিসি",
     } satisfies Record<PageKey, string>,
   },
   en: {
@@ -110,16 +132,19 @@ export const ui = {
     step: "Step",
     breadcrumb: "Breadcrumb",
     devNav: "Developer documentation",
+    navLabels: { guide: "Guide", extension: "Browser extension", vscode: "VS Code", dictionary: "Dictionary" },
     labels: {
       home: "Home",
       editor: "Web editor",
       guide: "Usage guide",
       vscode: "VS Code extension",
+      extension: "Browser extension",
       dictionary: "Dictionary download",
       cli: "CLI (bnspell)",
       npm: "npm package",
       rust: "Rust crates",
       api: "HTTP API",
+      privacy: "Privacy policy",
     } satisfies Record<PageKey, string>,
   },
 } as const;

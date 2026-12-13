@@ -19,8 +19,8 @@ const t = ui[lang];
 const alt = other(lang);
 const switchTo = page ? href(alt, page) : (switchHref ?? href(alt, "home"));
 const external = { target: "_blank", rel: "noopener noreferrer" };
-const useLinks: PageKey[] = ["editor", "guide", "vscode", "dictionary"];
-const primaryLinks: PageKey[] = ["guide", "vscode", "dictionary"];
+const useLinks: PageKey[] = ["editor", "guide", "extension", "vscode", "dictionary"];
+const primaryLinks = ["guide", "extension", "vscode", "dictionary"] as const satisfies PageKey[];
 const isDevPage = page !== null && devPages.includes(page);
 
 const devMeta: Record<(typeof devPages)[number], { icon: string; bn: string; en: string }> = {
@@ -55,7 +55,7 @@ const devMeta: Record<(typeof devPages)[number], { icon: string; bn: string; en:
             primaryLinks.map((key) => (
               <li>
                 <a class="nav-link" href={href(lang, key)} aria-current={page === key ? "page" : undefined}>
-                  {t.labels[key]}
+                  {t.navLabels[key]}
                 </a>
               </li>
             ))
@@ -197,6 +197,7 @@ const devMeta: Record<(typeof devPages)[number], { icon: string; bn: string; en:
                 <span class="visually-hidden">{t.newTab}</span>
               </a>
             </li>
+            <li><a href={href(lang, "privacy")}>{t.labels.privacy}</a></li>
             <li>
               <a href={`${REPO}/blob/main/LICENSE`} {...external}>
                 {t.license}

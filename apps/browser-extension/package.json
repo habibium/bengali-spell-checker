@@ -1,6 +1,6 @@
 {
   "name": "browser-extension",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Offline Bengali spell checker for Chrome, Edge and Firefox",
   "license": "GPL-3.0-only",
@@ -10,12 +10,13 @@
     "build:chrome": "node scripts/build.mjs chrome",
     "build:firefox": "node scripts/build.mjs firefox",
     "watch": "node scripts/build.mjs --watch",
-    "zip": "node scripts/build.mjs && web-ext build --source-dir dist/chrome --artifacts-dir dist/zip --filename bnspell-chrome-{version}.zip --overwrite-dest && web-ext build --source-dir dist/firefox --artifacts-dir dist/zip --filename bnspell-firefox-{version}.zip --overwrite-dest",
+    "zip": "node scripts/build.mjs && web-ext build --source-dir dist/chrome --artifacts-dir dist/zip --filename bnspell-chrome.zip --overwrite-dest && web-ext build --source-dir dist/firefox --artifacts-dir dist/zip --filename bnspell-firefox.zip --overwrite-dest",
     "lint:firefox": "node scripts/build.mjs firefox && web-ext lint --source-dir dist/firefox",
     "typecheck": "tsc --noEmit",
     "test": "pnpm test:unit && pnpm test:e2e",
     "test:unit": "node --experimental-strip-types --test test/*.test.ts",
-    "test:e2e": "node scripts/build.mjs && node scripts/fixtures.mjs && playwright test"
+    "test:e2e": "node scripts/build.mjs && node scripts/fixtures.mjs && playwright test",
+    "store:shots": "node scripts/build.mjs chrome && node scripts/fixtures.mjs && playwright test -c playwright.store.config.ts"
   },
   "devDependencies": {
     "@lexical/history": "0.54.0",

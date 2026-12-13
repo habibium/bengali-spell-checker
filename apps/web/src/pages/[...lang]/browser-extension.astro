@@ -1,0 +1,264 @@
+---
+import { Icon } from "astro-icon/components";
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import Shot from "../../components/Shot.astro";
+import Site from "../../layouts/Site.astro";
+import { BROWSER_STORES, BROWSER_ZIPS, SITE, href, langPaths, ui, type BrowserStore, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema, softwareAppSchema } from "../../site/schema.ts";
+import { shot } from "../../site/shots.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const t = ui[lang];
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+
+const title = bn
+  ? "Chrome, Edge ও Firefox-এর জন্য বাংলা বানান এক্সটেনশন | বাংলা বানান যাচাই"
+  : "Bengali Spell Checker Extension for Chrome, Edge & Firefox";
+const description = bn
+  ? "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েবসহ যেকোনো ওয়েবসাইটে লেখার সময় বাংলা বানান যাচাই। Chrome, Edge ও Firefox-এ চলে, পুরোপুরি অফলাইনে।"
+  : "Check Bengali spelling as you type on Facebook, Gmail, WhatsApp Web and any other site. Runs offline in Chrome, Edge and Firefox.";
+
+interface Browser {
+  store: BrowserStore;
+  name: string;
+  icon: string;
+  storeBn: string;
+  storeEn: string;
+  needsBn: string;
+  needsEn: string;
+}
+
+const browsers: Browser[] = [
+  {
+    store: "chrome",
+    name: "Google Chrome",
+    icon: "logos:chrome",
+    storeBn: "Chrome Web Store",
+    storeEn: "Chrome Web Store",
+    needsBn: "Chrome 116 বা নতুন। Brave, Opera, Vivaldi-র মতো Chromium ব্রাউজারেও চলে।",
+    needsEn: "Chrome 116 or newer. Also runs in Chromium browsers such as Brave, Opera and Vivaldi.",
+  },
+  {
+    store: "edge",
+    name: "Microsoft Edge",
+    icon: "logos:microsoft-edge",
+    storeBn: "Edge Add-ons",
+    storeEn: "Edge Add-ons",
+    needsBn: "Edge 116 বা নতুন, Windows, macOS ও Linux-এ।",
+    needsEn: "Edge 116 or newer on Windows, macOS and Linux.",
+  },
+  {
+    store: "firefox",
+    name: "Mozilla Firefox",
+    icon: "logos:firefox",
+    storeBn: "Firefox Add-ons",
+    storeEn: "Firefox Add-ons",
+    needsBn: "Firefox 140 বা নতুন। Android-এ Firefox 142 বা নতুন।",
+    needsEn: "Firefox 140 or newer. Firefox for Android 142 or newer.",
+  },
+];
+
+const listed = browsers.filter((browser) => BROWSER_STORES[browser.store]);
+const unlisted = browsers.filter((browser) => !BROWSER_STORES[browser.store]);
+const image = shot(lang, "extension-menu");
+
+const schemas = [
+  breadcrumbSchema(lang, "extension"),
+  softwareAppSchema({
+    name: bn ? "বাংলা বানান যাচাই: ব্রাউজার এক্সটেনশন" : "Bengali Spell Checker browser extension",
+    description,
+    url: new URL(href(lang, "extension"), SITE).href,
+    category: "BrowserApplication",
+    os: "Chrome, Microsoft Edge, Firefox",
+  }),
+];
+---
+
+<Site lang={lang} page="extension" title={title} description={description} schemas={schemas}>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="extension" />
+    <div class="doc-title-row">
+      <Icon name="lucide:puzzle" aria-hidden="true" />
+      <h1>{bn ? "Chrome, Edge ও Firefox-এর এক্সটেনশন" : "Extension for Chrome, Edge and Firefox"}</h1>
+    </div>
+    <p class="lead">
+      {
+        bn
+          ? "যেকোনো ওয়েবসাইটে বাংলা লেখার সময় ভুল বানানের নিচে লাল দাগ পড়বে। দাগ দেওয়া শব্দে ক্লিক করলে সঠিক বানান দেখাবে, এক ক্লিকে বদলে নিতে পারবেন।"
+          : "Misspelled Bengali words get a red underline while you type on any website. Click an underlined word to see suggestions and replace it in one click."
+      }
+    </p>
+
+    <div class="download-grid">
+      {
+        browsers.map((browser) => {
+          const storeUrl = BROWSER_STORES[browser.store];
+          return (
+            <div class="download-card browser-card">
+              <div class="download-card-head">
+                <Icon name={browser.icon} aria-hidden="true" />
+                <h3>{browser.name}</h3>
+              </div>
+              <p>{bn ? browser.needsBn : browser.needsEn}</p>
+              {storeUrl ? (
+                <a class="button button-primary" href={storeUrl} {...external}>
+                  <span>{bn ? `${browser.storeBn} থেকে ইনস্টল করুন` : `Install from ${browser.storeEn}`}</span>
+                  <span class="visually-hidden">{t.newTab}</span>
+                </a>
+              ) : (
+                <a class="button button-primary" href={BROWSER_ZIPS[browser.store]} data-manual={browser.store}>
+                  <Icon name="lucide:download" width="15" height="15" aria-hidden="true" />
+                  <span>{bn ? "zip ডাউনলোড করুন" : "Download the zip"}</span>
+                </a>
+              )}
+            </div>
+          );
+        })
+      }
+    </div>
+
+    {
+      unlisted.length > 0 ? (
+        <p class="summary-bar">
+          {bn
+            ? `${unlisted.map((b) => b.storeBn).join(", ")}-এ এক্সটেনশনটি এখনো আসেনি। ততদিন নিচের ধাপে GitHub রিলিজের zip ফাইল থেকে ইনস্টল করুন।`
+            : `The extension is not yet live on ${unlisted.map((b) => b.storeEn).join(", ")}. Until it is, install it from the GitHub release zip with the steps below.`}
+        </p>
+      ) : null
+    }
+
+    {image ? <Shot image={image} alt={bn ? "টেক্সট বক্সে ভুল বানানের নিচে লাল দাগ আর সাজেশন মেনুতে সঠিক বানান" : "A misspelled word underlined in red in a text box, with the correct spelling in the suggestion menu"} /> : null}
+
+    <h2 id="features">{bn ? "যা যা করে" : "What it does"}</h2>
+    <ul>
+      <li>
+        {
+          bn
+            ? "দাগ দেওয়া শব্দে ক্লিক বা রাইট-ক্লিক করলে সাজেশন মেনু খোলে। কার্সর শব্দের ভেতরে রেখে Ctrl+. (Mac-এ ⌘.) চাপলেও খোলে।"
+            : "Click or right-click an underlined word to open suggestions, or press Ctrl+. (⌘. on macOS) with the caret in the word."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "শব্দ বদলানো হয় সাইটের নিজের এডিটরের মাধ্যমে, তাই Ctrl+Z চাপলে আগের লেখা ফিরে আসে।"
+            : "Replacements go through the site's own editor, so Ctrl+Z undoes them."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "«এড়িয়ে যান» এই পেজে শব্দটি বাদ দেয়। «অভিধানে যোগ করুন» সব সাইটে শব্দটি ঠিক ধরে।"
+            : "Ignore skips a word on the current page. Add to dictionary accepts it on every site."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "স্ট্রিক্ট মোডে বাংলা একাডেমির প্রমিত বানান থেকে আলাদা বানানে (যেমন «জানুয়ারী») কমলা দাগ পড়ে।"
+            : "Strict mode adds an orange underline to spellings that differ from the Bangla Academy standard, such as জানুয়ারী."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "টুলবারের আইকনে পেজের মোট ভুলের সংখ্যা দেখায়। সেখান থেকে কোনো সাইটে বানান যাচাই বন্ধ করা যায়।"
+            : "The toolbar icon shows the number of mistakes on the page, and lets you turn checking off for a site."
+        }
+      </li>
+    </ul>
+
+    <h2 id="where">{bn ? "কোথায় কাজ করে" : "Where it works"}</h2>
+    <p>
+      {
+        bn
+          ? "সাধারণ টেক্সট বক্স, সার্চ বক্স আর রিচ এডিটরে কাজ করে: ফেসবুক আর হোয়াটসঅ্যাপ ওয়েবের Lexical, Tiptap-এর ProseMirror, Quill, উইকিপিডিয়ার এডিটর, জিমেইলের মতো contenteditable বক্স আর iframe-এর ভেতরের এডিটর (CKEditor, TinyMCE)।"
+          : "Plain text boxes, search fields and rich editors: Lexical (Facebook, WhatsApp Web), ProseMirror (Tiptap), Quill, Wikipedia's editors, contenteditable boxes like Gmail's, and editors inside iframes such as CKEditor and TinyMCE."
+      }
+    </p>
+    <div class="callout">
+      <h3>{bn ? "যেখানে কাজ করে না" : "Where it does not work"}</h3>
+      <ul>
+        <li>
+          {
+            bn
+              ? "Google Docs, Sheets আর Slides লেখাকে ক্যানভাসে আঁকে, তাই সেখানে কোনো এক্সটেনশনই দাগ দিতে পারে না। Google Forms-এ কাজ করে।"
+              : "Google Docs, Sheets and Slides draw text on a canvas, so no extension can underline words there. Google Forms works."
+          }
+        </li>
+        <li>
+          {
+            bn
+              ? "পাসওয়ার্ড, ইমেইল, URL আর নম্বরের ঘর, আর যেসব ঘরে বানান যাচাই বন্ধ করা আছে (যেমন বেশিরভাগ কোড এডিটর)।"
+              : "Password, email, URL and number fields, and fields that turn spell checking off (most code editors do)."
+          }
+        </li>
+        <li>
+          {
+            bn
+              ? "ব্রাউজারের নিজের পেজ (chrome://, about:) আর এক্সটেনশন স্টোরে কোনো এক্সটেনশন চলে না।"
+              : "Browser pages such as chrome:// and about:, and the extension stores, do not run extensions."
+          }
+        </li>
+      </ul>
+    </div>
+
+    {
+      unlisted.length > 0 ? (
+        <>
+          <h2 id="manual-install">{bn ? "zip ফাইল থেকে ইনস্টল" : "Install from the zip"}</h2>
+          {unlisted.some((b) => b.store !== "firefox") ? (
+            <>
+              <h3>{bn ? "Chrome ও Edge" : "Chrome and Edge"}</h3>
+              <ol>
+                <li>{bn ? "bnspell-chrome.zip ডাউনলোড করে একটা ফোল্ডারে আনজিপ করুন। ফোল্ডারটা মুছবেন না, ব্রাউজার ওখান থেকেই চালায়।" : "Download bnspell-chrome.zip and unzip it into a folder. Keep the folder: the browser runs the extension from it."}</li>
+                <li>{bn ? "chrome://extensions (Edge-এ edge://extensions) খুলে Developer mode চালু করুন।" : "Open chrome://extensions (edge://extensions in Edge) and turn on Developer mode."}</li>
+                <li>{bn ? "«Load unpacked»-এ ক্লিক করে আনজিপ করা ফোল্ডারটা সিলেক্ট করুন।" : "Click Load unpacked and choose the unzipped folder."}</li>
+              </ol>
+            </>
+          ) : null}
+          {unlisted.some((b) => b.store === "firefox") ? (
+            <>
+              <h3>Firefox</h3>
+              <ol>
+                <li>{bn ? "bnspell-firefox.zip ডাউনলোড করুন।" : "Download bnspell-firefox.zip."}</li>
+                <li>{bn ? "about:debugging#/runtime/this-firefox খুলে «Load Temporary Add-on»-এ ক্লিক করুন।" : "Open about:debugging#/runtime/this-firefox and click Load Temporary Add-on."}</li>
+                <li>{bn ? "zip ফাইলটা সিলেক্ট করুন।" : "Choose the zip file."}</li>
+              </ol>
+              <p class="muted">
+                {bn
+                  ? "Firefox স্টোরের সাইন করা নয় এমন এক্সটেনশন শুধু অস্থায়ীভাবে চালায়, ব্রাউজার বন্ধ করলে সরে যায়। Firefox Add-ons-এ আসার পর সেখান থেকে ইনস্টল করুন।"
+                  : "Firefox runs unsigned extensions only temporarily, until the browser restarts. Install it from Firefox Add-ons once it is listed there."}
+              </p>
+            </>
+          ) : null}
+        </>
+      ) : null
+    }
+
+    <h2 id="privacy">{bn ? "প্রাইভেসি" : "Privacy"}</h2>
+    <p>
+      {
+        bn
+          ? "বানান যাচাইয়ের ইঞ্জিন আর অভিধান এক্সটেনশনের ভেতরেই থাকে, আপনার লেখা আপনার কম্পিউটারেই যাচাই হয়। এক্সটেনশন কোনো নেটওয়ার্ক রিকোয়েস্ট পাঠায় না আর কোনো ডেটা সংগ্রহ করে না। সেটিংস আর আপনার অভিধান ব্রাউজারের স্টোরেজে থাকে।"
+          : "The spell checking engine and the dictionary ship inside the extension, so your text is checked on your computer. The extension makes no network requests and collects no data. Your settings and your dictionary stay in the browser's storage."
+      }{" "}
+      <a href={href(lang, "privacy")}>{bn ? "পুরো প্রাইভেসি পলিসি পড়ুন" : "Read the privacy policy"}</a>
+    </p>
+
+    {
+      listed.length > 0 ? null : (
+        <p class="muted">
+          {bn ? "সোর্স কোড আর বিল্ডের নিয়ম:" : "Source code and build steps:"}{" "}
+          <a href="https://github.com/habibium/bengali-spell-checker/tree/main/apps/browser-extension" {...external}>
+            apps/browser-extension
+            <span class="visually-hidden">{t.newTab}</span>
+          </a>
+        </p>
+      )
+    }
+  </article>
+</Site>

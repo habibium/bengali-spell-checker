@@ -1,0 +1,46 @@
+{
+  "bn": {
+    "textarea": {
+      "title": "যেকোনো ওয়েবসাইটে লেখার সময় ভুল বানানে লাল দাগ",
+      "text": "দাগ দেওয়া শব্দে ক্লিক করলে সঠিক বানান দেখাবে। এক ক্লিকে বদলে নিন, ভুল হলে Ctrl+Z চাপুন।"
+    },
+    "rich": {
+      "title": "ফেসবুক, হোয়াটসঅ্যাপ ওয়েব, জিমেইলের এডিটরেও কাজ করে",
+      "text": "সাধারণ টেক্সট বক্স থেকে শুরু করে Lexical, ProseMirror-এর মতো রিচ এডিটর, সবখানে একই রকম।"
+    },
+    "popup": {
+      "title": "টুলবারে ভুলের সংখ্যা, স্ট্রিক্ট মোড আর সাইট অনুযায়ী অন-অফ",
+      "text": "স্ট্রিক্ট মোডে বাংলা একাডেমির বানান থেকে আলাদা বানানে কমলা দাগ পড়ে।"
+    },
+    "options": {
+      "title": "নিজের শব্দ অভিধানে রাখুন",
+      "text": "নাম বা নতুন শব্দ একবার যোগ করলে আর ভুল দেখাবে না। সব কিছু আপনার ডিভাইসেই থাকে।"
+    },
+    "promo": {
+      "title": "বাংলা বানান যাচাই",
+      "text": "সব ওয়েবসাইটে, পুরোপুরি অফলাইনে"
+    }
+  },
+  "en": {
+    "textarea": {
+      "title": "Red underlines on misspelled Bengali words, on any website",
+      "text": "Click an underlined word to see suggestions. Replace it in one click, or press Ctrl+Z to undo."
+    },
+    "rich": {
+      "title": "Works in the editors on Facebook, WhatsApp Web and Gmail",
+      "text": "Plain text boxes and rich editors such as Lexical and ProseMirror behave the same way."
+    },
+    "popup": {
+      "title": "Mistake count, strict mode and a per-site switch in the toolbar",
+      "text": "Strict mode adds an orange underline to spellings that differ from the Bangla Academy standard."
+    },
+    "options": {
+      "title": "Keep your own words in your dictionary",
+      "text": "Add a name or a new word once and it stops being flagged. Everything stays on your device."
+    },
+    "promo": {
+      "title": "Bengali Spell Checker",
+      "text": "On every website, fully offline"
+    }
+  }
+}

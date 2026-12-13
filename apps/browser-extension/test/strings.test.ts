@@ -25,9 +25,25 @@ function uiStrings(): string[] {
   return out;
 }
 
+/** Store listing text and screenshot captions, which reviewers and users read as much as the UI. */
+function storeStrings(): string[] {
+  const captions = JSON.parse(readFileSync(new URL("store/captions.json", root), "utf8")) as { bn: Record<string, { title: string; text: string }> };
+  const out = Object.values(captions.bn).flatMap((caption) => [caption.title, caption.text]);
+  for (const file of ["store/listing.bn.md", "store/listing.en.md"]) {
+    out.push(...(readFileSync(new URL(file, root), "utf8").match(/[ঀ-৿][ঀ-৿\s]*/g) ?? []));
+  }
+  return out;
+}
+
 test("every Bengali UI string passes the project's own spell checker", async () => {
   const checker = await loadSpellChecker();
   const flagged = uiStrings().flatMap((text) => checker.check(text).map((miss) => `${miss.word} in "${text}"`));
+  assert.deepEqual(flagged, []);
+});
+
+test("every Bengali word in the store listing passes the spell checker", async () => {
+  const checker = await loadSpellChecker();
+  const flagged = storeStrings().flatMap((text) => checker.check(text).map((miss) => `${miss.word} in "${text.trim()}"`));
   assert.deepEqual(flagged, []);
 });
 
