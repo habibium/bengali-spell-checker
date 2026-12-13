@@ -16,7 +16,7 @@ Test data:
 - `packages/bengali-spell-checker/eval/data/wiki-typos.tsv`: 415 real misspelling/correction pairs from Bengali Wikipedia spelling fixes. Each pair counts once. The revision count in the file is not a weight. "Among caught" uses only the misspellings the checker flagged.
 - `packages/bengali-spell-checker/eval/data/correct-text.txt`: 40 sentences of correctly spelled modern Bengali, reviewed by a native speaker; every flagged word is a false positive.
 - `packages/bengali-spell-checker/eval/data/informal-text.txt`: one social-media post in informal Bangladeshi spelling, with colloquial futures and loanwords kept; every flagged word is a false positive.
-- `packages/bengali-spell-checker/eval/data/science-text.txt`: 648 sentences (10,601 words) from 72 Bengali Wikipedia articles in physics, chemistry, biology, mathematics, geography and ICT, up to ten per article. Misspellings and non-Academy spellings in the source were changed to the Academy form, so every flagged word is a false positive. Science words were added to the dictionary only from other articles; these 72 were held out.
+- `packages/bengali-spell-checker/eval/data/science-text.txt`: 645 lines (10,603 words) from 69 Bengali Wikipedia articles in physics, chemistry, biology, mathematics, geography and ICT, up to ten per article. Misspellings and non-Academy spellings in the source were changed to the Academy form, so every flagged word is a false positive. Every line was later compared with its source revision; `science-text-review.md` next to the file lists the fixes and 10 spellings left for a native speaker. Science words were added to the dictionary only from other articles; these 69 were held out.
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়. When the listed correction is itself a variant in `data/variants.txt` (five Wikipedia pairs, such as সঙ্গিত → সঙ্গীত), its Academy form also counts as the right fix, because suggestions offer the Academy form.
 
@@ -30,7 +30,7 @@ Results from 2026-12-13 (nspell 2.1.5 for the source column, Rust core via WebAs
 | Right fix in the top 5 | 67.4% | 83.1% | 90.4% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
-| False positives on science text (10601 words) | 22.9% (2428) | 4.8% (512) | 5.5% (578) |
+| False positives on science text (10603 words) | 22.5% (2387) | 4.6% (491) | 4.7% (500) |
 | Dictionary load | 3.2 s | 0.1 s | — |
 | Heap after load | 379 MB | 0 MB | — |
 | Check, per word | 0.1 µs | 2.4 µs | 3.6 µs |
@@ -57,7 +57,7 @@ Strict mode caught 43 misspellings the default policy accepts, so misspelling-ca
 
 Known weaknesses: 9.9% of the `complex-words.txt` misspellings are accepted by default (affix overgeneration, or the misspelling is itself a dictionary entry). Strict mode still accepts 2.8%. On the Wikipedia pairs, default mode accepts 24.1% and strict mode 9.4%. In the training half, the largest group of those accepted misspellings is an ী/ি swap. A restored hasant, a রেফ, a doubled consonant, or an Avro/Bijoy key slip outranks a frequent unrelated edit, but two repairs in the same tier are still ordered by Wikipedia frequency. The runtime engine does not expand every affixed form at load time.
 
-On the science text, the built dictionary flagged 6.3% of words (667) before the science additions and 4.8% (512) after; strict mode went from 6.9% (733) to 5.5% (578). What is still flagged is mostly terms that appear only in those held-out articles, such as কাইনেজ, নিউক্লাইড and ইউক্যারিওটিক.
+On the science text, the built dictionary flagged 6.3% of words (667) before the science additions and 4.8% (512) after; strict mode went from 6.9% (733) to 5.5% (578). Those figures are from before the spelling review of the text; on the reviewed text the same dictionary flags 4.6% (491), and strict mode 4.7% (500). Strict mode dropped more because the review replaced variant spellings, which it rightly flags, with their Academy forms. What is still flagged is mostly terms that appear only in those held-out articles, such as কাইনেজ, নিউক্লাইড and ইউক্যারিওটিক.
 
 ## Hunspell export
 
