@@ -47,6 +47,13 @@ const GROUPS: [&[&str]; 9] = [
     &["\u{09CD}\u{09B9}", "\u{09CD}\u{09A5}"],
 ];
 
+/// How a candidate is accepted. A compound split has no frequency of its own, so it ranks like a name.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Accepted {
+    Word,
+    Compound,
+}
+
 struct Edit {
     word: String,
     distance: u8,
@@ -172,7 +179,7 @@ pub(crate) fn rank(
     freq: &HashMap<String, u64>,
     variants: &HashMap<String, String>,
     names: &HashSet<String>,
-    accepted: impl FnMut(&str) -> bool,
+    accepted: impl FnMut(&str) -> Option<Accepted>,
     limit: usize,
 ) -> Vec<String> {
     order(
@@ -188,7 +195,7 @@ fn candidates(
     freq: &HashMap<String, u64>,
     variants: &HashMap<String, String>,
     names: &HashSet<String>,
-    mut accepted: impl FnMut(&str) -> bool,
+    mut accepted: impl FnMut(&str) -> Option<Accepted>,
 ) -> Vec<Ranked> {
     let mut spell_pos = HashMap::new();
     for item in spellbook {
@@ -214,9 +221,9 @@ fn candidates(
     let mut ranked = Vec::new();
     let mut seen = HashSet::new();
     for (word, pos) in &spell_pos {
-        if !accepted(word) {
+        let Some(how) = accepted(word) else {
             continue;
-        }
+        };
         seen.insert(word.clone());
         ranked.push(features(
             query,
@@ -224,13 +231,16 @@ fn candidates(
             distance.get(word).copied(),
             Some(*pos),
             freq.get(word).copied().unwrap_or(0),
-            is_name(names, word),
+            how == Accepted::Compound || is_name(names, word),
         ));
     }
     for (word, dist) in &distance {
-        if seen.contains(word) || !accepted(word) {
+        if seen.contains(word) {
             continue;
         }
+        let Some(how) = accepted(word) else {
+            continue;
+        };
         seen.insert(word.clone());
         ranked.push(features(
             query,
@@ -238,7 +248,7 @@ fn candidates(
             Some(*dist),
             None,
             freq.get(word).copied().unwrap_or(0),
-            is_name(names, word),
+            how == Accepted::Compound || is_name(names, word),
         ));
     }
     // Not a confusion edit, so this does not enter tier 0. Position 0 lets the repair bump
@@ -248,11 +258,14 @@ fn candidates(
     push_hasant(query, &mut repairs);
     push_phola(query, &mut repairs);
     for word in repairs {
-        if word == query || seen.contains(&word) || !accepted(&word) {
+        if word == query || seen.contains(&word) {
             continue;
         }
+        let Some(how) = accepted(&word) else {
+            continue;
+        };
         let count = freq.get(&word).copied().unwrap_or(0);
-        let name = is_name(names, &word);
+        let name = how == Accepted::Compound || is_name(names, &word);
         seen.insert(word.clone());
         ranked.push(features(query, word, None, Some(0), count, name));
     }

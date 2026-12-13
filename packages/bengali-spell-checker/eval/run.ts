@@ -52,6 +52,7 @@ const WIKI_FILE = join(import.meta.dirname, "data/wiki-typos.tsv");
 const TEXT_SETS = [
   { id: "formal", label: "formal text", file: join(import.meta.dirname, "data/correct-text.txt") },
   { id: "informal", label: "informal text", file: join(import.meta.dirname, "data/informal-text.txt") },
+  { id: "science", label: "science text", file: join(import.meta.dirname, "data/science-text.txt") },
 ] as const;
 
 type TextSetId = (typeof TEXT_SETS)[number]["id"];

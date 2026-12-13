@@ -40,6 +40,10 @@ export interface HunspellInput {
   compoundSuffixes: string[];
   /** The engine's default-mode verdict, used to pick valid compound right sides. */
   accepts: (word: string) => boolean;
+  /** Replaces the built aff's REP table. Hunspell tries these in order and does not rerank them; duplicates are dropped. */
+  rep: [string, string][];
+  /** Adjacent-key pairs for KEY. */
+  keyPairs: [string, string][];
   header: string[];
 }
 
@@ -69,7 +73,7 @@ export function exportHunspell(input: HunspellInput): HunspellOutput {
     const line = raw.trim();
     if (!line || line.startsWith("#")) continue;
     const fields = line.split(/\s+/);
-    if (fields[0] === "SET" || fields[0] === "FLAG") continue;
+    if (fields[0] === "SET" || fields[0] === "FLAG" || fields[0] === "REP") continue;
     if (fields[0] === "TRY") {
       tryLine = line;
       continue;
@@ -87,6 +91,7 @@ export function exportHunspell(input: HunspellInput): HunspellOutput {
   }
 
   const iconv = iconvTable();
+  const rep = [...new Map(input.rep.map((pair) => [pair.join("\t"), pair])).values()];
   const aff = [
     ...input.header.map((line) => `# ${line}`.trimEnd()),
     "SET UTF-8",
@@ -103,6 +108,9 @@ export function exportHunspell(input: HunspellInput): HunspellOutput {
     // On the eval sets, compound and split suggestions push the right fix out of the top five.
     "MAXCPDSUGS 0",
     "NOSPLITSUGS",
+    `KEY ${input.keyPairs.map((pair) => pair.join("")).join("|")}`,
+    `REP ${rep.length}`,
+    ...rep.map(([from, to]) => `REP ${from} ${to}`),
     `MAP ${SUGGEST_MAP.length}`,
     ...SUGGEST_MAP.map((group) => `MAP ${group}`),
     // ICONV runs before IGNORE, so a joiner inside ত্ + ZWJ still reaches the khanda-ta rule.
@@ -226,6 +234,47 @@ export function iconvTable(): [string, string][] {
     }
   }
   return table;
+}
+
+/** `pattern<TAB>replacement` lines; `#` starts a comment. */
+export function parseRepTable(text: string): [string, string][] {
+  const out: [string, string][] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    if (!raw.trim() || raw.startsWith("#")) continue;
+    const [from = "", to = ""] = raw.split("\t");
+    if (!from.replace(/^\^|\$$/g, "") || !to || /\s/.test(from + to)) throw new Error(`bad REP line ${JSON.stringify(raw)}`);
+    out.push([from, to]);
+  }
+  return out;
+}
+
+/** The engine's one-letter confusion classes (ি/ী, ন/ণ ...) as REP swaps. The engine ranks these above every other edit. */
+export function classSwapsFromRust(suggestRs: string): [string, string][] {
+  const match = /const CLASSES: \[&str; \d+\] = \[([^\]]*)\]/u.exec(suggestRs);
+  if (!match) throw new Error("CLASSES not found in suggest.rs");
+  const swaps: [string, string][] = [];
+  for (const [, group] of match[1].matchAll(/"([^"]+)"/gu)) {
+    const letters = [...group];
+    for (const from of letters) for (const to of letters) if (from !== to) swaps.push([from, to]);
+  }
+  if (swaps.length < 10) throw new Error(`only ${swaps.length} class swaps parsed from suggest.rs`);
+  return swaps;
+}
+
+/** Reads the engine's key-slip table from the Rust core, one pair per neighbour. */
+export function keyPairsFromRust(suggestRs: string): [string, string][] {
+  const start = suggestRs.indexOf("fn keyboard_alts(");
+  const end = suggestRs.indexOf("_ =>", start);
+  if (start < 0 || end < 0) throw new Error("keyboard_alts() not found in suggest.rs");
+  const pairs = new Map<string, [string, string]>();
+  for (const [, key, alts] of suggestRs.slice(start, end).matchAll(/'(.)' => &\[([^\]]*)\]/gu)) {
+    for (const [, alt] of alts.matchAll(/'(.)'/gu)) {
+      const pair = [key, alt].sort() as [string, string];
+      pairs.set(pair.join(""), pair);
+    }
+  }
+  if (pairs.size < 10) throw new Error(`only ${pairs.size} key pairs parsed from suggest.rs`);
+  return [...pairs.values()];
 }
 
 /** Reads the compound case endings from the Rust core so the two cannot drift apart. */

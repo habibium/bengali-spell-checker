@@ -283,6 +283,8 @@ function nounCaseRules(): AffixRule[] {
     // ি/ী take র. Independent ই also takes য়ে/য়ের (পিবিআইয়ের); that class is below.
     ["[িী]", ["তে", "তেই", "তেও", "র", "রই", "রও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
     ["[অআইঈউঊএঐওঔ]", ["য়ে", "য়ের", "য়েরই", "য়েরও", "তে", "তেই", "তেও", "কে", "কেই", "কেও", ...PERSON_PLURAL]],
+    // Wikipedia writes রেডিওর and স্টুডিওর far more than রেডিওয়ের; final ই keeps য়ের only.
+    ["[আউএও]", ["র", "রই", "রও"]],
     // ং takes য়ে/য়ের, not ে/ের. Wikipedia barely uses the ই/ও clitics or এর here.
     ["ং", ["য়ে", "য়ের", "কে", "রা", "দের"]],
     // সোনারগাঁয়ে, সোনারগাঁয়ের, সোনারগাঁর. ঁ is not in the consonant class.

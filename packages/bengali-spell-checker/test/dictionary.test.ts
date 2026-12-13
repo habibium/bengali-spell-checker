@@ -133,6 +133,15 @@ test("addition lines grant noun flags", async () => {
   assert.ok(!checker.correct("গুগলের"));
 });
 
+test("nouns ending in independent আ উ এ ও take the genitive র; ই keeps য়ের", async () => {
+  const { aff, dic } = buildDictionary(NOUN_AFF, "1\nবই\n", "রেডিও/noun\nআইইউ/noun\nএআই/noun\n");
+  const checker = await createSpellChecker({ aff, dic });
+  for (const word of ["রেডিওর", "রেডিওরই", "রেডিওয়ের", "আইইউর", "এআইয়ের"]) {
+    assert.ok(checker.correct(word), word);
+  }
+  assert.ok(!checker.correct("এআইর"));
+});
+
 test("anusvara-final nouns take য়ে and য়ের", async () => {
   const { aff, dic } = buildDictionary(NOUN_AFF, "1\nবই\n", "হুয়াং/noun\nব্যাংকিং/noun\nরং/noun\n");
   const checker = await createSpellChecker({ aff, dic });
@@ -430,6 +439,36 @@ test("built dictionary accepts colloquial futures and extra words", async () => 
     assert.ok(checker.correct(word), word);
   }
   for (const word of ["করবেো", "সাইটর"]) {
+    assert.ok(!checker.correct(word), word);
+  }
+});
+
+test("built dictionary accepts science vocabulary and its inflections", async () => {
+  const dir = new URL("../dictionary/", import.meta.url);
+  const [aff, dic, compounds] = await Promise.all([
+    readFile(new URL("bn_BD.aff", dir), "utf8"),
+    readFile(new URL("bn_BD.dic", dir), "utf8"),
+    readFile(new URL("bn_BD.compounds", dir), "utf8"),
+  ]);
+  const checker = await createSpellChecker({ aff, dic, compounds });
+  for (const word of [
+    "সালোকসংশ্লেষণ",
+    "সালোকসংশ্লেষণে",
+    "মাইটোকন্ড্রিয়া",
+    "মাইটোকন্ড্রিয়ার",
+    "পিথাগোরাসের",
+    "রূপান্তরগুলি",
+    "চলকগুলোর",
+    "ফুসফুসীয়",
+    "নিউটনীয়",
+    "বলবিজ্ঞান",
+    "স্নায়ুবিজ্ঞানী",
+    "রেডিওর",
+    "খ্রিস্টপূর্বাব্দে",
+  ]) {
+    assert.ok(checker.correct(word), word);
+  }
+  for (const word of ["সালেকসংশ্লেষণ", "গনতন্ত্র", "যাদুঘর", "দশনীয়"]) {
     assert.ok(!checker.correct(word), word);
   }
 });

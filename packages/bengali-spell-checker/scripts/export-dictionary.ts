@@ -6,7 +6,13 @@ import { parseArgs } from "node:util";
 import nspell from "nspell";
 import { loadSpellChecker } from "../src/node.ts";
 import { normalize } from "../src/normalize.ts";
-import { compoundSuffixesFromRust, exportHunspell } from "./export/hunspell.ts";
+import {
+  classSwapsFromRust,
+  compoundSuffixesFromRust,
+  exportHunspell,
+  keyPairsFromRust,
+  parseRepTable,
+} from "./export/hunspell.ts";
 import { firefoxManifest, oxtDescription, oxtDictionaries, oxtManifest } from "./export/packages.ts";
 import { type ZipEntry, zip } from "./export/zip.ts";
 
@@ -27,7 +33,7 @@ if (!values.out) {
 const outDir = resolve(process.env.INIT_CWD ?? process.cwd(), values.out);
 
 const read = (name: string) => readFile(join(dictionaryDir, name), "utf8");
-const [aff, dic, freq, removals, compounds, packageJson, checkerRs] = await Promise.all([
+const [aff, dic, freq, removals, compounds, packageJson, checkerRs, suggestRs, repTable] = await Promise.all([
   read("bn_BD.aff"),
   read("bn_BD.dic"),
   read("bn_BD.freq"),
@@ -35,6 +41,8 @@ const [aff, dic, freq, removals, compounds, packageJson, checkerRs] = await Prom
   read("bn_BD.compounds"),
   readFile(join(packageDir, "package.json"), "utf8"),
   readFile(join(repoDir, "crates/bengali-spell-checker/src/checker.rs"), "utf8"),
+  readFile(join(repoDir, "crates/bengali-spell-checker/src/suggest.rs"), "utf8"),
+  readFile(join(packageDir, "data/hunspell-rep.tsv"), "utf8"),
 ]);
 const version: string = JSON.parse(packageJson).version;
 const engine = await loadSpellChecker();
@@ -76,6 +84,8 @@ const hunspell = exportHunspell({
   compoundHeads: lines(compounds),
   compoundSuffixes: compoundSuffixesFromRust(checkerRs),
   accepts: (word) => engine.correct(word),
+  rep: [...classSwapsFromRust(suggestRs), ...parseRepTable(repTable)],
+  keyPairs: keyPairsFromRust(suggestRs),
   header: [
     `Bengali (Bangladesh) Hunspell dictionary from Bengali Spell Checker ${version}.`,
     "https://github.com/habibium/bengali-spell-checker",
