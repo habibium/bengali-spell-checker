@@ -139,18 +139,19 @@ jobs:
           web_paths=(apps/web crates packages/bengali-spell-checker dictionaries pnpm-lock.yaml)
           api_paths=(crates packages/bengali-spell-checker dictionaries Cargo.lock Cargo.toml)
 
-          # Each deploy this workflow starts records "commit=<sha>" in its description; the newest "done" one is the base.
+          # Dokploy replaces a deployment's description with "Commit: <sha>" of what it built; the newest "done" one is the base.
           last_deployed() {
             deployments "$1" | jq -r '
               (if type == "array" then . else [] end)
-              | map(select(.status == "done") | (.description // "") | capture("commit=(?<sha>[0-9a-f]{40})").sha)
+              | sort_by(.createdAt) | reverse
+              | map(select(.status == "done") | (.description // "") | capture("Commit: (?<sha>[0-9a-f]{40})").sha)
               | first // empty'
           }
           needs_deploy() {
             local app=$1 base=$2 files paths
             if [ "$app" = web ]; then paths=("${web_paths[@]}"); else paths=("${api_paths[@]}"); fi
             if [ -z "$base" ]; then
-              echo "$app: no deploy recorded by this workflow yet, deploying."
+              echo "$app: no recorded deploy, deploying."
               return 0
             fi
             if ! git cat-file -e "$base^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$base" "$TARGET"; then
@@ -183,12 +184,12 @@ jobs:
             exit 0
           fi
 
-          marker="commit=$TARGET run=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
-          title="${TARGET:0:7} $(git log -1 --format=%s "$TARGET" | cut -c1-120)"
+          # Dokploy overwrites a deploy's title and description, so a new deploy is the first row not seen before triggering.
+          declare -A seen
           for app in "${apps[@]}"; do
+            seen[$app]=$(deployments "${app_id[$app]}" | jq -c '[(if type == "array" then . else [] end)[].deploymentId]')
             echo "Triggering $app (${app_id[$app]})"
-            dokploy_post application.deploy "$(jq -nc --arg id "${app_id[$app]}" --arg t "$title" --arg d "$marker" \
-              '{applicationId: $id, title: $t, description: $d}')" > /dev/null
+            dokploy_post application.deploy "$(jq -nc --arg id "${app_id[$app]}" '{applicationId: $id}')" > /dev/null
           done
 
           # application.deploy only queues the job; the deployment row appears once Dokploy starts it.
@@ -199,8 +200,9 @@ jobs:
             sleep 15
             still=()
             for app in "${pending[@]}"; do
-              row=$(deployments "${app_id[$app]}" | jq -c --arg d "$marker" \
-                '(if type == "array" then . else [] end) | map(select(.description == $d)) | first // {}')
+              row=$(deployments "${app_id[$app]}" | jq -c --argjson seen "${seen[$app]}" \
+                '(if type == "array" then . else [] end) | map(select(.deploymentId as $id | $seen | index($id) | not))
+                 | sort_by(.createdAt) | last // {}')
               status=$(jq -r '.status // "queued"' <<< "$row")
               case "$status" in
                 done)
