@@ -1,0 +1,11 @@
+{
+  "name": {
+    "message": "Bengali Spell Checker"
+  },
+  "shortName": {
+    "message": "Bengali Spelling"
+  },
+  "description": {
+    "message": "Bengali spell checking on Facebook, Gmail, WhatsApp Web and every other site. Fully offline: your text never leaves your device."
+  }
+}
