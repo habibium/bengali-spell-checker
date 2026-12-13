@@ -1,0 +1,262 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: What to deploy
+        type: choice
+        options: [both, web, api]
+        default: both
+
+permissions:
+  contents: read
+  actions: read
+
+# A queued run replaces an older queued one; that is safe because every run diffs against the last recorded deploy.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      WEB_URL: https://bnspell.habibium.com
+      API_URL: https://bnspell-api.habibium.com
+    steps:
+      - name: Check deploy configuration
+        id: config
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          TAILSCALE_OAUTH_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          TAILSCALE_OAUTH_SECRET: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          DOKPLOY_WEB_APP_ID: ${{ vars.DOKPLOY_WEB_APP_ID }}
+          DOKPLOY_API_APP_ID: ${{ vars.DOKPLOY_API_APP_ID }}
+        run: |
+          missing=()
+          for name in DOKPLOY_URL DOKPLOY_API_KEY TAILSCALE_OAUTH_CLIENT_ID TAILSCALE_OAUTH_SECRET DOKPLOY_WEB_APP_ID DOKPLOY_API_APP_ID; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::notice title=Deploy skipped::Not configured. Missing: ${missing[*]}"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve the commit to deploy
+        id: target
+        if: steps.config.outputs.ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_TARGET: ${{ inputs.target }}
+        run: |
+          set -euo pipefail
+          # Dokploy always builds the tip of main, so the tip is what gets deployed
+          tip=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [ "$GITHUB_REF" != refs/heads/main ]; then
+              echo "::error::Run this workflow from main: Dokploy builds main whatever ref is chosen."
+              exit 1
+            fi
+            mode=$INPUT_TARGET
+          else
+            mode=changed
+            if [ "$tip" != "$RUN_SHA" ]; then
+              ci=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$tip&event=push&branch=main&per_page=1" \
+                --jq '.workflow_runs[0] | "\(.status) \(.conclusion)"')
+              if [ "$ci" != "completed success" ]; then
+                echo "::notice title=Deploy deferred::main moved on to ${tip:0:12} (CI: ${ci:-not started}). Its CI run triggers the next deploy."
+                echo "proceed=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          fi
+          echo "Deploying main at $tip (mode: $mode)"
+          {
+            echo "proceed=true"
+            echo "sha=$tip"
+            echo "mode=$mode"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.target.outputs.proceed == 'true'
+        with:
+          ref: ${{ steps.target.outputs.sha }}
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      # Dokploy is only reachable inside the tailnet
+      - uses: tailscale/github-action@v4
+        if: steps.target.outputs.proceed == 'true'
+        with:
+          oauth-client-id: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Deploy changed apps and wait for Dokploy
+        id: deploy
+        if: steps.target.outputs.proceed == 'true'
+        timeout-minutes: 50
+        env:
+          DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
+          DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+          WEB_APP_ID: ${{ vars.DOKPLOY_WEB_APP_ID }}
+          API_APP_ID: ${{ vars.DOKPLOY_API_APP_ID }}
+          TARGET: ${{ steps.target.outputs.sha }}
+          MODE: ${{ steps.target.outputs.mode }}
+        run: |
+          set -euo pipefail
+          base_url=${DOKPLOY_URL%/}
+          base_url=${base_url%/api}
+          # retries cover the tailnet's eventual consistency right after joining
+          dokploy_get() {
+            curl --fail-with-body -sS --connect-timeout 10 --max-time 60 --retry 10 --retry-delay 6 --retry-all-errors \
+              -G "$base_url/api/$1" -H "x-api-key: $DOKPLOY_API_KEY" --data-urlencode "$2"
+          }
+          dokploy_post() {
+            curl --fail-with-body -sS --connect-timeout 10 --max-time 60 --retry 3 --retry-connrefused \
+              -X POST "$base_url/api/$1" -H "x-api-key: $DOKPLOY_API_KEY" -H "content-type: application/json" -d "$2"
+          }
+          deployments() { dokploy_get deployment.all "applicationId=$1"; }
+
+          declare -A app_id=([web]=$WEB_APP_ID [api]=$API_APP_ID)
+          web_paths=(apps/web crates packages/bengali-spell-checker dictionaries pnpm-lock.yaml)
+          api_paths=(crates packages/bengali-spell-checker dictionaries Cargo.lock Cargo.toml)
+
+          # Each deploy this workflow starts records "commit=<sha>" in its description; the newest "done" one is the base.
+          last_deployed() {
+            deployments "$1" | jq -r '
+              (if type == "array" then . else [] end)
+              | map(select(.status == "done") | (.description // "") | capture("commit=(?<sha>[0-9a-f]{40})").sha)
+              | first // empty'
+          }
+          needs_deploy() {
+            local app=$1 base=$2 files paths
+            if [ "$app" = web ]; then paths=("${web_paths[@]}"); else paths=("${api_paths[@]}"); fi
+            if [ -z "$base" ]; then
+              echo "$app: no deploy recorded by this workflow yet, deploying."
+              return 0
+            fi
+            if ! git cat-file -e "$base^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$base" "$TARGET"; then
+              echo "$app: last deployed commit ${base:0:12} is not in main's history, deploying."
+              return 0
+            fi
+            files=$(git diff --name-only "$base" "$TARGET" -- "${paths[@]}")
+            if [ -z "$files" ]; then
+              echo "$app: nothing changed since ${base:0:12}."
+              return 1
+            fi
+            echo "$app: changed since ${base:0:12}:"
+            head -n 40 <<< "$files" | sed 's/^/  /'
+            return 0
+          }
+
+          case "$MODE" in
+            both) apps=(web api) ;;
+            web | api) apps=("$MODE") ;;
+            changed)
+              apps=()
+              for app in web api; do
+                base=$(last_deployed "${app_id[$app]}")
+                if needs_deploy "$app" "$base"; then apps+=("$app"); fi
+              done ;;
+            *) echo "::error::Unknown mode $MODE"; exit 1 ;;
+          esac
+          if [ ${#apps[@]} -eq 0 ]; then
+            echo "::notice title=Nothing to deploy::No web or API changes since the last deploy."
+            exit 0
+          fi
+
+          marker="commit=$TARGET run=$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT"
+          title="${TARGET:0:7} $(git log -1 --format=%s "$TARGET" | cut -c1-120)"
+          for app in "${apps[@]}"; do
+            echo "Triggering $app (${app_id[$app]})"
+            dokploy_post application.deploy "$(jq -nc --arg id "${app_id[$app]}" --arg t "$title" --arg d "$marker" \
+              '{applicationId: $id, title: $t, description: $d}')" > /dev/null
+          done
+
+          # application.deploy only queues the job; the deployment row appears once Dokploy starts it.
+          pending=("${apps[@]}")
+          failed=()
+          deadline=$((SECONDS + 45 * 60))
+          while [ ${#pending[@]} -gt 0 ] && [ $SECONDS -lt $deadline ]; do
+            sleep 15
+            still=()
+            for app in "${pending[@]}"; do
+              row=$(deployments "${app_id[$app]}" | jq -c --arg d "$marker" \
+                '(if type == "array" then . else [] end) | map(select(.description == $d)) | first // {}')
+              status=$(jq -r '.status // "queued"' <<< "$row")
+              case "$status" in
+                done)
+                  echo "$app: deployed."
+                  echo "$app=true" >> "$GITHUB_OUTPUT"
+                  echo "- $app: deployed \`${TARGET:0:12}\`" >> "$GITHUB_STEP_SUMMARY" ;;
+                error | cancelled)
+                  echo "::error title=$app deploy $status::$(jq -r '.errorMessage // "see the Dokploy deployment log"' <<< "$row")"
+                  echo "- $app: $status" >> "$GITHUB_STEP_SUMMARY"
+                  failed+=("$app") ;;
+                *)
+                  echo "$app: $status"
+                  still+=("$app") ;;
+              esac
+            done
+            pending=("${still[@]}")
+          done
+          for app in "${pending[@]}"; do
+            echo "::error title=$app deploy timed out::Still not finished after 45 minutes."
+            failed+=("$app")
+          done
+          [ ${#failed[@]} -eq 0 ]
+
+      - name: Smoke-test the website
+        if: ${{ !cancelled() && steps.deploy.outputs.web == 'true' }}
+        run: |
+          set -euo pipefail
+          code=
+          for _ in $(seq 12); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$WEB_URL/" || true)
+            [ "$code" = 200 ] && break
+            sleep 10
+          done
+          if [ "$code" != 200 ]; then
+            echo "::error::$WEB_URL/ answered $code, expected 200."
+            exit 1
+          fi
+          body="$RUNNER_TEMP/llms.txt"
+          type=$(curl -fsS --max-time 20 --retry 5 --retry-all-errors --retry-delay 5 \
+            -o "$body" -w '%{content_type}' "$WEB_URL/llms.txt")
+          if [[ $type != text/plain* ]] || grep -qiE '<(!doctype|html)' < <(head -c 2048 "$body"); then
+            echo "::error::$WEB_URL/llms.txt served $type; expected the plain-text file, not the HTML fallback."
+            exit 1
+          fi
+          echo "$WEB_URL is up and llms.txt is plain text."
+
+      - name: Smoke-test the API
+        if: ${{ !cancelled() && steps.deploy.outputs.api == 'true' }}
+        run: |
+          set -euo pipefail
+          for _ in $(seq 12); do
+            if curl -fsS --max-time 20 "$API_URL/health" | jq -e '.ready == true' > /dev/null; then
+              echo "$API_URL/health is ready."
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$API_URL/health never reported ready."
+          exit 1
