@@ -73,6 +73,8 @@ jobs:
             exit 1
           fi
       - run: pnpm --filter bengali-spell-checker build:wasm
+      - name: Install Playwright browsers for the extension tests
+        run: pnpm --filter browser-extension exec playwright install --with-deps chromium firefox
       - run: pnpm test
       - run: pnpm --filter bengali-spell-checker check:data
       - run: pnpm eval
