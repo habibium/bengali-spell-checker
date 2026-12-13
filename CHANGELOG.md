@@ -5,6 +5,39 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-13
+
+### Features
+- **web:** Bilingual website with the editor inside it ([09d4003](https://github.com/habibium/bengali-spell-checker/commit/09d40033d19ff68196f520a027fa1b60ac14b152))
+- **web:** Redesign the site with natural Bengali copy, Iconify icons and full SEO ([a3df818](https://github.com/habibium/bengali-spell-checker/commit/a3df81855ab66cdab034d99faa04d1062330cba5))
+- **dictionary:** Export Hunspell, LibreOffice and word-list downloads ([698eb3f](https://github.com/habibium/bengali-spell-checker/commit/698eb3f67b49ae51ff2052a214d558760b478677))
+- **extension:** Offline Bengali spell checking on every website ([6a127cc](https://github.com/habibium/bengali-spell-checker/commit/6a127ccf4e206ee381e78f4f1be19179ff9e821c))
+- **dictionary:** Fewer false flags on science text, better Hunspell suggestions ([76db8ac](https://github.com/habibium/bengali-spell-checker/commit/76db8acb1121bf74c822fca61fdc24b22c3ffc36))
+
+### Bug fixes
+- **dictionary:** List Bengali vowel signs in Hunspell WORDCHARS ([9ccdae0](https://github.com/habibium/bengali-spell-checker/commit/9ccdae04b1a13374ba5a5aa736527f2270738713))
+
+### Documentation
+- Refresh the cover with a chemistry sentence and platform icons ([2c16179](https://github.com/habibium/bengali-spell-checker/commit/2c161791d31ebecd7735bb1ce2acc13b919ca333))
+- Use the official VS Code, npm, Rust and OS logos on the cover ([bf79e3b](https://github.com/habibium/bengali-spell-checker/commit/bf79e3bbcce444f69a7d099126002b747f8e00bf))
+- Aurora cover with the physics sentence and a wide README banner ([26e607f](https://github.com/habibium/bengali-spell-checker/commit/26e607f1c0e57f7a6d06b5f17991b2fad8a43c37))
+- Draw a real aurora curtain with film grain behind the cover and banner ([b6e6620](https://github.com/habibium/bengali-spell-checker/commit/b6e6620317cd77a2aafc5eea51c83ba7c004a9a0))
+- Drop the grain and the note line, fade the editor demo to 75% ([1c536fd](https://github.com/habibium/bengali-spell-checker/commit/1c536fdca30d5c1c5b726a701c692b11fbeefe38))
+- Darken the left half behind the title and raise the demo to 85% opacity ([201698e](https://github.com/habibium/bengali-spell-checker/commit/201698e2194da412b9dac9be66c750da85ddcb8e))
+- Raise the suggestion menu to 95% opacity ([3994659](https://github.com/habibium/bengali-spell-checker/commit/3994659e0039b380434083f16b2915a10a3395de))
+- Add instructions for using Bengali text with Code Spell Checker ([a9acd49](https://github.com/habibium/bengali-spell-checker/commit/a9acd495430c13fc14ed04151eac5e2f23bf4755))
+- **web:** Retake the editor guide screenshots against the redesign ([29e1330](https://github.com/habibium/bengali-spell-checker/commit/29e13300f546d8fdae6aa1f009cdff6326cc4a77))
+- Plan for Bengali spell checking in native operating systems ([bb87d92](https://github.com/habibium/bengali-spell-checker/commit/bb87d92e0835486e68c208f598517ac663096226))
+
+### Build and CI
+- Reject commits that credit an AI tool as co-author ([f75a35f](https://github.com/habibium/bengali-spell-checker/commit/f75a35f3efde813cd6c3c9f3e40f33dd8d97e155))
+- Deploy the web app and API to Dokploy over Tailscale after CI passes ([72b40a1](https://github.com/habibium/bengali-spell-checker/commit/72b40a1feecaa989b7a8224cd2c7c2c70743d98b))
+- Install Playwright browsers for the extension e2e tests ([a513c9d](https://github.com/habibium/bengali-spell-checker/commit/a513c9d17b75908ff6dc1dfeae8e0fda87e9098f))
+- **deploy:** Track the new Dokploy deployment by id ([d73e730](https://github.com/habibium/bengali-spell-checker/commit/d73e7307b97ec12117c70654e0fed14ae687e9b1))
+
+### Other
+- **extension:** Check the cleared textarea's underlines, not the whole page's ([4544fd1](https://github.com/habibium/bengali-spell-checker/commit/4544fd110f96db469f499043e75166f3bf5f8ee9))
+
 ## [0.2.0] - 2026-12-07
 
 ### Features
