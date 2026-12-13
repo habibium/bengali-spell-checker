@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <title>Plain fields</title>
+    <style>
+      body { font: 18px/1.6 "Noto Sans Bengali", sans-serif; margin: 24px; max-width: 760px; }
+      textarea, input, [contenteditable] { display: block; width: 100%; box-sizing: border-box; margin: 0 0 20px; padding: 10px 12px; border: 1px solid #c4c7c5; border-radius: 8px; font: inherit; }
+      textarea { height: 140px; }
+      [contenteditable] { min-height: 100px; }
+      label { display: block; font-weight: 600; margin-bottom: 4px; }
+    </style>
+  </head>
+  <body>
+    <label for="ta">Textarea</label>
+    <textarea id="ta"></textarea>
+    <label for="in">Input</label>
+    <input id="in" type="text" />
+    <label id="ce-label">Contenteditable</label>
+    <div id="ce" contenteditable="true" aria-labelledby="ce-label"></div>
+    <label for="off">spellcheck=false</label>
+    <textarea id="off" spellcheck="false"></textarea>
+  </body>
+</html>

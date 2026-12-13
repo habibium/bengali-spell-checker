@@ -1,0 +1,42 @@
+{
+  "name": "browser-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline Bengali spell checker for Chrome, Edge and Firefox",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox",
+    "watch": "node scripts/build.mjs --watch",
+    "zip": "node scripts/build.mjs && web-ext build --source-dir dist/chrome --artifacts-dir dist/zip --filename bnspell-chrome-{version}.zip --overwrite-dest && web-ext build --source-dir dist/firefox --artifacts-dir dist/zip --filename bnspell-firefox-{version}.zip --overwrite-dest",
+    "lint:firefox": "node scripts/build.mjs firefox && web-ext lint --source-dir dist/firefox",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm test:unit && pnpm test:e2e",
+    "test:unit": "node --experimental-strip-types --test test/*.test.ts",
+    "test:e2e": "node scripts/build.mjs && node scripts/fixtures.mjs && playwright test"
+  },
+  "devDependencies": {
+    "@lexical/history": "0.54.0",
+    "@lexical/plain-text": "0.54.0",
+    "@playwright/test": "1.65.2",
+    "@types/chrome": "0.3.10",
+    "@types/node": "26.6.11",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "bengali-spell-checker": "workspace:*",
+    "esbuild": "0.28.2",
+    "lexical": "0.54.0",
+    "prosemirror-history": "1.5.3",
+    "prosemirror-keymap": "1.2.3",
+    "prosemirror-model": "1.25.13",
+    "prosemirror-schema-basic": "1.2.5",
+    "prosemirror-state": "1.4.4",
+    "prosemirror-view": "1.44.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "web-ext": "10.10.0"
+  }
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>বাংলা বানান যাচাই</title>
+    <link rel="stylesheet" href="pages.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="icons/icon-48.png" alt="" />
+        <div>
+          <h1 data-text="settingsTitle"></h1>
+          <p class="muted" data-text="name"></p>
+        </div>
+      </header>
+
+      <section aria-labelledby="words-title">
+        <h2 id="words-title" data-text="dictionary"></h2>
+        <p class="help" data-text="dictionaryHelp"></p>
+        <form id="add-form" class="add">
+          <input id="new-word" type="text" lang="bn" autocomplete="off" required />
+          <button class="primary" type="submit" data-text="add"></button>
+        </form>
+        <ul id="words" class="list"></ul>
+        <p id="no-words" class="help" data-text="noWords"></p>
+      </section>
+
+      <section aria-labelledby="sites-title">
+        <h2 id="sites-title" data-text="disabledSites"></h2>
+        <p class="help" data-text="disabledHelp"></p>
+        <ul id="sites" class="list"></ul>
+        <p id="no-sites" class="help" data-text="noDisabledSites"></p>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

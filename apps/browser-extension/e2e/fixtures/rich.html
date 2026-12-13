@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <title>Rich editors</title>
+    <style>
+      body { font: 18px/1.6 "Noto Sans Bengali", sans-serif; margin: 24px; max-width: 760px; }
+      .editor, textarea, input { display: block; width: 100%; box-sizing: border-box; min-height: 90px; margin: 0 0 8px; padding: 10px 12px; border: 1px solid #c4c7c5; border-radius: 8px; font: inherit; }
+      .editor p { margin: 0 0 6px; }
+      .state { font: 13px monospace; color: #555; white-space: pre-wrap; margin: 0 0 20px; }
+      h2 { font-size: 16px; margin: 0 0 4px; }
+    </style>
+  </head>
+  <body>
+    <h2>Lexical</h2>
+    <div id="lexical" class="editor" contenteditable="true"></div>
+    <pre id="lexical-state" class="state"></pre>
+    <h2>ProseMirror</h2>
+    <div id="prosemirror"></div>
+    <pre id="prosemirror-state" class="state"></pre>
+    <h2>React</h2>
+    <div id="react"></div>
+    <h2>Shadow DOM</h2>
+    <div id="shadow-host"></div>
+    <h2>Iframe</h2>
+    <iframe id="frame" title="Iframe editor" style="width: 100%; height: 140px; border: 1px solid #c4c7c5; border-radius: 8px"></iframe>
+    <script src="/build/rich.js"></script>
+  </body>
+</html>

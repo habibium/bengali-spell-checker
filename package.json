@@ -11,6 +11,8 @@
     "build": "pnpm -r build",
     "dev": "pnpm -r dev",
     "test": "pnpm -r test",
+    "build:extension": "pnpm --filter browser-extension build",
+    "test:extension": "pnpm --filter browser-extension test",
     "eval": "pnpm --filter bengali-spell-checker eval",
     "export:dictionary": "pnpm --filter bengali-spell-checker export:dictionary",
     "api": "pnpm --filter bengali-spell-checker build:dictionary && cargo run --release -p bnspell-api",

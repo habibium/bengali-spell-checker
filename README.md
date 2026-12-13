@@ -221,6 +221,16 @@ code --install-extension apps/vscode/bengali-spell-checker-vscode-0.1.0.vsix
 
 `package` runs `vsce package` in `apps/vscode`. Checking is offline. Strict mode is the setting `bengaliSpellChecker.strict`. See [apps/vscode/README.md](apps/vscode/README.md).
 
+### Browser extension
+
+The extension for Chrome, Edge and Firefox checks Bengali in text boxes and rich editors on every website, fully offline. It is not in the browser stores yet. To build it and load it unpacked:
+
+```sh
+pnpm --filter browser-extension build
+```
+
+Then load `apps/browser-extension/dist/chrome` from `chrome://extensions` (developer mode), or `apps/browser-extension/dist/firefox/manifest.json` from `about:debugging`. See [apps/browser-extension/README.md](apps/browser-extension/README.md) for permissions and supported editors.
+
 ### Dictionary for other software
 
 Each GitHub release has the dictionary in formats other programs read. [docs/dictionary-install.md](docs/dictionary-install.md) explains how to install them on each system.
@@ -300,6 +310,7 @@ GitHub issue forms, in [`.github/ISSUE_TEMPLATE`](.github/ISSUE_TEMPLATE):
 | --- | --- |
 | `apps/web` | Website and web editor (Bengali and English) |
 | `apps/vscode` | VS Code extension |
+| `apps/browser-extension` | Browser extension for Chrome, Edge and Firefox |
 | `crates/bengali-spell-checker` | Rust library |
 | `crates/bengali-spell-checker-wasm` | WebAssembly bindings |
 | `crates/bnspell-cli` | `bnspell` command |

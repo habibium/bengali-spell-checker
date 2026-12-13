@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>বাংলা বানান যাচাই</title>
+    <link rel="stylesheet" href="pages.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header class="brand">
+        <img src="icons/icon-48.png" alt="" />
+        <div>
+          <h1 data-text="name"></h1>
+          <p class="muted" data-text="tagline"></p>
+        </div>
+      </header>
+
+      <section class="status" aria-live="polite">
+        <p id="count"></p>
+        <p id="notice" class="help" hidden></p>
+        <button id="run" class="primary" type="button" hidden data-text="runHere"></button>
+      </section>
+
+      <section class="settings">
+        <div class="setting" id="site-setting">
+          <div class="row">
+            <label for="site" data-text="site"></label>
+            <input id="site" type="checkbox" role="switch" />
+          </div>
+          <p class="help" id="site-name"></p>
+        </div>
+        <div class="setting">
+          <div class="row">
+            <label for="strict" data-text="strict"></label>
+            <input id="strict" type="checkbox" role="switch" aria-describedby="strict-help" />
+          </div>
+          <p class="help" id="strict-help" data-text="strictHelp"></p>
+        </div>
+        <div class="setting row">
+          <span id="lang-label" class="label" data-text="language"></span>
+          <div class="segmented" role="radiogroup" aria-labelledby="lang-label">
+            <label lang="bn"><input type="radio" name="lang" value="bn" />বাংলা</label>
+            <label lang="en"><input type="radio" name="lang" value="en" />English</label>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <nav class="links">
+          <a id="dictionary" href="options.html" data-text="dictionary"></a>
+          <a id="website" target="_blank" rel="noopener" data-text="website"></a>
+        </nav>
+        <p class="help" data-text="privacy"></p>
+      </footer>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
