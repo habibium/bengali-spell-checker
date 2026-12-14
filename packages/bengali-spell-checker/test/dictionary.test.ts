@@ -322,6 +322,37 @@ test("stem removals drop the stem and exact removals stay in the word list", () 
   assert.doesNotMatch(removals, /জংগল/);
 });
 
+test("a stem removal of a listed word resets it to the list's flags", () => {
+  const aff = "SET UTF-8\nFLAG UTF-8\nSFX h Y 1\nSFX h 0 রা .\n";
+  const { dic } = buildDictionary(aff, "1\nআরো/h\n", "আরো\n", "আরো/stem\n");
+  assert.match(dic, /^আরো$/m);
+  assert.doesNotMatch(dic, /^আরো\//m);
+});
+
+test("the bare ী suffix stays only where Wikipedia does not prefer stem+ি", () => {
+  const aff = "SET UTF-8\nFLAG UTF-8\nSFX দ Y 1\nSFX দ 0 ী .\n";
+  const { dic, stats } = buildDictionary(
+    aff,
+    "3\nজাপান/দ\nজ্ঞান/দ\nকাগজ/দ\n",
+    "",
+    "",
+    "জাপানি\t100\nজাপানী\t10\nজ্ঞানী\t100\n",
+  );
+  assert.match(dic, /^জাপান$/m);
+  assert.match(dic, /^জ্ঞান\/দ$/m);
+  assert.match(dic, /^কাগজ\/দ$/m);
+  assert.equal(stats.longISuffixDropped, 1);
+});
+
+test("a danda typed into a word is dropped and words with ’ are rejected", () => {
+  const aff = "SET UTF-8\nFLAG UTF-8\nSFX P Y 1\nSFX P 0 রা .\n";
+  const { dic, stats } = buildDictionary(aff, "4\nঅনুবাদক\u09E4/P\nসাভার\u0964\nকা’বা\nবই\n");
+  assert.match(dic, /^অনুবাদক\/P$/m);
+  assert.match(dic, /^সাভার$/m);
+  assert.doesNotMatch(dic, /’|\u09E4|\u0964/);
+  assert.ok(stats.rejected.includes("কা’বা"));
+});
+
 test("a malformed removals line throws", () => {
   assert.throws(() => buildDictionary("SET UTF-8\n", "1\nবই\n", "", "বই/noun\n"));
 });
@@ -471,4 +502,24 @@ test("built dictionary accepts science vocabulary and its inflections", async ()
   for (const word of ["সালেকসংশ্লেষণ", "গনতন্ত্র", "যাদুঘর", "দশনীয়"]) {
     assert.ok(!checker.correct(word), word);
   }
+});
+
+test("built dictionary flags the fixed misspellings in both modes", async () => {
+  const dir = new URL("../dictionary/", import.meta.url);
+  const read = (name: string) => readFile(new URL(name, dir), "utf8");
+  const [aff, dic, variants, names, removals] = await Promise.all(
+    ["bn_BD.aff", "bn_BD.dic", "bn_BD.variants", "bn_BD.names", "bn_BD.removals"].map(read),
+  );
+  const checker = await createSpellChecker({ aff, dic, variants, names, removals });
+  // Junk entries and over-general rules in the source dictionary.
+  const misspelled = ["জাপানী", "পার্টী", "উসমানী", "পর্য্যন্ত", "বিষদ", "কম্পানির", "গনিত", "আরোও", "কর্ণেল"];
+  const standard = ["জাপানি", "জ্ঞানী", "দেয়াল", "দেয়ালে", "দেয়ালের", "অনুবাদক", "বিদআত", "খ্রিস্টান"];
+  const variant = ["খ্রিষ্টান", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
+  for (const strict of [false, true]) {
+    checker.setStrict(strict);
+    for (const word of misspelled) assert.equal(checker.correct(word), false, `${word}, strict ${strict}`);
+    for (const word of standard) assert.equal(checker.correct(word), true, `${word}, strict ${strict}`);
+    for (const word of variant) assert.equal(checker.correct(word), !strict, `${word}, strict ${strict}`);
+  }
+  assert.equal(checker.suggest("দেয়ালের", 3).length, 0);
 });

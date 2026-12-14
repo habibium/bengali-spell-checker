@@ -803,6 +803,7 @@
 পুনরুৎপাদন/noun
 পৃষ্ঠীয়
 ম্যুরাল/noun
+বিদআত/noun
 # Science and education terms from Bengali Wikipedia science articles (physics, chemistry, biology, mathematics, geography, ICT), reviewed. Each appears in two or more of those articles and in five or more Wikipedia articles.
 আকর্ষিত
 অপ্রমাণিত
