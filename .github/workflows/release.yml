@@ -266,8 +266,266 @@ jobs:
             dist/dictionary/bn_BD-words.zip
           if-no-files-found: error
 
+  browser-extension:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      # The minimal profile leaves out rust-src, which would put the toolchain's local path into the WASM.
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: bash scripts/install-wasm-bindgen.sh
+      - name: Build the browser packages
+        run: bash apps/browser-extension/scripts/release-build.sh
+      - name: Lint the Firefox package
+        working-directory: apps/browser-extension
+        run: pnpm exec web-ext lint --source-dir dist/firefox
+      - name: Check the packaged version
+        working-directory: apps/browser-extension/dist/zip
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          for zip in bnspell-chrome.zip bnspell-firefox.zip; do
+            got="$(unzip -p "${zip}" manifest.json | jq -r .version)"
+            if [ "${got}" != "${TAG#v}" ]; then
+              echo "::error::${zip} has manifest version ${got}, tag is ${TAG}"
+              exit 1
+            fi
+          done
+      - name: Write the source archive for AMO
+        run: python3 apps/browser-extension/scripts/source-archive.py apps/browser-extension/dist/source/bnspell-firefox-source.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-extension
+          path: |
+            apps/browser-extension/dist/zip/bnspell-chrome.zip
+            apps/browser-extension/dist/zip/bnspell-firefox.zip
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        with:
+          name: browser-extension-source
+          path: apps/browser-extension/dist/source/bnspell-firefox-source.zip
+          if-no-files-found: error
+
+  chrome-web-store:
+    needs: browser-extension
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check Chrome Web Store configuration
+        id: config
+        env:
+          CHROME_PUBLISHER_ID: ${{ vars.CHROME_PUBLISHER_ID }}
+          CHROME_EXTENSION_ID: ${{ vars.CHROME_EXTENSION_ID }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          GCP_SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          missing=()
+          for name in CHROME_PUBLISHER_ID CHROME_EXTENSION_ID GCP_WORKLOAD_IDENTITY_PROVIDER GCP_SERVICE_ACCOUNT; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::notice title=Chrome Web Store skipped::Not configured. Missing: ${missing[*]}"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      # google-github-actions/auth needs the checkout to come first.
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        if: steps.config.outputs.ready == 'true'
+        with:
+          name: browser-extension
+          path: dist
+      - id: auth
+        if: steps.config.outputs.ready == 'true'
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+          create_credentials_file: false
+      - name: Upload and submit for review
+        if: steps.config.outputs.ready == 'true'
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+          PUBLISHER: ${{ vars.CHROME_PUBLISHER_ID }}
+          ITEM: ${{ vars.CHROME_EXTENSION_ID }}
+        run: |
+          set -euo pipefail
+          base="https://chromewebstore.googleapis.com"
+          item="publishers/${PUBLISHER}/items/${ITEM}"
+          auth=(-H "Authorization: Bearer ${TOKEN}")
+          upload="$(curl --fail-with-body -sS --retry 3 "${auth[@]}" -X POST -T dist/bnspell-chrome.zip "${base}/upload/v2/${item}:upload")"
+          echo "${upload}"
+          state="$(jq -r '.uploadState' <<< "${upload}")"
+          # A large package is processed asynchronously; fetchStatus reports the outcome.
+          for _ in $(seq 60); do
+            [ "${state}" = IN_PROGRESS ] || break
+            sleep 10
+            state="$(curl --fail-with-body -sS "${auth[@]}" "${base}/v2/${item}:fetchStatus" | jq -r '.lastAsyncUploadState')"
+          done
+          if [ "${state}" != SUCCEEDED ]; then
+            echo "::error title=Chrome Web Store upload::Upload state ${state}"
+            exit 1
+          fi
+          publish="$(curl --fail-with-body -sS "${auth[@]}" -X POST -H "Content-Type: application/json" \
+            -d '{"publishType":"DEFAULT_PUBLISH"}' "${base}/v2/${item}:publish")"
+          echo "${publish}"
+          echo "- Chrome Web Store: $(jq -r '.state' <<< "${publish}")" >> "$GITHUB_STEP_SUMMARY"
+          jq -r '.warningInfo.warnings[]? | "::warning title=Chrome Web Store::\(.reason): \(.description)"' <<< "${publish}"
+
+  firefox-amo:
+    needs: browser-extension
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check AMO configuration
+        id: config
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          missing=()
+          for name in AMO_JWT_ISSUER AMO_JWT_SECRET; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::notice title=Firefox Add-ons skipped::Not configured. Missing: ${missing[*]}"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        if: steps.config.outputs.ready == 'true'
+      - uses: actions/setup-node@v7
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: steps.config.outputs.ready == 'true'
+        run: pnpm install --frozen-lockfile --ignore-scripts --filter browser-extension
+      - uses: actions/download-artifact@v8
+        if: steps.config.outputs.ready == 'true'
+        with:
+          pattern: browser-extension*
+          path: dist
+          merge-multiple: true
+      - name: Submit to addons.mozilla.org
+        if: steps.config.outputs.ready == 'true'
+        working-directory: apps/browser-extension
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          set -euo pipefail
+          dist="${GITHUB_WORKSPACE}/dist"
+          mkdir -p "${dist}/firefox"
+          unzip -q "${dist}/bnspell-firefox.zip" -d "${dist}/firefox"
+          guid="$(jq -r '.browser_specific_settings.gecko.id' "${dist}/firefox/manifest.json")"
+          # The full listing goes with the first version only; later uploads send just the version fields.
+          if curl -fsS -o /dev/null "https://addons.mozilla.org/api/v5/addons/addon/${guid}/"; then
+            node scripts/amo-metadata.mjs --update > "${RUNNER_TEMP}/amo-metadata.json"
+          else
+            node scripts/amo-metadata.mjs > "${RUNNER_TEMP}/amo-metadata.json"
+          fi
+          # Listed versions can wait hours for signing, so do not block the job on approval.
+          pnpm exec web-ext sign \
+            --channel listed \
+            --source-dir "${dist}/firefox" \
+            --artifacts-dir "${dist}/signed" \
+            --amo-metadata "${RUNNER_TEMP}/amo-metadata.json" \
+            --upload-source-code "${dist}/bnspell-firefox-source.zip" \
+            --approval-timeout 0
+          echo "- Firefox Add-ons: submitted ${guid}" >> "$GITHUB_STEP_SUMMARY"
+
+  edge-add-ons:
+    needs: browser-extension
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Edge Add-ons configuration
+        id: config
+        env:
+          EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+        run: |
+          missing=()
+          for name in EDGE_PRODUCT_ID EDGE_CLIENT_ID EDGE_API_KEY; do
+            [ -n "${!name}" ] || missing+=("$name")
+          done
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::notice title=Edge Add-ons skipped::Not configured. Missing: ${missing[*]}"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v8
+        if: steps.config.outputs.ready == 'true'
+        with:
+          name: browser-extension
+          path: dist
+      - name: Upload and submit for certification
+        if: steps.config.outputs.ready == 'true'
+        env:
+          EDGE_PRODUCT_ID: ${{ vars.EDGE_PRODUCT_ID }}
+          EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+          EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          base="https://api.addons.microsoftedge.microsoft.com/v1/products/${EDGE_PRODUCT_ID}"
+          auth=(-H "Authorization: ApiKey ${EDGE_API_KEY}" -H "X-ClientID: ${EDGE_CLIENT_ID}")
+          headers="${RUNNER_TEMP}/edge-headers"
+          # The docs do not say whether Location holds a bare id or a URL, so keep the last path segment.
+          operation() { grep -i '^location:' "${headers}" | tail -n 1 | sed -e 's/^[^:]*:[[:space:]]*//' -e 's/\r$//' -e 's#.*/##'; }
+          wait_for() {
+            local url="$1" body status
+            for _ in $(seq 90); do
+              body="$(curl --fail-with-body -sS "${auth[@]}" "${url}")"
+              status="$(jq -r '.status // empty' <<< "${body}")"
+              case "${status}" in
+                Succeeded) echo "${body}"; return 0 ;;
+                InProgress) sleep 10 ;;
+                *)
+                  echo "${body}"
+                  echo "::error title=Edge Add-ons::$(jq -r '[.errorCode, .message] | map(select(. != null and . != "")) | join(": ")' <<< "${body}")"
+                  return 1 ;;
+              esac
+            done
+            echo "::error title=Edge Add-ons::${url} was still in progress after 15 minutes"
+            return 1
+          }
+
+          curl --fail-with-body -sS -D "${headers}" "${auth[@]}" -H "Content-Type: application/zip" \
+            -X POST -T dist/bnspell-chrome.zip "${base}/submissions/draft/package"
+          wait_for "${base}/submissions/draft/package/operations/$(operation)"
+
+          notes="Release ${TAG}. Source: https://github.com/${GITHUB_REPOSITORY}/tree/${TAG}/apps/browser-extension"
+          curl --fail-with-body -sS -D "${headers}" "${auth[@]}" -H "Content-Type: application/json" \
+            -X POST -d "$(jq -nc --arg notes "${notes}" '{notes: $notes}')" "${base}/submissions"
+          wait_for "${base}/submissions/operations/$(operation)"
+          echo "- Edge Add-ons: submitted for certification" >> "$GITHUB_STEP_SUMMARY"
+
   release:
-    needs: [cli, vscode, dictionary-export]
+    needs: [cli, vscode, dictionary-export, browser-extension]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -300,6 +558,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: dictionary-export
+          path: release-assets
+      - uses: actions/download-artifact@v8
+        with:
+          name: browser-extension
           path: release-assets
       - name: Checksums
         working-directory: release-assets

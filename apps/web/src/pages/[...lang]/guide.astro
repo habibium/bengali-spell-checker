@@ -201,6 +201,16 @@ const description = bn
       }
     </p>
 
+    <h3>{bn ? "অন্য ওয়েবসাইটে লেখার সময়" : "Writing on other websites"}</h3>
+    <p>
+      {
+        bn
+          ? "ফেসবুক, জিমেইল বা অন্য কোনো সাইটে সরাসরি লেখার সময় বানান যাচাই চাইলে Chrome, Edge বা Firefox-এ এক্সটেনশন ইনস্টল করুন। এডিটরের মতোই লাল দাগ আর সাজেশন দেখাবে, লেখা কপি করে এখানে আনতে হবে না।"
+          : "To check spelling while you write on Facebook, Gmail or any other site, install the extension for Chrome, Edge or Firefox. It shows the same underlines and suggestions as the editor, without copying your text here."
+      }{" "}
+      <a href={href(lang, "extension")}>{t.labels.extension}</a>
+    </p>
+
     <h3>{bn ? "কিবোর্ড শর্টকাট (কম্পিউটার)" : "Keyboard shortcuts"}</h3>
     <ul>
       <li>

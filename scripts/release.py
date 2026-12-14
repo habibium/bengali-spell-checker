@@ -15,6 +15,7 @@ VERSION_RE = re.compile(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?\Z")
 PACKAGE_JSONS = (
     "packages/bengali-spell-checker/package.json",
     "apps/vscode/package.json",
+    "apps/browser-extension/package.json",
 )
 PATH_DEP_FILES = (
     "crates/bnspell-cli/Cargo.toml",

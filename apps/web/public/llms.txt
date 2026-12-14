@@ -1,13 +1,13 @@
 # Bengali Spell Checker (বাংলা বানান যাচাই)
 
-> Free, open-source, offline Bengali (Bangla) spell checker built around Bangla Academy spelling rules. Runs locally in the browser with WebAssembly, in VS Code and Open VSX editors, from the command line, in Node.js and Rust, and over an HTTP API.
+> Free, open-source, offline Bengali (Bangla) spell checker built around Bangla Academy spelling rules. Runs locally in the browser with WebAssembly, as a Chrome, Edge and Firefox extension on every website, in VS Code and Open VSX editors, from the command line, in Node.js and Rust, and over an HTTP API.
 
 ## Core facts
 
 - Site: https://bnspell.habibium.com (Bengali default at `/`, English at `/en/`)
 - Source code: https://github.com/habibium/bengali-spell-checker
 - License: GPL-3.0-only
-- Privacy: The web editor and VS Code extension run 100% locally. No text is sent to any server.
+- Privacy: The web editor, the browser extension and the VS Code extension run 100% locally. No text is sent to any server. Privacy policy: https://bnspell.habibium.com/en/privacy/
 - Spelling standard: Bangla Academy rules. Default mode accepts common variants (such as `জানুয়ারী`); strict mode flags them and suggests the Academy spelling (`জানুয়ারি`).
 - Suggestions: Ranked by word frequency derived from Bengali Wikipedia (99,978 word frequencies).
 - Dictionary size: 100,907 root entries, 19,815 names, 466 curated loanwords, 53 compound word heads.
@@ -19,8 +19,11 @@
 - [Web Editor (Bengali)](https://bnspell.habibium.com/editor/): Offline CodeMirror + WebAssembly Bengali spell checker.
 - [Web Editor (English)](https://bnspell.habibium.com/en/editor/): English interface for the web editor.
 - [Usage Guide](https://bnspell.habibium.com/en/guide/): Step-by-step editor guide for phone and desktop.
+- [Browser Extension](https://bnspell.habibium.com/en/browser-extension/): Chrome, Edge and Firefox extension that underlines Bengali misspellings in text fields and rich editors on any website, offline.
 - [VS Code & Forks Extension](https://bnspell.habibium.com/en/vscode/): Install `habibium.bengali-spell-checker-vscode` in VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro.
 - [Dictionary Downloads](https://bnspell.habibium.com/en/dictionary/): `bn_BD.oxt` (LibreOffice), `bn_BD-hunspell.zip` (Linux, Firefox, Thunderbird), `bn_BD-words.zip` (plain word lists), plus OS compatibility notes.
+
+- [Privacy Policy](https://bnspell.habibium.com/en/privacy/): What each tool sees and keeps. The extensions and editor send nothing; the HTTP API logs request addresses, not check text.
 
 ## Developer docs
 

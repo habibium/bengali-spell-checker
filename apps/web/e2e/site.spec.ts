@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const slugs = ["", "guide/", "vscode/", "cli/", "npm/", "rust/", "http-api/", "dictionary/"];
+const slugs = ["", "guide/", "browser-extension/", "vscode/", "cli/", "npm/", "rust/", "http-api/", "dictionary/", "privacy/"];
 const prefix = { bn: "/", en: "/en/" } as const;
 
 for (const lang of ["bn", "en"] as const) {
@@ -58,7 +58,9 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
   expect(index).toContain("https://bnspell.habibium.com/sitemap-0.xml");
 
   const body = await (await request.get("/sitemap-0.xml")).text();
-  expect(body.match(/<loc>/g)).toHaveLength(18);
+  expect(body.match(/<loc>/g)).toHaveLength(22);
+  expect(body).toContain("https://bnspell.habibium.com/en/browser-extension/");
+  expect(body).toContain("https://bnspell.habibium.com/privacy/");
   expect(body).toContain('hreflang="x-default" href="https://bnspell.habibium.com/editor/"');
   expect(body).toContain('hreflang="bn" href="https://bnspell.habibium.com/"');
   expect(body).toContain('hreflang="en" href="https://bnspell.habibium.com/en/"');
@@ -70,6 +72,7 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
   const llmsFull = await request.get("/llms-full.txt");
   expect(llmsFull.status()).toBe(200);
   expect(await llmsFull.text()).toContain("habibium.bengali-spell-checker-vscode");
+  expect(await llmsFull.text()).toContain("https://bnspell.habibium.com/en/browser-extension/");
 });
 
 test("home page includes structured data JSON-LD", async ({ page }) => {
@@ -80,4 +83,48 @@ test("home page includes structured data JSON-LD", async ({ page }) => {
     ),
   );
   expect(types).toEqual(expect.arrayContaining(["Organization", "WebSite", "WebApplication", "FAQPage"]));
+});
+
+for (const lang of ["bn", "en"] as const) {
+  test(`${lang} browser extension page offers every browser and falls back to the release zips`, async ({ page }) => {
+    await page.goto(`${prefix[lang]}browser-extension/`);
+    const cards = page.locator(".browser-card");
+    await expect(cards).toHaveCount(3);
+    const releases = "https://github.com/habibium/bengali-spell-checker/releases/latest/download";
+    await expect(page.locator('[data-manual="chrome"]')).toHaveAttribute("href", `${releases}/bnspell-chrome.zip`);
+    await expect(page.locator('[data-manual="edge"]')).toHaveAttribute("href", `${releases}/bnspell-chrome.zip`);
+    await expect(page.locator('[data-manual="firefox"]')).toHaveAttribute("href", `${releases}/bnspell-firefox.zip`);
+    await expect(page.locator("#manual-install")).toBeVisible();
+    await expect(page.locator(".doc .shot img")).toBeVisible();
+    await expect(page.locator(`#privacy ~ p a[href="${prefix[lang]}privacy/"]`)).toBeVisible();
+    await expect(page.locator(`.site-nav a[href="${prefix[lang]}browser-extension/"]`)).toHaveCount(1);
+
+    const app = await page.evaluate(() =>
+      [...document.querySelectorAll('script[type="application/ld+json"]')]
+        .map((el) => JSON.parse(el.textContent ?? "{}"))
+        .find((schema) => schema["@type"] === "SoftwareApplication"),
+    );
+    expect(app).toMatchObject({ applicationCategory: "BrowserApplication", url: `https://bnspell.habibium.com${prefix[lang]}browser-extension/` });
+  });
+
+  test(`${lang} privacy policy covers each tool and is linked from the footer`, async ({ page }) => {
+    await page.goto(prefix[lang]);
+    await page.locator(`.site-footer a[href="${prefix[lang]}privacy/"]`).click();
+    await expect(page).toHaveURL(new RegExp(`${prefix[lang]}privacy/$`));
+    for (const id of ["browser-extension", "website", "http-api", "other-tools", "contact"]) {
+      await expect(page.locator(`h2#${id}`)).toBeVisible();
+    }
+    await expect(page.locator("#browser-extension + ul")).toContainText(lang === "bn" ? "নেটওয়ার্ক রিকোয়েস্ট পাঠায় না" : "makes no network requests");
+    await expect(page.locator("#browser-extension + ul")).toContainText("Limited Use");
+  });
+}
+
+test("the desktop header fits at its narrowest width in both languages", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  for (const path of ["/", "/en/"]) {
+    await page.goto(path);
+    await expect(page.locator(".site-nav")).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(1);
+  }
 });
