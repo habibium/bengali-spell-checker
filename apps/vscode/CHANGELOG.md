@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Strict mode is now on by default: widely used non-standard spellings are flagged and the Bangla Academy form is suggested first. Set `bengaliSpellChecker.strict` to `false` to accept them.
+- Catches more real misspellings: about 300 forms ending in ী where the standard spelling ends in ি are no longer accepted, and dictionary entries that carried a stray দাঁড়ি were cleaned up.
+- Strict mode no longer splits a name into smaller words to accept it.
+
 ## 0.3.0
 
 - Fewer false flags on science and technical text: about 580 new science words and names, গুলো/গুলি plurals, the possessive র after a vowel, and ীয় adjectives such as নিউটনীয়.

@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-20
+
+### Features
+- **extension:** Release the browser extension and prepare the store listings ([17ead3e](https://github.com/habibium/bengali-spell-checker/commit/17ead3ee0274d9d0dba939d128446e4b11460dd5))
+- **dictionary:** Accept fewer real misspellings ([857eb24](https://github.com/habibium/bengali-spell-checker/commit/857eb245babbd5064c71139dd9a6812dd850d709))
+- Turn strict mode on by default everywhere ([7fb0259](https://github.com/habibium/bengali-spell-checker/commit/7fb0259ab2b39176a8ab1f4dc3f43be4d79b4f6a))
+
+### Changed
+- Strict mode is the default. API clients that omit `strict` now get widely used variants flagged; send `"strict": false` (or `?strict=false`) for the old behaviour. The CLI takes `--no-strict`, the npm package `{ strict: false }`, the crate `set_strict(false)`.
+
+### Other
+- Check the science benchmark against its Wikipedia sources ([a6378c7](https://github.com/habibium/bengali-spell-checker/commit/a6378c744109db4e9dbcc6fa27201d64b7d25b81))
+
 ## [0.3.0] - 2026-12-13
 
 ### Features
