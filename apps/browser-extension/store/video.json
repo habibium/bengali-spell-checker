@@ -1,0 +1,42 @@
+{
+  "bn": {
+    "intro": {
+      "title": "বাংলা বানান যাচাই",
+      "lines": ["ফেসবুক, জিমেইল, হোয়াটসঅ্যাপসহ সব ওয়েবসাইটে বাংলা বানান যাচাই।", "পুরোপুরি অফলাইন, লেখা কোথাও পাঠানো হয় না।"]
+    },
+    "typing": "লিখতে লিখতেই ভুল বানানের নিচে লাল দাগ পড়ে",
+    "fix": "দাগ দেওয়া শব্দে ক্লিক করুন, সঠিক বানান বেছে নিন",
+    "strict": "স্ট্রিক্ট মোডে একাডেমির বানান থেকে আলাদা হলে কমলা দাগ",
+    "rich": "ফেসবুক, হোয়াটসঅ্যাপ ওয়েবের মতো এডিটরেও কাজ করে",
+    "popup": "টুলবারে ভুলের সংখ্যা, সাইট ধরে অন-অফ আর স্ট্রিক্ট মোড",
+    "offline": {
+      "title": "পুরোপুরি অফলাইন",
+      "lines": ["বানান যাচাই হয় আপনার ডিভাইসেই।", "লেখা কোথাও পাঠানো হয় না, কোনো ডেটা সংগ্রহ করা হয় না।"]
+    },
+    "outro": {
+      "title": "বাংলা বানান যাচাই",
+      "lines": ["Chrome, Edge আর Firefox-এর জন্য, একদম ফ্রি"],
+      "url": "bnspell.habibium.com"
+    }
+  },
+  "en": {
+    "intro": {
+      "title": "Bengali Spell Checker",
+      "lines": ["Bengali spell checking on Facebook, Gmail, WhatsApp Web and every other site.", "Fully offline: your text never leaves your device."]
+    },
+    "typing": "Misspelled Bengali words get a red underline as you type",
+    "fix": "Click an underlined word and pick the right spelling",
+    "strict": "Strict mode marks non-Academy spellings in orange",
+    "rich": "Works in rich editors too, like Facebook and WhatsApp Web",
+    "popup": "Mistake count, a per-site switch and strict mode in the toolbar",
+    "offline": {
+      "title": "Works offline",
+      "lines": ["Your text is checked on your device.", "Nothing is sent anywhere, and no data is collected."]
+    },
+    "outro": {
+      "title": "Bengali Spell Checker",
+      "lines": ["Free for Chrome, Edge and Firefox"],
+      "url": "bnspell.habibium.com"
+    }
+  }
+}

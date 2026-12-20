@@ -136,8 +136,11 @@ export class Popup {
     return this.evaluate<string>(`document.querySelector(${JSON.stringify(selector)})?.textContent ?? ""`);
   }
 
-  async screenshot(): Promise<Buffer> {
-    const { data } = (await this.send("Page.captureScreenshot", { format: "png" })) as { data: string };
+  /** `scale` renders at that device pixel ratio, for crisp captures. */
+  async screenshot(scale = 1): Promise<Buffer> {
+    const clip =
+      scale === 1 ? undefined : { x: 0, y: 0, scale, ...(await this.evaluate<object>(`({ width: innerWidth, height: innerHeight })`)) };
+    const { data } = (await this.send("Page.captureScreenshot", { format: "png", clip })) as { data: string };
     return Buffer.from(data, "base64");
   }
 
