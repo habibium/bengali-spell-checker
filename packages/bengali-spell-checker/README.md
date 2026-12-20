@@ -19,9 +19,10 @@ const checker = await loadSpellChecker();
 console.log(checker.correct("ঢাকা"));
 console.log(checker.suggest("বাংলাদেস", 5));
 console.log(checker.check("ঢাকা শহরে বাংলাদেস।"));
-checker.setStrict(true);
 console.log(checker.correct("জানুয়ারী"));
 console.log(checker.suggest("জানুয়ারী", 5));
+checker.setStrict(false);
+console.log(checker.correct("জানুয়ারী"));
 ```
 
 ```
@@ -30,9 +31,10 @@ true
 [ { word: 'বাংলাদেস', start: 10, end: 18 } ]
 false
 [ 'জানুয়ারি' ]
+true
 ```
 
-`loadSpellChecker()` takes no options. `setStrict(true)` flags widely used variants and puts the Bangla Academy form first.
+Strict mode is on by default: it flags widely used variants and puts the Bangla Academy form first. `setStrict(false)`, or `loadSpellChecker({ strict: false })`, accepts those variants.
 
 ## Browser
 
@@ -43,13 +45,12 @@ import { loadSpellChecker } from "bengali-spell-checker";
 
 const checker = await loadSpellChecker("/dictionary/", {
   wasm: "/wasm/bengali_spell_checker_wasm_bg.wasm",
-  strict: false,
 });
 ```
 
 ## Dictionary strings
 
-`createSpellChecker` is exported from both entry points. `options.strict` starts in strict mode. On Node, omit `options.wasm` to use the packaged module. In the browser, pass `options.wasm`.
+`createSpellChecker` is exported from both entry points. `options.strict` defaults to `true`; pass `false` to start in non-strict mode. On Node, omit `options.wasm` to use the packaged module. In the browser, pass `options.wasm`.
 
 ```js
 import { createSpellChecker } from "bengali-spell-checker/node";
@@ -67,9 +68,9 @@ const checker = await createSpellChecker(
 | `check(text)` | `{ word, start, end }` for each misspelling. `start` and `end` are UTF-16 offsets into `text` |
 | `add(word)` | Accept a word for the lifetime of this checker |
 | `remove(word)` | Reject the normalized surface form |
-| `setStrict(strict)` | Flag variants and suggest the Bangla Academy form |
+| `setStrict(strict)` | Flag variants and suggest the Bangla Academy form. On by default |
 
-Default mode accepts Bangla Academy spellings and the widely used variants shipped in `bn_BD.variants`. Strict mode flags a variant, and a variant plus a suffix when the Academy spelling with that suffix is a real word. The first suggestion is the Academy form.
+Non-strict mode accepts Bangla Academy spellings and the widely used variants shipped in `bn_BD.variants`. Strict mode, the default, flags a variant, and a variant plus a suffix when the Academy spelling with that suffix is a real word. The first suggestion is the Academy form.
 
 The checker normalizes text to NFC before lookup. It folds ত + hasant + ZWJ, and a word-final ত্ that is not a conjunct, to ৎ; drops nukta except on ড, ঢ, and য (so ড়, ঢ়, and য় stay decomposed); and removes ZWJ, ZWNJ, zero-width space, and the byte-order mark.
 

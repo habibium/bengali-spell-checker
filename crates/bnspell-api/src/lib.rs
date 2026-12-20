@@ -226,7 +226,7 @@ struct ErrorBody {
 }
 
 #[derive(ToSchema)]
-#[schema(example = json!({ "text": "ঢাকা শহরে বাংলাদেস।", "suggestions": true, "strict": false, "limit": 5 }))]
+#[schema(example = json!({ "text": "ঢাকা শহরে বাংলাদেস।", "suggestions": true, "strict": true, "limit": 5 }))]
 #[expect(
     dead_code,
     reason = "schema only; check parses the body by hand to name the bad field"
@@ -237,8 +237,8 @@ struct CheckRequest {
     /// Return suggestions for each misspelling.
     #[schema(required = false, default = true)]
     suggestions: bool,
-    /// Flag widely used variants and suggest the Bangla Academy form first.
-    #[schema(required = false, default = false)]
+    /// Flag widely used variants and suggest the Bangla Academy form first. `false` accepts them.
+    #[schema(required = false, default = true)]
     strict: bool,
     /// Suggestions per misspelling.
     #[schema(required = false, default = 5, minimum = 1, maximum = 20)]
@@ -288,8 +288,8 @@ struct SuggestQuery {
     /// Suggestions to return.
     #[param(value_type = u8, required = false, minimum = 1, maximum = 20, default = 5)]
     limit: Option<String>,
-    /// `true` flags widely used variants and suggests the Bangla Academy form first.
-    #[param(value_type = bool, required = false, default = false)]
+    /// `true` flags widely used variants and suggests the Bangla Academy form first. `false` accepts them.
+    #[param(value_type = bool, required = false, default = true)]
     strict: Option<String>,
 }
 
@@ -358,7 +358,7 @@ async fn check(State(state): State<AppState>, body: Result<Bytes, BytesRejection
         Some(Value::Bool(value)) => *value,
         Some(_) => return error(StatusCode::BAD_REQUEST, "suggestions must be a boolean"),
     };
-    let Ok(strict) = json_bool(body, "strict") else {
+    let Ok(strict) = json_bool(body, "strict", true) else {
         return error(StatusCode::BAD_REQUEST, "strict must be a boolean");
     };
     let Ok(limit) = json_limit(body) else {
@@ -419,7 +419,7 @@ async fn suggest(State(state): State<AppState>, Query(params): Query<SuggestQuer
     let Ok(limit) = query_limit(params.limit.as_deref()) else {
         return error(StatusCode::BAD_REQUEST, LIMIT_ERROR);
     };
-    let Ok(strict) = query_bool(params.strict.as_deref()) else {
+    let Ok(strict) = query_bool(params.strict.as_deref(), true) else {
         return error(StatusCode::BAD_REQUEST, "strict must be a boolean");
     };
     let correct = state.checker.correct_with(&word, strict);
@@ -492,17 +492,17 @@ struct TextLengths {
     utf16: usize,
 }
 
-fn json_bool(body: &Map<String, Value>, key: &str) -> Result<bool, ()> {
+fn json_bool(body: &Map<String, Value>, key: &str, default: bool) -> Result<bool, ()> {
     match body.get(key) {
-        None => Ok(false),
+        None => Ok(default),
         Some(Value::Bool(value)) => Ok(*value),
         Some(_) => Err(()),
     }
 }
 
-fn query_bool(value: Option<&str>) -> Result<bool, ()> {
+fn query_bool(value: Option<&str>, default: bool) -> Result<bool, ()> {
     match value {
-        None => Ok(false),
+        None => Ok(default),
         Some("true") => Ok(true),
         Some("false") => Ok(false),
         Some(_) => Err(()),

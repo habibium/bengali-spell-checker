@@ -172,7 +172,14 @@ const schemas = [
     />
 
     <h3>{bn ? "একটি শব্দের সাজেশন ও স্ট্রিক্ট মোড" : "Single-word suggestions and strict mode"}</h3>
-    <Code lang={lang} code={"bnspell suggest বাংলাদেস --limit 5\nbnspell suggest জানুয়ারী --strict"} />
+    <p>
+      {
+        bn
+          ? "স্ট্রিক্ট মোড ডিফল্টভাবে চালু থাকে, তাই «জানুয়ারী»-র জন্য বাংলা একাডেমির বানান আসে। প্রচলিত বিকল্প বানান ঠিক ধরতে --no-strict দিন।"
+          : "Strict mode is on by default, so জানুয়ারী gets the Bangla Academy spelling. Pass --no-strict to accept widely used variants."
+      }
+    </p>
+    <Code lang={lang} code={"bnspell suggest বাংলাদেস --limit 5\nbnspell suggest জানুয়ারী"} />
     <Code lang={lang} code={"বাংলাদেশ\nবাংলাদের\nজানুয়ারি"} output />
 
     <h3>{bn ? "নিজের অভিধান ফোল্ডার" : "Custom dictionary directory"}</h3>

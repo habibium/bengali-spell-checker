@@ -26,7 +26,7 @@ const check = `curl -s -H 'content-type: application/json' \\
   ${API}/api/check`;
 const checkOutput = `{"misspellings":[{"word":"বাংলাদেস","start":10,"end":18,"suggestions":["বাংলাদেশ","বাংলাদের"]}]}`;
 
-const suggest = `curl -s -G --data-urlencode 'word=জানুয়ারী' --data-urlencode 'strict=true' \\
+const suggest = `curl -s -G --data-urlencode 'word=জানুয়ারী' \\
   ${API}/api/suggest`;
 const suggestOutput = `{"word":"জানুয়ারী","correct":false,"suggestions":["জানুয়ারি"]}`;
 
@@ -103,8 +103,8 @@ const schemas = [
         <p>
           {
             bn
-              ? "strict=true পাঠালে বাংলা একাডেমির স্ট্রিক্ট মোডে যাচাই হবে।"
-              : "Pass strict=true to flag accepted variants and suggest the Bangla Academy spelling."
+              ? "বাংলা একাডেমির স্ট্রিক্ট মোড ডিফল্টভাবে চালু থাকে। প্রচলিত বিকল্প বানান ঠিক ধরতে চাইলে strict=false পাঠান।"
+              : "Bangla Academy strict mode is on by default, so widely used variants are flagged and the Academy spelling is suggested. Pass strict=false to accept them."
           }
         </p>
         <Code lang={lang} code={suggest} />
@@ -119,7 +119,7 @@ const schemas = [
     <ul>
       <li><code>text</code>: {bn ? "চেক করার বাংলা লেখা (বাধ্যতামূলক)।" : "text to check (required)."}</li>
       <li><code>suggestions</code>: {bn ? "বুলিয়ান, ডিফল্ট true। শুধু ভুলের অবস্থান চাইলে false পাঠান।" : "boolean, default true. Pass false if you only need underline ranges."}</li>
-      <li><code>strict</code>: {bn ? "বুলিয়ান, ডিফল্ট false। স্ট্রিক্ট মোড চালু করতে true দিন।" : "boolean, default false. Enables Bangla Academy strict mode."}</li>
+      <li><code>strict</code>: {bn ? "বুলিয়ান, ডিফল্ট true (স্ট্রিক্ট মোড)। প্রচলিত বিকল্প বানান ঠিক ধরতে false দিন।" : "boolean, default true (Bangla Academy strict mode). Pass false to accept widely used variants."}</li>
       <li><code>limit</code>: {bn ? "প্রতি শব্দে সাজেশন সংখ্যা (১ থেকে ২০, ডিফল্ট ৫)।" : "suggestions per word (1 to 20, default 5)."}</li>
     </ul>
 

@@ -70,11 +70,15 @@ test("site keys", () => {
 
 test("settings parse defensively and report only changed keys", () => {
   assert.deepEqual(parseSettings({ strict: "yes", lang: "fr", words: ["a", 3, " "] }), {
-    strict: false,
+    strict: true,
     lang: "bn",
     words: ["a"],
     disabled: [],
   });
+  assert.equal(parseSettings({}).strict, true);
+  assert.equal(parseSettings({ strict: false }).strict, false);
+  assert.deepEqual(changedSettings({ strict: { newValue: false } }, "local"), { strict: false });
+  assert.deepEqual(changedSettings({ strict: {} }, "local"), { strict: true });
   assert.deepEqual(changedSettings({ strict: { newValue: true } }, "local"), { strict: true });
   assert.equal(changedSettings({ strict: { newValue: true } }, "session"), null);
   assert.equal(changedSettings({ other: { newValue: 1 } }, "local"), null);

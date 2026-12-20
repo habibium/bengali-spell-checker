@@ -2,7 +2,7 @@
 
 This project is GPL-3.0-only.
 
-The checker accepts Bangla Academy spellings and the widely used variants listed in `packages/bengali-spell-checker/data/variants.txt`. Strict mode flags a variant, and a variant followed by a suffix when the Academy spelling with that same suffix is a real word (জানুয়ারীতে becomes জানুয়ারিতে). The first suggestion is the Academy form. Strict mode is off unless the caller turns it on.
+In non-strict mode the checker accepts Bangla Academy spellings and the widely used variants listed in `packages/bengali-spell-checker/data/variants.txt`. Strict mode flags a variant, and a variant followed by a suffix when the Academy spelling with that same suffix is a real word (জানুয়ারীতে becomes জানুয়ারিতে). The first suggestion is the Academy form. Strict mode is on by default; every tool can turn it off.
 
 ## What to change
 

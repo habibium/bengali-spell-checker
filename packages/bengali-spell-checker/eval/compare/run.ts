@@ -713,9 +713,9 @@ async function main(): Promise<void> {
   }
 
   if (want(only, "bnspell") || want(only, "bnspell-strict")) {
-    const spell = await loadSpellChecker();
+    const spell = await loadSpellChecker({ strict: false });
     if (want(only, "bnspell")) {
-      await record(localAdapter("bnspell", "bnspell", "built dictionary, Rust engine via WebAssembly, default policy", spell));
+      await record(localAdapter("bnspell", "bnspell", "built dictionary, Rust engine via WebAssembly, non-strict policy", spell));
     }
     if (want(only, "bnspell-strict")) {
       spell.setStrict(true);

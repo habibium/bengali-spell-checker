@@ -50,7 +50,7 @@ const checker = await createSpellChecker({
   variants,
   removals: built.removals,
   compounds,
-});
+}, { strict: false });
 
 const counts = new Map<string, [number, number]>();
 for (const line of (await read(join(dataDir, "generated/bnwiki-freq.tsv"))).split("\n")) {

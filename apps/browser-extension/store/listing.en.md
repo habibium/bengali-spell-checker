@@ -25,7 +25,7 @@ What it does
 • Click or right-click an underlined word to see suggestions. With the caret in the word, Ctrl+. (⌘. on macOS) opens the same menu.
 • Replace a word in one click. The change goes through the site's own editor, so Ctrl+Z undoes it.
 • Ignore a word on the current page, or add it to your dictionary so it is accepted on every site.
-• Strict mode adds an orange underline to spellings that differ from the Bangla Academy standard (such as জানুয়ারী) and suggests the Academy form (জানুয়ারি).
+• Strict mode, on by default, adds an orange underline to spellings that differ from the Bangla Academy standard (such as জানুয়ারী) and suggests the Academy form (জানুয়ারি). Turn it off from the toolbar icon to accept those spellings.
 • The toolbar icon shows how many mistakes are on the page. From there you can turn checking off or on for a site.
 • The extension's own text can be in Bengali or English.
 

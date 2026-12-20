@@ -15,6 +15,23 @@ struct Cli {
     command: Command,
 }
 
+// Strict mode flags widely used variants and suggests the Bangla Academy form. It is on by default.
+#[derive(clap::Args)]
+struct Mode {
+    /// Accept widely used variants. Strict mode, which flags them, is the default.
+    #[arg(long = "no-strict", overrides_with = "strict")]
+    no_strict: bool,
+    // Already the default; still accepted so older scripts run.
+    #[arg(long, hide = true, overrides_with = "no_strict")]
+    strict: bool,
+}
+
+impl Mode {
+    fn strict(&self) -> bool {
+        !self.no_strict
+    }
+}
+
 #[derive(Subcommand)]
 enum Command {
     /// Print misspellings in a file, or stdin when FILE is omitted or `-`.
@@ -27,9 +44,8 @@ enum Command {
         /// Print one JSON object per misspelling.
         #[arg(long)]
         json: bool,
-        /// Flag variants and suggest the Bangla Academy form.
-        #[arg(long)]
-        strict: bool,
+        #[command(flatten)]
+        mode: Mode,
     },
     /// Print suggestions for one word.
     Suggest {
@@ -39,11 +55,10 @@ enum Command {
         /// Directory containing bn_BD.aff and bn_BD.dic. Defaults to the embedded dictionary.
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
-        /// Flag variants and suggest the Bangla Academy form.
-        #[arg(long)]
-        strict: bool,
+        #[command(flatten)]
+        mode: Mode,
     },
-    /// Score the dictionary and print a markdown table for default and strict mode.
+    /// Score the dictionary and print a markdown table for non-strict and strict mode.
     Eval {
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
@@ -62,9 +77,8 @@ enum Command {
         /// Directory containing bn_BD.aff and bn_BD.dic. Defaults to the embedded dictionary.
         #[arg(long, value_name = "DIR")]
         dict: Option<PathBuf>,
-        /// Flag variants and suggest the Bangla Academy form.
-        #[arg(long)]
-        strict: bool,
+        #[command(flatten)]
+        mode: Mode,
     },
 }
 
@@ -84,9 +98,9 @@ fn run(cli: Cli) -> Result<(), String> {
             file,
             dict,
             json,
-            strict,
+            mode,
         } => {
-            let checker = load(dict.as_deref(), strict)?;
+            let checker = load(dict.as_deref(), mode.strict())?;
             let text = dict::read_input(file.as_deref())?;
             for token in checker.check(&text) {
                 let suggestions = checker.suggest(&token.word, 5);
@@ -101,9 +115,9 @@ fn run(cli: Cli) -> Result<(), String> {
             word,
             limit,
             dict,
-            strict,
+            mode,
         } => {
-            let checker = load(dict.as_deref(), strict)?;
+            let checker = load(dict.as_deref(), mode.strict())?;
             for suggestion in checker.suggest(&word, limit) {
                 println!("{suggestion}");
             }
@@ -122,9 +136,9 @@ fn run(cli: Cli) -> Result<(), String> {
             out,
             suggest,
             dict,
-            strict,
+            mode,
         } => {
-            let checker = load(dict.as_deref(), strict)?;
+            let checker = load(dict.as_deref(), mode.strict())?;
             corpus::run(&checker, &dir, out.as_deref(), suggest)?;
         }
     }
@@ -189,8 +203,26 @@ fn cell(text: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{miss_json, text_line};
+    use super::{Cli, Command, miss_json, text_line};
     use bengali_spell_checker::Token;
+    use clap::Parser;
+
+    fn strict(args: &[&str]) -> bool {
+        let cli = Cli::try_parse_from(["bnspell", "check"].iter().chain(args)).unwrap();
+        match cli.command {
+            Command::Check { mode, .. } => mode.strict(),
+            _ => unreachable!(),
+        }
+    }
+
+    #[test]
+    fn strict_is_the_default_and_the_last_flag_wins() {
+        assert!(strict(&[]));
+        assert!(strict(&["--strict"]));
+        assert!(!strict(&["--no-strict"]));
+        assert!(strict(&["--no-strict", "--strict"]));
+        assert!(!strict(&["--strict", "--no-strict"]));
+    }
 
     fn token() -> Token {
         Token {

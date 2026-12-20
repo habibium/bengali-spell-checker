@@ -49,7 +49,7 @@ impl SpellChecker {
             standards: Vec::new(),
             names: HashSet::new(),
             compounds: HashSet::new(),
-            strict: false,
+            strict: true,
         })
     }
 
@@ -98,6 +98,8 @@ impl SpellChecker {
     }
 
     /// When set, a variant is incorrect and its Academy form is the first suggestion.
+    ///
+    /// On by default. `set_strict(false)` accepts widely used variants.
     pub fn set_strict(&mut self, strict: bool) {
         self.strict = strict;
     }
@@ -783,6 +785,8 @@ mod tests {
         let mut checker = SpellChecker::new(aff, &dic)
             .expect("dictionary")
             .with_variants(&format!("{variant}\t{standard}\n"));
+        assert!(!checker.correct(&variant), "strict is the default");
+        checker.set_strict(false);
         let suffixed = format!("{variant}তে");
         let standard_suffixed = format!("{standard}তে");
         assert!(checker.correct(&variant));
@@ -815,14 +819,15 @@ mod tests {
     }
 
     #[test]
-    fn default_mode_suggests_the_academy_form_instead_of_a_variant() {
+    fn non_strict_mode_suggests_the_academy_form_instead_of_a_variant() {
         let aff = "SET UTF-8\nFLAG UTF-8\nSFX ক Y 1\nSFX ক 0 র .\n";
         let standard = normalize("ব্যবসা");
         let variant = normalize("ব্যাবসা");
         let dic = format!("2\n{standard}/ক\n{variant}/ক\n");
-        let checker = SpellChecker::new(aff, &dic)
+        let mut checker = SpellChecker::new(aff, &dic)
             .expect("dictionary")
             .with_variants(&format!("{variant}\t{standard}\n"));
+        checker.set_strict(false);
         let suggestions = checker.suggest(&normalize("ব্যাবসর"), 8);
         assert!(
             suggestions.contains(&format!("{standard}র")),
@@ -948,6 +953,7 @@ mod tests {
     #[test]
     fn strict_mode_flags_a_variant_left_inside_a_compound() {
         let mut checker = compound_checker();
+        checker.set_strict(false);
         assert!(checker.correct("ক্যালকাটামূলক"));
         checker.set_strict(true);
         assert!(!checker.correct("ক্যালকাটামূলক"));

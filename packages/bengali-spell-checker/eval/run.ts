@@ -113,7 +113,7 @@ async function loadEngine(kind: "source" | "built") {
     const raw = nspell(data.aff, data.dic);
     engine = { correct: (w) => raw.correct(w), suggest: (w) => raw.suggest(w) };
   } else {
-    checker = await createSpellChecker(data);
+    checker = await createSpellChecker(data, { strict: false });
     engine = asEngine(checker);
   }
   const loadMs = performance.now() - started;
@@ -327,12 +327,12 @@ const wikiRows: [string, (score: TypoScore) => string][] = [
   ["Suggest, median / p95", (score) => `${score.suggestMedianMs.toFixed(0)} / ${score.suggestP95Ms.toFixed(0)} ms`],
 ];
 console.log(`\nReal typos (Wikipedia), ${wikiDefault.pairs} pairs`);
-console.log("| Metric | Default | Strict |");
+console.log("| Metric | Non-strict | Strict |");
 console.log("|---|---|---|");
 for (const [label, f] of wikiRows) console.log(`| ${label} | ${f(wikiDefault)} | ${f(wikiStrict)} |`);
 
 console.log(`\nReal typos by half (${HALVES.map((half, i) => `${half} ${halvesDefault[i].pairs}`).join(", ")} pairs)`);
-console.log("| Metric | Training, default | Training, strict | Held-out, default | Held-out, strict |");
+console.log("| Metric | Training, non-strict | Training, strict | Held-out, non-strict | Held-out, strict |");
 console.log("|---|---|---|---|---|");
 for (const [label, f] of wikiRows.slice(0, 3)) {
   const cells = HALVES.flatMap((_, i) => [f(halvesDefault[i]), f(halvesStrict[i])]);
@@ -364,7 +364,7 @@ if (values.verbose) {
     console.log(report.misses.acceptedMisspelling.join(" "));
   }
   for (const [name, score] of [
-    ["default", wikiDefault],
+    ["non-strict", wikiDefault],
     ["strict", wikiStrict],
   ] as const) {
     console.log(`\nCorrect words rejected (Wikipedia, ${name}, ${score.rejectedCorrect.length}):`);
@@ -372,7 +372,7 @@ if (values.verbose) {
     console.log(`\nMisspellings accepted (Wikipedia, ${name}, ${score.acceptedMisspelling.length}):`);
     console.log(score.acceptedMisspelling.join(" "));
     HALVES.forEach((half, i) => {
-      const accepted = (name === "default" ? halvesDefault : halvesStrict)[i].acceptedMisspelling;
+      const accepted = (name === "non-strict" ? halvesDefault : halvesStrict)[i].acceptedMisspelling;
       console.log(`\nMisspellings accepted (Wikipedia ${half}, ${name}, ${accepted.length}):`);
       console.log(accepted.join(" "));
     });

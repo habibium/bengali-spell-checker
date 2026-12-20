@@ -67,7 +67,7 @@ const REJECT_BOTH_MODES: &[&str] = &[
     "কর্ণেল",
     "প্রমূখ",
 ];
-// Variants default mode keeps and strict mode flags.
+// Variants non-strict mode keeps and strict mode flags.
 const VARIANTS: &[&str] = &["খ্রিষ্টান", "খ্রিষ্টপূর্ব", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
 const STANDARD: &[&str] = &[
     "জাপানি",
@@ -120,6 +120,8 @@ fn embedded_dictionary_loads_every_table() {
         checker.suggest("বাংলাদেস", 5).first().map(String::as_str),
         Some("বাংলাদেশ")
     );
+    assert!(!checker.correct("জানুয়ারী"));
+    checker.set_strict(false);
     assert!(checker.correct("জানুয়ারী"));
     checker.set_strict(true);
     assert!(!checker.correct("জানুয়ারী"));

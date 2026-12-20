@@ -278,28 +278,31 @@ test("popup: mistake count, strict mode, per-site switch, language", async ({ co
   await page.goto("/plain.html");
   await page.locator("#ta").click();
   await page.keyboard.insertText(`${SENTENCE} জানুয়ারী মাসে ব্যাবহার করা হয়।`);
-  await expect(mirrored(page)).toHaveCount(2);
+  // Strict mode is on by default, so জানুয়ারী, a common variant of the Bangla Academy জানুয়ারি, is flagged too.
+  await expect(mirrored(page)).toHaveCount(3);
+  await expect(page.locator("bnspell-layer .mark.variant")).toHaveText("জানুয়ারী");
   await page.bringToFront();
 
   const tabId = await background.evaluate(async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0]?.id);
-  await expect.poll(() => background.evaluate((id) => chrome.action.getBadgeText({ tabId: id }), tabId)).toBe("২");
+  await expect.poll(() => background.evaluate((id) => chrome.action.getBadgeText({ tabId: id }), tabId)).toBe("৩");
 
   let popup = await Popup.open(background);
-  await expect.poll(() => popup.text("#count")).toBe("এই পেজে ২টি ভুল বানান");
+  await expect.poll(() => popup.text("#count")).toBe("এই পেজে ৩টি ভুল বানান");
+  await expect.poll(() => popup.evaluate<boolean>(`document.getElementById("strict").checked`)).toBe(true);
   await expect.poll(() => popup.text("#site-name")).toBe("127.0.0.1");
   if (process.env.SHOTS_DIR) {
     const { writeFile } = await import("node:fs/promises");
     await writeFile(join(process.env.SHOTS_DIR, "popup.png"), await popup.screenshot());
   }
 
-  // Strict mode also flags জানুয়ারী, a common variant of the Bangla Academy জানুয়ারি.
   await popup.evaluate(`document.getElementById("strict").click()`);
-  await expect(mirrored(page)).toHaveCount(3);
-  await expect(page.locator("bnspell-layer .mark.variant")).toHaveText("জানুয়ারী");
-  await expect.poll(() => popup.text("#count")).toBe("এই পেজে ৩টি ভুল বানান");
+  await expect(mirrored(page)).toHaveCount(2);
+  await expect(page.locator("bnspell-layer .mark.variant")).toHaveCount(0);
+  await expect.poll(() => popup.text("#count")).toBe("এই পেজে ২টি ভুল বানান");
+  await expect.poll(() => background.evaluate(async () => (await chrome.storage.local.get("strict")).strict)).toBe(false);
 
   await popup.evaluate(`document.querySelector("input[name=lang][value=en]").click()`);
-  await expect.poll(() => popup.text("#count")).toBe("3 misspellings on this page");
+  await expect.poll(() => popup.text("#count")).toBe("2 misspellings on this page");
   if (process.env.SHOTS_DIR) {
     const { writeFile } = await import("node:fs/promises");
     await writeFile(join(process.env.SHOTS_DIR, "popup-en.png"), await popup.screenshot());

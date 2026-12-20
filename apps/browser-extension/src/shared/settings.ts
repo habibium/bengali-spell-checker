@@ -11,7 +11,7 @@ export interface Settings {
   disabled: string[];
 }
 
-export const DEFAULTS: Settings = { strict: false, lang: "bn", words: [], disabled: [] };
+export const DEFAULTS: Settings = { strict: true, lang: "bn", words: [], disabled: [] };
 
 const KEYS = Object.keys(DEFAULTS) as (keyof Settings)[];
 
@@ -21,7 +21,7 @@ function strings(value: unknown): string[] {
 
 export function parseSettings(raw: Record<string, unknown>): Settings {
   return {
-    strict: raw.strict === true,
+    strict: typeof raw.strict === "boolean" ? raw.strict : DEFAULTS.strict,
     lang: raw.lang === "en" ? "en" : "bn",
     words: strings(raw.words),
     disabled: strings(raw.disabled),

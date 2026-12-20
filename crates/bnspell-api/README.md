@@ -25,7 +25,7 @@ curl -s -H 'content-type: application/json' \
 ```
 
 ```sh
-curl -s -G --data-urlencode 'word=জানুয়ারী' --data-urlencode 'strict=true' \
+curl -s -G --data-urlencode 'word=জানুয়ারী' \
   https://bnspell-api.habibium.com/api/suggest
 ```
 
@@ -72,7 +72,7 @@ The draft has renamed its parameters between versions (the older `RateLimit-Limi
 | --- | --- | --- |
 | `text` | string, required | At most `BNSPELL_MAX_TEXT_LENGTH` UTF-16 code units (default 100000). Longer text is `413` with `{"error":"text must be at most 100000 characters"}`. |
 | `suggestions` | boolean, optional | Defaults to `true`. |
-| `strict` | boolean, optional | Defaults to `false`. When `true`, a widely used variant is a misspelling and the Bangla Academy form is the first suggestion. |
+| `strict` | boolean, optional | Defaults to `true`: a widely used variant is a misspelling and the Bangla Academy form is the first suggestion. `false` accepts those variants. |
 | `limit` | integer, optional | From 1 to 20. Defaults to 5. |
 
 A field with the wrong JSON type is `400`. The body is JSON:
@@ -83,7 +83,7 @@ A field with the wrong JSON type is `400`. The body is JSON:
 
 `start` and `end` are UTF-16 code unit offsets into `text`, the same indexes JavaScript uses. `suggestions` is omitted when the request set `"suggestions": false`. A word misspelled several times appears once per occurrence; its suggestions are computed once.
 
-`GET /api/suggest` takes `word` (required, at most 1000 UTF-16 code units). A longer word is `422` with `{"error":"word must be at most 1000 characters"}`. `limit` is the same integer as on `/api/check`. `strict` is the query value `true` or `false` and defaults to `false`. Any other `strict` value is `400`.
+`GET /api/suggest` takes `word` (required, at most 1000 UTF-16 code units). A longer word is `422` with `{"error":"word must be at most 1000 characters"}`. `limit` is the same integer as on `/api/check`. `strict` is the query value `true` or `false` and defaults to `true`. Any other `strict` value is `400`.
 
 ```json
 { "word": "বাংলাদেস", "correct": false, "suggestions": ["বাংলাদেশ"] }

@@ -30,7 +30,7 @@ for (const line of (await readFile(sourcePath, "utf8")).split("\n")) {
 }
 
 const rows = [...totals.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
-const checker = await loadSpellChecker();
+const checker = await loadSpellChecker({ strict: false });
 const kept: string[] = [];
 let seen = 0;
 for (const [word, count] of rows) {

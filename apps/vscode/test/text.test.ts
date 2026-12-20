@@ -205,5 +205,5 @@ test("extension manifest matches the published commands and defaults", () => {
   assert.equal(properties["bengaliSpellChecker.userWords"]?.scope, "application");
   assert.deepEqual(properties["bengaliSpellChecker.ignoreWords"]?.default, []);
   assert.equal(properties["bengaliSpellChecker.ignoreWords"]?.scope, "window");
-  assert.equal(properties["bengaliSpellChecker.strict"]?.default, false);
+  assert.equal(properties["bengaliSpellChecker.strict"]?.default, true);
 });

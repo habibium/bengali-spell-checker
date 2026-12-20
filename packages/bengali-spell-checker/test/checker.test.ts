@@ -67,6 +67,8 @@ test("strict mode flags a variant and suggests the academy form", async () => {
     dic: "2\nকলকাতা\nক্যালকাটা\n",
     variants: "ক্যালকাটা\tকলকাতা\n",
   });
+  assert.equal(strictChecker.correct("ক্যালকাটা"), false);
+  strictChecker.setStrict(false);
   assert.equal(strictChecker.correct("ক্যালকাটা"), true);
   strictChecker.setStrict(true);
   assert.equal(strictChecker.correct("ক্যালকাটা"), false);
@@ -79,16 +81,16 @@ test("strict mode flags a variant and suggests the academy form", async () => {
   assert.equal(strictChecker.correct("ক্যালকাটা"), true);
 });
 
-test("createSpellChecker can start in strict mode", async () => {
-  const strictChecker = await createSpellChecker(
+test("createSpellChecker can start outside strict mode", async () => {
+  const relaxed = await createSpellChecker(
     {
       aff: "SET UTF-8\nFLAG UTF-8\n",
       dic: "2\nকলকাতা\nক্যালকাটা\n",
       variants: "ক্যালকাটা\tকলকাতা\n",
     },
-    { strict: true },
+    { strict: false },
   );
-  assert.equal(strictChecker.correct("ক্যালকাটা"), false);
+  assert.equal(relaxed.correct("ক্যালকাটা"), true);
 });
 
 test("removals forbid the exact surface and keep an affixed form", async () => {
@@ -121,7 +123,7 @@ test("strict mode flags a variant on the left of a compound", async () => {
     dic: "4\nহুমকি\nমূলক\nক্যালকাটা\nকলকাতা\n",
     compounds: "মূলক\n",
     variants: "ক্যালকাটা\tকলকাতা\n",
-  });
+  }, { strict: false });
   assert.equal(compounded.correct("ক্যালকাটামূলক"), true);
   compounded.setStrict(true);
   assert.equal(compounded.correct("ক্যালকাটামূলক"), false);
