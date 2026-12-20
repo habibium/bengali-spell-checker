@@ -45,7 +45,8 @@ const [aff, dic, freq, removals, compounds, packageJson, checkerRs, suggestRs, r
   readFile(join(packageDir, "data/hunspell-rep.tsv"), "utf8"),
 ]);
 const version: string = JSON.parse(packageJson).version;
-const engine = await loadSpellChecker();
+// Hunspell has no strict mode, so the export accepts what non-strict mode accepts.
+const engine = await loadSpellChecker({ strict: false });
 
 // nspell expands every affixed form, but chains more affixes than Hunspell or the engine;
 // the engine decides which of them are words.

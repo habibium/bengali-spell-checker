@@ -365,7 +365,7 @@ function readSettings(): Settings {
     maxDocumentSize: readNumber(config, "maxDocumentSize", DEFAULT_MAX_DOCUMENT_CHARS),
     userWords: readStringArray(config, "userWords", []),
     ignoreWords: readStringArray(config, "ignoreWords", []),
-    strict: readBoolean(config, "strict", false),
+    strict: readBoolean(config, "strict", true),
   };
 }
 

@@ -171,10 +171,10 @@ Use them with programs that only accept a list of words. Many such programs limi
 
 ## Differences from the Bengali Spell Checker app
 
-These files accept and reject the same words as Bengali Spell Checker's default mode in almost every case. In our tests on 36,833 words of Bengali Wikipedia text, they agreed on every word. Hunspell programs differ in a few ways:
+These files accept and reject the same words as Bengali Spell Checker's non-strict mode in almost every case. In our tests on 36,833 words of Bengali Wikipedia text, they agreed on every word. Hunspell programs differ in a few ways:
 
 - Suggestions are not sorted by how common a word is, so the right correction is sometimes lower in the list.
-- There is no strict mode for flagging older spellings such as শ্রেণী. They are accepted, as in the default mode.
+- There is no strict mode for flagging older spellings such as শ্রেণী. They are accepted, as in non-strict mode. Strict mode, the app's default, flags them.
 - Programs decide for themselves where words start and end. Some may split a word at an unusual character.
 
 Report wrong or missing words at <https://github.com/habibium/bengali-spell-checker/issues>.

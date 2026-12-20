@@ -62,23 +62,24 @@ pub fn run(dict_dir: &Path, package: &Path, verbose: bool) -> Result<(), String>
     let files = dict::read_resources(dict_dir)?;
     let started = Instant::now();
     let mut checker = dict::checker_from(&files)?;
+    checker.set_strict(false);
     let load_s = started.elapsed().as_secs_f64();
     drop(files);
     let after = mem();
-    let mut report = evaluate(&checker, &inputs, "default")?;
+    let mut report = evaluate(&checker, &inputs, "non-strict")?;
     report.load_s = load_s;
     report.rss_delta = after.rss.saturating_sub(baseline.rss);
     report.hwm = after.hwm;
-    let wiki = score_typos(&checker, &inputs.typos, "wiki default");
+    let wiki = score_typos(&checker, &inputs.typos, "wiki non-strict");
     checker.set_strict(true);
     let strict = evaluate(&checker, &inputs, "strict")?;
     let wiki_strict = score_typos(&checker, &inputs.typos, "wiki strict");
     print_table(&report, &strict);
     print_wiki(&wiki, &wiki_strict);
-    print_footer("default", &report, verbose);
+    print_footer("non-strict", &report, verbose);
     print_footer("strict", &strict, verbose);
     if verbose {
-        print_wiki_misses("default", &wiki);
+        print_wiki_misses("non-strict", &wiki);
         print_wiki_misses("strict", &wiki_strict);
     }
     Ok(())
@@ -301,7 +302,7 @@ fn print_table(default: &Report, strict: &Report) {
             suggest_cell(strict),
         ),
     ];
-    println!("| Metric | Default | Strict |");
+    println!("| Metric | Non-strict | Strict |");
     println!("|---|---|---|");
     for (label, left, right) in rows {
         println!("| {label} | {left} | {right} |");
@@ -342,7 +343,7 @@ fn print_wiki(default: &TypoScore, strict: &TypoScore) {
         ),
     ];
     println!("\nReal typos (Wikipedia), {} pairs", default.pairs);
-    println!("| Metric | Default | Strict |");
+    println!("| Metric | Non-strict | Strict |");
     println!("|---|---|---|");
     for (label, left, right) in rows {
         println!("| {label} | {left} | {right} |");

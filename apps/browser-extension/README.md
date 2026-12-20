@@ -2,7 +2,7 @@
 
 The browser extension runs the project's spell checking engine (Rust compiled to WebAssembly, with the full dictionary) on every website. Text is checked on your device and is never sent anywhere. The extension makes no network requests.
 
-Misspelled Bengali words get a red wavy underline in text boxes, text fields and rich editors. Click or right-click a word, or press Ctrl+. (⌘. on macOS) with the caret in it, to see suggestions. From the menu you can replace the word, ignore it on this page, or add it to your dictionary. In strict mode, spellings that differ from the Bangla Academy standard get an orange underline.
+Misspelled Bengali words get a red wavy underline in text boxes, text fields and rich editors. Click or right-click a word, or press Ctrl+. (⌘. on macOS) with the caret in it, to see suggestions. From the menu you can replace the word, ignore it on this page, or add it to your dictionary. Strict mode is on by default: spellings that differ from the Bangla Academy standard get an orange underline. Turn it off in the popup to accept them.
 
 The toolbar popup shows how many mistakes are on the current page. It has an on/off switch for the current site, a strict mode switch, a choice of Bengali or English for the extension's own text, and links to your dictionary and to https://bnspell.habibium.com. The extension's text is in Bengali by default.
 

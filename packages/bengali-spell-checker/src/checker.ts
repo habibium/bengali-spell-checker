@@ -40,7 +40,7 @@ export interface SpellChecker {
   /** Accept a word for the lifetime of this checker, e.g. from a user dictionary. */
   add(word: string): void;
   remove(word: string): void;
-  /** Flag variants and suggest the Bangla Academy form. */
+  /** Flag variants and suggest the Bangla Academy form. On by default; `false` accepts widely used variants. */
   setStrict(strict: boolean): void;
 }
 
@@ -49,7 +49,7 @@ export type WasmSource = string | URL | Response | ArrayBuffer | ArrayBufferView
 
 export interface SpellCheckerOptions {
   wasm?: WasmSource;
-  /** Start in Bangla Academy strict mode. */
+  /** Bangla Academy strict mode. Defaults to `true`; `false` accepts widely used variants. */
   strict?: boolean;
 }
 
@@ -124,6 +124,6 @@ export async function createSpellChecker(
     dictionary.names,
     dictionary.compounds,
   );
-  if (options?.strict) engine.setStrict(true);
+  engine.setStrict(options?.strict ?? true);
   return wrap(engine);
 }

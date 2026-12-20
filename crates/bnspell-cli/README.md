@@ -6,12 +6,13 @@ The binary embeds the dictionary, so it works from any directory with no setup. 
 
 ```sh
 bnspell check notes.txt
-bnspell check --json --strict < notes.txt
+bnspell check --json < notes.txt
+bnspell check --no-strict notes.txt
 bnspell suggest বাংলাদেস
 bnspell suggest --dict /path/to/dictionary বাংলাদেস
 ```
 
-`check` reads a file, or stdin when the file is omitted or `-`. `suggest` prints one suggestion per line. `--strict` flags a widely used variant and suggests the Bangla Academy form.
+`check` reads a file, or stdin when the file is omitted or `-`. `suggest` prints one suggestion per line. Strict mode is on by default: a widely used variant is flagged and the Bangla Academy form is suggested. `--no-strict` accepts those variants. `--strict` is still accepted, so older scripts keep working.
 
 `eval` and `corpus` score the dictionary. They expect this repository's layout (the package directory and its eval files), so they are for development rather than for a `cargo install` of the binary alone.
 

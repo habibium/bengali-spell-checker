@@ -7,7 +7,7 @@ let checker = bengali_spell_checker::SpellChecker::new(aff, dic)?;
 let misses = checker.check("ঢাকা বাংলাদেস।");
 ```
 
-`with_frequencies`, `with_variants`, `with_removals`, `with_names`, and `with_compounds` take the optional tables the project ships next to `bn_BD.aff`. `set_strict(true)` flags a widely used variant and suggests the Bangla Academy form.
+`with_frequencies`, `with_variants`, `with_removals`, `with_names`, and `with_compounds` take the optional tables the project ships next to `bn_BD.aff`. Strict mode is on by default: a widely used variant is flagged and the Bangla Academy form is the first suggestion. `set_strict(false)` accepts those variants.
 
 The crate ships the built files in `dictionary/`. Without the feature they are not compiled in, and you can read them from there, from the npm package `bengali-spell-checker` (also under `dictionary/`), or from a repository build (`pnpm --filter bengali-spell-checker build:dictionary`).
 

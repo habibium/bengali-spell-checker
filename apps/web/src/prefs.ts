@@ -31,16 +31,15 @@ export function clearDraft(): void {
 
 export function loadStrict(): boolean {
   try {
-    return localStorage.getItem(STRICT_KEY) === "1";
+    return localStorage.getItem(STRICT_KEY) !== "0";
   } catch {
-    return false;
+    return true;
   }
 }
 
 export function saveStrict(strict: boolean): void {
   try {
-    if (strict) localStorage.setItem(STRICT_KEY, "1");
-    else localStorage.removeItem(STRICT_KEY);
+    localStorage.setItem(STRICT_KEY, strict ? "1" : "0");
   } catch {
     // The setting still applies for this visit.
   }

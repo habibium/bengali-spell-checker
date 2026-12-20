@@ -51,7 +51,7 @@ async function readOptional(url: URL): Promise<string | undefined> {
 }
 
 /** Load the bundled dictionary from disk, including frequency, variants, removals, names, and compound heads when those files were built. */
-export async function loadSpellChecker(): Promise<SpellChecker> {
+export async function loadSpellChecker(options?: SpellCheckerOptions): Promise<SpellChecker> {
   const [aff, dic, freq, variants, removals, names, compounds] = await Promise.all([
     readFile(new URL("bn_BD.aff", dictionaryDirectory), "utf8"),
     readFile(new URL("bn_BD.dic", dictionaryDirectory), "utf8"),
@@ -61,5 +61,5 @@ export async function loadSpellChecker(): Promise<SpellChecker> {
     readOptional(new URL("bn_BD.names", dictionaryDirectory)),
     readOptional(new URL("bn_BD.compounds", dictionaryDirectory)),
   ]);
-  return createSpellChecker({ aff, dic, freq, variants, removals, names, compounds });
+  return createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, options);
 }

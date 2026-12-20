@@ -49,7 +49,7 @@ function snippet(text: string, start: number, end: number): string {
 }
 
 const files = await listTexts(dir);
-const checker = await loadSpellChecker();
+const checker = await loadSpellChecker({ strict: false });
 const rows = new Map<string, Row>();
 let tokens = 0;
 let flagged = 0;

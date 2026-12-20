@@ -71,20 +71,22 @@ test("underlines a misspelling, replaces it in one undo step, and ignores it", a
   await expect(page.locator(".cm-lintRange-error")).toHaveCount(0);
 });
 
-test("strict mode underlines an accepted variant", async ({ page }) => {
+test("strict mode is on by default and turning it off is remembered", async ({ page }) => {
   await page.locator(".cm-content").click();
   await page.keyboard.insertText("ব্যাবহার ব্যাবহারিক");
-  await expect(page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ })).toBeVisible();
-  await expect(page.locator(".cm-spelling-variant")).toHaveCount(0);
   const toggle = page.getByRole("checkbox", { name: "Strict" }).or(page.getByRole("switch", { name: "Strict" }));
-  await toggle.click();
+  await expect(toggle).toBeChecked();
   await expect(page.locator(".cm-spelling-variant", { hasText: "ব্যাবহারিক" })).toBeVisible();
+  await expect(page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ })).toBeVisible();
+  await toggle.click();
+  await expect(page.locator(".cm-spelling-variant")).toHaveCount(0);
   await expect(page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ })).toBeVisible();
 
   await page.reload();
   await ready(page);
-  await expect(toggle).toBeChecked();
-  await expect(page.locator(".cm-spelling-variant", { hasText: "ব্যাবহারিক" })).toBeVisible();
+  await expect(toggle).not.toBeChecked();
+  await expect(page.locator(".cm-lintRange-error", { hasText: /^ব্যাবহার$/ })).toBeVisible();
+  await expect(page.locator(".cm-spelling-variant")).toHaveCount(0);
 });
 
 test("moves by grapheme cluster and keeps joiners", async ({ page }, testInfo) => {

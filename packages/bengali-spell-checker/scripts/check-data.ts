@@ -237,7 +237,7 @@ if (errors.length === 0) {
       dic: built.dic,
       variants: variantsText,
       removals: built.removals,
-    });
+    }, { strict: false });
     for (const entry of [...additions, ...wiki, ...names, ...loanwords]) {
       if (!checker.correct(entry.word)) problem(`${entry.file}:${entry.line}: not accepted: ${entry.word}`);
     }

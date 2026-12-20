@@ -710,7 +710,7 @@ const spell = await createSpellChecker({
   freq: read("bn_BD.freq"),
   variants: read("bn_BD.variants"),
   removals: read("bn_BD.removals"),
-});
+}, { strict: false });
 for (const word of readFileSync(file, "utf8").split("\\n")) {
   if (word && !spell.correct(word)) console.log(word);
 }

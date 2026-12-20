@@ -15,7 +15,7 @@ Try it in the browser at https://bnspell.habibium.com (nothing you type leaves y
 
 ## Spelling
 
-Default mode accepts Bangla Academy spellings and the widely used variants in [`packages/bengali-spell-checker/data/variants.txt`](packages/bengali-spell-checker/data/variants.txt). Strict mode is off unless you turn it on. It flags a variant, and a variant plus a suffix when the Academy spelling with that suffix is a real word. The first suggestion is the Academy form: `জানুয়ারী` suggests `জানুয়ারি`, and `জানুয়ারীতে` suggests `জানুয়ারিতে`.
+Strict mode is on by default in every tool. It flags the widely used variants in [`packages/bengali-spell-checker/data/variants.txt`](packages/bengali-spell-checker/data/variants.txt), and a variant plus a suffix when the Academy spelling with that suffix is a real word. The first suggestion is the Academy form: `জানুয়ারী` suggests `জানুয়ারি`, and `জানুয়ারীতে` suggests `জানুয়ারিতে`. Non-strict mode accepts Bangla Academy spellings and those variants. To opt out, pass `--no-strict` to `bnspell`, `strict: false` to the npm package or the HTTP API, or call `set_strict(false)` in Rust; set `bengaliSpellChecker.strict` to `false` in VS Code; or turn off the Strict switch in the web editor or the browser extension.
 
 The checker normalizes text to NFC before lookup. It folds ত + hasant + ZWJ, and a word-final ত্ that is not a conjunct, to ৎ; drops nukta except on ড, ঢ, and য (so ড়, ঢ়, and য় stay decomposed); and removes ZWJ, ZWNJ, zero-width space, and the byte-order mark.
 
@@ -50,20 +50,20 @@ const checker = await loadSpellChecker();
 console.log(checker.correct("ঢাকা"));
 console.log(checker.suggest("বাংলাদেস", 5));
 console.log(checker.check("ঢাকা শহরে বাংলাদেস।"));
-checker.setStrict(true);
-console.log(checker.correct("জানুয়ারী"));
 console.log(checker.suggest("জানুয়ারী", 5));
+checker.setStrict(false);
+console.log(checker.correct("জানুয়ারী"));
 ```
 
 ```
 true
 [ 'বাংলাদেশ', 'বাংলাদের' ]
 [ { word: 'বাংলাদেস', start: 10, end: 18 } ]
-false
 [ 'জানুয়ারি' ]
+true
 ```
 
-`createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, options)` builds a checker from dictionary strings. `options.strict` starts in strict mode. `add(word)` and `remove(word)` change the running checker.
+`createSpellChecker({ aff, dic, freq, variants, removals, names, compounds }, options)` builds a checker from dictionary strings. `options.strict` defaults to `true`; `false` starts in non-strict mode. `loadSpellChecker` takes the same options. `add(word)` and `remove(word)` change the running checker.
 
 Browser. Serve the package's `dictionary/` and `wasm/` directories. `bn_BD.aff` and `bn_BD.dic` are required. `bn_BD.freq`, `bn_BD.variants`, `bn_BD.removals`, `bn_BD.names`, and `bn_BD.compounds` are used when those URLs respond. Pass the WebAssembly file; without it, loading throws `WebAssembly module is not initialized`.
 
@@ -95,7 +95,7 @@ let mut checker = SpellChecker::new(&aff, &dic)?
 
 checker.correct("ঢাকা");
 checker.suggest("বাংলাদেস", 5);
-checker.set_strict(true);
+checker.set_strict(false); // strict mode is the default
 ```
 
 `suggest` returns nothing when the word is already accepted or when `limit` is 0.
@@ -133,7 +133,7 @@ printf '%s\n' 'ঢাকা শহরে বাংলাদেস।' | bnspell 
 ```
 
 ```sh
-printf '%s\n' 'জানুয়ারী মাসে ঢাকা শহরে বাংলাদেস।' | bnspell check --strict
+printf '%s\n' 'জানুয়ারী মাসে ঢাকা শহরে বাংলাদেস।' | bnspell check
 ```
 
 ```
@@ -151,16 +151,16 @@ bnspell suggest বাংলাদেস --limit 5
 ```
 
 ```sh
-bnspell suggest জানুয়ারী --strict --limit 5
+bnspell suggest জানুয়ারী --limit 5
 ```
 
 ```
 জানুয়ারি
 ```
 
-`suggest` prints nothing when the word is accepted. The default limit is 8.
+`suggest` prints nothing when the word is accepted. The default limit is 8. `check`, `suggest` and `corpus` run in strict mode; `--no-strict` accepts widely used variants. `--strict` is still accepted.
 
-`bnspell eval` prints markdown tables for default and strict mode, for the complex-words list and the Wikipedia typos. `bnspell corpus DIR` counts misspellings in `.txt` files under a directory; `--out FILE` writes a TSV.
+`bnspell eval` prints markdown tables for non-strict and strict mode, for the complex-words list and the Wikipedia typos. `bnspell corpus DIR` counts misspellings in `.txt` files under a directory; `--out FILE` writes a TSV.
 
 ### HTTP API
 
@@ -181,7 +181,7 @@ docker run --rm -p 8787:8787 bnspell-api
 
 `GET /docs` is the API reference and `GET /openapi.json` the OpenAPI 3.1 document. `GET /api/health` returns `{"ready":true}`.
 
-`POST /api/check` takes JSON. `text` is a string of at most 100000 UTF-16 code units by default. `suggestions` is an optional boolean and defaults to true. `strict` is an optional boolean and defaults to false. `limit` is an optional integer from 1 to 20 and defaults to 5. Offsets in the response are UTF-16.
+`POST /api/check` takes JSON. `text` is a string of at most 100000 UTF-16 code units by default. `suggestions` is an optional boolean and defaults to true. `strict` is an optional boolean and defaults to true; `false` accepts widely used variants. `limit` is an optional integer from 1 to 20 and defaults to 5. Offsets in the response are UTF-16.
 
 ```sh
 curl -s -H 'content-type: application/json' \
@@ -193,11 +193,11 @@ curl -s -H 'content-type: application/json' \
 {"misspellings":[{"word":"বাংলাদেস","start":10,"end":18,"suggestions":["বাংলাদেশ","বাংলাদের"]}]}
 ```
 
-`GET /api/suggest` takes `word`. `limit` is the same range as on `/api/check`. `strict` is the query value `true` or `false` and defaults to false.
+`GET /api/suggest` takes `word`. `limit` is the same range as on `/api/check`. `strict` is the query value `true` or `false` and defaults to true.
 
 ```sh
 curl -s -G --data-urlencode 'word=জানুয়ারী' \
-  --data-urlencode 'strict=true' --data-urlencode 'limit=5' \
+  --data-urlencode 'limit=5' \
   http://127.0.0.1:8787/api/suggest
 ```
 
@@ -219,7 +219,7 @@ pnpm --filter bengali-spell-checker-vscode package
 code --install-extension apps/vscode/bengali-spell-checker-vscode-0.1.0.vsix
 ```
 
-`package` runs `vsce package` in `apps/vscode`. Checking is offline. Strict mode is the setting `bengaliSpellChecker.strict`. See [apps/vscode/README.md](apps/vscode/README.md).
+`package` runs `vsce package` in `apps/vscode`. Checking is offline. Strict mode is the setting `bengaliSpellChecker.strict`, on by default. See [apps/vscode/README.md](apps/vscode/README.md).
 
 ### Browser extension
 
@@ -258,7 +258,7 @@ Numbers below are from 2026-12-03, copied from [BENCHMARKS.md](BENCHMARKS.md). T
 
 complex-words, 604 pairs:
 
-| Metric | Default | Strict |
+| Metric | Non-strict | Strict |
 | --- | --- | --- |
 | Correct spelling accepted | 100.0% | 100.0% |
 | Misspelling caught | 90.1% | 97.2% |
@@ -269,13 +269,13 @@ complex-words, 604 pairs:
 
 Wikipedia typos, 415 pairs:
 
-| Metric | Default | Strict |
+| Metric | Non-strict | Strict |
 | --- | --- | --- |
 | Misspelling caught | 75.9% | 90.6% |
 | Right fix is the first suggestion | 70.4% | 84.3% |
 | Right fix in the top 5 | 72.8% | 87.5% |
 
-BENCHMARKS.md also compares other Bengali checkers on the same data: Hunspell with the Jacob Thomas and LibreOffice bn_BD dictionaries, the Ankur dictionary, Aspell, BNLP, bhashabid, and cspell. bnspell has the fewest false positives (none in either sample) and the highest share of right first suggestions. In default mode it catches fewer of the real Wikipedia typos than Hunspell (75.9% against 88.9%), because it accepts widely used variant spellings; strict mode catches 90.6%.
+BENCHMARKS.md also compares other Bengali checkers on the same data: Hunspell with the Jacob Thomas and LibreOffice bn_BD dictionaries, the Ankur dictionary, Aspell, BNLP, bhashabid, and cspell. bnspell has the fewest false positives (none in either sample) and the highest share of right first suggestions. In non-strict mode it catches fewer of the real Wikipedia typos than Hunspell (75.9% against 88.9%), because it accepts widely used variant spellings; strict mode, the default, catches 90.6%.
 
 The checker does not detect real-word errors. In `সে তার বইটা পরে পড়ে। তাঁর কথা পরে বলব।` it accepts `তার` and `তাঁর`, and `পরে` and `পড়ে`. A name or an abbreviation that is not in the dictionary is flagged. Names and dotted abbreviations that are listed are accepted.
 

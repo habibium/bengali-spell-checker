@@ -1,7 +1,7 @@
 Bengali Spell Checker {{version}}: Bengali word lists
 
 Plain UTF-8 text, one word per line, Unix line endings, no byte order mark.
-Every line is a spelling that Bengali Spell Checker accepts in its default mode.
+Every line is a spelling that Bengali Spell Checker accepts in non-strict mode.
 
 Files
   bn_BD-words.txt         every accepted form the dictionary generates. Words

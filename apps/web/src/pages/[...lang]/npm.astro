@@ -27,13 +27,15 @@ const checker = await loadSpellChecker();
 console.log(checker.correct("ঢাকা"));
 console.log(checker.suggest("বাংলাদেস", 5));
 console.log(checker.check("ঢাকা শহরে বাংলাদেস।"));
-checker.setStrict(true);
-console.log(checker.suggest("জানুয়ারী", 5));`;
+console.log(checker.suggest("জানুয়ারী", 5));
+checker.setStrict(false);
+console.log(checker.correct("জানুয়ারী"));`;
 
 const nodeOutput = `true
 [ 'বাংলাদেশ', 'বাংলাদের' ]
 [ { word: 'বাংলাদেস', start: 10, end: 18 } ]
-[ 'জানুয়ারি' ]`;
+[ 'জানুয়ারি' ]
+true`;
 
 const browser = `import { loadSpellChecker } from "bengali-spell-checker";
 
@@ -97,7 +99,7 @@ const schemas = [
       <li><code>correct(word)</code>: {bn ? "শব্দটি সঠিক কি না (true বা false)।" : "returns true if the word is accepted."}</li>
       <li><code>suggest(word, limit = 8)</code>: {bn ? "শব্দের ব্যবহারের হার অনুযায়ী সাজানো সাজেশন লিস্ট।" : "frequency-ranked suggestions (default limit 8)."}</li>
       <li><code>check(text)</code>: {bn ? "সব ভুল শব্দ ও মূল স্ট্রিংয়ে UTF-16 ইনডেক্স ফেরত দেয় (সাজেশন ছাড়া)।" : "returns all misspelled words with UTF-16 start/end offsets (without suggestions)."}</li>
-      <li><code>setStrict(boolean)</code>: {bn ? "বাংলা একাডেমির স্ট্রিক্ট মোড চালু বা বন্ধ করে।" : "enables or disables Bangla Academy strict mode."}</li>
+      <li><code>setStrict(boolean)</code>: {bn ? "বাংলা একাডেমির স্ট্রিক্ট মোড চালু বা বন্ধ করে। এটি ডিফল্টভাবে চালু থাকে।" : "enables or disables Bangla Academy strict mode, which is on by default."}</li>
       <li><code>add(word)</code>, <code>remove(word)</code>: {bn ? "চলমান চেকারে শব্দ যোগ বা বাদ দেয়।" : "adds or removes a word in the active checker instance."}</li>
     </ul>
 

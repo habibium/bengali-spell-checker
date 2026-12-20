@@ -128,8 +128,8 @@
         },
         "bengaliSpellChecker.strict": {
           "type": "boolean",
-          "default": false,
-          "description": "Flag widely used spellings and suggest the Bangla Academy form."
+          "default": true,
+          "description": "Flag widely used spellings and suggest the Bangla Academy form. Turn off to accept them."
         }
       }
     }

@@ -8,7 +8,7 @@
 - Source code: https://github.com/habibium/bengali-spell-checker
 - License: GPL-3.0-only
 - Privacy: The web editor, the browser extension and the VS Code extension run 100% locally. No text is sent to any server. Privacy policy: https://bnspell.habibium.com/en/privacy/
-- Spelling standard: Bangla Academy rules. Default mode accepts common variants (such as `জানুয়ারী`); strict mode flags them and suggests the Academy spelling (`জানুয়ারি`).
+- Spelling standard: Bangla Academy rules. Strict mode is on by default: it flags common variants (such as `জানুয়ারী`) and suggests the Academy spelling (`জানুয়ারি`). Non-strict mode, which every tool offers as an opt-out, accepts those variants.
 - Suggestions: Ranked by word frequency derived from Bengali Wikipedia (99,978 word frequencies).
 - Dictionary size: 100,907 root entries, 19,815 names, 466 curated loanwords, 53 compound word heads.
 

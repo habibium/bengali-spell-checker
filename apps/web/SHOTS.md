@@ -22,4 +22,4 @@ Editor shots in `src/assets/shots/{bn,en}/` are from the v2 editor. Refresh them
 | `src/assets/shots/any/vscode-underline.png` | Markdown file in VS Code with misspelled Bengali underlined and status bar count | `1280×800` | `en` | dark/light | Current (valid) |
 | `src/assets/shots/any/vscode-fix.png` | Quick Fix menu open showing `Change to …` suggestions | `1280×800` | `en` | dark/light | Current (valid) |
 | `src/assets/shots/any/libreoffice-extensions.png` | LibreOffice `Tools > Extensions` dialog with `bn_BD.oxt` installed | `1024×680` | `en` | light | Optional new shot |
-| `src/assets/shots/any/cli-check.png` | Terminal running `bnspell check` and `bnspell suggest --strict` on Bengali text | `960×540` | `bn`/`en` | dark | Optional new shot |
+| `src/assets/shots/any/cli-check.png` | Terminal running `bnspell check` and `bnspell suggest` on Bengali text | `960×540` | `bn`/`en` | dark | Optional new shot |

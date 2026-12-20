@@ -64,7 +64,7 @@ const [aff, dic, freq, variants, removals, names] = await Promise.all([
   readFile(new URL("bn_BD.removals", dictionaryDir), "utf8"),
   readFile(new URL("bn_BD.names", dictionaryDir), "utf8"),
 ]);
-const checker = await createSpellChecker({ aff, dic, freq, variants, removals, names });
+const checker = await createSpellChecker({ aff, dic, freq, variants, removals, names }, { strict: false });
 const accepted = new Map<string, boolean>();
 
 function remembers(word: string): boolean {

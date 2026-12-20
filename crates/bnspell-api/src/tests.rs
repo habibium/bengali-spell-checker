@@ -319,6 +319,10 @@ async fn check_accepts_the_limit_boundaries() {
 #[tokio::test]
 async fn check_strict_flags_a_variant_and_rejects_a_non_boolean() {
     let app = strict_app();
+    let (status, body) = call(&app, check_request(&json!({ "text": "ক্যালকাটা" }).to_string())).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["misspellings"][0]["word"], json!("ক্যালকাটা"));
+
     let (status, body) = call(
         &app,
         check_request(&json!({ "text": "ক্যালকাটা", "strict": true }).to_string()),
@@ -348,6 +352,29 @@ async fn check_strict_flags_a_variant_and_rejects_a_non_boolean() {
 #[tokio::test]
 async fn suggest_strict_is_a_boolean_query() {
     let app = strict_app();
+    let (status, body) = call(
+        &app,
+        Request::builder()
+            .uri(suggest_uri("ক্যালকাটা", None))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["correct"], json!(false));
+
+    let (status, body) = call(
+        &app,
+        Request::builder()
+            .uri(format!("{}&strict=false", suggest_uri("ক্যালকাটা", None)))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body["correct"], json!(true));
+    assert_eq!(body["suggestions"], json!([]));
+
     let (status, body) = call(
         &app,
         Request::builder()

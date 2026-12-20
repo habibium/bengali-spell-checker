@@ -30,15 +30,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     for token in checker.check("ঢাকা শহরে বাংলাদেস।") {
         println!("{} {}..{}", token.word, token.start, token.end);
     }
-    checker.set_strict(true);
     println!("{}", checker.suggest("জানুয়ারী", 5).join(", "));
+    checker.set_strict(false);
+    println!("{}", checker.correct("জানুয়ারী"));
     Ok(())
 }`;
 
 const output = `true
 বাংলাদেশ, বাংলাদের
 বাংলাদেস 26..50
-জানুয়ারি`;
+জানুয়ারি
+true`;
 
 const fromFiles = `use bengali_spell_checker::SpellChecker;
 

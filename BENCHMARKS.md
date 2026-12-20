@@ -5,10 +5,12 @@
 Run with `pnpm eval` from the repo root (`pnpm eval --verbose` from `packages/bengali-spell-checker` also lists the failing words). It builds the dictionary, then compares:
 
 - **Source dictionary, raw input**: `dictionaries/bn_BD.Jacob-Thomas…` loaded into nspell as-is, the way the web demo worked before normalization.
-- **Built dictionary, Rust engine**: the output of `build:dictionary`, queried through `createSpellChecker`. That function runs the Rust core (spellbook) compiled to WebAssembly. This is the default policy: Bangla Academy spellings and the widely used variants in `data/variants.txt`.
+- **Built dictionary, Rust engine**: the output of `build:dictionary`, queried through `createSpellChecker`. That function runs the Rust core (spellbook) compiled to WebAssembly. This is non-strict mode: Bangla Academy spellings and the widely used variants in `data/variants.txt`.
 - **Built dictionary, strict**: the same checker with strict mode on. A variant, including a variant plus a suffix, is flagged, and the first suggestion is the Academy form.
 
-`bnspell eval` prints the default and strict scores for that built dictionary.
+Strict mode is the default in every tool from 0.4.0. The eval passes the mode explicitly, so the non-strict columns still measure the variant-accepting policy.
+
+`bnspell eval` prints the non-strict and strict scores for that built dictionary.
 
 Test data:
 
@@ -36,9 +38,9 @@ Results from 2026-12-13 (nspell 2.1.5 for the source column, Rust core via WebAs
 | Check, per word | 0.1 µs | 2.7 µs | 3.7 µs |
 | Suggest, median / p95 | 2 / 240 ms | 36 / 126 ms | 34 / 130 ms |
 
-Real typos (Wikipedia), 415 pairs. Both columns are the built dictionary. Default is the usual policy; strict flags variants.
+Real typos (Wikipedia), 415 pairs. Both columns are the built dictionary. Non-strict accepts variants; strict, the default, flags them.
 
-| Metric | Default | Strict |
+| Metric | Non-strict | Strict |
 |---|---|---|
 | Misspelling caught | 77.8% | 93.0% |
 | Right fix is the first suggestion | 72.3% | 87.0% |
@@ -49,7 +51,7 @@ Real typos (Wikipedia), 415 pairs. Both columns are the built dictionary. Defaul
 
 The same pairs by half:
 
-| Metric | Training, default | Training, strict | Held-out, default | Held-out, strict |
+| Metric | Training, non-strict | Training, strict | Held-out, non-strict | Held-out, strict |
 |---|---|---|---|---|
 | Misspelling caught | 79.0% | 94.4% | 76.6% | 91.5% |
 | Right fix is the first suggestion | 74.8% | 89.7% | 69.7% | 84.1% |
@@ -59,7 +61,7 @@ The same pairs by half:
 
 Before is commit `af25a7f`, scored with the same `eval/run.ts`. Each cell is misspellings caught, then the right fix as the first suggestion; the false-positive rows give the share of words flagged.
 
-| Set | Before, default | After, default | Before, strict | After, strict |
+| Set | Before, non-strict | After, non-strict | Before, strict | After, strict |
 |---|---|---|---|---|
 | Wikipedia training half (214 pairs) | 75.7%, 72.0% | 79.0%, 74.8% | 90.2%, 85.5% | 94.4%, 89.7% |
 | Wikipedia held-out half (201 pairs) | 76.1%, 69.2% | 76.6%, 69.7% | 91.0%, 83.6% | 91.5%, 84.1% |
@@ -79,17 +81,17 @@ The causes fixed, from the misspellings the training half accepted:
 - Strict mode read দেয়াল, দেয়ালে and দেয়ালের as the variant দেয়া plus a suffix. A `word<TAB>word` line in `variants.txt` now marks a standard word that begins with a variant, and a name form (এলিসন, পিঙ্কি) is never split either.
 - Two source entries ended in an unassigned danda code point (অনুবাদক৤, সূচনায়৤) and one in । (সাভার।); the build strips it. The ten entries with ’ (কা’বা, তা’আলা, দু’হাতে, ...) are dropped: the tokenizer splits at ’, so they could never match, and suggesting বিদ’আত produced two flagged halves. কাবা, তাআলা and দুহাতে were already accepted; বিদআত is added.
 
-Right fix first among caught dropped from 93.0% to 92.9% in default mode because one newly caught word, আরোও, gets আলোও first and আরও second.
+Right fix first among caught dropped from 93.0% to 92.9% in non-strict mode because one newly caught word, আরোও, gets আলোও first and আরও second.
 
 Ten future-tense conditions in the source affix file are missing an opening bracket (`^য়া]া` instead of `[^য়া]া`); the dictionary build repairs that typo before rewriting conditions.
 
 The system `hunspell` binary (1.7.5) on the formal text: 45 words flagged with the source dictionary, 1 (কিনে) with an earlier built dictionary. This eval flagged none.
 
-The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 652,678 bytes, 217,712 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 76.3% (strict 83.1%) and the top 5 at 84.1% (strict 91.4%). Native suggest was 34.0 ms median and 90.8 ms p95 in default mode, and 30.9 ms median and 90.4 ms p95 in strict mode. Dictionary load was 0.118 s, and RSS grew by 18,661,376 bytes (high-water mark 28,569,600); the previous dictionary measured 0.118 to 0.122 s and 18,788,352 bytes on the same machine that day. The WebAssembly load in the table above reads 0.2 s; the previous dictionary read 0.2 to 0.3 s in the same session, so that row moved with machine load, not the dictionary. On the 415 Wikipedia pairs, `bnspell eval` scored the first suggestion at 72.3% (strict 87.0%) and the top 5 at 74.7% (strict 89.9%). Native suggest there was 37.8 ms median and 104.5 ms p95 in default mode, and 37.4 ms median and 110.3 ms p95 in strict mode.
+The built column's heap figure is the V8 heap after a garbage collection. The word list lives in WebAssembly memory, so that delta rounds to 0. The WebAssembly module is 652,678 bytes, 217,712 bytes gzipped, before `wasm-opt` (binaryen was not installed). spellbook's n-gram pass walks a hash table; the checker builds it with a fixed seed, so suggestion order no longer changes between processes. `bnspell eval` on the same dictionary scored the first suggestion at 76.3% (strict 83.1%) and the top 5 at 84.1% (strict 91.4%). Native suggest was 34.0 ms median and 90.8 ms p95 in non-strict mode, and 30.9 ms median and 90.4 ms p95 in strict mode. Dictionary load was 0.118 s, and RSS grew by 18,661,376 bytes (high-water mark 28,569,600); the previous dictionary measured 0.118 to 0.122 s and 18,788,352 bytes on the same machine that day. The WebAssembly load in the table above reads 0.2 s; the previous dictionary read 0.2 to 0.3 s in the same session, so that row moved with machine load, not the dictionary. On the 415 Wikipedia pairs, `bnspell eval` scored the first suggestion at 72.3% (strict 87.0%) and the top 5 at 74.7% (strict 89.9%). Native suggest there was 37.8 ms median and 104.5 ms p95 in non-strict mode, and 37.4 ms median and 110.3 ms p95 in strict mode.
 
-Strict mode caught 43 misspellings the default policy accepts, so misspelling-caught rises from 91.1% to 98.2%. Every listed correction in `complex-words.txt` is accepted in both modes.
+Strict mode caught 43 misspellings non-strict mode accepts, so misspelling-caught rises from 91.1% to 98.2%. Every listed correction in `complex-words.txt` is accepted in both modes.
 
-Known weaknesses: on the Wikipedia pairs, default mode still accepts 22.2% of misspellings and strict mode 7.0%. In the training half, 33 of the 45 misspellings default mode accepts are listed variants, most of them ী for ি (শ্রেণী, ফরাসী, বাড়ীর); default mode accepts those by design and strict mode flags them. The other 12, which strict mode accepts too, are real words or doubtful corrections: হত, যা, অনুগত, মতই, লক্ষে, দুর, পারেনি, ঘাটিতে (ঘা plus টিতে), the place name আদ্রা, বর্ন (also the name Born), and লোকসংগীতের and সংগীতে, where the listed correction is the non-Academy form. The held-out half gained one caught word in each mode, so most of the training-half gain came from fixing single entries rather than rules that carry over. 8.9% of the `complex-words.txt` misspellings are accepted by default, nearly all listed variants; strict mode still accepts 1.8% (11 words): real words (ক্রুর, ব্যাপি), names (শংকর, উর্মি), spellings Wikipedia prefers over the listed correction (পশ্চাৎগামী, লঘুকরণ), and forms built from short or junk stems (গগণ from the letter গ, মনিষী, তর্জনি). A restored hasant, a রেফ, a doubled consonant, or an Avro/Bijoy key slip outranks a frequent unrelated edit, but two repairs in the same tier are still ordered by Wikipedia frequency. The runtime engine does not expand every affixed form at load time.
+Known weaknesses: on the Wikipedia pairs, non-strict mode still accepts 22.2% of misspellings and strict mode 7.0%. In the training half, 33 of the 45 misspellings non-strict mode accepts are listed variants, most of them ী for ি (শ্রেণী, ফরাসী, বাড়ীর); non-strict mode accepts those by design and strict mode flags them. The other 12, which strict mode accepts too, are real words or doubtful corrections: হত, যা, অনুগত, মতই, লক্ষে, দুর, পারেনি, ঘাটিতে (ঘা plus টিতে), the place name আদ্রা, বর্ন (also the name Born), and লোকসংগীতের and সংগীতে, where the listed correction is the non-Academy form. The held-out half gained one caught word in each mode, so most of the training-half gain came from fixing single entries rather than rules that carry over. 8.9% of the `complex-words.txt` misspellings are accepted in non-strict mode, nearly all listed variants; strict mode still accepts 1.8% (11 words): real words (ক্রুর, ব্যাপি), names (শংকর, উর্মি), spellings Wikipedia prefers over the listed correction (পশ্চাৎগামী, লঘুকরণ), and forms built from short or junk stems (গগণ from the letter গ, মনিষী, তর্জনি). A restored hasant, a রেফ, a doubled consonant, or an Avro/Bijoy key slip outranks a frequent unrelated edit, but two repairs in the same tier are still ordered by Wikipedia frequency. The runtime engine does not expand every affixed form at load time.
 
 On the science text, the built dictionary flagged 6.3% of words (667) before the science additions and 4.8% (512) after; strict mode went from 6.9% (733) to 5.5% (578). Those figures are from before the spelling review of the text; on the reviewed text the same dictionary flags 4.6% (491), and strict mode 4.7% (500). Strict mode dropped more because the review replaced variant spellings, which it rightly flags, with their Academy forms. What is still flagged is mostly terms that appear only in those held-out articles, such as কাইনেজ, নিউক্লাইড and ইউক্যারিওটিক. Strict mode now flags 499: দেয়ালের is no longer read as a variant.
 
@@ -151,7 +153,7 @@ Versions:
 - bhashabid 1.0.1 (MIT), published 2026-11-15. The loaded lexicon has 78,625 entries. Of the 78,737 lines in the packaged list, 78,584 are stems from the Jacob bn_BD dictionary with the affix flags removed. Its `is_known` also accepts a stem plus a suffix or a split compound, and suggestions only consider words whose length differs by at most one.
 - cspell 10.7.0 (MIT) with `@cspell/dict-bn` 1.0.6 (GPL-3.0-only), a trie of `BengaliWordList_439.txt` from MinhasKamal/BengaliDictionary. The default English configuration was turned off. Ten suggestions were requested, without extra tie results.
 
-On the Wikipedia pairs, default bnspell catches fewer misspellings than Hunspell with either bn_BD affix file and fewer than Aspell: 75.9% against 88.9%, 88.7%, and 88.0%. LibreOffice also places the right word in the top 5 more often there, 76.9% against 72.8%. Strict mode catches 90.6% and puts the right word first 84.1% of the time, and it still marks none of the formal or informal sample. It rejects 5 of the 415 Wikipedia corrections.
+On the Wikipedia pairs, non-strict bnspell catches fewer misspellings than Hunspell with either bn_BD affix file and fewer than Aspell: 75.9% against 88.9%, 88.7%, and 88.0%. LibreOffice also places the right word in the top 5 more often there, 76.9% against 72.8%. Strict mode catches 90.6% and puts the right word first 84.1% of the time, and it still marks none of the formal or informal sample. It rejects 5 of the 415 Wikipedia corrections.
 
 Suggestion speed goes the other way. Hunspell's median on the Jacob and LibreOffice dictionaries is about 1 ms, Aspell's median is 0.4 ms, bhashabid's is about 1 ms, and cspell's is about 4 ms. BNLP's median is 0.01 ms. The WebAssembly checker takes 36 ms median on the complex-word misses and 43 ms on the Wikipedia misses. Ankur is the slow column, 113 ms and 129 ms median, because suggestions walk a flat list of half a million words. Hunspell's 95th percentile on the Jacob dictionary is 73 ms on the complex-word misses and 93 ms on the Wikipedia misses, still under this checker's median.
 
