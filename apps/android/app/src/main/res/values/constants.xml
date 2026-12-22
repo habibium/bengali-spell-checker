@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="english" translatable="false">English</string>
+    <string name="bengali" translatable="false">বাংলা</string>
+    <!-- শুন্য is always a typo. আরো is flagged only in strict mode. -->
+    <string name="try_sample" translatable="false">ঘরটা একদম শুন্য। আরো একবার দেখো।</string>
+</resources>
