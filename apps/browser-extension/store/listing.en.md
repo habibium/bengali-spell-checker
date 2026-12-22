@@ -33,7 +33,7 @@ Privacy
 The spell checking engine and the dictionary ship inside the extension. Your text is checked on your computer. The extension makes no network requests and collects no data.
 
 Dictionary
-100,907 root words from Jacob Thomas's bn_BD dictionary, plus more than 19,800 names of people, places and organizations. Suggestions are ranked by how often each word appears on Bengali Wikipedia.
+More than 100,000 root words from Jacob Thomas's bn_BD dictionary, plus more than 19,800 names of people, places and organizations. Suggestions are ranked by how often each word appears on Bengali Wikipedia.
 
 Where it does not work
 • Google Docs, Sheets and Slides draw text on a canvas, so no extension can underline words there. Google Forms works.
