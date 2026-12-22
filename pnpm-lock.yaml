@@ -20,6 +20,15 @@ importers:
 
   apps/browser-extension:
     devDependencies:
+      '@fontsource/hind-siliguri':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/inter':
+        specifier: 5.3.1
+        version: 5.3.1
+      '@fontsource/noto-sans-bengali':
+        specifier: 5.3.0
+        version: 5.3.0
       '@lexical/history':
         specifier: 0.54.0
         version: 0.54.0(typescript@7.0.2)
