@@ -1,6 +1,6 @@
 # Bengali spell checking in native operating systems
 
-This plan covers adding the Rust engine in `crates/bengali-spell-checker` to the spell checkers built into Android, Windows, macOS, iOS and Linux. A browser extension is being built separately, so this plan covers only the operating systems.
+This plan covers adding the Rust engine in `crates/bengali-spell-checker` to the spell checkers built into Android, Windows, macOS, iOS and Linux. The [browser extension](../apps/browser-extension/README.md) covers Chrome, Edge and Firefox on computers, so this plan covers only the operating systems.
 
 Sources were checked on 2026-12-13. Each claim links to Microsoft Learn, Android Developers, Apple Developer, the vendor's support pages, or the source code it describes. Each claim's evidence is labeled:
 
@@ -33,11 +33,12 @@ These facts come from this repository and decide how the engine is embedded ever
   - The release `bnspell` binary, which embeds them, is 9.4 MB on x86_64 Linux.
 - Read-only calls are `correct_with`, `suggest_with` and `check_with`. Each takes `&self` and a `strict` flag, so one shared checker can serve concurrent callers. `add` and `remove` need `&mut self`, so a shared instance needs a lock. That `SpellChecker` is `Send + Sync` is an inference: the first milestone should add a compile-time assertion.
 - `check_with` returns tokens with UTF-16 offsets (`start_utf16`, `end_utf16`). See [`tokenize.rs`](../crates/bengali-spell-checker/src/tokenize.rs). Android passes Java strings and Windows passes `LPCWSTR`, and both count in UTF-16 code units, so no offset conversion is needed on either.
-- Performance from [`engine-spike.md`](engine-spike.md) on a desktop i5-12400:
-  - load in about 15 ms;
-  - RSS about 8 to 13 MB;
-  - check about 3.3 µs per word;
-  - suggest about 30 ms median and 74 ms at the 95th percentile.
+- Native performance on a desktop, with every table loaded, from [`BENCHMARKS.md`](../BENCHMARKS.md):
+  - load in about 120 ms;
+  - RSS about 19 MB after loading, 29 MB at its peak;
+  - suggest about 34 ms median and 91 ms at the 95th percentile.
+
+  Checking takes about 2 to 3 µs per word (`bnspell eval`, 2026-12-22).
 
   Phone numbers are unknown and must be measured (**test**).
 - The license is GPL-3.0-only, and the word list is GPL-2.0-or-later from third parties (see `crates/bengali-spell-checker/dictionary/Copyright`). This matters for the Apple App Store; see [iOS](#ios).

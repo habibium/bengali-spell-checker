@@ -10,20 +10,20 @@ Astro builds every page to static HTML. The editor is a React island loaded with
 | --- | --- |
 | `src/pages/[...lang]/` | One file per page. `getStaticPaths` builds each in Bengali at the root and in English under `/en/`. |
 | `src/pages/404.astro`, `src/pages/en/404.astro` | Not-found pages. nginx picks one by path prefix. |
-| `src/pages/sitemap.xml.ts` | Sitemap with `hreflang` alternates. |
+| `astro.config.ts` | Site settings, including the sitemap (`/sitemap-index.xml`) with `hreflang` alternates. |
 | `src/site/i18n.ts` | Page slugs, URLs and the shared header and footer text. |
 | `src/editor/strings.ts` | Editor text in both languages. |
-| `src/assets/shots/` | Guide screenshots. `bn/` and `en/` come from `pnpm screenshots`; `any/` (VS Code) from `scripts/vscode-shots.ts`. |
+| `src/assets/shots/` | Guide screenshots. `bn/` and `en/` come from `pnpm screenshots`, except `extension-menu.png`, which the browser extension's `store:shots` writes; `any/` (VS Code) from `scripts/vscode-shots.ts`. |
 
 Typing cost does not grow with the document. Spell marks live in a CodeMirror state field that is mapped through each edit, the word count is updated from the text around each edit (`src/editor/wordcount.ts`), and the checker reads only the slice it checks. Drafts longer than 1,000,000 characters are not kept in `localStorage`; the editor says so and points to Save.
 
 ## Editor
 
-CodeMirror 6 (`@codemirror/state` 6.7.6, `view` 6.44.2, `commands` 6.11.2, `lint` 6.9.8). A Monaco build of this page was not made. The notes below are from one headless Chromium session (Playwright 1.65.2) on 5 December 2026, using Noto Sans Bengali and the sample `ক্ষ্ম স্ত্র ন্ত্র র‍্যাব জ্ঞ ৎ`.
+CodeMirror 6 (`@codemirror/state`, `view` and `commands`). A Monaco build of this page was not made. The notes below are from one headless Chromium session (Playwright 1.65.2) on 5 December 2026, with `state` 6.7.6, `view` 6.44.2, `commands` 6.11.2 and `lint` 6.9.8 (since removed), using Noto Sans Bengali and the sample `ক্ষ্ম স্ত্র ন্ত্র র‍্যাব জ্ঞ ৎ`.
 
 Cursor and selection. Grapheme boundaries in that sample are offsets 0, 5, 6, 11, 12, 17, 18, 23, 24, 25, 28, 29. CodeMirror arrow keys land on those boundaries. Shift+Right from the start selects `ক্ষ্ম`, and the caret stays within 3px of that cluster's right edge (`e2e/spellcheck.spec.ts`). Monaco 0.58 does not. From the start of `ক্ষ্ম` its ArrowRight offsets were 0, 2, 4, 5, 6, 8, 10, 11, so the caret steps inside the conjunct. Shift+Right selects `ক্` (ক plus hasant), not `ক্ষ্ম`. At model column 3 the painted caret was still `left: 0` on a single span for the whole line, 21px short of the cluster's right edge.
 
-Bundle. Minifying those four CodeMirror packages together produces 299,227 bytes (97,717 gzip). The built page script, which also includes React, is 542 kB (173 kB gzip). `monaco.editor.create` in `monaco-editor` 0.58 fetched 1,329,380 bytes gzip: `editor.main.js` is a 1,237-byte stub, and the editor chunk, CSS, and workers make up the rest. Joiner characters already in the document (ZWJ) were kept by both.
+Bundle. Minifying those four CodeMirror packages together produces 299,227 bytes (97,717 gzip). The built page script, which also includes React, was 542 kB (173 kB gzip). `monaco.editor.create` in `monaco-editor` 0.58 fetched 1,329,380 bytes gzip: `editor.main.js` is a 1,237-byte stub, and the editor chunk, CSS, and workers make up the rest. Joiner characters already in the document (ZWJ) were kept by both.
 
 IME. Headless Chromium has no Bengali input method, so composition was not measured. Spellcheck waits while CodeMirror's `view.composing` is set and runs again on `compositionend`.
 

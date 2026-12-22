@@ -78,7 +78,7 @@ The draft has renamed its parameters between versions (the older `RateLimit-Limi
 A field with the wrong JSON type is `400`. The body is JSON:
 
 ```json
-{ "misspellings": [{ "word": "বাংলাদেস", "start": 5, "end": 13, "suggestions": ["বাংলাদেশ"] }] }
+{ "misspellings": [{ "word": "বাংলাদেস", "start": 5, "end": 13, "suggestions": ["বাংলাদেশ", "বাংলাদের"] }] }
 ```
 
 `start` and `end` are UTF-16 code unit offsets into `text`, the same indexes JavaScript uses. `suggestions` is omitted when the request set `"suggestions": false`. A word misspelled several times appears once per occurrence; its suggestions are computed once.
@@ -86,7 +86,7 @@ A field with the wrong JSON type is `400`. The body is JSON:
 `GET /api/suggest` takes `word` (required, at most 1000 UTF-16 code units). A longer word is `422` with `{"error":"word must be at most 1000 characters"}`. `limit` is the same integer as on `/api/check`. `strict` is the query value `true` or `false` and defaults to `true`. Any other `strict` value is `400`.
 
 ```json
-{ "word": "বাংলাদেস", "correct": false, "suggestions": ["বাংলাদেশ"] }
+{ "word": "বাংলাদেস", "correct": false, "suggestions": ["বাংলাদেশ", "বাংলাদের"] }
 ```
 
 Every error body is `{"error": "..."}`.
@@ -156,13 +156,13 @@ curl -fsS -X POST http://127.0.0.1:8787/api/check -H 'content-type: application/
 
 Then open http://127.0.0.1:8787/docs.
 
-The release workflow also pushes `ghcr.io/habibium/bnspell-api` (tags `0.1.0`, `0.1`, and `latest` for a non-prerelease `v0.1.0`), so you can skip the build:
+Each release also pushes `ghcr.io/habibium/bnspell-api`, so you can skip the build. A release `vX.Y.Z` gets the tags `X.Y.Z`, `X.Y`, and `latest`; a prerelease gets only its full version. The image is public and needs no login to pull:
 
 ```sh
 docker run --rm -p 8787:8787 ghcr.io/habibium/bnspell-api:latest
 ```
 
-The image is `linux/amd64`. `BNSPELL_DICT` inside the image is `/opt/bnspell/dictionary`. GitHub Container Registry packages are private until the owner makes them public.
+The image is `linux/amd64`. `BNSPELL_DICT` inside the image is `/opt/bnspell/dictionary`.
 
 ### Dokploy
 

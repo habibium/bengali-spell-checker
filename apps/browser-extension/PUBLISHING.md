@@ -4,9 +4,17 @@ Every `v*` tag runs `.github/workflows/release.yml`. The `browser-extension` job
 
 The version comes from `apps/browser-extension/package.json`, which `pnpm release:notes X.Y.Z` bumps with the rest of the project. Every store refuses a version it already has, so a store job that has succeeded cannot be re-run for the same tag.
 
-The extension first reaches the stores with the first tag cut after this workflow change. v0.3.0 was tagged before it, so its release has no extension jobs. For v0.3.0 itself, the Chrome and Edge first listings below are made by hand from `apps/browser-extension/dist/zip/` (`pnpm --filter browser-extension zip`).
+Chrome and Edge need their first version uploaded by hand, because their APIs cannot create a listing. That was done with 0.4.0, and the steps below record how. The release workflow created the Firefox listing with the same version. Later versions go through the workflow, once the store's settings exist.
 
-Listing text, categories, screenshots and the promo tile are in [store/](store/). Privacy answers are in [store/privacy-practices.md](store/privacy-practices.md). The privacy policy URL is https://bnspell.habibium.com/en/privacy/.
+| Store | ID |
+| --- | --- |
+| Chrome Web Store | Item `nnpoakadoihmnpnnnomhncmoojahdale`, publisher `75ff1689-a38c-45d5-a9f0-ff184e636b7b` |
+| Edge Add-ons | Product `be5a03d1-f793-47e6-b971-0de439bf6396` |
+| Firefox Add-ons | Slug `bengali-spell-checker`, add-on ID `bengali-spell-checker@habibium.com` |
+
+None of these is a secret.
+
+Listing text, categories, screenshots, the promo tile and the Chrome store icon are in [store/](store/). `pnpm --filter browser-extension store:shots` retakes the screenshots and the tile. `pnpm --filter browser-extension store:video` records an optional promo video in each language into `dist/video/`; it needs `ffmpeg`. Privacy answers are in [store/privacy-practices.md](store/privacy-practices.md). The privacy policy URL is https://bnspell.habibium.com/en/privacy/.
 
 After a store approves the extension, put its listing URL in `BROWSER_STORES` in `apps/web/src/site/i18n.ts`. The website's install button then links to the store instead of the zip.
 
@@ -16,17 +24,17 @@ After a store approves the extension, put its listing URL in `BROWSER_STORES` in
 
 1. Turn on 2-Step Verification on the Google account you will publish with. The store requires it.
 2. Register at https://chrome.google.com/webstore/devconsole. There is a one-time registration fee: US$5 is the last amount Google published, and the dashboard shows the current amount when you pay. Bangladesh is a supported country.
-3. In Account, set the publisher name, verify the contact email, and declare trader or non-trader status. Traders' name, address and phone number are shown publicly on the listing. A free, open-source extension with no sales is normally non-trader.
+3. In the dashboard's Settings, set the publisher name, add a contact email and verify it, and declare trader or non-trader status. Submit for review stays disabled until the email is verified. The listing shows that email publicly. Traders' name, address and phone number are shown publicly on the listing. A free, open-source extension with no sales is normally non-trader.
 
 ### 2. First version, by hand
 
 The API cannot create an item.
 
 1. Choose Add new item and upload `bnspell-chrome.zip`.
-2. Store listing: add both languages (the package has `bn` and `en`). Paste the description from `store/listing.bn.md` and `store/listing.en.md`. Set the category to Workflow & Planning. Upload the four screenshots for each language from `store/screenshots/`. Upload the small promo tile `store/promo/small-tile-440x280-bn.png`; Chrome takes one tile for all languages. The store icon comes from the package.
+2. Store listing: add both languages (the package has `bn` and `en`). Paste the description from `store/listing.bn.md` and `store/listing.en.md`. Set the category to Workflow & Planning. Upload the four screenshots for each language from `store/screenshots/`. Upload the small promo tile `store/promo/small-tile-440x280-bn.png`; Chrome takes one tile for all languages. Upload `store/store-icon-128.png` as the store icon: the listing page has its own 128x128 upload and does not take the icon from the package.
 3. Privacy: copy each field from `store/privacy-practices.md`.
 4. Distribution: Public, all regions.
-5. Submit for review.
+5. Submit for review. Chrome shows a notice that publishing will be delayed because of broad host permissions. That is expected: the extension runs on every site. Submit anyway.
 
 New items, new publishers and `<all_urls>` access all get the closer review. Expect a few days, sometimes a few weeks. Contact support after three weeks.
 
@@ -58,8 +66,8 @@ The workflow uses Chrome Web Store API v2 with a Google service account. GitHub'
 
 | Variable | Value |
 | --- | --- |
-| `CHROME_PUBLISHER_ID` | Publisher ID, shown in the dashboard's Account section |
-| `CHROME_EXTENSION_ID` | The 32-letter item ID, shown on the item's Package page |
+| `CHROME_PUBLISHER_ID` | `75ff1689-a38c-45d5-a9f0-ff184e636b7b` |
+| `CHROME_EXTENSION_ID` | `nnpoakadoihmnpnnnomhncmoojahdale` |
 | `GCP_WORKLOAD_IDENTITY_PROVIDER` | `projects/PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/bengali-spell-checker` |
 | `GCP_SERVICE_ACCOUNT` | `bnspell-release@PROJECT_ID.iam.gserviceaccount.com` |
 
@@ -82,7 +90,7 @@ The job uploads the zip, waits for processing, and submits it for review with au
 
 ### 3. First version
 
-No manual listing is needed. On the first tag after the secrets exist, `web-ext sign --channel listed` creates the listed add-on `bengali-spell-checker@habibium.com` with the metadata from `scripts/amo-metadata.mjs`: name, summary, description, category Language Support, license GPL-3.0-only and the homepage. Later tags send only the version fields, so editing the listing on AMO is not overwritten.
+No manual listing is needed. On the first tag after the secrets exist, `web-ext sign --channel listed` creates the listed add-on `bengali-spell-checker@habibium.com` with the metadata from `scripts/amo-metadata.mjs`: name, summary, description, category Language Support, license GPL-3.0-only and the homepage. Later tags send only the version fields, so edits made to the listing on AMO are kept. The workflow decides by asking AMO's public API for the add-on: 404 means it does not exist yet, and 401 means it exists but is still in review.
 
 AMO has no Bengali listing locale, so the listing is in English and the description carries both languages. The add-on itself still shows Bengali text by default.
 
@@ -110,9 +118,9 @@ The API can only update an extension that already exists.
 2. Availability: Public, all markets.
 3. Properties: category Productivity, privacy policy URL as above, website https://bnspell.habibium.com/en/browser-extension/, support https://github.com/habibium/bengali-spell-checker/issues.
 4. Privacy: copy the answers from `store/privacy-practices.md`.
-5. Store listings: one per language found in the package. Edge has not documented whether Bengali is offered; if `bn` is missing, fill in English only. For each language:
+5. Store listings: one per language found in the package, Bangla (`bn`) and English. For each language:
    - Description from the listing file. Edge requires 250 to 10,000 characters.
-   - Logo: `docs/icon.png` (512x512).
+   - Logo: `docs/icon.png`, resized from 512x512 to 300x300.
    - Up to six screenshots from `store/screenshots/`.
    - Small promotional tile from `store/promo/`.
    - Search terms from the listing file.
@@ -124,11 +132,11 @@ Certification takes up to seven business days.
 
 1. In Partner Center open Microsoft Edge → Publish API and select Enable for the new experience (API v1.1).
 2. Choose Create API credentials. Copy the Client ID and the API key.
-3. Copy the Product ID from the extension's Overview page, under Extension identity.
+3. The Product ID is on the extension's Overview page, under Extension identity.
 
 | Name | Kind | Value |
 | --- | --- | --- |
-| `EDGE_PRODUCT_ID` | Variable | Product ID |
+| `EDGE_PRODUCT_ID` | Variable | `be5a03d1-f793-47e6-b971-0de439bf6396` |
 | `EDGE_CLIENT_ID` | Secret | Client ID |
 | `EDGE_API_KEY` | Secret | API key |
 
