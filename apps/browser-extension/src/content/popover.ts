@@ -1,5 +1,6 @@
 import type { Strings } from "../shared/i18n.ts";
 import type { Flag } from "../shared/protocol.ts";
+import { POPOVER_TAG } from "./ui.ts";
 
 export interface PopoverActions {
   suggest(): Promise<string[]>;
@@ -75,7 +76,7 @@ export class SuggestionPopover {
   private readonly abort = new AbortController();
 
   constructor(private strings: Strings) {
-    this.host = document.createElement("bnspell-popover");
+    this.host = document.createElement(POPOVER_TAG);
     const style = this.host.style;
     for (const [name, value] of [
       ["position", "fixed"],
