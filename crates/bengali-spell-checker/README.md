@@ -11,8 +11,8 @@ let misses = checker.check("ঢাকা বাংলাদেস।");
 
 The crate ships the built files in `dictionary/`. Without the feature they are not compiled in, and you can read them from there, from the npm package `bengali-spell-checker` (also under `dictionary/`), or from a repository build (`pnpm --filter bengali-spell-checker build:dictionary`).
 
-```toml
-bengali-spell-checker = { version = "0.1.1", features = ["embedded-dictionary"] }
+```sh
+cargo add bengali-spell-checker --features embedded-dictionary
 ```
 
 ```rust

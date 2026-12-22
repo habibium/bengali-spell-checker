@@ -1,8 +1,6 @@
 # Releasing
 
-0.1.0, the first public beta, was released on 2026-12-06 to npm, crates.io, the Visual Studio Marketplace, Open VSX, GHCR, and GitHub Releases. The npm package was published by hand. The 0.1.0 changelog section and GitHub release body are written by hand. Later versions are generated with git-cliff.
-
-The workflow runs when a `v*` tag is pushed.
+Pushing a `v*` tag runs `.github/workflows/release.yml`, which publishes that version to npm, crates.io, the Visual Studio Marketplace, Open VSX, GHCR, GitHub Releases, and the browser extension stores that are configured. The [releases page](https://github.com/habibium/bengali-spell-checker/releases) lists what has been released.
 
 The tag's commit must contain `.github/workflows/release.yml`. The workflow checks that the tag matches the workspace crate version, the `bengali-spell-checker` path dependency in the other crates, `packages/bengali-spell-checker`, `apps/vscode`, and `apps/browser-extension`.
 
@@ -11,22 +9,22 @@ The tag's commit must contain `.github/workflows/release.yml`. The workflow chec
 Install git-cliff 2.14.2 or newer. `cliff.toml` is written for that release. From the repository root:
 
 ```sh
-pnpm release:notes 0.2.0
+pnpm release:notes X.Y.Z
 ```
 
-That prepends `## [0.2.0]` to `CHANGELOG.md` from the commits since the previous `v*` tag, bumps the versions, updates `Cargo.lock`, and commits `chore(release): v0.2.0`. It does not tag or push. `pnpm release:notes 0.2.0 --dry-run` prints the changelog section and the version bumps and leaves the tree alone.
+That prepends `## [X.Y.Z]` to `CHANGELOG.md` from the commits since the previous `v*` tag, bumps the versions, updates `Cargo.lock`, and commits `chore(release): vX.Y.Z`. It does not tag or push. `pnpm release:notes X.Y.Z --dry-run` prints the changelog section and the version bumps and leaves the tree alone.
 
 `apps/vscode/CHANGELOG.md` is the extension's own changelog. Edit it by hand when the Marketplace notes should change.
 
-When the commit looks right, the script prints:
+The script ends by printing the commands to run once the commit looks right:
 
 ```sh
 git push origin HEAD
-git tag v0.2.0
-git push origin v0.2.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
-For every tag after 0.1.0, the GitHub release body is the git-cliff entry with the changelog header removed, then the same install block. A tag whose name contains `-` is marked as a prerelease.
+The GitHub release body is the project icon, the git-cliff entry for the tag, and the install block in `scripts/release-install.md`. The workflow generates the entry again from the commits, so text added to `CHANGELOG.md` by hand does not reach the release page. Edit the release on GitHub to add it there. (`v0.1.0` is the exception: its section was written by hand.) A tag whose name contains `-` is marked as a prerelease.
 
 ## Accounts and publishers
 
@@ -58,11 +56,9 @@ For each of the three crates, as an owner of the crate:
    - Environment: leave empty
 3. Save.
 
-Once all three crates have the publisher, delete the Actions secret `CARGO_REGISTRY_TOKEN`. The workflow no longer reads it.
-
 The job runs `rust-lang/crates-io-auth-action` before each crate, because a trusted publishing token expires after 30 minutes. It publishes `bengali-spell-checker`, then `bnspell-cli`, then `bnspell-api`, and `scripts/publish-crate.sh` retries each one so the index can catch up.
 
-From 0.1.1, `bnspell-cli` and `bnspell-api` embed the dictionary through the `embedded-dictionary` feature of `bengali-spell-checker`. That crate packages the committed copy in `crates/bengali-spell-checker/dictionary` (about 1.2 MiB compressed, under the 10 MB crates.io limit), because `cargo publish` cannot run the TypeScript build. The release's `dictionary` job rebuilds the dictionary and fails when the committed copy differs; `crates` and `cli` wait for it. `bnspell-cli` and `bnspell-api` need the feature from the same release, so they must publish after `bengali-spell-checker`.
+`bnspell-cli` and `bnspell-api` embed the dictionary through the `embedded-dictionary` feature of `bengali-spell-checker`. That crate packages the committed copy in `crates/bengali-spell-checker/dictionary` (about 1.2 MiB compressed, under the 10 MB crates.io limit), because `cargo publish` cannot run the TypeScript build. The release's `dictionary` job rebuilds the dictionary and fails when the committed copy differs; `crates` and `cli` wait for it. `bnspell-cli` and `bnspell-api` need the feature from the same release, so they must publish after `bengali-spell-checker`.
 
 ### Visual Studio Marketplace
 
@@ -92,17 +88,15 @@ Secrets, none needed while every trusted publisher is configured:
 | `VSCE_PAT` | Visual Studio Marketplace, only without trusted publishing |
 | `OVSX_PAT` | Open VSX, only without trusted publishing |
 
-`CARGO_REGISTRY_TOKEN` is no longer used. Delete it once the crates.io publishers are configured.
-
 Variable, only after the npm trusted publisher exists and allows direct publish:
 
 | Name | Value |
 | --- | --- |
 | `NPM_TRUSTED_PUBLISHING` | `true` |
 
-The browser extension jobs read their own secrets and variables, listed in [apps/browser-extension/PUBLISHING.md](apps/browser-extension/PUBLISHING.md). Each store job skips with a notice until its settings exist.
+The browser extension jobs read their own secrets and variables, listed in [apps/browser-extension/PUBLISHING.md](apps/browser-extension/PUBLISHING.md#summary-of-settings). Each store job skips with a notice until its settings exist.
 
-The container image does not need a personal token. The workflow logs in to `ghcr.io` with `GITHUB_TOKEN` and pushes `ghcr.io/habibium/bnspell-api`. GitHub Container Registry packages start private. The package's visibility decides whether Dokploy or anyone else can pull it without a token. A tag `v0.2.0` pushes `0.2.0`, `0.2`, and `latest`. The image is `linux/amd64`.
+The container image does not need a personal token. The workflow logs in to `ghcr.io` with `GITHUB_TOKEN` and pushes `ghcr.io/habibium/bnspell-api`. The package is public, so anyone can pull it without a token. A tag `vX.Y.Z` pushes `X.Y.Z`, `X.Y`, and `latest`. A prerelease tag pushes only its full version. The image is `linux/amd64`.
 
 The npm job skips with a message when neither `NPM_TOKEN` nor `NPM_TRUSTED_PUBLISHING` is set. The crates.io job fails when a crate has no trusted publisher. Fix the setup and re-run that job. Do not re-run a job that already published: npm and crates.io reject a second upload of the same version. Re-running the image job overwrites the same tags. Re-running the GitHub Release job updates the assets. The store jobs reject a version they already have, so re-run only the store job that failed.
 
@@ -114,8 +108,23 @@ The npm job skips with a message when neither `NPM_TOKEN` nor `NPM_TRUSTED_PUBLI
 - Publishes the three crates through crates.io trusted publishing.
 - Builds the VS Code extension, publishes it to the Marketplace through trusted publishing (or `VSCE_PAT` when set), and to Open VSX through trusted publishing (or `OVSX_PAT` when set).
 - Exports the dictionary with `pnpm export:dictionary`, checks it with real `hunspell`, and keeps `bn_BD-hunspell.zip`, `bn_BD.oxt` and `bn_BD-words.zip` for the release. The unsigned Firefox package stays out of the release; CI keeps it in the `dictionary-export` artifact.
-- Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives, the `.vsix`, the three dictionary files, the two browser extension zips, and `SHA256SUMS` to a GitHub Release. The release notes are the hand-written 0.1.0 section, or the git-cliff entry for any later tag, followed by `scripts/release-install.md`.
+- Builds `bnspell` for Linux (x86_64 and aarch64), macOS (x86_64 and aarch64), and Windows (x86_64), and attaches those archives, the `.vsix`, the three dictionary files, the two browser extension zips, and `SHA256SUMS` to a GitHub Release. The release notes are described under [Cutting a release](#cutting-a-release).
 - Builds the browser extension with `apps/browser-extension/scripts/release-build.sh`, attaches `bnspell-chrome.zip` and `bnspell-firefox.zip` to the GitHub Release, and submits it to the Chrome Web Store, Firefox Add-ons (with a source archive for review) and Edge Add-ons, each only when that store is configured. Store review takes from hours to weeks, so a version can reach the stores after the release.
 - Builds and pushes the API image to GHCR.
 
-Deploying the API on a Dokploy VPS is separate from the tag. The Dockerfile path, port, and environment variables are in [crates/bnspell-api/README.md](crates/bnspell-api/README.md). The public instance at https://bnspell-api.habibium.com uses the values in [crates/bnspell-api/.env.example](crates/bnspell-api/.env.example); a private deployment sets `BNSPELL_TRUSTED_PROXY=true` and `BNSPELL_CORS_ORIGINS` to the site that will call the API.
+## Deploying the website and the API
+
+https://bnspell.habibium.com and https://bnspell-api.habibium.com are not deployed by the tag. `.github/workflows/deploy.yml` deploys them from `main` through Dokploy after CI passes on a push. It deploys only the app whose files changed since its last deploy, waits for Dokploy to finish, then checks that the site or `GET /health` answers. To deploy by hand, run the Deploy workflow from `main` and choose `web`, `api`, or `both`.
+
+Dokploy is reachable only inside a Tailscale network, which the workflow joins. It needs these Actions settings, and skips with a notice when any of them is missing:
+
+| Name | Kind |
+| --- | --- |
+| `DOKPLOY_URL` | Secret |
+| `DOKPLOY_API_KEY` | Secret |
+| `TAILSCALE_OAUTH_CLIENT_ID` | Secret |
+| `TAILSCALE_OAUTH_SECRET` | Secret |
+| `DOKPLOY_WEB_APP_ID` | Variable |
+| `DOKPLOY_API_APP_ID` | Variable |
+
+For your own API deployment, the Dockerfile path, port, and environment variables are in [crates/bnspell-api/README.md](crates/bnspell-api/README.md). The public instance at https://bnspell-api.habibium.com uses the values in [crates/bnspell-api/.env.example](crates/bnspell-api/.env.example); a private deployment sets `BNSPELL_TRUSTED_PROXY=true` and `BNSPELL_CORS_ORIGINS` to the site that will call the API.

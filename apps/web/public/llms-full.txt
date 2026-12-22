@@ -15,26 +15,27 @@ The core checker is written in Rust (`bengali-spell-checker` crate). It drives t
 ## Key verified facts
 
 - Offline and private: The web editor, browser extension, VS Code extension, CLI, npm package, and Rust crate run completely on the user's device. Text typed in the web editor or checked by the browser extension never leaves the browser. Privacy policy: https://bnspell.habibium.com/en/privacy/
-- Dictionary: 100,907 root entries built from Jacob Thomas's `bn_BD` Hunspell dictionary (GPL-2.0-or-later), plus 19,815 names of people, places, and organizations (hand-reviewed + Wikidata CC0), 466 curated loanwords, 53 compound word heads, and 264 variant mappings.
+- Dictionary: more than 100,000 root entries built from Jacob Thomas's `bn_BD` Hunspell dictionary (GPL-2.0-or-later), plus more than 19,800 names of people, places, and organizations (hand-reviewed + Wikidata CC0), curated loanwords, compound word heads, and variant mappings.
 - Frequency-ranked suggestions: Suggestions are ordered using 99,978 word frequencies derived from Bengali Wikipedia (CC BY-SA 4.0).
 - Strict vs. non-strict mode: Strict mode is the default everywhere. It flags widely used variants such as `জানুয়ারী` and suggests the Bangla Academy form (`জানুয়ারি`, including inflected forms such as `জানুয়ারীতে` -> `জানুয়ারিতে`). Non-strict mode accepts Bangla Academy spellings and those variants. Opt out with `--no-strict` (CLI), `strict: false` (npm, HTTP API), `set_strict(false)` (Rust), `bengaliSpellChecker.strict: false` (VS Code), or the Strict switch in the web editor and browser extension.
 - Unicode normalization: Normalizes text to NFC before lookup, folds `ত + hasant + ZWJ` and non-conjunct word-final `ত্` to `ৎ`, preserves `ড়`/`ঢ়`/`য়`, and removes invisible joiners (ZWJ, ZWNJ, zero-width space, BOM).
 - Known limitation: Like any dictionary spell checker, it does not catch real-word errors where a correctly spelled word is used in the wrong context (for example, `পরে` vs `পড়ে` or `তার` vs `তাঁর`).
 
-## Benchmarks (from BENCHMARKS.md, 2026-12-03)
+## Benchmarks (from BENCHMARKS.md, 2026-12-13)
 
 Complex-words set (604 pairs):
 - Correct spelling accepted: 100.0% (non-strict), 100.0% (strict)
-- Misspelling caught: 90.1% (non-strict), 97.2% (strict)
-- Right fix is first suggestion: 75.3% (non-strict), 82.1% (strict)
-- Right fix in top 5: 83.1% (non-strict), 90.4% (strict)
+- Misspelling caught: 91.1% (non-strict), 98.2% (strict)
+- Right fix is first suggestion: 76.3% (non-strict), 83.1% (strict)
+- Right fix in top 5: 84.1% (non-strict), 91.4% (strict)
 - False positives on formal text (294 words): 0.0%
 - False positives on informal text (127 words): 0.0%
+- False positives on science text (10,603 words): 4.6% (non-strict), 4.7% (strict)
 
 Wikipedia typos set (415 pairs):
-- Misspelling caught: 75.9% (non-strict), 90.6% (strict)
-- Right fix is first suggestion: 70.4% (non-strict), 84.3% (strict)
-- Right fix in top 5: 72.8% (non-strict), 87.5% (strict)
+- Misspelling caught: 77.8% (non-strict), 93.0% (strict)
+- Right fix is first suggestion: 72.3% (non-strict), 87.0% (strict)
+- Right fix in top 5: 74.7% (non-strict), 89.9% (strict)
 
 ## Web Editor
 
@@ -84,7 +85,7 @@ Key settings:
 Downloads from latest GitHub release (`https://github.com/habibium/bengali-spell-checker/releases/latest/download/<file>`):
 - `bn_BD.oxt`: LibreOffice extension (Windows, macOS, Linux; LibreOffice 7.0+, tested on 26.8).
 - `bn_BD-hunspell.zip`: `bn_BD.aff` and `bn_BD.dic` for Linux (Enchant/Hunspell), Firefox, and Thunderbird.
-- `bn_BD-words.zip`: Plain UTF-8 word lists (`bn_BD-words-common.txt` ~100,000 common Wikipedia words; `bn_BD-words.txt` ~7.5 million accepted forms).
+- `bn_BD-words.zip`: Plain UTF-8 word lists (`bn_BD-words-common.txt` ~100,000 common Wikipedia words; `bn_BD-words.txt` ~7.6 million accepted forms).
 
 Honest platform compatibility:
 - LibreOffice (Windows, macOS, Linux): Supported via `bn_BD.oxt`.

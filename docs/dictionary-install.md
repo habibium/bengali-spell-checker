@@ -29,6 +29,8 @@ Last checked in December 2026. Each step below says whether we tested it ourselv
 | Microsoft Word | No. Word does not read these files. | [Microsoft Word](#microsoft-word) |
 | Android, iPhone and iPad | No. A dictionary file cannot change spelling on a phone. | [Phones and tablets](#android-iphone-and-ipad) |
 
+For Chrome, Edge and Firefox on a computer, the project also has a [browser extension](https://bnspell.habibium.com/en/browser-extension/). It brings its own dictionary, so it needs none of these files.
+
 ## LibreOffice
 
 Tested: LibreOffice 26.8 on Linux installed `bn_BD.oxt` and used it to check Bengali words, including compound words and suggestions. The extension asks for LibreOffice 7.0 or newer.
@@ -145,7 +147,7 @@ Word's custom dictionaries are lists of extra words that Word should accept. The
 
 - Microsoft does not publish a size limit for current versions of Word. The only official figure, 5,000 words or 64 KB per custom dictionary, is from Word 95. Users still report "custom dictionary is full" errors.
 - Microsoft does not document the file encoding. Users report that the file must be saved as Unicode (UTF-16 little-endian), not UTF-8.
-- Our full word list has about 7.5 million words, and even the common-word list has about 100,000.
+- Our full word list has about 7.6 million words, and even the common-word list has about 100,000.
 
 If Word marks a correct Bengali word as wrong, right-click it and choose **Add to Dictionary**.
 
@@ -165,13 +167,13 @@ Sources: [Android spell checker framework](https://developer.android.com/develop
 `bn_BD-words.zip` contains two plain text files, one word per line, in UTF-8:
 
 - `bn_BD-words-common.txt` has about 100,000 words found in Bengali Wikipedia, most frequent first.
-- `bn_BD-words.txt` has every form the dictionary accepts, about 7.5 million lines and 260 MB once unzipped. Words found in Wikipedia come first.
+- `bn_BD-words.txt` has every form the dictionary accepts, about 7.6 million lines and 270 MB once unzipped. Words found in Wikipedia come first.
 
 Use them with programs that only accept a list of words. Many such programs limit the size of the list. In that case, use the first lines of `bn_BD-words-common.txt`. The lists do not contain every compound word that the full checker accepts, so a program that reads Hunspell files will do better with `bn_BD-hunspell.zip`.
 
 ## Differences from the Bengali Spell Checker app
 
-These files accept and reject the same words as Bengali Spell Checker's non-strict mode in almost every case. In our tests on 36,833 words of Bengali Wikipedia text, they agreed on every word. Hunspell programs differ in a few ways:
+These files accept and reject the same words as Bengali Spell Checker's non-strict mode in almost every case. In our test on 39,994 random words from Bengali Wikipedia, the two disagreed on 8. Hunspell programs differ in a few ways:
 
 - Suggestions are not sorted by how common a word is, so the right correction is sometimes lower in the list.
 - There is no strict mode for flagging older spellings such as শ্রেণী. They are accepted, as in non-strict mode. Strict mode, the app's default, flags them.
