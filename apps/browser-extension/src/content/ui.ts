@@ -1,6 +1,8 @@
 export const ERROR_COLOR = "#d93025";
 export const VARIANT_COLOR = "#e8710a";
 
+export const POPOVER_TAG = "bnspell-popover";
+
 export const HIGHLIGHT_ERROR = "bnspell-error";
 export const HIGHLIGHT_VARIANT = "bnspell-variant";
 
@@ -136,9 +138,12 @@ function parentAcrossShadow(node: Element): Element | null {
   return root instanceof ShadowRoot ? root.host : null;
 }
 
-/** Whether something else (a dialog, a menu) is painted over the middle of `rect`. */
+/** Whether something else (a dialog, a menu) is painted over the middle of `rect`. Our own menu does not count. */
 export function covered(element: Element, rect: DOMRect): boolean {
   const scope = element.getRootNode() as Document | ShadowRoot;
-  const top = scope.elementFromPoint?.(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  let top = scope.elementFromPoint?.(x, y);
+  if (top?.localName === POPOVER_TAG) top = scope.elementsFromPoint(x, y).find((hit) => hit.localName !== POPOVER_TAG) ?? null;
   return !!top && top !== element && !element.contains(top) && !top.contains(element);
 }

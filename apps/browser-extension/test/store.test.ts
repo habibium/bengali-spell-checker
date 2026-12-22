@@ -13,6 +13,8 @@ test("listing text fits every store's limits", () => {
     // Chrome takes the summary from the manifest description and the name from the manifest name.
     assert.ok([...messages(lang).description!.message].length <= 132, `${lang} summary over 132`);
     assert.ok([...messages(lang).name!.message].length <= 75, `${lang} name over 75`);
+    // Edge warns about longer short names.
+    assert.ok([...messages(lang).shortName!.message].length <= 12, `${lang} short name over 12`);
     // Edge rejects descriptions shorter than 250 characters.
     const length = [...description(lang).trim()].length;
     assert.ok(length >= 250 && length <= 10_000, `${lang} description is ${length} characters`);

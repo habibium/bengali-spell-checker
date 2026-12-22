@@ -90,6 +90,45 @@ test("textarea: underline, replace through the editor, undo", async ({ context }
   await expect(mirrored(page).filter({ hasText: TYPO })).toHaveCount(1);
 });
 
+test("textarea: underlines stay while the menu covers the middle of the field", async ({ context }) => {
+  const page = await context.newPage();
+  await page.goto("/plain.html");
+  const field = page.locator("#ta");
+  await field.click();
+  await page.keyboard.insertText(`${SENTENCE} জানুয়ারী`);
+  const error = mirrored(page).filter({ hasText: TYPO });
+  const variant = page.locator("bnspell-layer .mark.variant");
+  await expect(error).toBeVisible();
+  await expect(variant).toBeVisible();
+  // Put the menu, which opens just under the word, over the centre of the field.
+  await field.evaluate((element) => {
+    element.style.width = "300px";
+    element.style.height = "200px";
+  });
+  await page.waitForTimeout(500);
+  await clickMirrored(page, TYPO);
+  await expect(popover(page).getByRole("menuitem", { name: FIX, exact: true })).toBeVisible();
+  const centre = () =>
+    field.evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2)?.localName;
+    });
+  expect(await centre()).toBe("bnspell-popover");
+  // Longer than two layout polls, which is when the underlines used to vanish.
+  await page.waitForTimeout(1000);
+  await expect(error).toBeVisible({ timeout: 100 });
+  await expect(variant).toBeVisible({ timeout: 100 });
+
+  // A page dialog over the field still hides them, even with the menu open on top.
+  await page.evaluate(() => {
+    const cover = document.createElement("div");
+    cover.style.cssText = "position: fixed; inset: 0; background: white";
+    document.body.append(cover);
+  });
+  await expect(error).toBeHidden();
+  expect(await centre()).toBe("bnspell-popover");
+});
+
 test("text input: underline and right-click suggestions", async ({ context }) => {
   const page = await context.newPage();
   await page.goto("/plain.html");
