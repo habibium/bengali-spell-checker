@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <title>বাংলা বানান যাচাই</title>
+    <base target="_blank" />
+    <style>/*STYLE*/</style>
+  </head>
+  <body>
+    <main>
+      <div class="summary">
+        <h1 id="summary" tabindex="-1"></h1>
+        <button id="check" type="button" hidden></button>
+      </div>
+      <p id="status" role="status"></p>
+      <ul id="issues"></ul>
+
+      <details id="settings">
+        <summary data-text="settingsTitle"></summary>
+        <div class="setting">
+          <div class="row">
+            <label for="strict" data-text="strict"></label>
+            <input id="strict" type="checkbox" role="switch" aria-describedby="strict-help" checked />
+          </div>
+          <p class="help" id="strict-help" data-text="strictHelp"></p>
+        </div>
+        <div class="setting row" role="radiogroup" aria-labelledby="language">
+          <span id="language" class="label" data-text="language"></span>
+          <span class="choices">
+            <label lang="bn"><input type="radio" name="lang" value="bn" checked />বাংলা</label>
+            <label lang="en"><input type="radio" name="lang" value="en" />English</label>
+          </span>
+        </div>
+        <section class="setting" aria-labelledby="dictionary">
+          <h2 id="dictionary" data-text="dictionary" tabindex="-1"></h2>
+          <p class="help" data-text="dictionaryHelp"></p>
+          <form id="word-form" class="row">
+            <input id="word" type="text" lang="bn" autocomplete="off" spellcheck="false" required />
+            <button type="submit" data-text="add"></button>
+          </form>
+          <ul id="words"></ul>
+          <p id="no-words" class="help" data-text="noWords"></p>
+        </section>
+      </details>
+    </main>
+
+    <footer class="help">
+      <p data-text="privacy"></p>
+      <p><a id="source" rel="noopener" data-text="source"></a></p>
+    </footer>
+    <script type="text/plain" id="worker">/*WORKER*/</script>
+    <script>/*CLIENT*/</script>
+  </body>
+</html>

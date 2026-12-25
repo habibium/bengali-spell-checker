@@ -1,0 +1,312 @@
+:root {
+  color-scheme: light;
+  --ink: #1f1f1f;
+  --muted: #55595e;
+  --line: #dadce0;
+  --control: #747775;
+  --accent: #0b57d0;
+  --accent-soft: #e8f0fe;
+  --error: #b3261e;
+  --variant: #8a5300;
+  font: 14px/1.5 "Noto Sans Bengali", "Hind Siliguri", "Nirmala UI", "Bangla Sangam MN", Vrinda, Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 12px;
+  color: var(--ink);
+  background: #fff;
+}
+
+h1,
+h2,
+p,
+ul,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1 {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+h2 {
+  font-size: 14px;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f1f3f4;
+}
+
+button.action {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+button.action:hover {
+  background: #0842a0;
+}
+
+button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.summary {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+#status {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+#status:empty {
+  display: none;
+}
+
+#status.failed {
+  color: var(--error);
+}
+
+#issues {
+  margin-top: 12px;
+}
+
+#issues > li {
+  border-top: 1px solid var(--line);
+}
+
+#issues > li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.issue {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.issue::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  rotate: -45deg;
+}
+
+.issue[aria-expanded="true"]::before {
+  rotate: 45deg;
+}
+
+.word {
+  text-decoration: underline wavy var(--error) 1px;
+  text-underline-offset: 4px;
+}
+
+.variant .word {
+  text-decoration: underline dashed var(--variant) 2px;
+}
+
+.tag {
+  color: var(--variant);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.times {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.panel {
+  display: grid;
+  gap: 10px;
+  padding: 0 4px 14px 18px;
+}
+
+.snippet {
+  overflow-wrap: anywhere;
+}
+
+.choices {
+  display: flex;
+  gap: 12px;
+}
+
+.choices label,
+.suggestion {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+}
+
+.suggestion {
+  min-height: 28px;
+}
+
+input[type="radio"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+details {
+  margin-top: 20px;
+}
+
+summary {
+  padding: 6px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.setting {
+  padding: 10px 0;
+}
+
+.setting label,
+.label {
+  font-weight: 500;
+}
+
+.choices label {
+  font-weight: 400;
+}
+
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  font: inherit;
+}
+
+#word-form {
+  margin-top: 8px;
+}
+
+#words li {
+  padding: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+/* A checkbox drawn as a switch; `role="switch"` gives it on/off semantics. */
+input[role="switch"] {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 36px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--control);
+  cursor: pointer;
+}
+
+input[role="switch"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+}
+
+input[role="switch"]:checked {
+  background: var(--accent);
+}
+
+input[role="switch"]:checked::after {
+  left: 19px;
+}
+
+@media (forced-colors: active) {
+  input[role="switch"] {
+    border: 1px solid ButtonText;
+  }
+
+  input[role="switch"]::after {
+    background: ButtonText;
+  }
+}
+
+footer {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}

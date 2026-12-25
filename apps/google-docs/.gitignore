@@ -1,0 +1,4 @@
+screenshots/
+test-results/
+# Holds the ID of your own Apps Script project.
+.clasp.json
