@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">বাংলা বানান যাচাই</string>
+    <string name="subtype_bn_bd">বাংলা (বাংলাদেশ)</string>
+    <string name="subtype_bn_in">বাংলা (ভারত)</string>
+
+    <string name="status_off">বানান যাচাই এখনো চালু হয়নি</string>
+    <string name="status_off_help">নিচের ধাপগুলো একবার শেষ করলেই ফোনের বিভিন্ন অ্যাপে বাংলা বানান যাচাই হবে।</string>
+    <string name="status_language">আর একটি ধাপ বাকি</string>
+    <string name="status_language_help">ফোনের ভাষা বাংলা নয়, তাই বানান যাচাইয়ের ভাষা আলাদা করে বেছে নিতে হবে। সেটিংসে “%1$s” থেকে “%2$s” বেছে নিন।</string>
+    <string name="status_ready">বানান যাচাই চালু আছে</string>
+    <string name="status_ready_help">যেকোনো অ্যাপে বাংলা লিখুন। ভুল বানানের নিচে দাগ পড়বে, আর শব্দটিতে চাপ দিলে সাজেশন আসবে। কিছু অ্যাপ ফোনের বানান যাচাই ব্যবহার করে না, সেখানে দাগ পড়বে না।</string>
+
+    <string name="setup">যেভাবে চালু করবেন</string>
+    <string name="step_open">নিচের বোতামে চাপ দিয়ে ফোনের সেটিংস খুলুন।</string>
+    <string name="step_enable">“%1$s” বন্ধ থাকলে চালু করুন।</string>
+    <string name="step_choose">“%1$s”-এ চাপ দিয়ে “%2$s” বেছে নিন।</string>
+    <string name="step_warning">ফোন সতর্ক করবে যে এই অ্যাপ আপনার লেখা সংগ্রহ করতে পারে। অন্য যেকোনো বানান যাচাইয়ের অ্যাপ বেছে নিলেও এই সতর্কবার্তা আসে। এই অ্যাপের ইন্টারনেট ব্যবহারের অনুমতিই নেই, তাই আপনার লেখা ফোনের বাইরে যায় না। “%1$s” চাপুন।</string>
+    <string name="step_language">“%1$s”-এ চাপ দিয়ে “%2$s” বেছে নিন।</string>
+    <string name="step_number">%1$d.</string>
+    <string name="open_settings">সেটিংস খুলুন</string>
+    <string name="settings_search">ঠিক পেজটি না খুললে ফোনের সেটিংসে “%1$s” লিখে খুঁজুন। কিছু ফোনে এই সেটিংস থাকে না।</string>
+    <string name="settings_missing">বানান যাচাইয়ের সেটিংস সরাসরি খোলা গেল না। সেটিংসে “%1$s” লিখে খুঁজুন।</string>
+    <string name="one_checker">ফোনে একসঙ্গে একটিই বানান যাচাইয়ের অ্যাপ চলে। এটি বেছে নিলে ইংরেজি বানানে আর দাগ পড়বে না।</string>
+
+    <string name="try_it">লিখে দেখুন</string>
+    <string name="try_hint">এখানে বাংলা লিখুন</string>
+    <string name="try_help">দাগ দেওয়া শব্দে চাপ দিলে সাজেশন আসবে।</string>
+    <string name="try_help_off">বানান যাচাই চালু না করা পর্যন্ত এখানে দাগ পড়বে না।</string>
+
+    <string name="strict">স্ট্রিক্ট মোড</string>
+    <string name="strict_help">চালু থাকলে বাংলা একাডেমির প্রমিত বানান থেকে আলাদা বানানেও দাগ পড়ে।</string>
+
+    <string name="dictionary">আমার অভিধান</string>
+    <string name="dictionary_help">ফোনের ব্যক্তিগত অভিধানে যোগ করা শব্দগুলোকে আর ভুল ধরা হবে না।</string>
+    <string name="open_dictionary">অভিধান খুলুন</string>
+    <string name="dictionary_missing">এই ফোনে ব্যক্তিগত অভিধান খোলা গেল না।</string>
+
+    <string name="privacy">আপনার লেখা এই ডিভাইসেই থাকে, কোথাও পাঠানো হয় না।</string>
+    <string name="website">ওয়েবসাইট</string>
+    <string name="version">সংস্করণ %1$s, GPL-3.0 লাইসেন্স</string>
+
+    <!-- Labels of Android's own Settings app, quoted in the steps in the phone's language. -->
+    <string name="system_spell_checker">বানান পরীক্ষক</string>
+    <string name="system_use_spell_checker">বানান-পরীক্ষক ফিচার ব্যবহার করুন</string>
+    <string name="system_default_spell_checker">ডিফল্ট বানান পরিক্ষক</string>
+    <string name="system_language">ভাষা</string>
+</resources>

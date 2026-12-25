@@ -90,3 +90,39 @@ jobs:
           name: dictionary-export
           path: dist/dictionary/
           if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - name: Test, lint and build
+        working-directory: apps/android
+        run: ./gradlew testDebugUnitTest lintRelease assembleDebug assembleRelease assembleDebugAndroidTest
+      - name: Check the release APK
+        working-directory: apps/android/app/build/outputs/apk/release
+        run: |
+          set -euo pipefail
+          tools="$ANDROID_HOME/build-tools/37.0.0"
+          "$tools/zipalign" -c -P 16 4 app-release-unsigned.apk
+          "$tools/aapt2" dump permissions app-release-unsigned.apk > permissions.txt
+          if grep -q android.permission.INTERNET permissions.txt; then
+            echo "The app must not ask for internet access." >&2
+            exit 1
+          fi
+          echo "Release APK: $(du -h --apparent-size app-release-unsigned.apk | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-debug-apk
+          path: apps/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- newSpellCheckerSession compares subtypeLocale, so languageTag alone is not enough. -->
+<spell-checker xmlns:android="http://schemas.android.com/apk/res/android"
+    android:label="@string/app_name"
+    android:settingsActivity="com.habibium.bnspell.MainActivity">
+    <subtype
+        android:label="@string/subtype_bn_bd"
+        android:languageTag="bn-BD"
+        android:subtypeLocale="bn_BD" />
+    <subtype
+        android:label="@string/subtype_bn_in"
+        android:languageTag="bn-IN"
+        android:subtypeLocale="bn_IN" />
+</spell-checker>

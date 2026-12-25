@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bengali Spell Checker</string>
+    <string name="subtype_bn_bd">Bangla (Bangladesh)</string>
+    <string name="subtype_bn_in">Bangla (India)</string>
+
+    <string name="status_off">Spell checking is not on yet</string>
+    <string name="status_off_help">Follow the steps below once, and Bengali spelling is checked in apps across your phone.</string>
+    <string name="status_language">One step left</string>
+    <string name="status_language_help">Your phone\'s language is not Bengali, so the spell checker needs its own language. In Settings, tap “%1$s” and choose “%2$s”.</string>
+    <string name="status_ready">Spell checking is on</string>
+    <string name="status_ready_help">Write Bengali in any app. Misspelled words are underlined, and tapping one shows suggestions. Some apps do not use the phone\'s spell checker, so nothing is underlined there.</string>
+
+    <string name="setup">How to turn it on</string>
+    <string name="step_open">Tap the button below to open your phone\'s settings.</string>
+    <string name="step_enable">Turn on “%1$s” if it is off.</string>
+    <string name="step_choose">Tap “%1$s” and choose “%2$s”.</string>
+    <string name="step_warning">Your phone warns that this app may collect what you type. It shows the same warning for every spell checker you choose. This app has no internet permission, so your text cannot leave the phone. Tap “%1$s”.</string>
+    <string name="step_language">Tap “%1$s” and choose “%2$s”.</string>
+    <string name="step_number">%1$d.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="settings_search">If the right page does not open, search for “%1$s” in your phone\'s settings. Some phones do not have this setting.</string>
+    <string name="settings_missing">The spell checker settings could not be opened directly. Search for “%1$s” in Settings.</string>
+    <string name="one_checker">A phone runs one spell checker at a time. While this one is chosen, English misspellings are not underlined.</string>
+
+    <string name="try_it">Try it</string>
+    <string name="try_hint">Write Bengali here</string>
+    <string name="try_help">Tap an underlined word to see suggestions.</string>
+    <string name="try_help_off">Nothing is underlined here until you turn on spell checking.</string>
+
+    <string name="strict">Strict mode</string>
+    <string name="strict_help">Also flags spellings that differ from the Bangla Academy standard.</string>
+
+    <string name="dictionary">My dictionary</string>
+    <string name="dictionary_help">Words in your phone\'s personal dictionary are never flagged.</string>
+    <string name="open_dictionary">Open dictionary</string>
+    <string name="dictionary_missing">This phone\'s personal dictionary could not be opened.</string>
+
+    <string name="privacy">Your text stays on this device and is never sent anywhere.</string>
+    <string name="website">Website</string>
+    <string name="version">Version %1$s, GPL-3.0 license</string>
+
+    <string name="system_spell_checker">Spell checker</string>
+    <string name="system_use_spell_checker">Use spell checker</string>
+    <string name="system_default_spell_checker">Default spell checker</string>
+    <string name="system_language">Language</string>
+</resources>

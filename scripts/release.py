@@ -21,9 +21,11 @@ PATH_DEP_FILES = (
     "crates/bnspell-cli/Cargo.toml",
     "crates/bnspell-api/Cargo.toml",
     "crates/bengali-spell-checker-wasm/Cargo.toml",
+    "crates/bengali-spell-checker-android/Cargo.toml",
 )
 LOCK_PACKAGES = (
     "bengali-spell-checker",
+    "bengali-spell-checker-android",
     "bengali-spell-checker-wasm",
     "bnspell-api",
     "bnspell-cli",

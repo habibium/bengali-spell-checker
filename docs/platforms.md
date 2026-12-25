@@ -16,7 +16,7 @@ Anything marked **test** has not been tried on a real device.
 
 | Platform | Can we plug in as the system spell checker? | What it reaches | Effort |
 | --- | --- | --- | --- |
-| Android | Yes, as a `SpellCheckerService` app. The user has to pick it, and only one spell checker can be active. | EditText and TextView in most apps, Chrome for Android, probably Android WebView | M |
+| Android | Yes, as a `SpellCheckerService` app. The user has to pick it, and only one spell checker can be active. | EditText and TextView in most apps, Android WebView, Chrome for Android | M |
 | Windows | Yes, as a COM spell-check provider. Microsoft documents this and allows per-user installs. Adding a language Windows lacks has to be tested. | Chrome 87+ and Edge 83+ on Windows, and built-in Windows text controls. Not Electron, Firefox or Office. | M to L |
 | macOS | Yes, as an `NSSpellServer` app. The modern registration format is undocumented. | Cocoa text views, Safari and WKWebView, Chrome, and Electron apps. Not Firefox or Word. | M |
 | iOS | No. There is no API to provide a spell checker. A custom keyboard or an action extension is the only option. | Only our own keyboard's suggestion bar, or text that a host app hands to an action extension | L (keyboard), S to M (action) |
@@ -45,6 +45,8 @@ These facts come from this repository and decide how the engine is embedded ever
 
 ## Android
 
+The app is in [`apps/android`](../apps/android/README.md). Notes marked **tested** come from running it on an Android 17 emulator on 2026-12-22. It has not been tried on a real phone or in Chrome.
+
 ### What is possible
 
 A third-party app can provide the system spell checker.
@@ -70,7 +72,7 @@ A third-party app can provide the system spell checker.
 Language selection is the main trap on Android.
 
 - The spell checker language comes from the spell checker's own setting, not from the keyboard language. `TextView` asks `getCurrentSpellCheckerSubtype(true)` and uses its locale (**source**: `TextView.java`, `updateTextServicesLocaleLocked`). A TODO in that code says the keyboard locale is not yet followed.
-- In the default "Use system language" mode, the subtype is matched only against the system locale ("subtypeHashCode == 0 means spell checker language settings is "auto""; **source**: `TextServicesManagerService.java`).
+- In the default mode, labelled "Use system language" or "Use system languages", the subtype is matched only against the system locale ("subtypeHashCode == 0 means spell checker language settings is "auto""; **source**: `TextServicesManagerService.java`). Only the first system language counts (**tested**).
   - Take a phone set to English with a checker that declares only Bengali. Here no subtype matches. `SpellChecker.resetSession()` then creates no session at all (**source**: `SpellChecker.java`).
   - Chrome's bridge says the same thing in a comment: "If that setting is set to "Use system language" and the system language is not on the list of supported spellcheck languages, this call will return null" (**source**: [`SpellCheckerSessionBridge.java`](https://chromium.googlesource.com/chromium/src/+/refs/heads/main/components/spellcheck/browser/android/java/src/org/chromium/components/spellcheck/SpellCheckerSessionBridge.java)).
   - So on English phones, users must pick Bengali by hand in the spell checker's language list.
@@ -84,9 +86,9 @@ Language selection is the main trap on Android.
 | `EditText` and `TextView` (most apps built with Android views) | Yes. Misspellings get `SuggestionSpan.FLAG_MISSPELLED` (red underline) whichever keyboard is in use. Exceptions: password and no-suggestions fields, and an IME that suppresses the checker. | **source**: `Editor.java`, `SpellChecker.java`, `TextView.isSuggestionsEnabled()` |
 | Keyboards that set `android:suppressesSpellChecker` (API 31+) | No. "the system spell checker will be disabled while the IME has an active input session" | **official**: [InputMethodInfo](https://developer.android.com/reference/android/view/inputmethod/InputMethodInfo). Whether Gboard or Samsung Keyboard set it is **not found** (**test**). |
 | Chrome for Android | Yes, through `TextServicesManager`. On by default except on low-end devices: `return !base::SysInfo::IsLowEndDevice();` | **source**: [`spellcheck_features.cc`](https://chromium.googlesource.com/chromium/src/+/main/components/spellcheck/common/spellcheck_features.cc), `SpellCheckerSessionBridge.java` |
-| Android System WebView | Probably. Spellcheck is compiled in (`android_webview/BUILD.gn`, `aw_content_renderer_client.cc`). | **source** for the build; runtime behaviour **test** |
-| Jetpack Compose `TextField` | Probably not. No `TextServicesManager` use in Compose foundation or ui. A Compose benchmark disables spell check on an EditText "to match Compose BasicTextField". | **source**, inferred from absence |
-| Gboard | It has its own Bangla (Bangladesh) and Bangla (India) layouts and its own suggestions. Whether it ships a system spell checker that covers Bengali is **not found**. | **official**: [Gboard languages](https://support.google.com/gboard/answer/6380730?hl=en&co=GENIE.Platform%3DAndroid) |
+| Android System WebView | Yes. Underlines and suggestions work in WebView 149. | **tested** |
+| Jetpack Compose `TextField` | Probably not. No `TextServicesManager` use in Compose foundation or ui. A Compose benchmark disables spell check on an EditText "to match Compose BasicTextField". The Google Contacts form, built with Compose, never called our service. | **source**, inferred from absence; **tested** in Contacts |
+| Gboard | It has its own Bangla (Bangladesh) and Bangla (India) layouts and its own suggestions. It ships a system spell checker of its own, and on the emulator it did not suppress ours. | **tested**; **official**: [Gboard languages](https://support.google.com/gboard/answer/6380730?hl=en&co=GENIE.Platform%3DAndroid) |
 | Samsung Keyboard | It has its own "Suggest text corrections" with green underlines. Samsung's pages do not mention the system spell checker. | **official** but silent: [Samsung support](https://www.samsung.com/us/support/answer/ANS10001592/) |
 | WhatsApp, Messenger and other custom editors | **not found** | **test** |
 
@@ -113,11 +115,13 @@ Developers and testers can skip the UI with `adb shell settings put secure selec
   - JNI is the documented way to call native code (**official**: [JNI tips](https://developer.android.com/ndk/guides/jni-tips)).
   - UniFFI also generates Kotlin bindings, but it needs JNA 5.12+ (**official** per project: [UniFFI Gradle](https://mozilla.github.io/uniffi-rs/latest/kotlin/gradle.html)). For five functions, hand-written JNI is smaller.
 - **Targets.** `aarch64-linux-android`, `armv7-linux-androideabi` and `x86_64-linux-android` are Tier 2 Rust targets (**official**: [rustc platform support](https://doc.rust-lang.org/rustc/platform-support.html)). Play requires a 64-bit build for every 32-bit ABI shipped (**official**: [64-bit requirement](https://developer.android.com/google/play/requirements/64-bit)).
-- **Building.** `cargo-ndk` (v4.1.2) builds per ABI and writes the `jniLibs` layout (**project docs**: [cargo-ndk](https://github.com/bbqsrc/cargo-ndk)).
+- **Building.** [`scripts/build-android-libs.sh`](../scripts/build-android-libs.sh) builds per ABI, writes the `jniLibs` layout and checks the 16 KB alignment. It needs only the NDK, not `cargo-ndk`.
 - **16 KB pages.** Apps targeting API 35+ must support 16 KB page sizes. Updates that don't will be blocked from February 1, 2027. NDK r28+ aligns by default; older NDKs need `-Wl,-z,max-page-size=16384`. Verify with `check_elf_alignment.sh`, `llvm-objdump -p` and `zipalign -c -P 16` (**official**: [page sizes](https://developer.android.com/guide/practices/page-sizes)). The page does not mention Rust, so CI must check the `.so` we produce.
 - **Service.** In Kotlin:
   - Override `onGetSentenceSuggestionsMultiple` so our tokenizer splits words, not the platform `WordIterator`. The default implementation splits with `WordIterator(locale)` (**source**: `SpellCheckerService.java`).
   - Return `SentenceSuggestionsInfo` with the UTF-16 offsets that `check_with` gives.
+  - Report correct words too. `TextView` clears an old underline only when the word comes back as correct, and it keeps a check pending until it gets at least one result, even for text without Bengali (**tested**).
+  - Keep personal words outside the engine. `SpellChecker::remove` forbids a word, so undoing an `add` would flag a word the dictionary already accepts.
   - Call `suggest_with` only for flagged words, with the requested limit. TextView asks for 5 (`SuggestionSpan.SUGGESTIONS_MAX_SIZE`).
   - Set only attributes the client lists in `getSupportedAttributes()` (**official**).
 - **Load.** TextView sends text after a 400 ms pause, in chunks of up to about 350 characters (**source**: `SpellChecker.java`). Several typos in one sentence cost several suggest calls on one binder thread. Measure this on low-end phones.
@@ -148,7 +152,8 @@ M.
 - **Keyboards may switch us off.** Gboard or Samsung Keyboard may suppress the system checker through `suppressesSpellChecker` (**test**).
 - **Mixed text loses English checking.** Users who write mixed Bengali and English lose English underlines (see [Language selection](#language-selection)).
 - **Many apps won't show underlines.** Compose text fields and custom editors probably ignore the system checker.
-- **Speed on cheap phones** is unknown.
+- **Speed on cheap phones** is unknown. On the emulator, on a desktop CPU, suggestions for one typo take about 27 ms and a sentence with ten typos about 300 ms.
+- **Updates cut off open text fields.** After the app is updated or force-stopped, Android does not reconnect fields that were already open. They get no checks until their screen is closed (**tested**).
 
 ### Sources
 
