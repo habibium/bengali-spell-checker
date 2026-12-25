@@ -12,9 +12,9 @@ export const EXTENSION_ID = "habibium.bengali-spell-checker-vscode";
 
 /** Browser store listings. An empty URL makes the install button download the release zip instead. */
 export const BROWSER_STORES = {
-  chrome: "",
-  edge: "",
-  firefox: "",
+  chrome: "https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale",
+  edge: "https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn",
+  firefox: "https://addons.mozilla.org/firefox/addon/bengali-spell-checker/",
 } as const;
 
 export type BrowserStore = keyof typeof BROWSER_STORES;

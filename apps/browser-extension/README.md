@@ -8,7 +8,7 @@ The toolbar popup shows how many mistakes are on the current page. It has an on/
 
 ## Install
 
-The extension is not in the browser stores yet. https://bnspell.habibium.com/en/browser-extension/ has the steps to install `bnspell-chrome.zip` (Chrome and Edge) or `bnspell-firefox.zip` from the [latest release](https://github.com/habibium/bengali-spell-checker/releases/latest). It needs Chrome or Edge 116, or Firefox 140, or newer.
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale), [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/bengali-spell-checker/). It needs Chrome or Edge 116, or Firefox 140, or newer.
 
 ## Build from source
 

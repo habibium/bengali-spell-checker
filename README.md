@@ -28,7 +28,7 @@ The checker normalizes text to NFC before lookup. It folds ত + hasant + ZWJ, a
 | A terminal | `cargo install bnspell-cli`, or a binary from [GitHub Releases](https://github.com/habibium/bengali-spell-checker/releases/latest) |
 | Any language, over HTTP | The [public API](https://bnspell-api.habibium.com/docs), or your own copy of `ghcr.io/habibium/bnspell-api` |
 | VS Code and compatible editors | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=habibium.bengali-spell-checker-vscode) or [Open VSX](https://open-vsx.org/extension/habibium/bengali-spell-checker-vscode) |
-| Chrome, Edge and Firefox | A zip from [GitHub Releases](https://github.com/habibium/bengali-spell-checker/releases/latest); see [Browser extension](#browser-extension) |
+| Chrome, Edge and Firefox | [Chrome Web Store](https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale), [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/bengali-spell-checker/) |
 | LibreOffice, Hunspell and other programs | Dictionary files from [GitHub Releases](https://github.com/habibium/bengali-spell-checker/releases/latest); see [Dictionary for other software](#dictionary-for-other-software) |
 
 Each release updates all of these under one version number. [CHANGELOG.md](CHANGELOG.md) lists what changed.
@@ -237,12 +237,7 @@ code --install-extension apps/vscode/bengali-spell-checker-vscode-*.vsix
 
 ### Browser extension
 
-The extension for Chrome, Edge and Firefox checks Bengali in text boxes and rich editors on every website, fully offline. It is not in the browser stores yet. Until it is, install it from the [latest GitHub release](https://github.com/habibium/bengali-spell-checker/releases/latest):
-
-- Chrome or Edge: download `bnspell-chrome.zip` and unzip it into a folder you will keep. Open `chrome://extensions` (or `edge://extensions`), turn on Developer mode, click "Load unpacked" and choose that folder.
-- Firefox: download `bnspell-firefox.zip`. Open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on" and choose the zip. Firefox removes it when it closes, because the zip is not signed by Mozilla.
-
-An extension installed this way does not update itself. The [install page](https://bnspell.habibium.com/en/browser-extension/) has the same steps.
+The extension for Chrome, Edge and Firefox checks Bengali in text boxes and rich editors on every website, fully offline. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale), [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/bengali-spell-checker/). The browser keeps it up to date.
 
 To build it from a clone:
 
@@ -250,7 +245,7 @@ To build it from a clone:
 pnpm --filter browser-extension build
 ```
 
-Then load `apps/browser-extension/dist/chrome` or `apps/browser-extension/dist/firefox/manifest.json` the same way. See [apps/browser-extension/README.md](apps/browser-extension/README.md) for permissions and supported editors.
+In Chrome or Edge, open `chrome://extensions` (or `edge://extensions`), turn on Developer mode, click "Load unpacked" and choose `apps/browser-extension/dist/chrome`. In Firefox, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on" and choose `apps/browser-extension/dist/firefox/manifest.json`. See [apps/browser-extension/README.md](apps/browser-extension/README.md) for permissions and supported editors.
 
 ### Dictionary for other software
 
