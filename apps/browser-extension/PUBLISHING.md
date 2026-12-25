@@ -40,9 +40,9 @@ New items, new publishers and `<all_urls>` access all get the closer review. Exp
 
 ### 3. Keyless publishing from GitHub Actions
 
-The workflow uses Chrome Web Store API v2 with a Google service account. GitHub's OIDC token is exchanged for that account's access token through Workload Identity Federation, so no key file is stored. Google documents service account impersonation for this API. Federation from GitHub mints the token through the same IAM call, but Google does not mention it for this API specifically, and it has not been run against the store yet.
+The workflow uses Chrome Web Store API v2 with a Google service account. GitHub's OIDC token is exchanged for that account's access token through Workload Identity Federation, so no key file is stored. Google documents service account impersonation for this API. Federation from GitHub mints the token through the same IAM call. Google does not mention it for this API specifically, but the store accepts the token.
 
-1. Create a Google Cloud project, or pick one, and run (replace `PROJECT_ID`):
+1. Create a Google Cloud project, or pick one, and run (replace `PROJECT_ID`). In a new project, wait a minute after enabling the services, or creating the pool can fail with `PERMISSION_DENIED`. This repository uses the project `bnspell-release`.
 
    ```sh
    PROJECT_ID=your-project
@@ -61,7 +61,7 @@ The workflow uses Chrome Web Store API v2 with a Google service account. GitHub'
    ```
 
    The service account needs no IAM roles of its own. Changes can take five minutes to apply.
-2. In the Chrome Web Store dashboard, open Account and add `bnspell-release@PROJECT_ID.iam.gserviceaccount.com` as the service account. A publisher can have only one.
+2. In the Chrome Web Store dashboard, open Settings → Profile → Management and add `bnspell-release@PROJECT_ID.iam.gserviceaccount.com` under Service account. A publisher can have only one.
 3. Add these GitHub Actions variables (Settings → Secrets and variables → Actions → Variables). None of them is a secret.
 
 | Variable | Value |
