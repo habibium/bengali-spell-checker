@@ -11,6 +11,7 @@
 - Spelling standard: Bangla Academy rules. Strict mode is on by default: it flags common variants (such as `জানুয়ারী`) and suggests the Academy spelling (`জানুয়ারি`). Non-strict mode, which every tool offers as an opt-out, accepts those variants.
 - Suggestions: Ranked by word frequency derived from Bengali Wikipedia (99,978 word frequencies).
 - Dictionary size: more than 100,000 root entries and more than 19,800 names, plus curated loanwords and compound word heads.
+- Word forms accepted: 7.6 million, more than twice the Bengali dictionaries in LibreOffice and Firefox.
 
 ## Pages
 

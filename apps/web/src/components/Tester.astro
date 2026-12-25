@@ -1,0 +1,112 @@
+---
+import { Icon } from "astro-icon/components";
+import type { Lang } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const samples = ["মেহজাবীন", "ইনস্টাগ্রাম", "বিশ্ববিদ্যালয়গুলোতেও", "শুন্য", "জানুয়ারী", "দূর্ঘটনা"];
+const copy = {
+  bn: {
+    title: "যেকোনো বাংলা শব্দ লিখে দেখুন",
+    label: "একটি বাংলা শব্দ",
+    button: "যাচাই করুন",
+    loading: "অভিধান লোড হচ্ছে…",
+    ok: "সঠিক বানান",
+    fix: "সঠিক বানান:",
+    unknown: "এই শব্দটি চিনি না",
+    failed: "লোড হয়নি। আবার চেষ্টা করুন।",
+    empty: "বাংলায় একটি শব্দ লিখুন",
+  },
+  en: {
+    title: "Try any Bengali word",
+    label: "A Bengali word",
+    button: "Check",
+    loading: "Loading the dictionary…",
+    ok: "Spelled correctly",
+    fix: "Correct spelling:",
+    unknown: "Not a word it knows",
+    failed: "Could not load. Try again.",
+    empty: "Type a word in Bengali",
+  },
+}[lang];
+---
+
+<section class="section section-surface" aria-labelledby="try-title">
+  <div class="wrap tester" data-tester data-loading={copy.loading} data-ok={copy.ok} data-fix={copy.fix} data-unknown={copy.unknown} data-failed={copy.failed} data-empty={copy.empty}>
+    <h2 id="try-title">{copy.title}</h2>
+    <form class="tester-form">
+      <input name="word" type="text" lang="bn" value={samples[0]} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label={copy.label} />
+      <button class="button button-primary button-md" type="submit">{copy.button}</button>
+    </form>
+    <p class="tester-result" role="status" data-state="ok">
+      <span class="tester-ok"><Icon name="lucide:circle-check" aria-hidden="true" /></span>
+      <span class="tester-bad"><Icon name="lucide:circle-x" aria-hidden="true" /></span>
+      <span data-text>{copy.ok}</span>
+      <strong lang="bn" data-word></strong>
+    </p>
+    <ul class="chip-row">
+      {samples.map((word) => <li><button type="button" class="chip" lang="bn" data-sample={word}>{word}</button></li>)}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { SpellClient } from "../spell/client.ts";
+
+  const root = document.querySelector<HTMLElement>("[data-tester]");
+  const form = root?.querySelector("form");
+  const input = root?.querySelector("input");
+  const result = root?.querySelector<HTMLElement>(".tester-result");
+  if (root && form && input && result) {
+    const text = result.querySelector<HTMLElement>("[data-text]")!;
+    const fix = result.querySelector<HTMLElement>("[data-word]")!;
+    let client: SpellClient | null = null;
+    let latest = 0;
+
+    const show = (state: "idle" | "ok" | "bad", message = "", word = "") => {
+      result.dataset.state = state;
+      text.textContent = message;
+      fix.textContent = word;
+    };
+    // The dictionary is over 1 MB compressed, so it loads only once someone uses the box.
+    const engine = () => (client ??= new SpellClient([]));
+
+    const run = async () => {
+      const word = input.value.trim().split(/\s+/)[0] ?? "";
+      const turn = ++latest;
+      if (!/[\u0980-\u09FF]/.test(word)) return show("idle", root.dataset.empty);
+      show("idle", root.dataset.loading);
+      try {
+        const flags = await engine().check(word, true);
+        if (turn !== latest) return;
+        if (flags.length === 0) return show("ok", root.dataset.ok);
+        const [best] = await engine().suggest(flags[0]!.word, true);
+        if (turn !== latest) return;
+        show("bad", best ? root.dataset.fix : root.dataset.unknown, best);
+      } catch {
+        client?.dispose();
+        client = null;
+        if (turn === latest) show("idle", root.dataset.failed);
+      }
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      void run();
+    });
+    input.addEventListener("focus", () => void engine().ready.catch(() => undefined), { once: true });
+    input.addEventListener("input", () => {
+      latest++;
+      show("idle");
+    });
+    for (const chip of root.querySelectorAll<HTMLButtonElement>("[data-sample]")) {
+      chip.addEventListener("click", () => {
+        input.value = chip.dataset.sample ?? "";
+        void run();
+      });
+    }
+  }
+</script>

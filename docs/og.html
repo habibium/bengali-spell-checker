@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Render: pnpm --filter ./apps/web exec playwright screenshot --viewport-size=1280,640 --wait-for-selector=.ready "file://$PWD/docs/og.html" /tmp/og.png && magick /tmp/og.png -quality 90 apps/web/public/og.jpg -->
+<meta charset="utf-8">
+<title>Bengali Spell Checker share image</title>
+<link rel="stylesheet" href="cover.css">
+<style>
+  html, body { width: 1280px; height: 640px; }
+  .field {
+    --rows: 8; inset: -40px -20px; grid-template-columns: repeat(14, 1fr); font-size: 58px; line-height: 104px;
+    -webkit-mask-image: radial-gradient(760px 520px at 74% 50%, #000 0%, rgba(0, 0, 0, .55) 45%, transparent 80%);
+  }
+  .intro { position: absolute; left: 80px; top: 0; bottom: 0; width: 540px; display: flex; flex-direction: column; justify-content: center; }
+  .tile { width: 88px; height: 88px; margin-bottom: 34px; }
+  h1 { font-size: 66px; letter-spacing: -1.4px; }
+  .tagline { font-size: 50px; margin-top: 18px; }
+  .platforms { display: none; }
+  .stat { margin-top: 30px; color: #f4f1ea; font-family: "Noto Sans Bengali", sans-serif; font-size: 30px; font-weight: 600; }
+  .editor { left: 664px; top: 178px; padding: 28px 32px 34px; font-size: 31px; line-height: 1.8; }
+  .menu { --gap: 10px; width: 240px; }
+  .menu div { padding: 8px 14px; font-size: 28px; }
+  .menu svg { width: 26px; height: 26px; }
+</style>
+<canvas class="sky"></canvas>
+<div class="field"></div>
+<div class="shade"></div>
+<div class="intro">
+  <div class="tile"><img src="icon.png" alt=""></div>
+  <h1>Bengali Spell Checker</h1>
+  <div class="tagline">বাংলা বানান যাচাই</div>
+  <div class="stat">৭৬ লাখ শব্দরূপ চেনে। ফ্রি, অফলাইন।</div>
+  <div class="platforms"></div>
+</div>
+<div class="editor">আলো সেকেন্ডে প্রায় তিন লক্ষ<br>কিলোমিটার পথ পাড়ি দেয়। তবে<br><span class="typo">শুন্য</span> মাধ্যমেই এর বেগ সর্বোচ্চ।</div>
+<div class="menu"></div>
+<script src="aurora.js"></script>
+<script src="cover.js"></script>

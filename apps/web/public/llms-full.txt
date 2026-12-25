@@ -21,21 +21,27 @@ The core checker is written in Rust (`bengali-spell-checker` crate). It drives t
 - Unicode normalization: Normalizes text to NFC before lookup, folds `ত + hasant + ZWJ` and non-conjunct word-final `ত্` to `ৎ`, preserves `ড়`/`ঢ়`/`য়`, and removes invisible joiners (ZWJ, ZWNJ, zero-width space, BOM).
 - Known limitation: Like any dictionary spell checker, it does not catch real-word errors where a correctly spelled word is used in the wrong context (for example, `পরে` vs `পড়ে` or `তার` vs `তাঁর`).
 
-## Benchmarks (from BENCHMARKS.md, 2026-12-13)
+## Benchmarks (from BENCHMARKS.md, 2026-12-26)
 
 Complex-words set (604 pairs):
 - Correct spelling accepted: 100.0% (non-strict), 100.0% (strict)
 - Misspelling caught: 91.1% (non-strict), 98.2% (strict)
-- Right fix is first suggestion: 76.3% (non-strict), 83.1% (strict)
-- Right fix in top 5: 84.1% (non-strict), 91.4% (strict)
+- Right fix is first suggestion: 76.5% (non-strict), 83.3% (strict)
+- Right fix in top 5: 84.3% (non-strict), 91.6% (strict)
 - False positives on formal text (294 words): 0.0%
 - False positives on informal text (127 words): 0.0%
 - False positives on science text (10,603 words): 4.6% (non-strict), 4.7% (strict)
 
 Wikipedia typos set (415 pairs):
-- Misspelling caught: 77.8% (non-strict), 93.0% (strict)
-- Right fix is first suggestion: 72.3% (non-strict), 87.0% (strict)
-- Right fix in top 5: 74.7% (non-strict), 89.9% (strict)
+- Misspelling caught: 78.1% (non-strict), 93.5% (strict)
+- Right fix is first suggestion: 72.8% (non-strict), 87.7% (strict)
+- Right fix in top 5: 75.2% (non-strict), 90.6% (strict)
+
+Compared with seven other Bengali checkers (201 real typos never used to improve this dictionary), right fix as the first suggestion: 85.1% here, LibreOffice dictionary 68.7%, Firefox dictionary add-on 64.2%, bhashabid 47.8%, GNU Aspell 29.9%, Ankur 26.4%, cspell 18.9%, BNLP 6.5%.
+
+Word forms accepted: 7.6 million here, 3.7 million in the Firefox add-on, 3.6 million in LibreOffice, 490,000 in Ankur, 111,000 in GNU Aspell.
+
+Wiktionary lists never used to build this dictionary: 88% of 1,234 proper nouns and 87% of 519 English loanwords accepted (strict).
 
 ## Web Editor
 

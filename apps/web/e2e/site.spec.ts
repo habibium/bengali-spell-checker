@@ -132,3 +132,39 @@ test("the desktop header fits at its narrowest width in both languages", async (
     expect(overflow, path).toBeLessThanOrEqual(1);
   }
 });
+
+test("the home page checks any word with the real engine", async ({ page }) => {
+  await page.goto("/en/");
+  const result = page.locator(".tester-result");
+  const check = async (word: string) => {
+    await page.getByLabel("A Bengali word").fill(word);
+    await page.getByRole("button", { name: "Check", exact: true }).click();
+  };
+  await check("দূর্ঘটনা");
+  await expect(result).toHaveAttribute("data-state", "bad");
+  await expect(result.locator("strong")).toHaveText("দুর্ঘটনা");
+  await page.getByRole("button", { name: "ইনস্টাগ্রাম" }).click();
+  await expect(result).toHaveAttribute("data-state", "ok");
+  await check("hello");
+  await expect(result).toContainText("Type a word in Bengali");
+});
+
+test("every word shown as recognized on the home page is one the checker accepts", async ({ page }) => {
+  await page.goto("/");
+  const words = await page.locator(".proof-card .chip, .fix-list ins").allTextContents();
+  expect(words.length).toBeGreaterThan(30);
+  const result = page.locator(".tester-result");
+  for (const word of words) {
+    await page.locator(".tester input").fill(word);
+    await page.locator(".tester-form button").click();
+    await expect(result, word).toHaveAttribute("data-state", "ok");
+  }
+});
+
+test("the home page does not scroll sideways on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["/", "/en/"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
+  }
+});

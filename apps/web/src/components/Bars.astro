@@ -1,0 +1,28 @@
+---
+import type { Bar } from "../site/benchmark.ts";
+import type { Lang } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+  bars: Bar[];
+  max: number;
+}
+
+const { lang, bars, max } = Astro.props;
+---
+
+<dl class="bars">
+  {
+    bars.map((bar, index) => (
+      <div class:list={["bar", index === 0 && "bar-us"]}>
+        <dt>{bar.name[lang]}</dt>
+        <dd>
+          <span class="bar-track" aria-hidden="true">
+            <span class="bar-fill" style={`inline-size:${((bar.value / max) * 100).toFixed(1)}%`} />
+          </span>
+          <span class="bar-label">{bar.label[lang]}</span>
+        </dd>
+      </div>
+    ))
+  }
+</dl>

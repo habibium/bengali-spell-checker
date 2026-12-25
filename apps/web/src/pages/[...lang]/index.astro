@@ -1,5 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
+import Proof from "../../components/Proof.astro";
+import Tester from "../../components/Tester.astro";
 import Site from "../../layouts/Site.astro";
 import { href, langPaths, ui, type Lang, type PageKey } from "../../site/i18n.ts";
 import { faqSchema, organizationSchema, webAppSchema, websiteSchema, type FaqEntry } from "../../site/schema.ts";
@@ -8,12 +10,6 @@ export const getStaticPaths = langPaths;
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
-
-interface Fact {
-  icon: string;
-  title: string;
-  text: string;
-}
 
 interface Platform {
   page: PageKey;
@@ -26,11 +22,11 @@ const copy = {
   bn: {
     title: "বাংলা বানান চেক ও শুদ্ধ করার ফ্রি টুল | বাংলা বানান যাচাই",
     description:
-      "অনলাইনে ফ্রি বাংলা বানান চেক করুন। লেখা পেস্ট করলেই ভুল বানানের নিচে লাল দাগ পড়বে, ক্লিক করে বানান ভুল ঠিক করুন। বাংলা একাডেমির প্রমিত বানান ও সম্পূর্ণ অফলাইন প্রাইভেসি।",
+      "অনলাইনে ফ্রি বাংলা বানান চেক করুন, এক ক্লিকে ভুল ঠিক করুন। ৭৬ লাখ শব্দরূপ চেনে, নাম আর বাংলায় লেখা ইংরেজি শব্দও। বাংলা একাডেমির বানান, পুরোপুরি অফলাইন।",
     h1: "বাংলা বানান চেক করুন, ভুল ঠিক করুন এক ক্লিকে",
-    lead: "যেকোনো বাংলা লেখা লিখুন বা পেস্ট করুন। ভুল বানানের নিচে লাল দাগ পড়বে, শব্দে ক্লিক করলেই সঠিক বানান দেখাবে।",
-    guideCta: "ব্যবহারের গাইড",
-    privacy: "একদম ফ্রি ও ওপেন সোর্স। পুরো কাজ আপনার ব্রাউজারেই হয়, আপনার লেখা কোথাও পাঠানো হয় না।",
+    lead: "৭৬ লাখ শব্দরূপ চেনে। মানুষের নাম, জায়গার নাম, এমনকি বাংলায় লেখা ইংরেজি শব্দও।",
+    browserCta: "ব্রাউজারে যোগ করুন",
+    privacy: "ফ্রি ও ওপেন সোর্স। আপনার লেখা কোথাও পাঠানো হয় না।",
     demoCopyBtn: "কপি",
     demoSaveBtn: "সেভ",
     demoLine1: "আলো সেকেন্ডে প্রায় তিন লক্ষ কিলোমিটার পথ পাড়ি দেয়।",
@@ -46,63 +42,32 @@ const copy = {
     demoClean: "কোনো ভুল বানান নেই",
     demoReset: "আবার দেখুন",
     demoLabel: "ওয়েব এডিটরের নমুনা: শুন্য শব্দের নিচে লাল দাগ এবং সাজেশনে সঠিক বানান শূন্য।",
-    stepsTitle: "কীভাবে ব্যবহার করবেন",
-    stepsSub: "কোনো অ্যাকাউন্ট বা সফটওয়্যার ইনস্টল ছাড়াই সরাসরি ব্রাউজারে।",
-    stepsMore: "ছবিসহ পুরো গাইড দেখুন",
-    steps: [
-      ["০১", "এডিটর খুলুন", "এডিটর খুলুন বাটনে ক্লিক করুন। ফোন বা কম্পিউটার, দুটোতেই সাথে সাথে চালু হবে।"],
-      ["০২", "লেখা দিন বা পেস্ট করুন", "নিজে বাংলা লিখুন, অথবা যেকোনো জায়গা থেকে কপি করে এখানে পেস্ট করুন।"],
-      ["০৩", "ভুল বানান ঠিক করুন", "লাল দাগ দেওয়া শব্দে ক্লিক করুন, তারপর সঠিক বানানটি সিলেক্ট করুন।"],
-    ],
-    factsTitle: "বানান যাচাই যেভাবে কাজ করে",
-    facts: [
-      {
-        icon: "lucide:book-open",
-        title: "বাংলা একাডেমির বানান ও স্ট্রিক্ট মোড",
-        text: "বাংলা একাডেমির প্রমিত বানান অনুসরণ করা হয়। স্ট্রিক্ট মোড শুরু থেকেই চালু থাকে, তাই «জানুয়ারী»-র মতো প্রচলিত বানানেও দাগ পড়ে এবং একাডেমির বানান «জানুয়ারি» সাজেশনে আসে। স্ট্রিক্ট মোড বন্ধ করলে এসব বানান ঠিক ধরা হয়।",
-      },
-      {
-        icon: "lucide:sliders-horizontal",
-        title: "ব্যবহারের হার অনুযায়ী সাজেশন",
-        text: "সাজেশনগুলো এলোমেলো নয়। বাংলা উইকিপিডিয়ার প্রায় ১ লাখ শব্দের ব্যবহারের হার অনুযায়ী সাজানো, তাই আপনার দরকারি শব্দটাই সবার আগে আসে।",
-      },
-      {
-        icon: "lucide:layers",
-        title: "১ লাখের বেশি মূল শব্দের অভিধান",
-        text: "bn_BD অভিধানের সাথে যুক্ত আছে ১৯,৮০০-এর বেশি মানুষ, জায়গা ও প্রতিষ্ঠানের নাম, প্রচলিত বিদেশি শব্দ আর যুক্ত শব্দ।",
-      },
-      {
-        icon: "lucide:shield-check",
-        title: "পুরোপুরি অফলাইন ও প্রাইভেট",
-        text: "অভিধান আর WebAssembly ইঞ্জিন আপনার ব্রাউজারেই চলে। কোনো অ্যাকাউন্ট লাগে না, আর আপনার ব্যক্তিগত লেখা কোনো সার্ভারে যায় না।",
-      },
-    ] satisfies Fact[],
     whereTitle: "আপনি যেখানে লেখেন, সেখানেই ব্যবহার করুন",
-    whereSub: "ওয়েব এডিটর ছাড়াও ব্রাউজার এক্সটেনশন, কোড এডিটর আর ডেস্কটপ অ্যাপে একই অভিধান কাজ করে।",
+    whereSub: "সবখানে একই অভিধান, পুরোপুরি অফলাইনে।",
     platforms: [
       {
-        page: "guide",
+        page: "editor",
         icons: ["lucide:globe"],
-        title: "ওয়েব এডিটর ও গাইড",
-        text: "ফোন বা কম্পিউটারের ব্রাউজারে কীভাবে লেখা পেস্ট, সেভ আর দ্রুত ভুল ঠিক করবেন, ধাপে ধাপে দেখুন।",
+        title: "ওয়েব এডিটর",
+        text: "ফোন বা কম্পিউটারে লিখুন বা পেস্ট করুন।",
       },
       {
         page: "extension",
         icons: ["logos:chrome", "logos:microsoft-edge", "logos:firefox"],
         title: "Chrome, Edge ও Firefox এক্সটেনশন",
-        text: "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েবসহ যেকোনো সাইটে লেখার সময় বানান যাচাই করুন, পুরোপুরি অফলাইনে।",
+        text: "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েব, সব সাইটে।",
       },
       {
         page: "vscode",
         icons: ["logos:visual-studio-code", "simple-icons:cursor"],
         title: "VS Code এবং অন্যান্য এডিটর",
-        text: "VS Code, Cursor, Windsurf, VSCodium, Trae, Kiro ও Antigravity-তে লিখতে লিখতেই বানান চেক করুন।",
+        text: "Cursor, Windsurf, VSCodium-এও চলে।",
       },
       {
         page: "dictionary",
         icons: ["simple-icons:libreoffice", "logos:firefox"],
         title: "অভিধান ডাউনলোড",
-        text: "LibreOffice, Linux অ্যাপ ও Firefox-এ ব্যবহারের জন্য bn_BD.oxt এবং Hunspell ফাইল ডাউনলোড করুন।",
+        text: "LibreOffice আর Linux অ্যাপের জন্য।",
       },
     ] satisfies Platform[],
     faqTitle: "সাধারণ প্রশ্ন ও উত্তর",
@@ -110,51 +75,51 @@ const copy = {
       {
         question: "অনলাইনে বাংলা বানান চেক করতে কি অ্যাকাউন্ট বা টাকা লাগে?",
         answer:
-          "না। এটি পুরোপুরি ফ্রি এবং ওপেন সোর্স (GPL-3.0)। কোনো অ্যাকাউন্ট খুলতে হয় না, আর প্রথমবার লোড হওয়ার পর ইন্টারনেট ছাড়াই ব্রাউজারে কাজ করে।",
+          "না। পুরোপুরি ফ্রি ও ওপেন সোর্স, কোনো অ্যাকাউন্ট লাগে না।",
       },
       {
         question: "আমার লেখা কি কোনো সার্ভারে পাঠানো বা সেভ করা হয়?",
         answer:
-          "না। পুরো বানান যাচাই হয় আপনার নিজের ফোন বা কম্পিউটারের ব্রাউজারের ভেতরেই। আপনার লেখা কোথাও আপলোড হয় না।",
+          "না। বানান যাচাই হয় আপনার ফোন বা কম্পিউটারেই, লেখা কোথাও আপলোড হয় না।",
       },
       {
         question: "কোন বানানকে এখানে সঠিক ধরা হয়?",
         answer:
-          "বাংলা একাডেমির প্রমিত বানানই মূল মান। স্ট্রিক্ট মোড শুরু থেকেই চালু থাকে, তাই বহুল প্রচলিত বিকল্প বানানেও (যেমন «জানুয়ারী») দাগ পড়ে এবং বাংলা একাডেমির বানান «জানুয়ারি» দেখায়। এডিটরের নিচে স্ট্রিক্ট মোড বন্ধ করলে এসব বিকল্প বানান ঠিক ধরা হবে।",
+          "বাংলা একাডেমির প্রমিত বানান। «জানুয়ারী»-র মতো প্রচলিত বানানও মেনে নিতে চাইলে স্ট্রিক্ট মোড বন্ধ করুন।",
       },
       {
         question: "মানুষের নাম বা নতুন কোনো শব্দ ভুল দেখালে কী করব?",
         answer:
-          "লাল দাগ দেওয়া শব্দটিতে ক্লিক করে «অভিধানে যোগ করুন» সিলেক্ট করুন। এই ব্রাউজারে শব্দটি আর ভুল দেখাবে না। শুধু একবারের জন্য বাদ দিতে চাইলে «এড়িয়ে যান» ক্লিক করুন।",
+          "শব্দটিতে ক্লিক করে «অভিধানে যোগ করুন» সিলেক্ট করুন। আর ভুল দেখাবে না।",
       },
       {
         question: "Microsoft Word বা ফোনে কি এই অভিধান ইনস্টল করা যাবে?",
         answer:
-          "Microsoft Word Hunspell ফাইল সাপোর্ট করে না। Windows-এর Word-এ Microsoft-এর নিজস্ব বাংলা বানান চেকার আগে থেকেই আছে, আর Mac-এর Word-এ বাংলা যোগ করা যায় না। Android বা iPhone-এর জন্য আলাদা অ্যাপ এখনো তৈরি হয়নি, তবে ফোনের ব্রাউজার থেকেই ওয়েব এডিটর সহজে ব্যবহার করতে পারবেন।",
+          "Word-এ যায় না। ফোনের আলাদা অ্যাপ এখনো নেই, তবে ফোনের ব্রাউজারে ওয়েব এডিটর চলে।",
       },
       {
         question: "«পরে» আর «পড়ে»-এর মতো শব্দ ভুল জায়গায় বসলে কি ধরা পড়ে?",
         answer:
-          "না। দুটোই আলাদা সঠিক বাংলা শব্দ। যেকোনো অভিধানভিত্তিক বানান চেকারের মতো এটিও বাক্যের অর্থ বুঝে সঠিক শব্দের ভুল ব্যবহার ধরতে পারে না। যেমন «তার» আর «তাঁর» দুটোই ঠিক শব্দ হিসেবে গ্রহণ করা হয়।",
+          "না। দুটোই সঠিক শব্দ, আর এটি বাক্যের অর্থ বোঝে না, শুধু বানান দেখে।",
       },
     ] satisfies FaqEntry[],
     devTitle: "ডেভেলপারদের জন্য",
-    devSub: "নিজের অ্যাপ, ওয়েবসাইট, স্ক্রিপ্ট বা সার্ভারে বাংলা বানান যাচাই যুক্ত করুন।",
+    devSub: "নিজের অ্যাপে বাংলা বানান যাচাই যোগ করুন।",
     devItems: [
-      { page: "cli", icon: "lucide:terminal", title: "CLI (bnspell)", text: "Windows, macOS ও Linux টার্মিনাল থেকে ফাইল চেক করুন।" },
-      { page: "npm", icon: "logos:npm-icon", title: "npm প্যাকেজ", text: "Node.js আর ব্রাউজারের জন্য WebAssembly প্যাকেজ।" },
-      { page: "rust", icon: "simple-icons:rust", title: "Rust ক্রেট", text: "অভিধানসহ বা আলাদা ফাইল দিয়ে মূল Rust লাইব্রেরি।" },
-      { page: "api", icon: "lucide:server", title: "HTTP API", text: "যেকোনো ভাষা থেকে কল করার ফ্রি পাবলিক সার্ভার ও Docker ইমেজ।" },
+      { page: "cli", icon: "lucide:terminal", title: "CLI (bnspell)", text: "টার্মিনাল থেকে ফাইল চেক করুন।" },
+      { page: "npm", icon: "logos:npm-icon", title: "npm প্যাকেজ", text: "Node.js আর ব্রাউজারের জন্য।" },
+      { page: "rust", icon: "simple-icons:rust", title: "Rust ক্রেট", text: "অভিধানসহ মূল লাইব্রেরি।" },
+      { page: "api", icon: "lucide:server", title: "HTTP API", text: "যেকোনো ভাষা থেকে, ফ্রি।" },
     ] satisfies { page: PageKey; icon: string; title: string; text: string }[],
   },
   en: {
     title: "Bengali Spell Checker (বাংলা বানান যাচাই): Free Online Bangla Spell Check",
     description:
-      "Free online Bengali (Bangla) spell checker. Paste Bangla text to underline misspellings and fix them in one click. Runs offline in your browser with Bangla Academy spelling.",
-    h1: "Check Bengali spelling right in your browser",
-    lead: "Type or paste Bangla text. Misspelled words get a red underline, and one click replaces them with the right spelling.",
-    guideCta: "Usage guide",
-    privacy: "Free and open source. Everything runs locally in your browser; your text never leaves your device.",
+      "Free online Bengali (Bangla) spell checker. Knows 7.6 million word forms, names and English loanwords. Fix mistakes in one click, offline, with Bangla Academy spelling.",
+    h1: "Fix Bengali spelling in one click",
+    lead: "Knows 7.6 million word forms, the names of people and places, even English words in Bengali script.",
+    browserCta: "Add to your browser",
+    privacy: "Free and open source. Your text never leaves your device.",
     demoCopyBtn: "Copy",
     demoSaveBtn: "Save",
     demoLine1: "আলো সেকেন্ডে প্রায় তিন লক্ষ কিলোমিটার পথ পাড়ি দেয়।",
@@ -170,63 +135,32 @@ const copy = {
     demoClean: "No misspellings",
     demoReset: "Reset",
     demoLabel: "Editor preview: শুন্য is underlined in red, with শূন্য shown as the first suggestion.",
-    stepsTitle: "How it works",
-    stepsSub: "No account and nothing to install. Works on desktop and mobile browsers.",
-    stepsMore: "Read the full guide",
-    steps: [
-      ["01", "Open the editor", "Click Open editor. The dictionary loads once in your browser."],
-      ["02", "Type or paste Bangla text", "Write directly or paste from Word, Google Docs, or anywhere else."],
-      ["03", "Fix mistakes in one click", "Click any red-underlined word and choose the right spelling from the menu."],
-    ],
-    factsTitle: "Built for real Bengali writing",
-    facts: [
-      {
-        icon: "lucide:book-open",
-        title: "Bangla Academy standard and strict mode",
-        text: "Bangla Academy spelling is the standard. Strict mode is on by default, so widely used variants like জানুয়ারী are flagged too and the Academy form জানুয়ারি is suggested. Turn it off to accept those variants.",
-      },
-      {
-        icon: "lucide:sliders-horizontal",
-        title: "Frequency-ranked suggestions",
-        text: "Suggestions are ordered using nearly 100,000 word frequencies from Bengali Wikipedia, so the word you meant appears first.",
-      },
-      {
-        icon: "lucide:layers",
-        title: "More than 100,000 root words",
-        text: "Built on the bn_BD dictionary with more than 19,800 names of people, places and organizations, curated loanwords, and compound words.",
-      },
-      {
-        icon: "lucide:shield-check",
-        title: "Offline and private",
-        text: "The WebAssembly engine and dictionary run inside your browser. No account, no uploads, and no server calls while you write.",
-      },
-    ] satisfies Fact[],
     whereTitle: "Use it where you write",
-    whereSub: "The same dictionary also works on every website through the browser extension, in code editors and in desktop apps.",
+    whereSub: "The same dictionary everywhere, fully offline.",
     platforms: [
       {
-        page: "guide",
+        page: "editor",
         icons: ["lucide:globe"],
-        title: "Web editor guide",
-        text: "Step-by-step screenshots for pasting text, jumping between mistakes, and using keyboard shortcuts.",
+        title: "Web editor",
+        text: "Type or paste on any phone or computer.",
       },
       {
         page: "extension",
         icons: ["logos:chrome", "logos:microsoft-edge", "logos:firefox"],
         title: "Chrome, Edge and Firefox extension",
-        text: "Check spelling as you type on Facebook, Gmail, WhatsApp Web and any other site, fully offline.",
+        text: "Facebook, Gmail, WhatsApp Web, every site.",
       },
       {
         page: "vscode",
         icons: ["logos:visual-studio-code", "simple-icons:cursor"],
         title: "VS Code and forks",
-        text: "Install in VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro via Marketplace or Open VSX.",
+        text: "Also in Cursor, Windsurf and VSCodium.",
       },
       {
         page: "dictionary",
         icons: ["simple-icons:libreoffice", "logos:firefox"],
         title: "Dictionary downloads",
-        text: "Download bn_BD.oxt for LibreOffice or Hunspell files for Linux apps, Firefox, and Thunderbird.",
+        text: "For LibreOffice and Linux apps.",
       },
     ] satisfies Platform[],
     faqTitle: "Frequently asked questions",
@@ -234,41 +168,41 @@ const copy = {
       {
         question: "Is Bengali Spell Checker free? Do I need an account?",
         answer:
-          "Yes, it is free and open source under GPL-3.0. There is no sign-up, and once the dictionary loads it runs offline in your browser.",
+          "Yes, free and open source. No account needed.",
       },
       {
         question: "Does my text get sent to a server?",
         answer:
-          "No. Spell checking runs completely inside your browser via WebAssembly. Your writing stays on your phone or computer.",
+          "No. Checking happens on your phone or computer, and nothing is uploaded.",
       },
       {
         question: "Which Bengali spelling standard does it use?",
         answer:
-          "Bangla Academy spelling is the standard. Strict mode is on by default, so widely used variants such as জানুয়ারী are flagged and you get the Academy form জানুয়ারি. Turn off Strict mode in the editor to accept those variants.",
+          "Bangla Academy. To accept common variants such as জানুয়ারী too, turn off strict mode.",
       },
       {
         question: "What if a name or technical term is flagged?",
         answer:
-          "Click the underlined word and select Add to dictionary so your browser remembers it. Choose Ignore to skip it for the current session only.",
+          "Click the word and choose Add to dictionary. It won't be flagged again.",
       },
       {
         question: "Can I install the dictionary in Microsoft Word or on a phone?",
         answer:
-          "Microsoft Word does not load Hunspell files. Word for Windows already includes Microsoft's own Bengali checker, and Word for Mac cannot add one. Android and iOS need dedicated apps that do not exist yet, though the web editor works in mobile browsers.",
+          "Not in Word. There is no phone app yet, but the web editor works in mobile browsers.",
       },
       {
         question: "Does it catch real-word errors like পরে vs পড়ে?",
         answer:
-          "No. Both পরে and পড়ে are valid Bengali words, as are তার and তাঁর. Like any dictionary spell checker, it checks words individually and does not judge grammar or sentence meaning.",
+          "No. Both are real words, and it checks spelling, not meaning.",
       },
     ] satisfies FaqEntry[],
     devTitle: "For developers",
-    devSub: "Integrate Bengali spell checking into your terminal, app, or backend.",
+    devSub: "Add Bengali spell checking to your own app.",
     devItems: [
-      { page: "cli", icon: "lucide:terminal", title: "CLI (bnspell)", text: "Check files or stdin on Windows, macOS, and Linux." },
-      { page: "npm", icon: "logos:npm-icon", title: "npm package", text: "JavaScript and TypeScript library for Node.js and browsers." },
-      { page: "rust", icon: "simple-icons:rust", title: "Rust crates", text: "Core Rust library with optional embedded dictionary." },
-      { page: "api", icon: "lucide:server", title: "HTTP API", text: "Free public JSON API and self-hostable Docker image." },
+      { page: "cli", icon: "lucide:terminal", title: "CLI (bnspell)", text: "Check files from a terminal." },
+      { page: "npm", icon: "logos:npm-icon", title: "npm package", text: "For Node.js and browsers." },
+      { page: "rust", icon: "simple-icons:rust", title: "Rust crates", text: "The core library, dictionary included." },
+      { page: "api", icon: "lucide:server", title: "HTTP API", text: "Free, from any language." },
     ] satisfies { page: PageKey; icon: string; title: string; text: string }[],
   },
 }[lang];
@@ -292,7 +226,7 @@ const schemas = [
             <span>{t.cta}</span>
             <Icon name="lucide:arrow-right" width="16" height="16" aria-hidden="true" />
           </a>
-          <a class="button button-secondary button-md" href={href(lang, "guide")}>{copy.guideCta}</a>
+          <a class="button button-secondary button-md" href={href(lang, "extension")}>{copy.browserCta}</a>
         </div>
         <p class="privacy-line">
           <Icon name="lucide:shield-check" aria-hidden="true" />
@@ -345,52 +279,9 @@ const schemas = [
     </div>
   </section>
 
-  <section class="section section-surface" aria-labelledby="steps-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 id="steps-title">{copy.stepsTitle}</h2>
-          <p>{copy.stepsSub}</p>
-        </div>
-        <a class="section-link" href={href(lang, "guide")}>
-          <span>{copy.stepsMore}</span>
-          <Icon name="lucide:arrow-right" width="15" height="15" aria-hidden="true" />
-        </a>
-      </div>
-      <ol class="flow-grid">
-        {
-          copy.steps.map(([num, title, text]) => (
-            <li>
-              <span class="flow-num" aria-hidden="true">{num}</span>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
-  </section>
+  <Tester lang={lang} />
 
-  <section class="section" aria-labelledby="facts-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="facts-title">{copy.factsTitle}</h2>
-      </div>
-      <ul class="facts-grid">
-        {
-          copy.facts.map((item) => (
-            <li>
-              <div class="fact-head">
-                <Icon name={item.icon} aria-hidden="true" />
-                <h3>{item.title}</h3>
-              </div>
-              <p>{item.text}</p>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-  </section>
+  <Proof lang={lang} />
 
   <section class="section section-surface" aria-labelledby="where-title">
     <div class="wrap">
