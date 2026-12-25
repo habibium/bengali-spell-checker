@@ -270,7 +270,7 @@ The Hunspell files are a translation of the engine. They take compounds, removal
 
 ## Accuracy
 
-Numbers below are from 2026-12-13, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 415 Wikipedia pairs are spelling fixes from articles, counted once each.
+Numbers below are from 2026-12-26, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 415 Wikipedia pairs are spelling fixes from articles, counted once each.
 
 complex-words, 604 pairs:
 
@@ -278,8 +278,8 @@ complex-words, 604 pairs:
 | --- | --- | --- |
 | Correct spelling accepted | 100.0% | 100.0% |
 | Misspelling caught | 91.1% | 98.2% |
-| Right fix is the first suggestion | 76.3% | 83.1% |
-| Right fix in the top 5 | 84.1% | 91.4% |
+| Right fix is the first suggestion | 76.5% | 83.3% |
+| Right fix in the top 5 | 84.3% | 91.6% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) |
 | False positives on science text (10,603 words) | 4.6% (491) | 4.7% (499) |
@@ -288,13 +288,26 @@ Wikipedia typos, 415 pairs:
 
 | Metric | Non-strict | Strict |
 | --- | --- | --- |
-| Misspelling caught | 77.8% | 93.0% |
-| Right fix is the first suggestion | 72.3% | 87.0% |
-| Right fix in the top 5 | 74.7% | 89.9% |
+| Misspelling caught | 78.1% | 93.5% |
+| Right fix is the first suggestion | 72.8% | 87.7% |
+| Right fix in the top 5 | 75.2% | 90.6% |
 
 The science text comes from Bengali Wikipedia articles, with misspellings corrected. The words flagged there are mostly technical terms that are not in the dictionary.
 
-BENCHMARKS.md also compares other Bengali checkers on the complex-words and Wikipedia pairs and the formal and informal text: Hunspell with the Jacob Thomas and LibreOffice bn_BD dictionaries, the Ankur dictionary, Aspell, BNLP, bhashabid, and cspell. That comparison was run on 2026-12-05 with an earlier dictionary, so its bnspell figures are a little lower than the ones above. In it, bnspell has the fewest false positives (none in either sample) and the highest share of right first suggestions. In non-strict mode it catches fewer of the real Wikipedia typos than Hunspell (75.9% against 88.9%), because it accepts widely used variant spellings; strict mode, the default, catches 90.6%.
+[BENCHMARKS.md](BENCHMARKS.md#engine-comparison) also compares seven other Bengali checkers on the same words. On 201 real typos that were never used to improve this dictionary, the right fix comes first this often:
+
+| Checker | Right fix first |
+| --- | --- |
+| Bengali Spell Checker | 85.1% |
+| LibreOffice's dictionary | 68.7% |
+| Firefox's dictionary add-on | 64.2% |
+| bhashabid | 47.8% |
+| GNU Aspell | 29.9% |
+| Ankur's dictionary | 26.4% |
+| cspell | 18.9% |
+| BNLP | 6.5% |
+
+The dictionary accepts 7.6 million word forms, against 3.6 million in LibreOffice's and 3.7 million in the Firefox add-on's. With strict mode turned off, it catches fewer of the 415 Wikipedia typos than Hunspell (78.1% against 88.9%), because it then accepts widely used variant spellings.
 
 The checker does not detect real-word errors. In `সে তার বইটা পরে পড়ে। তাঁর কথা পরে বলব।` it accepts `তার` and `তাঁর`, and `পরে` and `পড়ে`. A name or an abbreviation that is not in the dictionary is flagged. Names and dotted abbreviations that are listed are accepted.
 
@@ -306,7 +319,7 @@ The base dictionary is the Bengali (Bangladesh) spellchecking dictionary by Jaco
 
 The built dictionary is embedded in the `bnspell` and `bnspell-api` binaries. Its license files (`COPYING`, `Copyright`, `README-bn_BD.txt`) ship in `dictionary/` of the npm package and of the `bengali-spell-checker` crate, and in `licenses/bn_BD/` of each `bnspell` release archive, next to the project's `LICENSE`. The exported dictionary files (`bn_BD-hunspell.zip`, `bn_BD.oxt`, `bn_BD-words.zip`) carry the same files plus a `NOTICE.txt` that lists every source and its license.
 
-Word frequencies in [word-frequency.tsv](packages/bengali-spell-checker/data/word-frequency.tsv) are derived from Bengali Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), using the dumps at https://dumps.wikimedia.org/bnwiki/. The built dictionary ships them as `bn_BD.freq`. [wiki-standard.txt](packages/bengali-spell-checker/data/wiki-standard.txt) lists standard spellings found from those frequencies and then reviewed. The typo set [wiki-typos.tsv](packages/bengali-spell-checker/eval/data/wiki-typos.tsv) is derived from Bengali Wikipedia revision history and is also CC BY-SA 4.0.
+Word frequencies in [word-frequency.tsv](packages/bengali-spell-checker/data/word-frequency.tsv) are derived from Bengali Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), using the dumps at https://dumps.wikimedia.org/bnwiki/. The built dictionary ships them as `bn_BD.freq`. [wiki-standard.txt](packages/bengali-spell-checker/data/wiki-standard.txt) lists standard spellings found from those frequencies and then reviewed. The typo set [wiki-typos.tsv](packages/bengali-spell-checker/eval/data/wiki-typos.tsv) is derived from Bengali Wikipedia revision history and is also CC BY-SA 4.0. The evaluation lists [wiktionary-proper-nouns.txt](packages/bengali-spell-checker/eval/data/wiktionary-proper-nouns.txt) and [wiktionary-english-loanwords.txt](packages/bengali-spell-checker/eval/data/wiktionary-english-loanwords.txt) are page titles from the English Wiktionary (CC BY-SA 4.0).
 
 The name list [names.txt](packages/bengali-spell-checker/data/names.txt) has two parts. Lines above `# From Wikidata labels (CC0), filtered by Wikipedia frequency` are hand-reviewed. Lines below that marker are labels from [Wikidata](https://www.wikidata.org/), which are [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
