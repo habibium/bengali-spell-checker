@@ -54,7 +54,7 @@ Wikipedia typos set (415 pairs):
 - Click, right-click, or `Ctrl+.` / `⌘.` opens suggestions; replacements go through the page's editor so undo works. Ignore on page, add to a personal dictionary, strict mode on by default (orange underline for non-Academy variants), per-site on/off switch, mistake count on the toolbar badge, Bengali or English interface.
 - Privacy: the WebAssembly engine and dictionary ship inside the extension; it makes no network requests and collects no data. Firefox manifest declares `data_collection_permissions: none`.
 - Not supported: Google Docs/Sheets/Slides (canvas rendering), password/email/URL/number fields, fields with `spellcheck="false"`.
-- Downloads: `bnspell-chrome.zip` (Chrome and Edge, load unpacked) and `bnspell-firefox.zip` on the latest GitHub release. Store listings on the Chrome Web Store, Firefox Add-ons and Edge Add-ons follow once their reviews pass.
+- Install: Chrome Web Store https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale, Edge Add-ons https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn, Firefox Add-ons https://addons.mozilla.org/firefox/addon/bengali-spell-checker/. The same builds are on the latest GitHub release as `bnspell-chrome.zip` and `bnspell-firefox.zip`.
 
 ## VS Code and VS Code Forks
 

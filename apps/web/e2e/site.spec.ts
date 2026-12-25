@@ -86,15 +86,19 @@ test("home page includes structured data JSON-LD", async ({ page }) => {
 });
 
 for (const lang of ["bn", "en"] as const) {
-  test(`${lang} browser extension page offers every browser and falls back to the release zips`, async ({ page }) => {
+  test(`${lang} browser extension page links every browser to its store`, async ({ page }) => {
     await page.goto(`${prefix[lang]}browser-extension/`);
     const cards = page.locator(".browser-card");
     await expect(cards).toHaveCount(3);
-    const releases = "https://github.com/habibium/bengali-spell-checker/releases/latest/download";
-    await expect(page.locator('[data-manual="chrome"]')).toHaveAttribute("href", `${releases}/bnspell-chrome.zip`);
-    await expect(page.locator('[data-manual="edge"]')).toHaveAttribute("href", `${releases}/bnspell-chrome.zip`);
-    await expect(page.locator('[data-manual="firefox"]')).toHaveAttribute("href", `${releases}/bnspell-firefox.zip`);
-    await expect(page.locator("#manual-install")).toBeVisible();
+    const stores = [
+      "https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale",
+      "https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn",
+      "https://addons.mozilla.org/firefox/addon/bengali-spell-checker/",
+    ];
+    for (const [index, store] of stores.entries()) {
+      await expect(cards.nth(index).locator("a")).toHaveAttribute("href", store);
+    }
+    await expect(page.locator("#manual-install")).toHaveCount(0);
     await expect(page.locator(".doc .shot img")).toBeVisible();
     await expect(page.locator(`#privacy ~ p a[href="${prefix[lang]}privacy/"]`)).toBeVisible();
     await expect(page.locator(`.site-nav a[href="${prefix[lang]}browser-extension/"]`)).toHaveCount(1);

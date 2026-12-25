@@ -4,7 +4,7 @@ Every `v*` tag runs `.github/workflows/release.yml`. The `browser-extension` job
 
 The version comes from `apps/browser-extension/package.json`, which `pnpm release:notes X.Y.Z` bumps with the rest of the project. Every store refuses a version it already has, so a store job that has succeeded cannot be re-run for the same tag.
 
-Chrome and Edge need their first version uploaded by hand, because their APIs cannot create a listing. That was done with 0.4.0, and the steps below record how. The release workflow created the Firefox listing with the same version. Later versions go through the workflow, once the store's settings exist.
+Chrome and Edge need their first version uploaded by hand, because their APIs cannot create a listing. That was done with 0.4.0, and the steps below record how. The release workflow created the Firefox listing with the same version. All three stores approved 0.4.0, and later versions go through the workflow.
 
 | Store | ID |
 | --- | --- |
@@ -16,7 +16,7 @@ None of these is a secret.
 
 Listing text, categories, screenshots, the promo tile and the Chrome store icon are in [store/](store/). `pnpm --filter browser-extension store:shots` retakes the screenshots and the tile. `pnpm --filter browser-extension store:video` records an optional promo video in each language into `dist/video/`; it needs `ffmpeg`. Privacy answers are in [store/privacy-practices.md](store/privacy-practices.md). The privacy policy URL is https://bnspell.habibium.com/en/privacy/.
 
-After a store approves the extension, put its listing URL in `BROWSER_STORES` in `apps/web/src/site/i18n.ts`. The website's install button then links to the store instead of the zip.
+The store URLs are in `BROWSER_STORES` in `apps/web/src/site/i18n.ts`. If a store takes the listing down, empty its URL and the website's install button goes back to the zip.
 
 ## Chrome Web Store
 
@@ -130,8 +130,8 @@ Certification takes up to seven business days.
 
 ### 3. API credentials
 
-1. In Partner Center open Microsoft Edge → Publish API and select Enable for the new experience (API v1.1).
-2. Choose Create API credentials. Copy the Client ID and the API key.
+1. In Partner Center open Microsoft Edge → Publish API and choose Turn on API.
+2. Copy the Client ID and the API key. The key is shown only once.
 3. The Product ID is on the extension's Overview page, under Extension identity.
 
 | Name | Kind | Value |
@@ -140,7 +140,7 @@ Certification takes up to seven business days.
 | `EDGE_CLIENT_ID` | Secret | Client ID |
 | `EDGE_API_KEY` | Secret | API key |
 
-The API key expires after 72 days. Microsoft emails a reminder before then. Create a new key on the same page and replace `EDGE_API_KEY`.
+The API key expires after 72 days. Microsoft emails a reminder before then. Choose Renew in the key's Actions menu on the same page and replace `EDGE_API_KEY`. The old key stops working at once.
 
 The job uploads the zip, waits until Edge has processed it, and submits it with certification notes that link to the tagged source. If a previous version is still in certification, Edge refuses the new one with `InProgressSubmission`. Re-run the job once the earlier review finishes.
 
