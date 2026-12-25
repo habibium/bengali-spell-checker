@@ -287,3 +287,8 @@
 ব্যানার্জ্জী	ব্যানার্জি
 # Same word on both sides: a standard word that begins with a variant, so strict mode does not split it (দেয়াল is not দেয়া + ল).
 দেয়াল	দেয়াল
+রানী/noun	রানি
+রাণী/noun	রানি
+দাদী/noun	দাদি
+উল্লেখিত	উল্লিখিত
+কীবোর্ড/noun	কিবোর্ড

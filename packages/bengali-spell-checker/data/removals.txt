@@ -138,3 +138,12 @@
 কর্ণেল
 শিক্ষন
 সমর্পন
+# Common misspellings the source dictionary or the Wikidata names accepted.
+উজ্জল/stem
+দীর্ঘজীবি/stem
+শান্তনা/stem
+নারি
+দুষিত
+দূর্গা
+আকাঙ্খা
+বাল্মিকী
