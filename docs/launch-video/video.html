@@ -1,0 +1,162 @@
+<!doctype html>
+<!-- Launch video. render.mjs opens this as ?lang=bn|en&shape=wide|tall and calls seek(seconds) for each frame. -->
+<meta charset="utf-8">
+<title>Launch video</title>
+<style>
+  @font-face { font-family: Head; font-weight: 700; src: url(../../apps/web/node_modules/@fontsource/hind-siliguri/files/hind-siliguri-bengali-700-normal.woff2); unicode-range: U+0980-09FF, U+200C-200D, U+25CC, U+0964-0965; }
+  @font-face { font-family: Head; font-weight: 700; src: url(../../apps/web/node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2); unicode-range: U+0000-00FF, U+2010-2026; }
+  @font-face { font-family: Word; font-weight: 700; src: url(../../apps/web/node_modules/@fontsource/noto-sans-bengali/files/noto-sans-bengali-bengali-700-normal.woff2); }
+  :root { --bg: #06140d; --ink: #f4faf6; --mint: #4ade9c; --red: #ff5b4d; --dim: #8fa89b; --u: 10.8px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100vw; height: 100vh; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Head; font-weight: 700; }
+  .glow { position: absolute; inset: -20%; background: radial-gradient(closest-side, rgba(24, 140, 88, .55), transparent); }
+  .scene { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * 4); padding: calc(var(--u) * 6); text-align: center; visibility: hidden; }
+  .word { font-family: Word; font-size: calc(var(--u) * var(--word, 30)); line-height: 1.35; white-space: nowrap; position: relative; }
+  .title { font-size: calc(var(--u) * 9); line-height: 1.25; }
+  .big { font-size: calc(var(--u) * var(--bigsize, 27)); line-height: 1.1; color: var(--mint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .red { color: var(--red); } .mint { color: var(--mint); }
+  .wave { position: absolute; left: 0; right: 0; bottom: -2%; height: calc(var(--u) * 2.6); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='24'%3E%3Cpath d='M0 15 Q10 1 20 15 T40 15' fill='none' stroke='%23ff5b4d' stroke-width='6'/%3E%3C/svg%3E") repeat-x left center / auto 100%; }
+  .stack { display: grid; place-items: center; } .stack > * { grid-area: 1 / 1; }
+  .strike { position: absolute; left: -4%; right: -4%; top: 52%; height: calc(var(--u) * 1.6); border-radius: 9px; background: var(--red); transform-origin: left; }
+  .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 1.8); max-width: calc(var(--u) * var(--chipw, 160)); }
+  .chip { font-family: Word; font-size: calc(var(--u) * 5.2); line-height: 1.5; padding: calc(var(--u) * .7) calc(var(--u) * 3); border-radius: 99px; background: rgba(255, 255, 255, .09); }
+  .chip i { color: var(--mint); font: 700 .8em Head; margin-left: .35em; }
+  .bars { width: calc(var(--u) * var(--barw, 140)); display: grid; gap: calc(var(--u) * 2.2); }
+  .bar { display: grid; grid-template-columns: calc(var(--u) * 42) 1fr calc(var(--u) * 17); align-items: center; gap: calc(var(--u) * 2); font-size: calc(var(--u) * 4.2); text-align: left; color: var(--dim); }
+  .bar b { display: block; height: calc(var(--u) * 3); border-radius: 99px; background: rgba(255, 255, 255, .3); transform-origin: left; }
+  .bar.us { color: var(--ink); } .bar.us b { background: var(--mint); height: calc(var(--u) * 5); }
+  .bar span:last-child { text-align: right; }
+  .shot { width: calc(var(--u) * var(--shotw, 98)); aspect-ratio: var(--shotr, 4 / 3); border-radius: calc(var(--u) * 2.5); object-fit: cover; object-position: left; box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 9) rgba(0, 0, 0, .55); }
+  .icons { display: flex; gap: calc(var(--u) * 7); } .icons svg { width: calc(var(--u) * 19); height: calc(var(--u) * 19); }
+  .logo { width: calc(var(--u) * 24); height: calc(var(--u) * 24); border-radius: 24%; background: #fff; padding: calc(var(--u) * 2.4); }
+  .url { font-size: calc(var(--u) * 6.6); color: var(--bg); background: var(--mint); padding: calc(var(--u) * 1.6) calc(var(--u) * 5); border-radius: 99px; }
+  .tall { --word: 21; --bigsize: 25; --chipw: 92; --barw: 90; --shotw: 94; --shotr: 1 / 1; }
+  .tall.en { --bigsize: 17; }
+  .tall .title { font-size: calc(var(--u) * 8.4); } .tall .chip { font-size: calc(var(--u) * 5.4); }
+  .tall .bar { grid-template-columns: 1fr calc(var(--u) * 17); row-gap: calc(var(--u) * .6); } .tall .bar span:first-child { grid-column: 1 / -1; }
+  .tall .icons { gap: calc(var(--u) * 5); } .tall .icons svg { width: calc(var(--u) * 17); height: calc(var(--u) * 17); }
+</style>
+<div class="glow"></div>
+<section class="scene" id="hook">
+  <div class="stack title"><p id="ask"></p><p id="fixed" class="mint"></p></div>
+  <div class="stack"><div class="word" id="bad"><span>দূর্ঘটনা</span><div class="wave"></div></div><div class="word mint" id="good">দুর্ঘটনা</div></div>
+</section>
+<section class="scene" id="pairs"></section>
+<section class="scene" id="real"><p class="title" data-t="real"></p><img class="shot" id="shot" alt=""></section>
+<section class="scene" id="count"><div><div class="big" id="num"></div><p class="title" data-t="forms"></p></div><div class="bars" id="bars"></div></section>
+<section class="scene" id="names"><p class="title" data-t="names"></p><div class="chips"></div></section>
+<section class="scene" id="english"><p class="title" data-t="english"></p><div class="chips"></div></section>
+<section class="scene" id="where"><div class="icons" id="icons"></div><p class="title" data-t="where"></p><p class="title mint" data-t="free"></p></section>
+<section class="scene" id="end"><img class="logo" src="../icon.png" alt=""><p class="title" data-t="name" style="font-size:calc(var(--u)*11)"></p><p class="url">bnspell.habibium.com</p></section>
+<script>
+  const query = new URLSearchParams(location.search);
+  const bn = query.get("lang") !== "en";
+  const tall = query.get("shape") === "tall";
+  const $ = (id) => document.getElementById(id);
+  document.body.classList.toggle("tall", tall);
+  document.body.classList.toggle("en", !bn);
+
+  const text = bn
+    ? { ask: "বানানটা কি ঠিক?", fixed: "এক ক্লিকে ঠিক।", real: "লিখতে লিখতেই ভুল ধরে", forms: "শব্দরূপ চেনে", names: "নাম চেনে", english: "বাংলায় লেখা ইংরেজিও চেনে", where: "যেখানে লেখেন, সেখানেই", free: "ফ্রি। অফলাইন।", name: "বাংলা বানান যাচাই" }
+    : { ask: "Is this spelled right?", fixed: "Fixed in one click.", real: "Catches mistakes as you type", forms: "word forms", names: "Knows names", english: "Even English in Bengali script", where: "Everywhere you write", free: "Free. Offline.", name: "Bengali Spell Checker" };
+  for (const node of document.querySelectorAll("[data-t]")) node.textContent = text[node.dataset.t];
+  $("ask").textContent = text.ask;
+  $("fixed").textContent = text.fixed;
+
+  const PAIR = 0.75;
+  const PAIRS = [["মুহুর্ত", "মুহূর্ত"], ["পুরষ্কার", "পুরস্কার"], ["জানুয়ারী", "জানুয়ারি"], ["ব্যাবহার", "ব্যবহার"]];
+  $("pairs").innerHTML = `<div class="stack">${PAIRS.map(([wrong, right]) => `<div class="stack"><div class="word red">${wrong}<div class="strike"></div></div><div class="word mint">${right}</div></div>`).join("")}</div>`;
+  const chips = (id, words) => { document.querySelector(`#${id} .chips`).innerHTML = words.split(" ").map((word) => `<span class="chip">${word}<i>✓</i></span>`).join(""); };
+  chips("names", "রবীন্দ্রনাথ মেহজাবীন হুমায়ূন কক্সবাজার তাসনিম মুর্শিদাবাদ শ্রীমঙ্গল মেসি সুমাইয়া বান্দরবান আর্জেন্টিনা মাহফুজ টেকনাফ জীবনানন্দ নিউইয়র্ক পদ্মা ময়মনসিংহ ফাতেমা রোনালদো সাকিব");
+  chips("english", "ইনস্টাগ্রাম স্মার্টফোন ফ্রিল্যান্সার স্ক্রিনশট পাসওয়ার্ড ডেলিভারি স্টার্টআপ পডকাস্ট ব্যাকআপ ওয়েবসাইট চার্জার ইউটিউব ল্যাপটপ ডাউনলোড মিটিং অ্যালগরিদম হেডফোন ক্যামেরা রেস্টুরেন্ট ট্রাফিক");
+  // Figures from apps/web/src/site/benchmark.ts.
+  const BARS = [[text.name, 76.24, bn ? "৭৬ লাখ" : "7.6M"], [bn ? "Firefox-এর অভিধান" : "Firefox dictionary", 37.4, bn ? "৩৭ লাখ" : "3.7M"], ["LibreOffice", 35.6, bn ? "৩৬ লাখ" : "3.6M"], ["GNU Aspell", 1.1, bn ? "১.১ লাখ" : "111K"]];
+  $("bars").innerHTML = BARS.map(([name, value, label], i) => `<div class="bar ${i ? "" : "us"}"><span>${name}</span><b style="width:${(value / 76.24) * 100}%"></b><span>${label}</span></div>`).join("");
+
+  const clamp = (x) => Math.min(1, Math.max(0, x));
+  const at = (t, start, length) => clamp((t - start) / length);
+  const out = (x) => 1 - (1 - x) ** 4;
+  const back = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2;
+  const digits = (n) => (bn ? String(n).replace(/\d/g, (d) => "০১২৩৪৫৬৭৮৯"[d]) : String(n));
+  const pop = (node, p, from = 0.6) => { node.style.opacity = clamp(p * 4); node.style.transform = `scale(${from + (1 - from) * back(p)})`; };
+  const rise = (node, p) => { node.style.opacity = p; node.style.transform = `translateY(${(1 - out(p)) * 60}px)`; };
+
+  // Scene starts sit on the half-second beat of audio.py.
+  const SCENES = { hook: [0, 4], pairs: [4, 7], real: [7, 11], count: [11, 15], names: [15, 18], english: [18, 21], where: [21, 24], end: [24, 28.5] };
+  window.DURATION = 28.5;
+  // The next scene of the promo starts to fade in after this frame.
+  const CLIP_LAST = 98;
+  let clip = [];
+
+  const draw = {
+    hook(t) {
+      const fix = at(t, 2.5, 0.4);
+      $("bad").style.opacity = t < 2.5 ? 1 : 0;
+      $("bad").style.transform = `scale(${1 + t * 0.02}) translateX(${t > 1.5 && t < 1.8 ? Math.sin(t * 90) * 8 : 0}px)`;
+      $("bad").firstChild.style.color = t > 1.5 ? "var(--red)" : "";
+      document.querySelector(".wave").style.clipPath = `inset(0 ${100 - out(at(t, 1.5, 0.4)) * 100}% 0 0)`;
+      $("ask").style.opacity = t < 2.5 ? 1 : 0;
+      pop($("good"), fix, 0.7);
+      rise($("fixed"), at(t, 2.6, 0.35));
+    },
+    pairs(t) {
+      [...$("pairs").firstChild.children].forEach((pair, i) => {
+        const local = t - i * PAIR;
+        pair.style.visibility = local >= 0 && local < PAIR ? "visible" : "hidden";
+        const [wrong, right] = pair.children;
+        wrong.style.opacity = local < 0.35 ? 1 : 0;
+        wrong.lastChild.style.transform = `scaleX(${out(at(local, 0.14, 0.16))})`;
+        if (local < 0.35) right.style.opacity = 0;
+        else pop(right, at(local, 0.35, 0.2), 0.8);
+      });
+    },
+    real(t) {
+      rise(document.querySelector("#real .title"), at(t, 0, 0.35));
+      $("shot").src = clip[Math.min(CLIP_LAST, Math.floor(t * 30))].src;
+      $("shot").style.transform = `scale(${0.94 + 0.06 * out(at(t, 0, 0.5)) + t * 0.008})`;
+    },
+    count(t) {
+      const p = out(at(t, 0, 1.2));
+      $("num").textContent = bn ? `${digits(Math.round(76 * p))} লাখ` : `${(7.6 * p).toFixed(1)} million`;
+      $("num").style.transform = `scale(${1 + 0.06 * Math.exp(-Math.max(0, t - 1.1) * 8) * (t > 1.1 ? 1 : 0)})`;
+      [...$("bars").children].forEach((bar, i) => {
+        rise(bar, at(t, 1.3 + i * 0.15, 0.3));
+        bar.children[1].style.transform = `scaleX(${out(at(t, 1.4 + i * 0.15, 0.7))})`;
+      });
+    },
+    names: (t) => wall("names", t),
+    english: (t) => wall("english", t),
+    where(t) {
+      [...$("icons").children].forEach((icon, i) => pop(icon, at(t, i * 0.12, 0.35), 0.3));
+      const [first, second] = document.querySelectorAll("#where .title");
+      rise(first, at(t, 0.5, 0.35));
+      rise(second, at(t, 1.25, 0.35));
+    },
+    end(t) {
+      pop(document.querySelector(".logo"), at(t, 0, 0.4), 0.4);
+      rise(document.querySelector("#end .title"), at(t, 0.25, 0.35));
+      pop(document.querySelector(".url"), at(t, 0.7, 0.4), 0.8);
+    },
+  };
+  function wall(id, t) {
+    rise(document.querySelector(`#${id} .title`), at(t, 0, 0.3));
+    document.querySelectorAll(`#${id} .chip`).forEach((chip, i) => pop(chip, at(t, 0.2 + i * 0.075, 0.28), 0.5));
+  }
+  window.seek = async (t) => {
+    for (const [id, [start, end]] of Object.entries(SCENES)) {
+      const on = t >= start && t < end;
+      $(id).style.visibility = on ? "visible" : "hidden";
+      if (id === "pairs" && !on) for (const pair of $("pairs").firstChild.children) pair.style.visibility = "hidden";
+      if (on) draw[id](t - start);
+    }
+    document.querySelector(".glow").style.transform = `translate(${Math.sin(t / 3) * 8}%, ${Math.cos(t / 4) * 8}%) scale(${1 + 0.05 * Math.sin(t * Math.PI * 2) ** 8})`;
+    if (t >= SCENES.real[0] && t < SCENES.real[1]) await $("shot").decode();
+  };
+  window.ready = (async () => {
+    const { icons, count } = window.ASSETS;
+    $("icons").innerHTML = icons.join("");
+    clip = Array.from({ length: count }, (_, i) => Object.assign(new Image(), { src: `out/clip-${query.get("lang")}/${String(i + 1).padStart(3, "0")}.jpg` }));
+    await Promise.all([...clip.map((image) => image.decode()), document.fonts.load('700 40px Head', "বাংলা a"), document.fonts.load('700 40px Word', "বাংলা")]);
+    await document.fonts.ready;
+  })();
+</script>
