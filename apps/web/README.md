@@ -1,6 +1,6 @@
 # Bengali Spell Checker
 
-The website at https://bnspell.habibium.com, with the editor inside it. Bengali pages are at `/`, English pages under `/en/`. The editor (`/editor/`, `/en/editor/`) checks spelling in the browser: the dictionary and the WebAssembly checker stay on the device, and nothing is sent to a server.
+The website at https://bnspell.habibium.com, with the editor inside it. English pages are at `/`, Bengali pages under `/bn/`; nginx redirects the old `/en/` addresses. The editor (`/editor/`, `/bn/editor/`) checks spelling in the browser: the dictionary and the WebAssembly checker stay on the device, and nothing is sent to a server.
 
 ## Layout
 
@@ -8,8 +8,8 @@ Astro builds every page to static HTML. The editor is a React island loaded with
 
 | Path | What it contains |
 | --- | --- |
-| `src/pages/[...lang]/` | One file per page. `getStaticPaths` builds each in Bengali at the root and in English under `/en/`. |
-| `src/pages/404.astro`, `src/pages/en/404.astro` | Not-found pages. nginx picks one by path prefix. |
+| `src/pages/[...lang]/` | One file per page. `getStaticPaths` builds each in English at the root and in Bengali under `/bn/`. |
+| `src/pages/404.astro`, `src/pages/bn/404.astro` | Not-found pages. nginx picks one by path prefix. |
 | `astro.config.ts` | Site settings, including the sitemap (`/sitemap-index.xml`) with `hreflang` alternates. |
 | `src/site/i18n.ts` | Page slugs, URLs and the shared header and footer text. |
 | `src/editor/strings.ts` | Editor text in both languages. |

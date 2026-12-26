@@ -34,7 +34,7 @@ export function amoMetadata({ update = false } = {}) {
     summary: { "en-US": summary },
     description: { "en-US": full },
     categories: ["language-support"],
-    homepage: { "en-US": "https://bnspell.habibium.com/en/browser-extension/" },
+    homepage: { "en-US": "https://bnspell.habibium.com/browser-extension/" },
     version,
   };
 }

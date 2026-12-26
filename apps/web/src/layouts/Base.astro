@@ -1,13 +1,6 @@
 ---
-import "@fontsource/inter/latin-400.css";
-import "@fontsource/inter/latin-500.css";
-import "@fontsource/inter/latin-600.css";
-import "@fontsource/inter/latin-700.css";
-import "@fontsource/noto-sans-bengali/400.css";
-import "@fontsource/noto-sans-bengali/500.css";
-import "@fontsource/noto-sans-bengali/600.css";
-import "@fontsource/hind-siliguri/600.css";
-import "@fontsource/hind-siliguri/700.css";
+import "@fontsource/tiro-bangla/400.css";
+import "@fontsource-variable/anek-bangla/wght.css";
 import "../styles/tokens.css";
 import { SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
 
@@ -28,8 +21,8 @@ const canonical = page ? new URL(href(lang, page), SITE).href : null;
 const image = new URL("/og.jpg", SITE).href;
 const imageAlt =
   lang === "bn"
-    ? "বাংলা বানান যাচাই: এডিটরে ভুল বানান শুন্য-এর নিচে লাল দাগ এবং সঠিক বানান শূন্য"
-    : "Bengali Spell Checker: the editor underlines the misspelled শুন্য and suggests শূন্য";
+    ? "পোড়ামাটির ফলকে খোদাই করা ভুল শব্দটি, ওপরে লেখা Bengali Spell Checker"
+    : "Bengali Spell Checker, above the word ভুল carved in terracotta";
 ---
 
 <!doctype html>
@@ -57,7 +50,7 @@ const imageAlt =
           ))
         : null
     }
-    {page ? <link rel="alternate" hreflang="x-default" href={new URL(href("bn", page), SITE).href} /> : null}
+    {page ? <link rel="alternate" hreflang="x-default" href={new URL(href("en", page), SITE).href} /> : null}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

@@ -1,27 +1,33 @@
+@font-face {
+  font-family: "Kalpurush";
+  src: url("../assets/fonts/kalpurush/Kalpurush.woff2") format("woff2");
+  font-display: swap;
+}
+
 :root {
   color-scheme: light dark;
 
   --bg-light: #ffffff;
   --bg-dark: #0b0e0d;
-  --surface-light: #f8f9fa;
+  --surface-light: #f5f7f5;
   --surface-dark: #121615;
-  --surface-2-light: #f1f3f5;
+  --surface-2-light: #ecefec;
   --surface-2-dark: #191f1d;
-  --border-light: #e5e7eb;
+  --border-light: #dfe4e0;
   --border-dark: #232a27;
-  --border-strong-light: #cfd5dd;
+  --border-strong-light: #c3cbc5;
   --border-strong-dark: #333e39;
 
-  --ink-light: #0f172a;
+  --ink-light: #101512;
   --ink-dark: #f1f5f3;
-  --ink-2-light: #334155;
+  --ink-2-light: #333c36;
   --ink-2-dark: #cbd5d0;
-  --muted-light: #525e6f;
+  --muted-light: #566159;
   --muted-dark: #94a39c;
 
-  --accent-light: #0b7a4b;
+  --accent-light: #0a6b41;
   --accent-dark: #2ec885;
-  --accent-hover-light: #08633c;
+  --accent-hover-light: #075231;
   --accent-hover-dark: #4ade9c;
   --accent-ink-light: #ffffff;
   --accent-ink-dark: #051c11;
@@ -34,7 +40,7 @@
   --error-dark: #f87171;
   --variant-light: #b45309;
   --variant-dark: #fbbf24;
-  --focus-light: #0b7a4b;
+  --focus-light: #0a6b41;
   --focus-dark: #34d399;
   --selection-light: #d1fae5;
   --selection-dark: #194734;
@@ -80,10 +86,11 @@
   --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.05);
   --shadow-md: 0 10px 30px -14px rgb(15 23 42 / 0.16), 0 2px 6px -2px rgb(15 23 42 / 0.06);
 
-  --font-text: "Inter", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-  --font-head: "Inter", "Hind Siliguri", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
-  --font-editor: "Noto Sans Bengali", "Inter", system-ui, -apple-system, sans-serif;
-  --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Noto Sans Bengali", monospace;
+  /* Tiro Bangla for headings, Anek Bangla for the interface, Kalpurush for Bengali text being written or read. */
+  --font-text: "Anek Bangla Variable", system-ui, -apple-system, sans-serif;
+  --font-head: "Tiro Bangla", Georgia, serif;
+  --font-editor: "Kalpurush", "Tiro Bangla", Georgia, serif;
+  --font-code: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Anek Bangla Variable", monospace;
 
   accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
@@ -181,16 +188,26 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-text);
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 1.0625rem;
+  line-height: 1.55;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 :lang(bn) body,
 body:lang(bn) {
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* Anek Bangla sets Bengali words tightly. */
+:where(:lang(bn)) {
+  word-spacing: 0.06em;
+}
+
+/* Kalpurush already has a wide space. */
+:where(.cm-content, .wordlist, .fixes, .strip-words, .live-fixes, .live-pop) {
+  word-spacing: normal;
 }
 
 button,

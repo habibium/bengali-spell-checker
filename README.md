@@ -9,7 +9,7 @@ bengali-spell-checker is an offline spell checker for Bengali as written in Bang
 
 ## Demo
 
-Try the web editor at https://bnspell.habibium.com/en/editor/ (nothing you type leaves your browser). The website, https://bnspell.habibium.com, is in Bengali, with English pages under [/en/](https://bnspell.habibium.com/en/), and has a guide for each tool.
+Try the web editor at https://bnspell.habibium.com/editor/ (nothing you type leaves your browser). The website, https://bnspell.habibium.com, is in English, with Bengali pages under [/bn/](https://bnspell.habibium.com/bn/), and has a guide for each tool.
 
 ![The web editor with two misspellings underlined and the suggestions for one of them open](docs/screenshot.png)
 
@@ -270,7 +270,7 @@ The Hunspell files are a translation of the engine. They take compounds, removal
 
 ## Accuracy
 
-Numbers below are from 2026-12-26, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 415 Wikipedia pairs are spelling fixes from articles, counted once each.
+Numbers below are from 2026-12-26, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 410 Wikipedia pairs are spelling fixes from articles, counted once each.
 
 complex-words, 604 pairs:
 
@@ -284,30 +284,30 @@ complex-words, 604 pairs:
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) |
 | False positives on science text (10,603 words) | 4.6% (491) | 4.7% (499) |
 
-Wikipedia typos, 415 pairs:
+Wikipedia typos, 410 pairs:
 
 | Metric | Non-strict | Strict |
 | --- | --- | --- |
-| Misspelling caught | 78.1% | 93.5% |
-| Right fix is the first suggestion | 72.8% | 87.7% |
-| Right fix in the top 5 | 75.2% | 90.6% |
+| Misspelling caught | 78.3% | 93.4% |
+| Right fix is the first suggestion | 72.9% | 87.6% |
+| Right fix in the top 5 | 75.4% | 90.5% |
 
 The science text comes from Bengali Wikipedia articles, with misspellings corrected. The words flagged there are mostly technical terms that are not in the dictionary.
 
-[BENCHMARKS.md](BENCHMARKS.md#engine-comparison) also compares seven other Bengali checkers on the same words. On 201 real typos that were never used to improve this dictionary, the right fix comes first this often:
+[BENCHMARKS.md](BENCHMARKS.md#engine-comparison) also compares seven other Bengali checkers on the same words. On 198 real typos that were never used to improve this dictionary, the right fix comes first this often:
 
 | Checker | Right fix first |
 | --- | --- |
-| Bengali Spell Checker | 85.1% |
-| LibreOffice's dictionary | 68.7% |
-| Firefox's dictionary add-on | 64.2% |
-| bhashabid | 47.8% |
-| GNU Aspell | 29.9% |
-| Ankur's dictionary | 26.4% |
-| cspell | 18.9% |
-| BNLP | 6.5% |
+| Bengali Spell Checker | 85.4% |
+| LibreOffice's dictionary | 68.2% |
+| Firefox's dictionary add-on | 63.6% |
+| bhashabid | 48.5% |
+| GNU Aspell | 30.3% |
+| Ankur's dictionary | 26.8% |
+| cspell | 18.7% |
+| BNLP | 6.6% |
 
-The dictionary accepts 7.6 million word forms, against 3.6 million in LibreOffice's and 3.7 million in the Firefox add-on's. With strict mode turned off, it catches fewer of the 415 Wikipedia typos than Hunspell (78.1% against 88.9%), because it then accepts widely used variant spellings.
+The dictionary accepts 7.6 million word forms, against 3.6 million in LibreOffice's and 3.7 million in the Firefox add-on's. With strict mode turned off, it catches fewer of the 410 Wikipedia typos than Hunspell (78.3% against 89.3%), because it then accepts widely used variant spellings.
 
 The checker does not detect real-word errors. In `সে তার বইটা পরে পড়ে। তাঁর কথা পরে বলব।` it accepts `তার` and `তাঁর`, and `পরে` and `পড়ে`. A name or an abbreviation that is not in the dictionary is flagged. Names and dotted abbreviations that are listed are accepted.
 

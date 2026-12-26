@@ -45,9 +45,9 @@ The extension does not collect or transmit any user data.
 
 ## Privacy policy URL
 
-https://bnspell.habibium.com/en/privacy/
+https://bnspell.habibium.com/privacy/
 
-The Bengali version is at https://bnspell.habibium.com/privacy/. It states the Limited Use commitment that the Chrome Web Store user data policy asks for.
+The Bengali version is at https://bnspell.habibium.com/bn/privacy/. It states the Limited Use commitment that the Chrome Web Store user data policy asks for.
 
 ## Firefox
 

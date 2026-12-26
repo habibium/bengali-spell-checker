@@ -1,76 +1,56 @@
 ---
 import { Icon } from "astro-icon/components";
-import Proof from "../../components/Proof.astro";
-import Tester from "../../components/Tester.astro";
+import LiveEditor from "../../components/LiveEditor.astro";
+import Vocabulary from "../../components/Vocabulary.astro";
 import Site from "../../layouts/Site.astro";
-import { href, langPaths, ui, type Lang, type PageKey } from "../../site/i18n.ts";
+import { BROWSER_STORES, MARKETPLACE, href, langPaths, ui, type Lang, type PageKey } from "../../site/i18n.ts";
 import { faqSchema, organizationSchema, webAppSchema, websiteSchema, type FaqEntry } from "../../site/schema.ts";
 
 export const getStaticPaths = langPaths;
 
 const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
+const external = { target: "_blank", rel: "noopener noreferrer" };
 
-interface Platform {
-  page: PageKey;
-  icons: string[];
-  title: string;
-  text: string;
+interface Place {
+  icon: string;
+  name: string;
+  href: string;
 }
+
+const browsers: Place[] = [
+  { icon: "logos:chrome", name: "Chrome", href: BROWSER_STORES.chrome },
+  { icon: "logos:microsoft-edge", name: "Edge", href: BROWSER_STORES.edge },
+  { icon: "logos:firefox", name: "Firefox", href: BROWSER_STORES.firefox },
+];
+const editors: Place[] = [
+  { icon: "logos:visual-studio-code", name: "VS Code", href: MARKETPLACE },
+  { icon: "simple-icons:cursor", name: "Cursor", href: href(lang, "vscode") },
+  { icon: "simple-icons:windsurf", name: "Windsurf", href: href(lang, "vscode") },
+];
+const offices: Place[] = [{ icon: "simple-icons:libreoffice", name: "LibreOffice", href: href(lang, "dictionary") }];
+const soon = [
+  { icon: "simple-icons:googledocs", name: "Google Docs", color: "#4285f4" },
+  { icon: "simple-icons:googlesheets", name: "Google Sheets", color: "#34a853" },
+  { icon: "simple-icons:googleslides", name: "Google Slides", color: "#f9ab00" },
+  { icon: "logos:android-icon", name: "Android" },
+];
 
 const copy = {
   bn: {
     title: "বাংলা বানান চেক ও শুদ্ধ করার ফ্রি টুল | বাংলা বানান যাচাই",
     description:
       "অনলাইনে ফ্রি বাংলা বানান চেক করুন, এক ক্লিকে ভুল ঠিক করুন। ৭৬ লাখ শব্দরূপ চেনে, নাম আর বাংলায় লেখা ইংরেজি শব্দও। বাংলা একাডেমির বানান, পুরোপুরি অফলাইন।",
-    h1: "বাংলা বানান চেক করুন, ভুল ঠিক করুন এক ক্লিকে",
-    lead: "৭৬ লাখ শব্দরূপ চেনে। মানুষের নাম, জায়গার নাম, এমনকি বাংলায় লেখা ইংরেজি শব্দও।",
+    h1: "বাংলা বানান ঠিক করুন এক ক্লিকে",
+    lead: "ফ্রি, ওপেন সোর্স, পুরোপুরি অফলাইন। আপনার লেখা কোথাও যায় না।",
     browserCta: "ব্রাউজারে যোগ করুন",
-    privacy: "ফ্রি ও ওপেন সোর্স। আপনার লেখা কোথাও পাঠানো হয় না।",
-    demoCopyBtn: "কপি",
-    demoSaveBtn: "সেভ",
-    demoLine1: "আলো সেকেন্ডে প্রায় তিন লক্ষ কিলোমিটার পথ পাড়ি দেয়।",
-    demoBefore: "তবে ",
-    demoWord: "শুন্য",
-    demoAfter: " মাধ্যমেই এর বেগ সর্বোচ্চ।",
-    demoFix: "শূন্য",
-    demoOther: "শুন",
-    demoIgnore: "এড়িয়ে যান",
-    demoAdd: "অভিধানে যোগ করুন",
-    demoWords: "১৫টি শব্দ",
-    demoCount: "১টি ভুল বানান",
-    demoClean: "কোনো ভুল বানান নেই",
-    demoReset: "আবার দেখুন",
-    demoLabel: "ওয়েব এডিটরের নমুনা: শুন্য শব্দের নিচে লাল দাগ এবং সাজেশনে সঠিক বানান শূন্য।",
-    whereTitle: "আপনি যেখানে লেখেন, সেখানেই ব্যবহার করুন",
-    whereSub: "সবখানে একই অভিধান, পুরোপুরি অফলাইনে।",
-    platforms: [
-      {
-        page: "editor",
-        icons: ["lucide:globe"],
-        title: "ওয়েব এডিটর",
-        text: "ফোন বা কম্পিউটারে লিখুন বা পেস্ট করুন।",
-      },
-      {
-        page: "extension",
-        icons: ["logos:chrome", "logos:microsoft-edge", "logos:firefox"],
-        title: "Chrome, Edge ও Firefox এক্সটেনশন",
-        text: "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েব, সব সাইটে।",
-      },
-      {
-        page: "vscode",
-        icons: ["logos:visual-studio-code", "simple-icons:cursor"],
-        title: "VS Code এবং অন্যান্য এডিটর",
-        text: "Cursor, Windsurf, VSCodium-এও চলে।",
-      },
-      {
-        page: "dictionary",
-        icons: ["simple-icons:libreoffice", "logos:firefox"],
-        title: "অভিধান ডাউনলোড",
-        text: "LibreOffice আর Linux অ্যাপের জন্য।",
-      },
-    ] satisfies Platform[],
-    faqTitle: "সাধারণ প্রশ্ন ও উত্তর",
+    film: "৩২ সেকেন্ডের পরিচিতি ভিডিও",
+    whereTitle: "আপনি যেখানে লেখেন, সেখানেই",
+    browsers: "Facebook, Gmail, WhatsApp Web, যেকোনো সাইটে।",
+    editors: "VSCodium-সহ অন্যান্য ফর্কেও চলে।",
+    offices: "Linux-এর অন্য অ্যাপেও চলে।",
+    soon: "শিগগিরই আসছে",
+    faqTitle: "প্রশ্ন ও উত্তর",
     faqs: [
       {
         question: "অনলাইনে বাংলা বানান চেক করতে কি অ্যাকাউন্ট বা টাকা লাগে?",
@@ -95,7 +75,7 @@ const copy = {
       {
         question: "Microsoft Word বা ফোনে কি এই অভিধান ইনস্টল করা যাবে?",
         answer:
-          "Word-এ যায় না। ফোনের আলাদা অ্যাপ এখনো নেই, তবে ফোনের ব্রাউজারে ওয়েব এডিটর চলে।",
+          "Word-এ যায় না। Android অ্যাপ শিগগিরই আসছে। ততদিন ফোনের ব্রাউজারে ওয়েব এডিটর ব্যবহার করুন।",
       },
       {
         question: "«পরে» আর «পড়ে»-এর মতো শব্দ ভুল জায়গায় বসলে কি ধরা পড়ে?",
@@ -104,7 +84,6 @@ const copy = {
       },
     ] satisfies FaqEntry[],
     devTitle: "ডেভেলপারদের জন্য",
-    devSub: "নিজের অ্যাপে বাংলা বানান যাচাই যোগ করুন।",
     devItems: [
       { page: "cli", icon: "lucide:terminal", title: "CLI (bnspell)", text: "টার্মিনাল থেকে ফাইল চেক করুন।" },
       { page: "npm", icon: "logos:npm-icon", title: "npm প্যাকেজ", text: "Node.js আর ব্রাউজারের জন্য।" },
@@ -117,53 +96,15 @@ const copy = {
     description:
       "Free online Bengali (Bangla) spell checker. Knows 7.6 million word forms, names and English loanwords. Fix mistakes in one click, offline, with Bangla Academy spelling.",
     h1: "Fix Bengali spelling in one click",
-    lead: "Knows 7.6 million word forms, the names of people and places, even English words in Bengali script.",
+    lead: "Free, open source and fully offline. Your text never leaves your device.",
     browserCta: "Add to your browser",
-    privacy: "Free and open source. Your text never leaves your device.",
-    demoCopyBtn: "Copy",
-    demoSaveBtn: "Save",
-    demoLine1: "আলো সেকেন্ডে প্রায় তিন লক্ষ কিলোমিটার পথ পাড়ি দেয়।",
-    demoBefore: "তবে ",
-    demoWord: "শুন্য",
-    demoAfter: " মাধ্যমেই এর বেগ সর্বোচ্চ।",
-    demoFix: "শূন্য",
-    demoOther: "শুন",
-    demoIgnore: "Ignore",
-    demoAdd: "Add to dictionary",
-    demoWords: "15 words",
-    demoCount: "1 misspelling",
-    demoClean: "No misspellings",
-    demoReset: "Reset",
-    demoLabel: "Editor preview: শুন্য is underlined in red, with শূন্য shown as the first suggestion.",
-    whereTitle: "Use it where you write",
-    whereSub: "The same dictionary everywhere, fully offline.",
-    platforms: [
-      {
-        page: "editor",
-        icons: ["lucide:globe"],
-        title: "Web editor",
-        text: "Type or paste on any phone or computer.",
-      },
-      {
-        page: "extension",
-        icons: ["logos:chrome", "logos:microsoft-edge", "logos:firefox"],
-        title: "Chrome, Edge and Firefox extension",
-        text: "Facebook, Gmail, WhatsApp Web, every site.",
-      },
-      {
-        page: "vscode",
-        icons: ["logos:visual-studio-code", "simple-icons:cursor"],
-        title: "VS Code and forks",
-        text: "Also in Cursor, Windsurf and VSCodium.",
-      },
-      {
-        page: "dictionary",
-        icons: ["simple-icons:libreoffice", "logos:firefox"],
-        title: "Dictionary downloads",
-        text: "For LibreOffice and Linux apps.",
-      },
-    ] satisfies Platform[],
-    faqTitle: "Frequently asked questions",
+    film: "A 32-second introduction",
+    whereTitle: "It works where you write",
+    browsers: "Facebook, Gmail, WhatsApp Web and every other site.",
+    editors: "VSCodium and other forks too.",
+    offices: "Other Linux apps too.",
+    soon: "Coming soon",
+    faqTitle: "Questions",
     faqs: [
       {
         question: "Is Bengali Spell Checker free? Do I need an account?",
@@ -188,7 +129,7 @@ const copy = {
       {
         question: "Can I install the dictionary in Microsoft Word or on a phone?",
         answer:
-          "Not in Word. There is no phone app yet, but the web editor works in mobile browsers.",
+          "Not in Word. An Android app is coming soon. Until then, the web editor works in mobile browsers.",
       },
       {
         question: "Does it catch real-word errors like পরে vs পড়ে?",
@@ -197,7 +138,6 @@ const copy = {
       },
     ] satisfies FaqEntry[],
     devTitle: "For developers",
-    devSub: "Add Bengali spell checking to your own app.",
     devItems: [
       { page: "cli", icon: "lucide:terminal", title: "CLI (bnspell)", text: "Check files from a terminal." },
       { page: "npm", icon: "logos:npm-icon", title: "npm package", text: "For Node.js and browsers." },
@@ -206,6 +146,12 @@ const copy = {
     ] satisfies { page: PageKey; icon: string; title: string; text: string }[],
   },
 }[lang];
+
+const rows = [
+  { places: browsers, text: copy.browsers },
+  { places: editors, text: copy.editors },
+  { places: offices, text: copy.offices },
+];
 
 const schemas = [
   organizationSchema(),
@@ -216,107 +162,81 @@ const schemas = [
 ---
 
 <Site lang={lang} page="home" title={copy.title} description={copy.description} schemas={schemas}>
-  <section class="hero">
-    <div class="wrap hero-grid">
-      <div>
-        <h1>{copy.h1}</h1>
-        <p class="lead">{copy.lead}</p>
-        <div class="hero-actions">
-          <a class="button button-primary button-md" href={href(lang, "editor")}>
-            <span>{t.cta}</span>
-            <Icon name="lucide:arrow-right" width="16" height="16" aria-hidden="true" />
-          </a>
-          <a class="button button-secondary button-md" href={href(lang, "extension")}>{copy.browserCta}</a>
+  <section class="opening">
+    <div class="page">
+      <h1>{copy.h1}</h1>
+      <div class="opening-row">
+        <p class="opening-lead">{copy.lead}</p>
+        <div class="opening-actions">
+          <a class="button button-primary button-md" href={href(lang, "extension")}>{copy.browserCta}</a>
+          <a class="button button-secondary button-md" href={href(lang, "editor")}>{t.cta}</a>
         </div>
-        <p class="privacy-line">
-          <Icon name="lucide:shield-check" aria-hidden="true" />
-          <span>{copy.privacy}</span>
-        </p>
       </div>
-
-      <figure class="app-frame" data-demo aria-label={copy.demoLabel}>
-        <div class="app-frame-bar" aria-hidden="true">
-          <span class="app-frame-title">
-            <img src="/icon.png" alt="" width="18" height="18" />
-            <span lang="bn">বাংলা বানান যাচাই</span>
-          </span>
-          <span class="app-frame-tools">
-            <span>{copy.demoCopyBtn}</span>
-            <span>{copy.demoSaveBtn}</span>
-          </span>
-        </div>
-        <div class="app-frame-body" lang="bn">
-          {copy.demoLine1}<br />{copy.demoBefore}<span class="demo-miss" data-demo-word
-            ><span data-demo-text>{copy.demoWord}</span><span class="demo-pop" role="group" aria-label={copy.demoLabel}>
-              <button type="button" class="demo-pop-item pick" data-demo-fix={copy.demoFix}>
-                <span>{copy.demoFix}</span>
-                <Icon name="lucide:check" aria-hidden="true" />
-              </button>
-              <button type="button" class="demo-pop-item" data-demo-fix={copy.demoOther}>
-                <span>{copy.demoOther}</span>
-              </button>
-              <span class="demo-pop-rule" aria-hidden="true"></span>
-              <span class="demo-pop-muted" lang={lang}>{copy.demoIgnore}</span>
-              <span class="demo-pop-muted" lang={lang}>{copy.demoAdd}</span>
-            </span></span
-          >{copy.demoAfter}
-        </div>
-        <div class="app-frame-status">
-          <span class="app-frame-status-left">
-            <span>{copy.demoWords}</span>
-            <span class="err-count">{copy.demoCount}</span>
-            <span class="ok-count">
-              <Icon name="lucide:circle-check" width="14" height="14" aria-hidden="true" />
-              {copy.demoClean}
-            </span>
-          </span>
-          <button type="button" class="demo-reset" data-demo-reset data-original={copy.demoWord}>
-            <Icon name="lucide:rotate-ccw" width="12" height="12" aria-hidden="true" />
-            {copy.demoReset}
-          </button>
-        </div>
-      </figure>
+      <LiveEditor lang={lang} />
     </div>
   </section>
 
-  <Tester lang={lang} />
+  <section class="page film-section" aria-label={copy.film}>
+    <video
+      class="film"
+      controls
+      playsinline
+      preload="none"
+      width="1920"
+      height="1080"
+      poster={`/launch-${lang}.jpg`}
+      src={`/launch-${lang}.mp4`}
+      aria-label={copy.film}></video>
+  </section>
 
-  <Proof lang={lang} />
+  <Vocabulary lang={lang} />
 
-  <section class="section section-surface" aria-labelledby="where-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 id="where-title">{copy.whereTitle}</h2>
-          <p>{copy.whereSub}</p>
-        </div>
+  <section class="band" aria-labelledby="where-title">
+    <div class="page">
+      <div class="band-head">
+        <h2 id="where-title">{copy.whereTitle}</h2>
       </div>
-      <ul class="cards-grid">
+      <div class="places">
         {
-          copy.platforms.map((item) => (
-            <li>
-              <a class="platform-card" href={href(lang, item.page)}>
-                <div class="platform-card-top">
-                  <span class="platform-icon-row">
-                    {item.icons.map((iconName) => <Icon name={iconName} aria-hidden="true" />)}
-                  </span>
-                  <Icon class="card-arrow" name="lucide:arrow-up-right" aria-hidden="true" />
-                </div>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </a>
-            </li>
+          rows.map((row) => (
+            <div class="place-row">
+              <ul>
+                {row.places.map((place) => (
+                  <li>
+                    <a href={place.href} {...(place.href.startsWith("http") ? external : {})}>
+                      <Icon name={place.icon} aria-hidden="true" />
+                      <span>{place.name}</span>
+                      {place.href.startsWith("http") ? <span class="visually-hidden">{t.newTab}</span> : null}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p>{row.text}</p>
+            </div>
           ))
         }
-      </ul>
+        <div class="place-row place-soon">
+          <ul>
+            {
+              soon.map((place) => (
+                <li>
+                  <span class="place">
+                    <Icon name={place.icon} aria-hidden="true" style={place.color ? `color:${place.color}` : undefined} />
+                    <span>{place.name}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+          <p>{copy.soon}</p>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section" aria-labelledby="faq-title">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="faq-title">{copy.faqTitle}</h2>
-      </div>
+  <section class="band" aria-labelledby="faq-title">
+    <div class="page split">
+      <h2 id="faq-title">{copy.faqTitle}</h2>
       <div class="faq-list">
         {
           copy.faqs.map((faq, index) => (
@@ -335,24 +255,17 @@ const schemas = [
     </div>
   </section>
 
-  <section class="section section-surface" aria-labelledby="dev-title">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <h2 id="dev-title">{copy.devTitle}</h2>
-          <p>{copy.devSub}</p>
-        </div>
-      </div>
-      <ul class="dev-grid">
+  <section class="band" aria-labelledby="dev-title">
+    <div class="page split">
+      <h2 id="dev-title">{copy.devTitle}</h2>
+      <ul class="devs">
         {
           copy.devItems.map((item) => (
             <li>
-              <a class="dev-card" href={href(lang, item.page)}>
-                <span class="dev-card-head">
-                  <Icon name={item.icon} aria-hidden="true" />
-                  <span>{item.title}</span>
-                </span>
-                <p>{item.text}</p>
+              <a href={href(lang, item.page)}>
+                <Icon name={item.icon} aria-hidden="true" />
+                <span class="devs-name">{item.title}</span>
+                <span class="devs-text">{item.text}</span>
               </a>
             </li>
           ))
@@ -360,22 +273,4 @@ const schemas = [
       </ul>
     </div>
   </section>
-
-  <script>
-    const frame = document.querySelector<HTMLElement>("[data-demo]");
-    if (frame) {
-      const textEl = frame.querySelector<HTMLElement>("[data-demo-text]");
-      const resetBtn = frame.querySelector<HTMLButtonElement>("[data-demo-reset]");
-      for (const btn of frame.querySelectorAll<HTMLButtonElement>("[data-demo-fix]")) {
-        btn.addEventListener("click", () => {
-          if (textEl) textEl.textContent = btn.dataset.demoFix ?? textEl.textContent;
-          frame.dataset.fixed = "true";
-        });
-      }
-      resetBtn?.addEventListener("click", () => {
-        if (textEl && resetBtn.dataset.original) textEl.textContent = resetBtn.dataset.original;
-        delete frame.dataset.fixed;
-      });
-    }
-  </script>
 </Site>

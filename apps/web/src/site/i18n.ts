@@ -26,7 +26,7 @@ export const BROWSER_ZIPS: Record<BrowserStore, string> = {
   firefox: `${RELEASES}/bnspell-firefox.zip`,
 };
 
-export const langs: Lang[] = ["bn", "en"];
+export const langs: Lang[] = ["en", "bn"];
 
 export const pages = {
   home: "",
@@ -47,16 +47,16 @@ export type PageKey = keyof typeof pages;
 export const devPages: PageKey[] = ["cli", "npm", "rust", "api"];
 
 export function href(lang: Lang, page: PageKey): string {
-  return `${lang === "bn" ? "/" : "/en/"}${pages[page]}`;
+  return `${lang === "bn" ? "/bn/" : "/"}${pages[page]}`;
 }
 
 export function other(lang: Lang): Lang {
   return lang === "bn" ? "en" : "bn";
 }
 
-/** getStaticPaths for pages served in both languages: Bengali at root, English under /en/. */
+/** getStaticPaths for pages served in both languages: English at root, Bengali under /bn/. */
 export function langPaths() {
-  return langs.map((lang) => ({ params: { lang: lang === "bn" ? undefined : lang }, props: { lang } }));
+  return langs.map((lang) => ({ params: { lang: lang === "en" ? undefined : lang }, props: { lang } }));
 }
 
 export const ogLocale: Record<Lang, string> = { bn: "bn_BD", en: "en_US" };

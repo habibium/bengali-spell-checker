@@ -1,0 +1,240 @@
+---
+import { Icon } from "astro-icon/components";
+import { href, ui, type Lang } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = ui[lang];
+const sample = "জানুয়ারী মাসে কক্সবাজারের মুহুর্তগুলো ইনস্টাগ্রামে দিয়েছিলাম। একটা বানান ভূল ছিল, কেউ বলেনি।";
+// The engine's own answers for the sample, so the page needs no dictionary until someone types.
+const sampleFixes: Record<string, string[]> = {
+  "জানুয়ারী": ["জানুয়ারি"],
+  "মুহুর্তগুলো": ["মুহূর্তগুলো"],
+  "ভূল": ["ভুল"],
+};
+const parts = sample.split(new RegExp(`(${Object.keys(sampleFixes).join("|")})`));
+const copy = {
+  bn: {
+    label: "এখানে বাংলা লিখুন",
+    placeholder: "বাংলায় কিছু লিখুন",
+    loading: "অভিধান লোড হচ্ছে…",
+    clean: "কোনো ভুল নেই",
+    failed: "লোড হয়নি। আবার লিখে দেখুন।",
+    unknown: "সাজেশন নেই",
+    fixes: "ভুল বানান ও সঠিক বানান",
+    full: "পুরো এডিটর খুলুন",
+  },
+  en: {
+    label: "Type Bengali here",
+    placeholder: "Type something in Bengali",
+    loading: "Loading the dictionary…",
+    clean: "No mistakes",
+    failed: "Could not load. Type again to retry.",
+    unknown: "no suggestion",
+    fixes: "Mistakes and their fixes",
+    full: "Open the full editor",
+  },
+}[lang];
+---
+
+<div
+  class="live"
+  data-live
+  data-fixes={JSON.stringify(sampleFixes)}
+  data-loading={copy.loading}
+  data-clean={copy.clean}
+  data-failed={copy.failed}
+  data-unknown={copy.unknown}
+>
+  <div class="live-sheet" lang="bn">
+    <div class="live-marks" aria-hidden="true" data-marks>
+      {parts.map((part) => (part in sampleFixes ? <mark>{part}</mark> : part))}
+    </div>
+    <textarea
+      rows="1"
+      maxlength="600"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-label={copy.label}
+      placeholder={copy.placeholder}>{sample}</textarea>
+    <div class="live-pop" data-pop hidden></div>
+  </div>
+  <div class="live-foot">
+    <p class="live-status" role="status" data-status></p>
+    <ul class="live-fixes" aria-label={copy.fixes} data-fixlist>
+      {
+        Object.entries(sampleFixes).map(([wrong, [right]]) => (
+          <li>
+            <button type="button" lang="bn" data-wrong={wrong} data-right={right}>
+              <del>{wrong}</del>
+              <span aria-hidden="true">→</span>
+              <ins>{right}</ins>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+    <template data-fixrow>
+      <li>
+        <button type="button" lang="bn"><del></del><span aria-hidden="true">→</span><ins></ins></button>
+      </li>
+    </template>
+    <a class="live-open" href={href(lang, "editor")}>
+      <span>{copy.full}</span>
+      <Icon name="lucide:arrow-up-right" aria-hidden="true" />
+    </a>
+  </div>
+</div>
+
+<script>
+  import { SpellClient } from "../spell/client.ts";
+
+  interface Miss {
+    word: string;
+    from: number;
+    to: number;
+    fixes: string[];
+  }
+
+  const root = document.querySelector<HTMLElement>("[data-live]");
+  if (root) {
+    const area = root.querySelector("textarea")!;
+    const marks = root.querySelector<HTMLElement>("[data-marks]")!;
+    const pop = root.querySelector<HTMLElement>("[data-pop]")!;
+    const status = root.querySelector<HTMLElement>("[data-status]")!;
+    const list = root.querySelector<HTMLElement>("[data-fixlist]")!;
+    const row = root.querySelector<HTMLTemplateElement>("[data-fixrow]")!;
+    const known = new Map(Object.entries(JSON.parse(root.dataset.fixes ?? "{}") as Record<string, string[]>));
+    let client: SpellClient | null = null;
+    let misses: Miss[] = [];
+    let latest = 0;
+    let timer = 0;
+
+    const engine = () => (client ??= new SpellClient([]));
+
+    const closePop = () => {
+      pop.hidden = true;
+    };
+
+    const openPop = (miss: Miss) => {
+      const mark = marks.querySelectorAll("mark")[misses.indexOf(miss)];
+      if (!mark || miss.fixes.length === 0) return;
+      pop.replaceChildren(
+        ...miss.fixes.slice(0, 3).map((fix) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.textContent = fix;
+          button.addEventListener("click", () => replace(miss, fix));
+          return button;
+        }),
+      );
+      pop.hidden = false;
+      const at = mark.getClientRects()[0]!;
+      const box = marks.getBoundingClientRect();
+      pop.style.left = `${Math.max(0, Math.min(at.left - box.left, box.width - pop.offsetWidth))}px`;
+      pop.style.top = `${at.bottom - box.top + 6}px`;
+    };
+
+    const paint = () => {
+      const text = area.value;
+      const nodes: (string | HTMLElement)[] = [];
+      let at = 0;
+      for (const miss of misses) {
+        const mark = document.createElement("mark");
+        mark.textContent = text.slice(miss.from, miss.to);
+        nodes.push(text.slice(at, miss.from), mark);
+        at = miss.to;
+      }
+      marks.replaceChildren(...nodes, `${text.slice(at)}\u200b`);
+      const seen = new Set<string>();
+      list.replaceChildren(
+        ...misses
+          .filter((miss) => !seen.has(miss.word) && seen.add(miss.word))
+          .slice(0, 6)
+          .map((miss) => {
+            const item = row.content.cloneNode(true) as DocumentFragment;
+            const button = item.querySelector("button")!;
+            const [fix] = miss.fixes;
+            button.disabled = !fix;
+            item.querySelector("del")!.textContent = miss.word;
+            item.querySelector("ins")!.textContent = fix ?? root.dataset.unknown ?? "";
+            if (fix) button.addEventListener("click", () => replace(miss, fix));
+            return item;
+          }),
+      );
+    };
+
+    const settle = () => {
+      status.textContent = misses.length === 0 && area.value.trim() ? (root.dataset.clean ?? "") : "";
+    };
+
+    const replace = (miss: Miss, fix: string) => {
+      const shift = fix.length - (miss.to - miss.from);
+      area.value = area.value.slice(0, miss.from) + fix + area.value.slice(miss.to);
+      misses = misses
+        .filter((other) => other !== miss)
+        .map((other) => (other.from > miss.from ? { ...other, from: other.from + shift, to: other.to + shift } : other));
+      closePop();
+      paint();
+      settle();
+    };
+
+    const check = async () => {
+      const turn = ++latest;
+      const text = area.value;
+      if (!client) status.textContent = root.dataset.loading ?? "";
+      try {
+        const flags = await engine().check(text, true);
+        const found: Miss[] = [];
+        for (const flag of flags) {
+          if (!known.has(flag.word)) known.set(flag.word, await engine().suggest(flag.word, true));
+          found.push({ word: flag.word, from: flag.from, to: flag.to, fixes: known.get(flag.word) ?? [] });
+        }
+        if (turn !== latest) return;
+        misses = found;
+        paint();
+        settle();
+      } catch {
+        client?.dispose();
+        client = null;
+        if (turn === latest) status.textContent = root.dataset.failed ?? "";
+      }
+    };
+
+    for (const [word, fixes] of known) {
+      const from = area.value.indexOf(word);
+      if (from >= 0) misses.push({ word, from, to: from + word.length, fixes });
+    }
+    misses.sort((a, b) => a.from - b.from);
+    paint();
+    void document.fonts.ready.then(() => {
+      const last = misses.at(-1);
+      if (last && latest === 0) openPop(last);
+    });
+
+    area.addEventListener("focus", () => void engine().ready.catch(() => undefined), { once: true });
+    area.addEventListener("input", () => {
+      closePop();
+      latest++;
+      // Shift marks out of the way until the new text is checked.
+      misses = [];
+      paint();
+      clearTimeout(timer);
+      timer = window.setTimeout(() => void check(), 250);
+    });
+    area.addEventListener("click", () => {
+      const at = area.selectionStart;
+      const hit = misses.find((miss) => at >= miss.from && at <= miss.to);
+      if (hit) openPop(hit);
+      else closePop();
+    });
+    root.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closePop();
+    });
+    window.addEventListener("resize", closePop);
+  }
+</script>

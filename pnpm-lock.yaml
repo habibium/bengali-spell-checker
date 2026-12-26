@@ -134,15 +134,12 @@ importers:
       '@codemirror/view':
         specifier: 6.44.2
         version: 6.44.2
-      '@fontsource/hind-siliguri':
-        specifier: 5.3.1
-        version: 5.3.1
-      '@fontsource/inter':
-        specifier: ^5.3.1
-        version: 5.3.1
-      '@fontsource/noto-sans-bengali':
-        specifier: 5.3.0
-        version: 5.3.0
+      '@fontsource-variable/anek-bangla':
+        specifier: 6.0.0
+        version: 6.0.0
+      '@fontsource/tiro-bangla':
+        specifier: 6.0.0
+        version: 6.0.0
       '@iconify-json/logos':
         specifier: ^1.2.21
         version: 1.2.21
@@ -856,6 +853,9 @@ packages:
     resolution: {integrity: sha512-5D2qVpZrgpjtqU4eNOcWGp1gnUCgjfM+vKGE2y03kKN6z5EBhtx0qdRFbg8QuNNj8wXNoX93KJoYb+NqoxswmQ==}
     engines: {node: '>=14.0.0', npm: '>=7.0.0'}
 
+  '@fontsource-variable/anek-bangla@6.0.0':
+    resolution: {integrity: sha512-HkP/PkYq5Mtu0USd40+OdwwKVEF6WpaD9vFzQgi0UyIAQunXBs/zOxwTBL/YJoaS6eoTe+D4IBRw6rWE7iJZyg==}
+
   '@fontsource/hind-siliguri@5.3.1':
     resolution: {integrity: sha512-Y8NnJ/D6AYcskDVc8piwhZfWwFRCyZ3hz5urOX1KuaJrbEPzxKZQrEezvSRdlq4W95OZF1n1AFewruRH76Fv+A==}
 
@@ -864,6 +864,9 @@ packages:
 
   '@fontsource/noto-sans-bengali@5.3.0':
     resolution: {integrity: sha512-EFBMU0UvzyFSc1ERK369zfqEu6DMRuWmCQ2+2ahhQTQAIDPEyN1UYlQdQeFkheu2DWG2hfdwrhiLlGFl2sSr/A==}
+
+  '@fontsource/tiro-bangla@6.0.0':
+    resolution: {integrity: sha512-kjHDKoER9jxIgzHZ/V0MAFyVMfJo1FQ5dzFHb74u9OhldsDN78g9P6jJwo1MLVWbDMr9l0KzumU3mPaA+sG7jA==}
 
   '@fregante/relaxed-json@2.0.0':
     resolution: {integrity: sha512-PyUXQWB42s4jBli435TDiYuVsadwRHnMc27YaLouINktvTWsL3FcKrRMGawTayFk46X+n5bE23RjUTWQwrukWw==}
@@ -4622,11 +4625,15 @@ snapshots:
 
   '@fluent/syntax@0.19.0': {}
 
+  '@fontsource-variable/anek-bangla@6.0.0': {}
+
   '@fontsource/hind-siliguri@5.3.1': {}
 
   '@fontsource/inter@5.3.1': {}
 
   '@fontsource/noto-sans-bengali@5.3.0': {}
+
+  '@fontsource/tiro-bangla@6.0.0': {}
 
   '@fregante/relaxed-json@2.0.0': {}
 
