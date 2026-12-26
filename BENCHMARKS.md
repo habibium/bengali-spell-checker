@@ -15,14 +15,14 @@ Strict mode is the default in every tool from 0.4.0. The eval passes the mode ex
 Test data:
 
 - `packages/bengali-spell-checker/complex-words.txt`: 604 unique single-word `misspelling - correction` pairs. The pairs were AI-generated, not collected from real writing; wrong or reversed answers were corrected by hand. Some dictionary fixes were found through this list, so the Wikipedia pairs below are the fairer measure.
-- `packages/bengali-spell-checker/eval/data/wiki-typos.tsv`: 415 real misspelling/correction pairs from Bengali Wikipedia spelling fixes. Each pair counts once. The revision count in the file is not a weight. "Among caught" uses only the misspellings the checker flagged. The file is the held-out half of a larger mined set whose other half is not in the repository, so `eval/run.ts` splits it again: a pair is in the training half (214 pairs) when the first byte of the SHA-256 of `misspelling<TAB>correction` is even, and in the held-out half (201 pairs) otherwise. Dictionary fixes are chosen from the training half only.
+- `packages/bengali-spell-checker/eval/data/wiki-typos.tsv`: 410 real misspelling/correction pairs from Bengali Wikipedia spelling fixes. Each pair counts once. The revision count in the file is not a weight. "Among caught" uses only the misspellings the checker flagged. The file is the held-out half of a larger mined set whose other half is not in the repository, so `eval/run.ts` splits it again: a pair is in the training half (212 pairs) when the first byte of the SHA-256 of `misspelling<TAB>correction` is even, and in the held-out half (198 pairs) otherwise. Dictionary fixes are chosen from the training half only. Five pairs that changed খ্রিষ্ট to খ্রিস্ট or the reverse were removed for every checker on 2026-12-26, because Wikipedia editors and the Academy disagree on that spelling; older results below still count 415.
 - `packages/bengali-spell-checker/eval/data/correct-text.txt`: 40 sentences of correctly spelled modern Bengali, reviewed by a native speaker; every flagged word is a false positive.
 - `packages/bengali-spell-checker/eval/data/informal-text.txt`: one social-media post in informal Bangladeshi spelling, with colloquial futures and loanwords kept; every flagged word is a false positive.
 - `packages/bengali-spell-checker/eval/data/science-text.txt`: 645 lines (10,603 words) from 69 Bengali Wikipedia articles in physics, chemistry, biology, mathematics, geography and ICT, up to ten per article. Misspellings and non-Academy spellings in the source were changed to the Academy form, so every flagged word is a false positive. Every line was later compared with its source revision; `science-text-review.md` next to the file lists the fixes and 10 spellings left for a native speaker. Science words were added to the dictionary only from other articles; these 69 were held out.
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়. When the listed correction is itself a variant in `data/variants.txt` (five Wikipedia pairs, such as সঙ্গিত → সঙ্গীত), its Academy form also counts as the right fix, because suggestions offer the Academy form.
 
-Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,030 entries.
+Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,031 entries.
 
 | Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |
 |---|---|---|---|
@@ -32,20 +32,20 @@ Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAs
 | Right fix in the top 5 | 67.4% | 84.3% | 91.6% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
-| False positives on science text (10603 words) | 22.5% (2387) | 4.6% (491) | 4.7% (499) |
+| False positives on science text (10603 words) | 22.5% (2384) | 4.6% (491) | 4.7% (499) |
 | Dictionary load | 4.7 s | 0.2 s | — |
 | Heap after load | 379 MB | 0 MB | — |
 | Check, per word | 0.1 µs | 2.7 µs | 4.1 µs |
 | Suggest, median / p95 | 2 / 281 ms | 39 / 145 ms | 39 / 146 ms |
 
-Real typos (Wikipedia), 415 pairs. Both columns are the built dictionary. Non-strict accepts variants; strict, the default, flags them.
+Real typos (Wikipedia), 410 pairs. Both columns are the built dictionary. Non-strict accepts variants; strict, the default, flags them.
 
 | Metric | Non-strict | Strict |
 |---|---|---|
-| Misspelling caught | 78.1% | 93.5% |
-| Right fix is the first suggestion | 72.8% | 87.7% |
-| Right fix in the top 5 | 75.2% | 90.6% |
-| Right fix is the first suggestion, among caught | 93.2% | 93.8% |
+| Misspelling caught | 78.3% | 93.4% |
+| Right fix is the first suggestion | 72.9% | 87.6% |
+| Right fix in the top 5 | 75.4% | 90.5% |
+| Right fix is the first suggestion, among caught | 93.1% | 93.7% |
 | Right fix in the top 5, among caught | 96.3% | 96.9% |
 | Suggest, median / p95 | 52 / 169 ms | 44 / 154 ms |
 
@@ -53,9 +53,13 @@ The same pairs by half:
 
 | Metric | Training, non-strict | Training, strict | Held-out, non-strict | Held-out, strict |
 |---|---|---|---|---|
-| Misspelling caught | 79.0% | 94.4% | 77.1% | 92.5% |
-| Right fix is the first suggestion | 74.8% | 89.7% | 70.6% | 85.6% |
-| Right fix in the top 5 | 76.6% | 92.1% | 73.6% | 89.1% |
+| Misspelling caught | 79.7% | 94.3% | 76.8% | 92.4% |
+| Right fix is the first suggestion | 75.5% | 89.6% | 70.2% | 85.4% |
+| Right fix in the top 5 | 77.4% | 92.0% | 73.2% | 88.9% |
+
+### খ্রিষ্ট is the standard spelling (2026-12-26)
+
+Standard Bangladeshi usage, including the Academy's dictionaries, keeps ষ্ট in খ্রিষ্ট, খ্রিষ্টাব্দ, খ্রিষ্টান, খ্রিষ্টীয় and খ্রিষ্টপূর্ব, an exception to the rule that foreign words take স. The dictionary had it the other way round, so strict mode flagged the right form. The খ্রিস্ট forms are now the variants.
 
 ### Common misspellings and new words (2026-12-26)
 
@@ -110,7 +114,7 @@ On the science text, the built dictionary flagged 6.3% of words (667) before the
 | Right fix is the first suggestion (415 Wikipedia pairs) | 72.3% | 63.6% | 69.2% |
 | Right fix in the top 5 (415 Wikipedia pairs) | 74.7% | 68.7% | 73.0% |
 
-This table is from the 2026-12-13 dictionary fixes; before them they were 75.3%, 83.1%, 70.6% and 72.8% for the engine and 74.2%, 78.0%, 67.5% and 71.1% for the export, which the `hunspell` 1.7.6 binary in pipe mode reproduces. Misspelling caught is 91.1% and 77.8% for the engine and the export (90.1% and 75.9% before). The export expanded 7,623,429 accepted forms, 2,447 fewer than before; with the 2026-12-26 dictionary it expands 7,624,244. On the earlier dictionary, Hunspell accepted 7,625,848 of the 7,625,877 forms the engine accepts (99.9996%), and on 39,994 random Bengali Wikipedia tokens the two disagreed on 8 (6 before). MAXNGRAMSUGS 0 or 2, MAXDIFF 3 or 7, ONLYMAXDIFF, and TRY ordered by error frequency were tried and gave no gain or a loss. The order of `bn_BD.dic` made no difference: Hunspell does not rerank edit suggestions, and the dictionary order only breaks ties between n-gram candidates in the same hash bucket. The suggestion code in the Hunspell 1.7.2 source works the same way; the scores above were measured with 1.7.6 only.
+This table is from the 2026-12-13 dictionary fixes; before them they were 75.3%, 83.1%, 70.6% and 72.8% for the engine and 74.2%, 78.0%, 67.5% and 71.1% for the export, which the `hunspell` 1.7.6 binary in pipe mode reproduces. Misspelling caught is 91.1% and 77.8% for the engine and the export (90.1% and 75.9% before). The export expanded 7,623,429 accepted forms, 2,447 fewer than before; with the 2026-12-26 dictionary it expands 7,624,448. On the earlier dictionary, Hunspell accepted 7,625,848 of the 7,625,877 forms the engine accepts (99.9996%), and on 39,994 random Bengali Wikipedia tokens the two disagreed on 8 (6 before). MAXNGRAMSUGS 0 or 2, MAXDIFF 3 or 7, ONLYMAXDIFF, and TRY ordered by error frequency were tried and gave no gain or a loss. The order of `bn_BD.dic` made no difference: Hunspell does not rerank edit suggestions, and the dictionary order only breaks ties between n-gram candidates in the same hash bucket. The suggestion code in the Hunspell 1.7.2 source works the same way; the scores above were measured with 1.7.6 only.
 
 ## Engine comparison
 
@@ -120,13 +124,13 @@ bnspell is the built dictionary through the WebAssembly build of the Rust core, 
 
 ### Typos nobody tuned for
 
-The fairest table: the held-out half of the Wikipedia typos, 201 pairs. Dictionary fixes are chosen from the other half only. The website quotes the strict column and the other checkers from here.
+The fairest table: the held-out half of the Wikipedia typos, 198 pairs. Dictionary fixes are chosen from the other half only. The website quotes the strict column and the other checkers from here.
 
 | Metric | bnspell | bnspell strict | Hunspell, Jacob 2022 | Hunspell, LibreOffice | Hunspell, Ankur | Aspell bn | BNLP | bhashabid | cspell bn |
 |---|---|---|---|---|---|---|---|---|---|
-| Misspelling caught | 77.1% | 92.5% | 90.5% | 90.0% | 50.2% | 90.0% | 99.5% | 84.1% | 35.3% |
-| Right fix is the first suggestion | 69.7% | 85.1% | 64.2% | 68.7% | 26.4% | 29.9% | 6.5% | 47.8% | 18.9% |
-| Right fix in the top 5 | 72.6% | 88.1% | 71.1% | 76.6% | 36.8% | 44.3% | 7.0% | 51.2% | 29.4% |
+| Misspelling caught | 76.8% | 92.4% | 90.4% | 89.9% | 50.5% | 89.9% | 99.5% | 83.8% | 35.4% |
+| Right fix is the first suggestion | 69.7% | 85.4% | 63.6% | 68.2% | 26.8% | 30.3% | 6.6% | 48.5% | 18.7% |
+| Right fix in the top 5 | 72.7% | 88.4% | 70.7% | 76.3% | 36.9% | 44.9% | 7.1% | 51.5% | 29.3% |
 
 BNLP catches nearly everything because its 791-word list rejects nearly every word.
 
@@ -136,7 +140,7 @@ The distinct words each dictionary accepts after its affix rules are applied, co
 
 | Dictionary | Word forms accepted |
 |---|---|
-| bnspell | 7,624,244 |
+| bnspell | 7,624,448 |
 | Hunspell, Jacob 2022 (the Firefox add-on) | 3,740,716 |
 | Hunspell, LibreOffice | 3,564,755 |
 | Hunspell, Ankur | 490,279 |
@@ -150,44 +154,44 @@ Two lists nobody used to build this dictionary: the single-word titles in Wiktio
 
 | Metric | bnspell | bnspell strict | Hunspell, Jacob 2022 | Hunspell, LibreOffice | Hunspell, Ankur | Aspell bn | BNLP | bhashabid | cspell bn |
 |---|---|---|---|---|---|---|---|---|---|
-| Proper nouns accepted (1234 words) | 88.7% | 88.1% | 67.7% | 77.8% | 77.0% | 31.4% | 1.1% | 81.1% | 89.5% |
-| English loanwords accepted (519 words) | 87.7% | 86.9% | 69.2% | 78.2% | 80.9% | 31.6% | 1.5% | 79.6% | 89.2% |
+| Proper nouns accepted (1234 words) | 88.7% | 87.9% | 67.7% | 77.8% | 77.0% | 31.4% | 1.1% | 81.1% | 89.5% |
+| English loanwords accepted (519 words) | 87.7% | 86.7% | 69.2% | 78.2% | 80.9% | 31.6% | 1.5% | 79.6% | 89.2% |
 
-cspell accepts slightly more of both lists, but its word list also accepts most misspellings: it catches 35.3% of the held-out typos.
+cspell accepts slightly more of both lists, but its word list also accepts most misspellings: it catches 35.4% of the held-out typos.
 
 ### All pairs
 
-The complex-word list was used while this dictionary was built, so it favours bnspell. Two of the 415 Wikipedia pairs are identical after normalization.
+The complex-word list was used while this dictionary was built, so it favours bnspell. Two of the 410 Wikipedia pairs are identical after normalization.
 
 | Metric | bnspell | bnspell strict | Hunspell, Jacob 2022 | Hunspell, LibreOffice | Hunspell, Ankur | Aspell bn | BNLP | bhashabid | cspell bn |
 |---|---|---|---|---|---|---|---|---|---|
 | Correct spelling accepted (604 pairs) | 100.0% | 100.0% | 85.8% | 93.5% | 88.2% | 85.3% | 2.8% | 97.0% | 98.3% |
 | Misspelling caught | 91.1% | 98.2% | 90.2% | 89.9% | 58.9% | 87.6% | 100.0% | 85.9% | 44.7% |
-| Right fix is the first suggestion | 76.5% | 83.3% | 60.9% | 66.1% | 24.3% | 40.9% | 2.6% | 58.1% | 21.7% |
-| Right fix in the top 5 | 84.3% | 91.6% | 67.4% | 72.8% | 36.6% | 64.4% | 2.8% | 63.2% | 34.8% |
-| Right fix is the first suggestion, among caught | 84.0% | 84.8% | 67.5% | 73.5% | 41.3% | 46.7% | 2.6% | 67.6% | 48.5% |
-| Right fix in the top 5, among caught | 92.5% | 93.3% | 74.7% | 81.0% | 62.1% | 73.5% | 2.8% | 73.6% | 77.8% |
+| Right fix is the first suggestion | 76.5% | 83.3% | 61.1% | 66.1% | 24.3% | 40.9% | 2.6% | 57.8% | 21.7% |
+| Right fix in the top 5 | 84.3% | 91.6% | 66.6% | 72.8% | 36.1% | 64.4% | 2.8% | 63.2% | 34.8% |
+| Right fix is the first suggestion, among caught | 84.0% | 84.8% | 67.7% | 73.5% | 41.3% | 46.7% | 2.6% | 67.2% | 48.5% |
+| Right fix in the top 5, among caught | 92.5% | 93.3% | 73.8% | 81.0% | 61.2% | 73.5% | 2.8% | 73.6% | 77.8% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) | 15.3% (45) | 3.1% (9) | 4.4% (13) | 29.3% (86) | 63.6% (187) | 10.5% (31) | 0.3% (1) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) | 14.2% (18) | 7.9% (10) | 6.3% (8) | 32.3% (41) | 48.0% (61) | 18.1% (23) | 3.9% (5) |
 | Suggest samples | 550 | 593 | 545 | 543 | 356 | 529 | 604 | 519 | 270 |
-| Suggest, median / p95 | 40 / 155 ms | 36 / 152 ms | 1 / 85 ms | 0 / 72 ms | 109 / 171 ms | 0 / 1 ms | 0 / 0 ms | 1 / 4 ms | 4 / 7 ms |
+| Suggest, median / p95 | 36 / 127 ms | 35 / 141 ms | 1 / 126 ms | 0 / 66 ms | 161 / 276 ms | 0 / 1 ms | 0 / 0 ms | 1 / 4 ms | 4 / 7 ms |
 
-Real typos (Wikipedia), 415 pairs.
+Real typos (Wikipedia), 410 pairs.
 
 | Metric | bnspell | bnspell strict | Hunspell, Jacob 2022 | Hunspell, LibreOffice | Hunspell, Ankur | Aspell bn | BNLP | bhashabid | cspell bn |
 |---|---|---|---|---|---|---|---|---|---|
-| Correct spelling accepted (415 pairs) | 100.0% | 98.8% | 88.0% | 94.5% | 91.8% | 57.8% | 7.5% | 92.3% | 96.4% |
-| Misspelling caught | 78.1% | 93.5% | 88.9% | 88.7% | 53.5% | 88.0% | 99.0% | 81.9% | 37.6% |
-| Right fix is the first suggestion | 72.0% | 87.5% | 65.8% | 69.9% | 27.5% | 29.4% | 6.0% | 45.3% | 21.2% |
-| Right fix in the top 5 | 74.5% | 89.9% | 71.6% | 76.9% | 41.7% | 42.7% | 6.7% | 48.0% | 31.3% |
-| Right fix is the first suggestion, among caught | 92.3% | 93.6% | 74.0% | 78.8% | 51.4% | 33.4% | 6.1% | 55.3% | 56.4% |
-| Right fix in the top 5, among caught | 95.4% | 96.1% | 80.5% | 86.7% | 77.9% | 48.5% | 6.8% | 58.5% | 83.3% |
-| Suggest samples | 324 | 388 | 369 | 368 | 222 | 365 | 411 | 340 | 156 |
-| Suggest, median / p95 | 47 / 164 ms | 47 / 177 ms | 1 / 100 ms | 0 / 80 ms | 136 / 190 ms | 0 / 1 ms | 0 / 0 ms | 1 / 4 ms | 4 / 7 ms |
+| Correct spelling accepted (410 pairs) | 100.0% | 99.0% | 88.0% | 94.6% | 91.7% | 58.5% | 7.6% | 92.7% | 96.3% |
+| Misspelling caught | 78.3% | 93.4% | 89.3% | 89.0% | 53.9% | 87.8% | 99.0% | 82.2% | 37.8% |
+| Right fix is the first suggestion | 72.4% | 87.6% | 65.9% | 70.0% | 27.8% | 29.8% | 6.1% | 46.1% | 21.2% |
+| Right fix in the top 5 | 74.9% | 90.0% | 71.7% | 77.1% | 42.2% | 43.2% | 6.8% | 48.3% | 31.5% |
+| Right fix is the first suggestion, among caught | 92.5% | 93.7% | 73.8% | 78.6% | 51.6% | 33.9% | 6.2% | 56.1% | 56.1% |
+| Right fix in the top 5, among caught | 95.6% | 96.3% | 80.3% | 86.6% | 78.3% | 49.2% | 6.9% | 58.8% | 83.2% |
+| Suggest samples | 321 | 383 | 366 | 365 | 221 | 360 | 406 | 337 | 155 |
+| Suggest, median / p95 | 43 / 152 ms | 60 / 237 ms | 1 / 96 ms | 0 / 80 ms | 133 / 194 ms | 0 / 1 ms | 0 / 0 ms | 1 / 4 ms | 3 / 5 ms |
 
 Versions:
 
-- bnspell: dictionary built that day, 102,030 entries, WebAssembly core. Strict is the same checker with strict mode on.
+- bnspell: dictionary built that day, 102,031 entries, WebAssembly core. Strict is the same checker with strict mode on.
 - Hunspell 1.7.6, the system libhunspell, with Jacob Thomas bn_BD 0.01 (2022-08-02, GPL-2.0-or-later, 87,639 dictionary lines). The Firefox add-on BCM Bengali (Bangladesh) Spellchecker 1.0.1 is those same aff and dic bytes. The add-on listing says GPL-2.0-only.
 - Hunspell 1.7.6 with LibreOffice/dictionaries commit `6f1303d9eb03d1d6e0f8dcbfa9c007e651a932ea` (2025-10-23, GPL-2.0-or-later). The dic file hashes to the same value as the 2022 dictionary. The aff file adds an `ICONV` from decomposed য় to precomposed য়. LibreOffice uses this dictionary for bn_BD and bn_IN. The separate bn_IN files were removed in commit `1d83225` (2025-05-10) because they were copies of bn_BD.
 - Hunspell 1.7.6 with the Ankur Firefox add-on Bengali (Bangladesh) Dictionary 0.9b.2resigned1. The dictionary readme inside it says version 0.09b, 2016-04-18, 503,573 entries, and no affix rules. It is based on the Aspell list by Dr. Abhijit Das and Taneem Ahmed, extended by the Ankur group. GPL-2.0-or-later in the add-on's Copyright file.
