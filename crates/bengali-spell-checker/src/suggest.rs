@@ -910,6 +910,13 @@ fn is_independent_vowel(ch: char) -> bool {
         || matches!(ch, '\u{098B}' | '\u{098C}' | '\u{09E0}' | '\u{09E1}')
 }
 
+/// Two vowel signs on one letter, which no Bengali syllable has. Expects normalized text.
+pub(crate) fn has_stacked_vowel_signs(word: &str) -> bool {
+    word.chars()
+        .zip(word.chars().skip(1))
+        .any(|(first, second)| is_vowel_sign(first) && is_vowel_sign(second))
+}
+
 fn is_vowel_sign(ch: char) -> bool {
     matches!(
         ch,

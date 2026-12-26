@@ -22,7 +22,7 @@ Test data:
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়. When the listed correction is itself a variant in `data/variants.txt` (five Wikipedia pairs, such as সঙ্গিত → সঙ্গীত), its Academy form also counts as the right fix, because suggestions offer the Academy form.
 
-Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,031 entries.
+Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,035 entries.
 
 | Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |
 |---|---|---|---|
@@ -60,6 +60,10 @@ The same pairs by half:
 ### খ্রিষ্ট is the standard spelling (2026-12-26)
 
 Standard Bangladeshi usage, including the Academy's dictionaries, keeps ষ্ট in খ্রিষ্ট, খ্রিষ্টাব্দ, খ্রিষ্টান, খ্রিষ্টীয় and খ্রিষ্টপূর্ব, an exception to the rule that foreign words take স. The dictionary had it the other way round, so strict mode flagged the right form. The খ্রিস্ট forms are now the variants.
+
+### Impossible spellings (2026-12-26)
+
+23 entries of the source dictionary have two vowel signs on one letter (গোা, সিরাজদেৌল্লাহ), and suffix rules built more of them, such as the suggestion ভিেস. The engine now rejects every such word, which removes about 3,000 of the 7.6 million accepted forms. No accuracy figure changed.
 
 ### Common misspellings and new words (2026-12-26)
 
@@ -120,7 +124,7 @@ Checking uses the dictionary and affix rules only. There is no AI model and no n
 | Right fix is the first suggestion (415 Wikipedia pairs) | 72.3% | 63.6% | 69.2% |
 | Right fix in the top 5 (415 Wikipedia pairs) | 74.7% | 68.7% | 73.0% |
 
-This table is from the 2026-12-13 dictionary fixes; before them they were 75.3%, 83.1%, 70.6% and 72.8% for the engine and 74.2%, 78.0%, 67.5% and 71.1% for the export, which the `hunspell` 1.7.6 binary in pipe mode reproduces. Misspelling caught is 91.1% and 77.8% for the engine and the export (90.1% and 75.9% before). The export expanded 7,623,429 accepted forms, 2,447 fewer than before; with the 2026-12-26 dictionary it expands 7,624,448. On the earlier dictionary, Hunspell accepted 7,625,848 of the 7,625,877 forms the engine accepts (99.9996%), and on 39,994 random Bengali Wikipedia tokens the two disagreed on 8 (6 before). MAXNGRAMSUGS 0 or 2, MAXDIFF 3 or 7, ONLYMAXDIFF, and TRY ordered by error frequency were tried and gave no gain or a loss. The order of `bn_BD.dic` made no difference: Hunspell does not rerank edit suggestions, and the dictionary order only breaks ties between n-gram candidates in the same hash bucket. The suggestion code in the Hunspell 1.7.2 source works the same way; the scores above were measured with 1.7.6 only.
+This table is from the 2026-12-13 dictionary fixes; before them they were 75.3%, 83.1%, 70.6% and 72.8% for the engine and 74.2%, 78.0%, 67.5% and 71.1% for the export, which the `hunspell` 1.7.6 binary in pipe mode reproduces. Misspelling caught is 91.1% and 77.8% for the engine and the export (90.1% and 75.9% before). The export expanded 7,623,429 accepted forms, 2,447 fewer than before; with the 2026-12-26 dictionary it expands 7,621,667. On the earlier dictionary, Hunspell accepted 7,625,848 of the 7,625,877 forms the engine accepts (99.9996%), and on 39,994 random Bengali Wikipedia tokens the two disagreed on 8 (6 before). MAXNGRAMSUGS 0 or 2, MAXDIFF 3 or 7, ONLYMAXDIFF, and TRY ordered by error frequency were tried and gave no gain or a loss. The order of `bn_BD.dic` made no difference: Hunspell does not rerank edit suggestions, and the dictionary order only breaks ties between n-gram candidates in the same hash bucket. The suggestion code in the Hunspell 1.7.2 source works the same way; the scores above were measured with 1.7.6 only.
 
 ## Engine comparison
 
@@ -146,7 +150,7 @@ The distinct words each dictionary accepts after its affix rules are applied, co
 
 | Dictionary | Word forms accepted |
 |---|---|
-| bnspell | 7,624,448 |
+| bnspell | 7,621,667 |
 | Hunspell, Jacob 2022 (the Firefox add-on) | 3,740,716 |
 | Hunspell, LibreOffice | 3,564,755 |
 | Hunspell, Ankur | 490,279 |
@@ -197,7 +201,7 @@ Real typos (Wikipedia), 410 pairs.
 
 Versions:
 
-- bnspell: dictionary built that day, 102,031 entries, WebAssembly core. Strict is the same checker with strict mode on.
+- bnspell: dictionary built that day, 102,035 entries, WebAssembly core. Strict is the same checker with strict mode on.
 - Hunspell 1.7.6, the system libhunspell, with Jacob Thomas bn_BD 0.01 (2022-08-02, GPL-2.0-or-later, 87,639 dictionary lines). The Firefox add-on BCM Bengali (Bangladesh) Spellchecker 1.0.1 is those same aff and dic bytes. The add-on listing says GPL-2.0-only.
 - Hunspell 1.7.6 with LibreOffice/dictionaries commit `6f1303d9eb03d1d6e0f8dcbfa9c007e651a932ea` (2025-10-23, GPL-2.0-or-later). The dic file hashes to the same value as the 2022 dictionary. The aff file adds an `ICONV` from decomposed য় to precomposed য়. LibreOffice uses this dictionary for bn_BD and bn_IN. The separate bn_IN files were removed in commit `1d83225` (2025-05-10) because they were copies of bn_BD.
 - Hunspell 1.7.6 with the Ankur Firefox add-on Bengali (Bangladesh) Dictionary 0.9b.2resigned1. The dictionary readme inside it says version 0.09b, 2016-04-18, 503,573 entries, and no affix rules. It is based on the Aspell list by Dr. Abhijit Das and Taneem Ahmed, extended by the Ankur group. GPL-2.0-or-later in the add-on's Copyright file.
