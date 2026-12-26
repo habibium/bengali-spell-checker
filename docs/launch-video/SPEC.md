@@ -3,7 +3,7 @@
 The Bengali word for "mistake", ভুল, is itself often written wrong, as ভূল. The film follows that one misspelled word through the places Bengali is written, then fixes it.
 
 - **Goal:** a stranger, with or without Bengali, understands "it fixes Bengali spelling" and remembers the word on the line.
-- **Output:** HyperFrames, 1920×1080, 30 fps, 37.5 s (1,126 frames). English by default, Bengali with `--variables '{"lang":"bn"}'`.
+- **Output:** HyperFrames, 1920×1080, 30 fps, 37.5 s (1,126 frames). English by default, Bengali text and voice with the variables in `README.md`.
 - **Sound:** no music, ever. Real sounds of each material, natural ambience (courtyard, street, room) and a voiceover.
 - **Reading:** every word a viewer should read stays at least 0.9 s; lines stay longer.
 - **The fixed shape:** the matra, the line Bengali letters hang from. It sits at y = 276 px in every shot until the platforms, whose icons hang from the same kind of line.

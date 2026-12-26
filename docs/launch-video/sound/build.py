@@ -68,5 +68,27 @@ CUES = [
     *[(766 + round(20 / 3 * n), "peg", 0.4) for n in range(6)], (864, "whoosh", 0.5), *[(884 + round(20 / 3 * n), "peg", 0.4) for n in range(4)],
     (967, "stone", 0.9), (968, "bass", 0.6),
 ]
+# The Bengali voiceover: film frame, then where the phrase sits in the recording (seconds).
+VOICE = [
+    (12, 0.08, 1.42), (101, 2.62, 3.24), (144, 3.32, 4.14), (163, 4.28, 4.98), (178, 5.14, 6.12),
+    (216, 7.04, 9.02), (299, 9.90, 11.04), (357, 11.76, 13.24), (466, 14.10, 16.48),
+    (593, 17.08, 19.06), (672, 19.56, 22.06), (767, 22.88, 26.10), (875, 26.80, 29.70),
+    (982, 30.24, 31.74), (1046, 32.06, 34.12),
+]
+FILM = 1126
+raw = load("voice-bn")
+voice = np.zeros((int(FILM / 30 * SR), 2), np.float32)
+for frame, a, b in VOICE:
+    x, n = raw[int(a * SR):int(b * SR)].copy(), int(0.03 * SR)
+    x[:n] *= np.linspace(0, 1, n)[:, None]
+    x[-n:] *= np.linspace(1, 0, n)[:, None]
+    at = int(frame / 30 * SR)
+    voice[at:at + len(x)] += x
+save("voice-raw", voice)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT / "voice-raw.wav", "-af",
+    "highpass=f=70,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=160:makeup=2,alimiter=limit=0.8,loudnorm=I=-16:TP=-2:LRA=9,aresample=48000",
+    OUT / "voice-bn.wav"], check=True)
+(OUT / "voice-raw.wav").unlink()
+save("voice-none", np.zeros_like(voice))
 effects = [{"f": f, "n": n, "v": v, "d": length[n]} for f, n, v in CUES]
 (OUT / "cues.json").write_text(json.dumps({"beds": beds, "effects": effects}, indent=0))

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-composition-variables='[{"id":"lang","type":"enum","label":"Language","default":"en","options":[{"value":"en","label":"English"},{"value":"bn","label":"Bengali"}]}]'>
+<html lang="en" data-composition-variables='[{"id":"lang","type":"enum","label":"Language","default":"en","options":[{"value":"en","label":"English"},{"value":"bn","label":"Bengali"}]},{"id":"voice","type":"string","label":"Voiceover file","default":"assets/sfx/voice-none.wav"}]'>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
@@ -22,6 +22,7 @@
     <div id="flips" data-composition-id="flips" data-composition-src="compositions/flips.html" data-start="19.6667" data-duration="5.4" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
     <div id="platforms" data-composition-id="platforms" data-composition-src="compositions/platforms.html" data-start="25.0667" data-duration="7.1333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
     <div id="end" data-composition-id="end" data-composition-src="compositions/end.html" data-start="32.2" data-duration="5.3333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:2"></div>
+    <audio id="voice" class="clip" src="assets/sfx/voice-none.wav" data-var-src="voice" data-start="0" data-duration="37.5333" data-track-index="8" data-volume="1"></audio>
     <audio id="bed-courtyard-1-1" class="clip" src="assets/sfx/courtyard-1.wav" data-start="0.0" data-duration="3.6" data-track-index="3" data-volume="1"></audio>
     <audio id="bed-street-2-2" class="clip" src="assets/sfx/street-2.wav" data-start="3.0667" data-duration="3.533" data-track-index="3" data-volume="1"></audio>
     <audio id="bed-room-3-3" class="clip" src="assets/sfx/room-3.wav" data-start="6.1333" data-duration="26.267" data-track-index="3" data-volume="1"></audio>

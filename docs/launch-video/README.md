@@ -12,8 +12,10 @@ python scenes.py film && ./clips.sh
 python ../sound/build.py
 # 3. The film
 cd .. && npx hyperframes render -o renders/launch-en.mp4
-npx hyperframes render --variables '{"lang":"bn"}' -o renders/launch-bn.mp4
+npx hyperframes render --variables '{"lang":"bn","voice":"assets/sfx/voice-bn.wav"}' -o renders/launch-bn.mp4
 ```
+
+The Bengali voice is `sound/src/voice-bn.mp3` (ElevenLabs, voice Hamim). `VOICE` in `sound/build.py` says which phrase plays at which frame. To give the English film a voice, add a recording the same way.
 
 ## Credits
 
