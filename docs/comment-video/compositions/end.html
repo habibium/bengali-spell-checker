@@ -1,0 +1,49 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Anek Bangla",sans-serif;word-spacing:.06em;color:#0b0f0d}
+.w{display:inline-block;white-space:pre}
+.fx{display:inline-grid;position:relative;vertical-align:baseline}
+.fx>b{grid-area:1/1;font-weight:inherit;white-space:nowrap}
+.fx>.ok{color:#0a8a4f}
+.fx>i{position:absolute;left:0;right:0;bottom:-.02em;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7q7-10 14 0t14 0' fill='none' stroke='%23e0241f' stroke-width='4.5'/%3E%3C/svg%3E") 0 0/28px 14px repeat-x}
+.av{flex:none;border-radius:50%;overflow:hidden}
+.c{display:flex;gap:20px;align-items:flex-start}
+.c .bub{background:#eef0f3;border-radius:38px;padding:18px 34px 20px}
+.c .bub b.n{display:block;font-weight:700;font-size:42px;line-height:1.3}
+.c .bub p{font-size:68px;line-height:1.35;font-weight:450;white-space:nowrap}
+.c small{display:block;margin:6px 0 0 34px;font-size:34px;color:#5b6470;font-weight:600}
+.cur{position:absolute;left:0;top:0;width:92px;z-index:50}
+#root{background:#0a6b41;color:#fff}
+#en-logo{position:absolute;left:60px;top:190px;width:200px;height:200px;border-radius:46px;background:#fff;padding:22px}
+#en-name{position:absolute;left:60px;top:420px;font:400 138px/1.1 "Tiro Bangla";letter-spacing:-.02em;white-space:nowrap}
+.en-l{position:absolute;left:60px;font-size:150px;font-weight:750;line-height:1.1;white-space:nowrap;color:#7ef0b4}
+#en-url{position:absolute;left:62px;top:968px;font-size:60px;font-weight:600}
+#en-sheet{position:absolute;left:40px;top:1080px;width:1000px;background:#fff;border-radius:48px;height:570px;color:#0b0f0d;box-shadow:0 -20px 90px rgb(0 0 0/.35)}
+#en-sheet .c{position:absolute;left:40px}
+</style>
+<div id="root" data-composition-id="end" data-width="1080" data-height="1920">
+<img id="en-logo" src="assets/icons/logo.png" alt=""><p id="en-name"><span class="w">বাংলা</span> <span class="w">স্পেল</span> <span class="w">চেকার</span></p>
+<p class="en-l" id="en-1" style="top:620px"><span class="w">ঝগড়া</span> <span class="w">করুন,</span></p><p class="en-l" id="en-2" style="top:785px"><span class="w">শুদ্ধ</span> <span class="w">বানানে।</span></p><p id="en-url">bnspell.habibium.com</p>
+<div id="en-sheet"><div class="c" id="en-c1" style="top:34px"><svg class="av" style="width:112px;height:112px;background:#8e44ad" viewBox="0 0 100 100"><circle cx="50" cy="106" r="44" fill="#f6b93b"/><path d="M18 96C16 34 34 14 50 14s34 20 32 82z" fill="#d63384"/><ellipse cx="50" cy="54" rx="19" ry="24" fill="#c68a5c"/><circle cx="42" cy="54" r="2.6"/><circle cx="58" cy="54" r="2.6"/><path d="M43 67h14" stroke="#7a2e22" stroke-width="3"/></svg><div><div class="bub"><b class="n">কুলসুম আপা</b><p>প্রাইস প্লিজ।</p></div><small>লাইক &nbsp; রিপ্লাই</small></div></div><div class="c" id="en-c2" style="top:290px;left:120px"><svg class="av" style="width:92px;height:92px;background:#fff" viewBox="0 0 100 100"><image href="assets/icons/logo.png" x="14" y="14" width="72" height="72"/></svg><div><div class="bub"><b class="n">বাংলা স্পেল চেকার</b><p>ফ্রি, আপু।</p></div><small>লাইক &nbsp; রিপ্লাই</small></div></div></div>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const words=(s,at)=>tl.fromTo(s+" .w",{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)",duration:.2,ease:"power3.out",stagger:.06},at/30);
+const pop=(s,at,o="0% 0%")=>tl.fromTo(s,{opacity:0,scale:.7,y:50,transformOrigin:o},{opacity:1,scale:1,y:0,duration:.32,ease:"back.out(1.7)"},at/30);
+const wave=(id,at)=>tl.fromTo(`#${id}>i`,{clipPath:"inset(-4px 100% -4px 0)"},{clipPath:"inset(-4px 0% -4px 0)",duration:.2,ease:"power2.out"},at/30);
+const fix=(id,at)=>{const t=at/30;tl.to(`#${id}>.bad`,{opacity:0,duration:.04},t);tl.to(`#${id}>i`,{opacity:0,duration:.04},t);tl.fromTo(`#${id}>.ok`,{opacity:0,y:26,scale:.9},{opacity:1,y:0,scale:1,duration:.28,ease:"back.out(2.4)"},t);};
+const press=(c,at)=>{tl.to(c,{scale:.8,duration:.05,transformOrigin:"0 0"},at/30-.05).to(c,{scale:1,duration:.12,ease:"power2.out"},at/30);};
+const move=(c,x,y,at,d)=>tl.to(c,{x,y,duration:d/30,ease:"power3.inOut"},(at-d)/30);
+tl.fromTo("#en-logo",{scale:.3,rotation:-20,opacity:0},{scale:1,rotation:0,opacity:1,duration:.45,ease:"back.out(1.7)"},0);words("#en-name",7);
+words("#en-1",52);words("#en-2",82);tl.fromTo("#en-url",{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0% 0 0)",duration:.4,ease:"power3.inOut"},24/30);
+tl.fromTo("#en-sheet",{y:950},{y:0,duration:.4,ease:"power4.out"},117/30);pop("#en-c1",122);pop("#en-c2",146);
+window.__timelines["end"]=tl;
+})();
+</script>
+</template>
