@@ -33,7 +33,7 @@ const draw=()=>{if(!rows.length||!place.ok){place();place.ok=document.fonts.chec
 document.fonts.load(F+"px Kalpurush","ভ").then(()=>{place.ok=false;draw();});
 tl.to(st,{z:Math.log(.86),duration:1.3333,ease:"power3.inOut",onUpdate:draw},0);
 tl.to(st,{a:.15,duration:0.2667,ease:"power2.out",onUpdate:draw},1.2333);
-tl.to(st,{z:Math.log(.80),duration:2.5,ease:"none",onUpdate:draw},1.5);
+tl.to(st,{z:Math.log(.80),duration:3.5,ease:"none",onUpdate:draw},1.5);
 tl.fromTo("#fl-n",{opacity:0,scale:1.16,filter:"blur(14px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:.28,ease:"expo.out"},1.3);
 wordsIn("#fl-f",1.5333);wordsIn("#fl-s",1.6667);draw();
 window.__timelines["field"]=tl;

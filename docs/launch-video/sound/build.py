@@ -1,3 +1,4 @@
+# No music in this film: only real sounds, natural ambience and voice.
 # Cuts the recordings in src/ into assets/sfx/ and writes the cue sheet (frames at 30 fps).
 # Needs numpy and ffmpeg: python build.py
 import json, pathlib, subprocess, wave
@@ -30,27 +31,42 @@ def save(name, x):
 
 OUT.mkdir(parents=True, exist_ok=True)
 
-# The loop is four bars at 90 bpm (320 frames) and its first stroke is 0.34 s in. It enters with the first cut.
-bar4 = load("tabla90", 0.335, 320 / 30)
-tabla = np.concatenate([bar4] * 3)
-tabla[: int(100 / 30 * SR)] = 0
-tail = int(922 / 30 * SR)
-tabla[tail:] *= np.exp(-np.linspace(0, 9, len(tabla) - tail))[:, None]
-save("tabla", tabla * (0.6 / abs(tabla).max()))
+
+def bed(name, frames, rms, fade_in=0.4, fade_out=0.5):
+    """Ambience looped to length with crossfades, set to an even level."""
+    x, n, c = load(name), int(frames / 30 * SR), int(0.8 * SR)
+    ramp = np.linspace(0, 1, c)[:, None]
+    out = x.copy()
+    while len(out) < n:
+        out[-c:] = out[-c:] * np.sqrt(1 - ramp) + x[:c] * np.sqrt(ramp)
+        out = np.concatenate([out, x[c:]])
+    out = out[:n] * (rms / max(1e-6, np.sqrt((x**2).mean())))
+    a, b = int(fade_in * SR), int(fade_out * SR)
+    out[:a] *= np.linspace(0, 1, a)[:, None]
+    out[-b:] *= np.linspace(1, 0, b)[:, None]
+    return out
+
 
 PARTS = {
     "stone": ("stone-hit", 0.03, None), "type": ("metal-clank", 0, None), "chalk": ("chalk-writing", 0.61, 0.5),
     "stitch": ("sewing-cloth", 0.13, 0.5), "bell": ("bicycle-bell", 0, None), "spray": ("spray-paint", 0.02, 0.45),
-    "flowers": ("flower-rustle", 7.3, 0.5), "scratch": ("chalk-writing", 2.5, 0.45), "click": ("mouse-click", 1.83, 0.3),
-    "whoosh": ("soft-whoosh", 0.1, None), "bass": ("impact-bass-1", 0.03, None), "tick": ("click-soft", 0.04, 0.15),
+    "flowers": ("flower-rustle", 7.3, 0.5), "neon": ("neon", 0, 0.75), "scratch": ("chalk-writing", 2.5, 0.45),
+    "click": ("mouse-click", 1.83, 0.3), "whoosh": ("soft-whoosh", 0.1, None), "bass": ("impact-bass-1", 0.03, None),
+    "tick": ("click-soft", 0.04, 0.15), "peg": ("peg", 0.15, 0.3),
 }
 length = {name: save(name, shape(load(*part), 0.7)) for name, part in PARTS.items()}
+BEDS = [  # start frame, length in frames, recording, level
+    (0, 108, "courtyard", 0.035), (92, 106, "street", 0.035), (184, 788, "room", 0.012), (956, 170, "courtyard", 0.035),
+]
+beds = [{"f": f, "n": f"{n}-{i + 1}", "v": 1, "d": save(f"{n}-{i + 1}", bed(n, d, rms))} for i, (f, d, n, rms) in enumerate(BEDS)]
 CUES = [
     (1, "stone", 0.9), (41, "stone", 0.55), (81, "stone", 0.7),
-    (101, "type", 0.75), (116, "chalk", 0.8), (131, "stitch", 0.7), (146, "bell", 0.55), (161, "spray", 0.6), (171, "flowers", 0.6),
-    (184, "whoosh", 0.6), (223, "scratch", 0.6), (281, "click", 0.7), (321, "click", 0.7), (344, "whoosh", 0.45),
-    (389, "tick", 0.6), (409, "tick", 0.6), (454, "whoosh", 0.6), (480, "bass", 0.8),
-    *[(691 + 5 * n, "tick", 0.45) for n in range(6)], (764, "whoosh", 0.5), *[(779 + 5 * n, "tick", 0.45) for n in range(4)],
-    (841, "stone", 0.9), (842, "bass", 0.7),
+    (101, "type", 0.75), (116, "chalk", 0.8), (131, "stitch", 0.7), (146, "bell", 0.5), (161, "spray", 0.6), (171, "flowers", 0.6), (180, "neon", 0.55),
+    (186, "whoosh", 0.5), (223, "scratch", 0.6), (281, "click", 0.7), (321, "click", 0.7), (344, "whoosh", 0.45),
+    (389, "tick", 0.6), (409, "tick", 0.6), (454, "whoosh", 0.6), (480, "bass", 0.7),
+    *[(591 + 27 * n, "whoosh", 0.3) for n in range(6)],
+    *[(766 + round(20 / 3 * n), "peg", 0.4) for n in range(6)], (864, "whoosh", 0.5), *[(884 + round(20 / 3 * n), "peg", 0.4) for n in range(4)],
+    (967, "stone", 0.9), (968, "bass", 0.6),
 ]
-(OUT / "cues.json").write_text(json.dumps([{"f": f, "n": n, "v": v, "d": length[n]} for f, n, v in CUES], indent=0))
+effects = [{"f": f, "n": n, "v": v, "d": length[n]} for f, n, v in CUES]
+(OUT / "cues.json").write_text(json.dumps({"beds": beds, "effects": effects}, indent=0))

@@ -3,8 +3,9 @@
 The Bengali word for "mistake", ভুল, is itself often written wrong, as ভূল. The film follows that one misspelled word through the places Bengali is written, then fixes it.
 
 - **Goal:** a stranger, with or without Bengali, understands "it fixes Bengali spelling" and remembers the word on the line.
-- **Output:** HyperFrames, 1920×1080, 30 fps, 32 s (960 frames). English by default, Bengali with `--variables '{"lang":"bn"}'`.
-- **Clock:** a tabla loop at 90 bpm. A beat is 20 frames and every cut falls on a multiple of 5 frames.
+- **Output:** HyperFrames, 1920×1080, 30 fps, 37.5 s (1,126 frames). English by default, Bengali with `--variables '{"lang":"bn"}'`.
+- **Sound:** no music, ever. Real sounds of each material, natural ambience (courtyard, street, room) and a voiceover.
+- **Reading:** every word a viewer should read stays at least 0.9 s; lines stay longer.
 - **The fixed shape:** the matra, the line Bengali letters hang from. It sits at y = 276 px in every shot until the platforms, whose icons hang from the same kind of line.
 - **Type:** the word itself is Kalpurush, the editor's font. Titles are Tiro Bangla, labels Anek Bangla.
 - **Colour:** each material brings its own. The interface is white, ink `#101512`, green `#0a6b41`, and red `#d0211c` only for the mistake.
@@ -13,13 +14,13 @@ The Bengali word for "mistake", ভুল, is itself often written wrong, as ভ
 | Frames | Shot | Words | Sound |
 | --- | --- | --- | --- |
 | 0–100 | ভূল in terracotta relief, low sun moving across it | This is the Bengali word for "mistake" | chisel |
-| 100–190 | the same word as lead type, chalk, nakshi kantha stitching, rickshaw paint, wall writing, marigolds, neon | none | tabla enters, one real sound per material |
+| 100–190 | the same word as lead type, chalk, nakshi kantha stitching, rickshaw paint, wall writing, marigolds, neon | none | street, one real sound per material |
 | 190–340 | screen pixels pull back to the editor; underline, click, ূ becomes ু | It's misspelled | scratch, two clicks |
 | 340–440 | the word shrinks into its sentence in the real editor, which fixes the rest | Bengali Spell Checker | |
-| 440–560 | out from that word to thousands | 7.6 million word forms. More than twice LibreOffice or Firefox | bass on the number |
-| 560–680 | one word per half beat on the same line | It knows names. And English in Bengali script | |
-| 680–840 | icons hang from the line, then the line runs on | Get it now for. Coming soon | |
-| 840–960 | the terracotta again, now ভুল | Free and open source. Name, address | chisel, bass |
+| 440–590 | out from that word to thousands | 7.6 million word forms. More than twice LibreOffice or Firefox | bass on the number |
+| 590–752 | six words, 0.9 s each, on the same line | It knows names. And English in Bengali script | |
+| 752–966 | icons hang from the line, then the line runs on | Get it now for. Coming soon | |
+| 966–1126 | the terracotta again, now ভুল | Free and open source. Name, address | chisel, bass |
 
 **Banned:** gradients and glows as decoration, floating particles, cards in rows, a cream paper ground, every element fading and sliding up, invented interface.
 

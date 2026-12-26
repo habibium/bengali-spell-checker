@@ -19,6 +19,6 @@ npx hyperframes render --variables '{"lang":"bn"}' -o renders/launch-bn.mp4
 
 Post this line with the video, two of the sounds need it:
 
-> Sounds: "Metal Clank 1" by JustInvoke and "Bicycle bell 2.wav" by KeyKrusher (freesound.org), CC BY 4.0
+> Sounds: "Metal Clank 1" by JustInvoke and "Bicycle bell 2.wav" by KeyKrusher (freesound.org), CC BY 4.0. Voice and ambience: elevenlabs.io
 
-Everything else is CC0: the tabla loop by lezaarth, the other Freesound recordings by CamoMano, mrrap4food, Rudmer_Rotteveel, cbakos, lolamadeus, Masgame and ludvique, and the textures from [Poly Haven](https://polyhaven.com). `impact-bass-1` and `click-soft` come with HyperFrames. Kalpurush, Tiro Bangla and Anek Bangla are under the SIL Open Font License. Product icons belong to their owners.
+Everything else from Freesound is CC0: CamoMano, mrrap4food, Rudmer_Rotteveel, cbakos, lolamadeus, Masgame and ludvique. So are the textures from [Poly Haven](https://polyhaven.com). The neon, courtyard, street, room and peg sounds were made with ElevenLabs (elevenlabs.io), whose free plan asks for that credit too. `impact-bass-1` and `click-soft` come with HyperFrames. Kalpurush, Tiro Bangla and Anek Bangla are under the SIL Open Font License. Product icons belong to their owners.
