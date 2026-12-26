@@ -87,8 +87,8 @@ const schemas = [
     <p class="lead">
       {
         bn
-          ? "যেকোনো ওয়েবসাইটে বাংলা লেখার সময় ভুল বানানের নিচে লাল দাগ পড়বে। দাগ দেওয়া শব্দে ক্লিক করলে সঠিক বানান দেখাবে, এক ক্লিকে বদলে নিতে পারবেন।"
-          : "Misspelled Bengali words get a red underline while you type on any website. Click an underlined word to see suggestions and replace it in one click."
+          ? "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েব, সব সাইটে ভুল বানান ধরে। এক ক্লিকে ঠিক করুন।"
+          : "Catches Bengali misspellings on Facebook, Gmail, WhatsApp Web and every other site. Fix them in one click."
       }
     </p>
 
@@ -137,36 +137,36 @@ const schemas = [
       <li>
         {
           bn
-            ? "দাগ দেওয়া শব্দে ক্লিক বা রাইট-ক্লিক করলে সাজেশন মেনু খোলে। কার্সর শব্দের ভেতরে রেখে Ctrl+. (Mac-এ ⌘.) চাপলেও খোলে।"
-            : "Click or right-click an underlined word to open suggestions, or press Ctrl+. (⌘. on macOS) with the caret in the word."
+            ? "দাগ দেওয়া শব্দে ক্লিক করুন, বা Ctrl+. (Mac-এ ⌘.) চাপুন।"
+            : "Click an underlined word, or press Ctrl+. (⌘. on macOS)."
         }
       </li>
       <li>
         {
           bn
-            ? "শব্দ বদলানো হয় সাইটের নিজের এডিটরের মাধ্যমে, তাই Ctrl+Z চাপলে আগের লেখা ফিরে আসে।"
-            : "Replacements go through the site's own editor, so Ctrl+Z undoes them."
+            ? "Ctrl+Z চাপলে আগের লেখা ফিরে আসে।"
+            : "Ctrl+Z undoes a fix."
         }
       </li>
       <li>
         {
           bn
-            ? "«এড়িয়ে যান» এই পেজে শব্দটি বাদ দেয়। «অভিধানে যোগ করুন» সব সাইটে শব্দটি ঠিক ধরে।"
-            : "Ignore skips a word on the current page. Add to dictionary accepts it on every site."
+            ? "নিজের শব্দ অভিধানে যোগ করুন, সব সাইটে কাজ করবে।"
+            : "Add your own words once, and every site accepts them."
         }
       </li>
       <li>
         {
           bn
-            ? "স্ট্রিক্ট মোড শুরু থেকেই চালু থাকে। এতে বাংলা একাডেমির প্রমিত বানান থেকে আলাদা বানানে (যেমন «জানুয়ারী») কমলা দাগ পড়ে। টুলবারের পপআপ থেকে এটি বন্ধ করা যায়।"
-            : "Strict mode is on by default. It adds an orange underline to spellings that differ from the Bangla Academy standard, such as জানুয়ারী. You can turn it off in the toolbar popup."
+            ? "বাংলা একাডেমির বানান না হলে কমলা দাগ পড়ে, যেমন «জানুয়ারী»। চাইলে বন্ধ করা যায়।"
+            : "Spellings outside the Bangla Academy standard, such as জানুয়ারী, get an orange underline. You can turn that off."
         }
       </li>
       <li>
         {
           bn
-            ? "টুলবারের আইকনে পেজের মোট ভুলের সংখ্যা দেখায়। সেখান থেকে কোনো সাইটে বানান যাচাই বন্ধ করা যায়।"
-            : "The toolbar icon shows the number of mistakes on the page, and lets you turn checking off for a site."
+            ? "টুলবারে ভুলের সংখ্যা দেখায়। যেকোনো সাইটে বন্ধ রাখা যায়।"
+            : "See the mistake count in the toolbar, and switch it off for any site."
         }
       </li>
     </ul>
@@ -175,8 +175,8 @@ const schemas = [
     <p>
       {
         bn
-          ? "সাধারণ টেক্সট বক্স, সার্চ বক্স আর রিচ এডিটরে কাজ করে: ফেসবুক আর হোয়াটসঅ্যাপ ওয়েবের Lexical, Tiptap-এর ProseMirror, Quill, উইকিপিডিয়ার এডিটর, জিমেইলের মতো contenteditable বক্স আর iframe-এর ভেতরের এডিটর (CKEditor, TinyMCE)।"
-          : "Plain text boxes, search fields and rich editors: Lexical (Facebook, WhatsApp Web), ProseMirror (Tiptap), Quill, Wikipedia's editors, contenteditable boxes like Gmail's, and editors inside iframes such as CKEditor and TinyMCE."
+          ? "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েব, উইকিপিডিয়া, আর প্রায় সব সাইটের লেখার বক্সে।"
+          : "Facebook, Gmail, WhatsApp Web, Wikipedia, and the text boxes of almost every other site."
       }
     </p>
     <div class="callout">
@@ -185,22 +185,22 @@ const schemas = [
         <li>
           {
             bn
-              ? "Google Docs, Sheets আর Slides লেখাকে ক্যানভাসে আঁকে, তাই সেখানে কোনো এক্সটেনশনই দাগ দিতে পারে না। Google Forms-এ কাজ করে।"
-              : "Google Docs, Sheets and Slides draw text on a canvas, so no extension can underline words there. Google Forms works."
+              ? "Google Docs, Sheets আর Slides। এগুলোর জন্য আলাদা অ্যাড-অন শিগগিরই আসছে।"
+              : "Google Docs, Sheets and Slides. A separate add-on for them is coming soon."
           }
         </li>
         <li>
           {
             bn
-              ? "পাসওয়ার্ড, ইমেইল, URL আর নম্বরের ঘর, আর যেসব ঘরে বানান যাচাই বন্ধ করা আছে (যেমন বেশিরভাগ কোড এডিটর)।"
-              : "Password, email, URL and number fields, and fields that turn spell checking off (most code editors do)."
+              ? "পাসওয়ার্ড, ইমেইল আর নম্বরের ঘর, আর বেশিরভাগ কোড এডিটর।"
+              : "Password, email and number fields, and most code editors."
           }
         </li>
         <li>
           {
             bn
-              ? "ব্রাউজারের নিজের পেজ (chrome://, about:) আর এক্সটেনশন স্টোরে কোনো এক্সটেনশন চলে না।"
-              : "Browser pages such as chrome:// and about:, and the extension stores, do not run extensions."
+              ? "ব্রাউজারের নিজের পেজ আর এক্সটেনশন স্টোর।"
+              : "The browser's own pages and the extension stores."
           }
         </li>
       </ul>
@@ -243,8 +243,8 @@ const schemas = [
     <p>
       {
         bn
-          ? "বানান যাচাইয়ের ইঞ্জিন আর অভিধান এক্সটেনশনের ভেতরেই থাকে, আপনার লেখা আপনার কম্পিউটারেই যাচাই হয়। এক্সটেনশন কোনো নেটওয়ার্ক রিকোয়েস্ট পাঠায় না আর কোনো ডেটা সংগ্রহ করে না। সেটিংস আর আপনার অভিধান ব্রাউজারের স্টোরেজে থাকে।"
-          : "The spell checking engine and the dictionary ship inside the extension, so your text is checked on your computer. The extension makes no network requests and collects no data. Your settings and your dictionary stay in the browser's storage."
+          ? "লেখা যাচাই হয় আপনার কম্পিউটারেই। কোথাও কিছু পাঠায় না, কোনো ডেটা নেয় না।"
+          : "Your text is checked on your computer. The extension sends nothing and collects nothing."
       }{" "}
       <a href={href(lang, "privacy")}>{bn ? "পুরো প্রাইভেসি পলিসি পড়ুন" : "Read the privacy policy"}</a>
     </p>

@@ -495,7 +495,7 @@ test("built dictionary accepts science vocabulary and its inflections", async ()
     "বলবিজ্ঞান",
     "স্নায়ুবিজ্ঞানী",
     "রেডিওর",
-    "খ্রিস্টপূর্বাব্দে",
+    "খ্রিষ্টপূর্বাব্দে",
   ]) {
     assert.ok(checker.correct(word), word);
   }
@@ -513,8 +513,8 @@ test("built dictionary flags the fixed misspellings in both modes", async () => 
   const checker = await createSpellChecker({ aff, dic, variants, names, removals });
   // Junk entries and over-general rules in the source dictionary.
   const misspelled = ["জাপানী", "পার্টী", "উসমানী", "পর্য্যন্ত", "বিষদ", "কম্পানির", "গনিত", "আরোও", "কর্ণেল"];
-  const standard = ["জাপানি", "জ্ঞানী", "দেয়াল", "দেয়ালে", "দেয়ালের", "অনুবাদক", "বিদআত", "খ্রিস্টান"];
-  const variant = ["খ্রিষ্টান", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
+  const standard = ["জাপানি", "জ্ঞানী", "দেয়াল", "দেয়ালে", "দেয়ালের", "অনুবাদক", "বিদআত", "খ্রিষ্টান"];
+  const variant = ["খ্রিস্টান", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
   for (const strict of [false, true]) {
     checker.setStrict(strict);
     for (const word of misspelled) assert.equal(checker.correct(word), false, `${word}, strict ${strict}`);

@@ -14,7 +14,7 @@ Chrome and Edge need their first version uploaded by hand, because their APIs ca
 
 None of these is a secret.
 
-Listing text, categories, screenshots, the promo tile and the Chrome store icon are in [store/](store/). `pnpm --filter browser-extension store:shots` retakes the screenshots and the tile. `pnpm --filter browser-extension store:video` records an optional promo video in each language into `dist/video/`; it needs `ffmpeg`. Privacy answers are in [store/privacy-practices.md](store/privacy-practices.md). The privacy policy URL is https://bnspell.habibium.com/en/privacy/.
+Listing text, categories, screenshots, the promo tile and the Chrome store icon are in [store/](store/). `pnpm --filter browser-extension store:shots` retakes the screenshots and the tile. `pnpm --filter browser-extension store:video` records an optional promo video in each language into `dist/video/`; it needs `ffmpeg`. Privacy answers are in [store/privacy-practices.md](store/privacy-practices.md). The privacy policy URL is https://bnspell.habibium.com/privacy/.
 
 The store URLs are in `BROWSER_STORES` in `apps/web/src/site/i18n.ts`. If a store takes the listing down, empty its URL and the website's install button goes back to the zip.
 
@@ -40,9 +40,9 @@ New items, new publishers and `<all_urls>` access all get the closer review. Exp
 
 ### 3. Keyless publishing from GitHub Actions
 
-The workflow uses Chrome Web Store API v2 with a Google service account. GitHub's OIDC token is exchanged for that account's access token through Workload Identity Federation, so no key file is stored. Google documents service account impersonation for this API. Federation from GitHub mints the token through the same IAM call, but Google does not mention it for this API specifically, and it has not been run against the store yet.
+The workflow uses Chrome Web Store API v2 with a Google service account. GitHub's OIDC token is exchanged for that account's access token through Workload Identity Federation, so no key file is stored. Google documents service account impersonation for this API. Federation from GitHub mints the token through the same IAM call. Google does not mention it for this API specifically, but the store accepts the token.
 
-1. Create a Google Cloud project, or pick one, and run (replace `PROJECT_ID`):
+1. Create a Google Cloud project, or pick one, and run (replace `PROJECT_ID`). In a new project, wait a minute after enabling the services, or creating the pool can fail with `PERMISSION_DENIED`. This repository uses the project `bnspell-release`.
 
    ```sh
    PROJECT_ID=your-project
@@ -61,7 +61,7 @@ The workflow uses Chrome Web Store API v2 with a Google service account. GitHub'
    ```
 
    The service account needs no IAM roles of its own. Changes can take five minutes to apply.
-2. In the Chrome Web Store dashboard, open Account and add `bnspell-release@PROJECT_ID.iam.gserviceaccount.com` as the service account. A publisher can have only one.
+2. In the Chrome Web Store dashboard, open Settings → Profile → Management and add `bnspell-release@PROJECT_ID.iam.gserviceaccount.com` under Service account. A publisher can have only one.
 3. Add these GitHub Actions variables (Settings → Secrets and variables → Actions → Variables). None of them is a secret.
 
 | Variable | Value |
@@ -116,7 +116,7 @@ The API can only update an extension that already exists.
 
 1. In Partner Center choose Create new extension and upload `bnspell-chrome.zip`. Edge uses the Chrome package.
 2. Availability: Public, all markets.
-3. Properties: category Productivity, privacy policy URL as above, website https://bnspell.habibium.com/en/browser-extension/, support https://github.com/habibium/bengali-spell-checker/issues.
+3. Properties: category Productivity, privacy policy URL as above, website https://bnspell.habibium.com/browser-extension/, support https://github.com/habibium/bengali-spell-checker/issues.
 4. Privacy: copy the answers from `store/privacy-practices.md`.
 5. Store listings: one per language found in the package, Bangla (`bn`) and English. For each language:
    - Description from the listing file. Edge requires 250 to 10,000 characters.

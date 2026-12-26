@@ -10,9 +10,13 @@ PYTHON=/path/to/python3.12 pnpm exec tsx packages/bengali-spell-checker/eval/com
 
 `PYTHON` must be CPython 3.12 on Linux x86_64. The Python wheels in `pins.json` are the manylinux wheels for that interpreter. The machine also needs `python3` (used with `-I` for archive extraction and for libhunspell), gcc, make, and Node 20 or newer. System Hunspell is the installed libhunspell, the same library as the `hunspell` binary. GNU Aspell is built from the pinned tarball into the cache because it is not assumed to be installed.
 
-`--only bnspell,aspell` scores a subset. Engine ids are `bnspell`, `bnspell-strict`, `hunspell-jacob`, `hunspell-libreoffice`, `hunspell-ankur`, `aspell`, `bnlp`, `bhashabid`, and `cspell`.
+`--only=bnspell,aspell` scores a subset. Engine ids are `bnspell`, `bnspell-strict`, `hunspell-jacob`, `hunspell-libreoffice`, `hunspell-ankur`, `aspell`, `bnlp`, `bhashabid`, and `cspell`.
 
-The script prints two tables and writes the same text to `cache/results.md`. The published copy is the comparison section of `BENCHMARKS.md`.
+`--lists` rescores only the Wiktionary word lists and keeps the other numbers of the previous run.
+
+`forms.ts <aff> <dic>` counts the word forms Hunspell accepts from a dictionary. It takes about two minutes and 1 GB of memory.
+
+The script prints its tables and writes the same text to `cache/results.md`. The published copy is the comparison section of `BENCHMARKS.md`.
 
 ## What is measured
 
@@ -20,7 +24,7 @@ Every word is passed through `normalize` from the package before any checker see
 
 False positives use `tokenize` on `eval/data/correct-text.txt` and `eval/data/informal-text.txt`. Each token is a false positive when the checker rejects it.
 
-Complex-word pairs are the 604 lines in `complex-words.txt`. Wikipedia pairs are the 415 rows in `eval/data/wiki-typos.tsv`. The complex-word list was used while this dictionary was built, so it favours bnspell. The Wikipedia list is the fairer comparison.
+Complex-word pairs are the 604 lines in `complex-words.txt`. Wikipedia pairs are the 410 rows in `eval/data/wiki-typos.tsv`; the held-out half uses the same split as `eval/run.ts`. `wiktionary-proper-nouns.txt` and `wiktionary-english-loanwords.txt` in `eval/data` are the single-word titles of two Wiktionary categories, scored by how many words each checker accepts. The complex-word list was used while this dictionary was built, so it favours bnspell. The Wikipedia list is the fairer comparison.
 
 ## Checkers that are run
 

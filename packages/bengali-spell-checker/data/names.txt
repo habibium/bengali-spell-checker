@@ -109,7 +109,7 @@
 মেহতা/noun
 পাওলো/noun
 ক্রোয়েশিয়া/noun
-খ্রিস্ট/noun
+খ্রিষ্ট/noun
 ফেলিক্স/noun
 রুডলফ/noun
 এডগার/noun
@@ -471,6 +471,7 @@
 ইউরেশিয়া/noun
 ক্যালেডোনিয়া/noun
 
+সেন্টমার্টিন/noun
 # From Wikidata labels (CC0), filtered by Wikipedia frequency
 ডাব্লিউডাব্লিউই/noun
 এলজিবিটি/noun
@@ -1668,7 +1669,6 @@
 আংলং/noun
 তেতুলিয়া/noun
 দাসগুপ্ত/noun
-দূর্গা/noun
 নাজম/noun
 পরমবীর/noun
 পিউরিটান/noun
@@ -1942,7 +1942,6 @@
 সাসক্যাচুয়ান/noun
 সুধীন/noun
 সোলাঙ্কি/noun
-আকাঙ্খা/noun
 ইন্ডিকা/noun
 এলিসা/noun
 ওয়ারিস/noun
@@ -5715,7 +5714,6 @@
 বাউড়ি/noun
 বাফালো/noun
 বালাস/noun
-বাল্মিকী/noun
 বিএসি/noun
 বিটঘর/noun
 বিনতা/noun

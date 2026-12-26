@@ -25,6 +25,7 @@ function translate(): void {
   strings = STRINGS[settings.lang];
   document.documentElement.lang = strings.lang;
   document.title = strings.name;
+  website.href = strings.lang === "bn" ? `${WEBSITE}/bn/` : `${WEBSITE}/`;
   for (const element of document.querySelectorAll<HTMLElement>("[data-text]")) {
     const value = strings[element.dataset.text as keyof Strings];
     if (typeof value === "string") element.textContent = value;
@@ -135,7 +136,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 async function init(): Promise<void> {
-  website.href = WEBSITE;
   settings = await readSettings();
   [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   host = siteKey(tab?.url);

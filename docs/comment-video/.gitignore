@@ -1,0 +1,5 @@
+.hyperframes/
+renders/
+snapshots/
+assets/sfx/*.wav
+__pycache__/

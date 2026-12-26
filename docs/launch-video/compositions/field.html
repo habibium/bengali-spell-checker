@@ -1,0 +1,42 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Tiro Bangla",serif;-webkit-font-smoothing:antialiased}
+ .w{display:inline-block;white-space:pre} .bn{word-spacing:.08em}
+#root{background:#0a6b41}
+#fl-c{position:absolute;inset:0;width:1920px;height:1080px}
+#fl-n{position:absolute;left:150px;top:300px;color:#fff;font-size:350px;line-height:.92;letter-spacing:-.035em;white-space:nowrap}
+#fl-f{position:absolute;left:166px;top:625px;color:#fff;font-size:150px;line-height:1.1;letter-spacing:-.02em}
+#fl-s{position:absolute;left:170px;top:822px;color:#bff3d8;font-size:60px;line-height:1.2;font-family:"Anek Bangla",sans-serif;font-weight:450}
+</style>
+<div id="root" data-composition-id="field" data-width="1920" data-height="1080">
+<canvas id="fl-c" width="1920" height="1080"></canvas>
+<p id="fl-n"><span class="en"><span class="w">7.6</span> <span class="w">million</span></span><span class="bn"><span class="w">৭৬</span> <span class="w">লাখ</span></span></p><p id="fl-f"><span class="en"><span class="w">word</span> <span class="w">forms</span></span><span class="bn"><span class="w">শব্দরূপ</span> <span class="w">চেনে</span></span></p>
+<p id="fl-s"><span class="en"><span class="w">More</span> <span class="w">than</span> <span class="w">twice</span> <span class="w">LibreOffice</span> <span class="w">or</span> <span class="w">Firefox</span></span><span class="bn"><span class="w">LibreOffice</span> <span class="w">বা</span> <span class="w">Firefox-এর</span> <span class="w">দ্বিগুণের</span> <span class="w">বেশি</span></span></p>
+</div>
+<script src="assets/field-words.js"></script>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const wordsIn=(sel,at)=>["en","bn"].forEach(l=>tl.fromTo(`${sel} .${l} .w`,{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out",stagger:.07},at));
+const c=document.getElementById("fl-c").getContext("2d"),st={z:Math.log(17),a:1},all=window.FIELD_WORDS,F=40,LH=70;
+const rows=[];let i=0;
+const place=()=>{c.font=F+"px Kalpurush";rows.length=0;i=0;for(let r=-15;r<=15;r++){const row=[];const put=(w,x)=>{const m=c.measureText(w).width;row.push([w,x]);return m;};
+ if(r===0){const m=c.measureText("ভুল").width;row.push(["ভুল",-m/2]);let x=m/2+26;while(x<1900){const w=all[i++%all.length];x+=put(w,x)+26;}x=-m/2-26;while(x>-1900){const w=all[i++%all.length];x-=c.measureText(w).width;row.push([w,x]);x-=26;}}
+ else{let x=-1900-((r*137)%90);while(x<1900){const w=all[i++%all.length];x+=put(w,x)+26;}}rows.push([r,row]);}};
+const draw=()=>{if(!rows.length||!place.ok){place();place.ok=document.fonts.check(F+"px Kalpurush","ভ");}const z=Math.exp(st.z);c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,1920,1080);c.setTransform(z,0,0,z,960,540);c.font=F+"px Kalpurush";c.fillStyle="#fff";
+ for(const [r,row] of rows){const y=r*LH+12;if(Math.abs(y*z)>640+60*z)continue;for(const [w,x] of row){if(x*z>980||(x+260)*z<-980)continue;c.globalAlpha=(r===0&&w==="ভুল")?Math.max(st.a,.0):st.a;c.fillText(w,x,y);}}c.globalAlpha=1;};
+document.fonts.load(F+"px Kalpurush","ভ").then(()=>{place.ok=false;draw();});
+tl.to(st,{z:Math.log(.86),duration:1.3333,ease:"power3.inOut",onUpdate:draw},0);
+tl.to(st,{a:.15,duration:0.2667,ease:"power2.out",onUpdate:draw},1.2333);
+tl.to(st,{z:Math.log(.80),duration:3.5,ease:"none",onUpdate:draw},1.5);
+tl.fromTo("#fl-n",{opacity:0,scale:1.16,filter:"blur(14px)",transformOrigin:"0 60%"},{opacity:1,scale:1,filter:"blur(0px)",duration:.28,ease:"expo.out"},1.3);
+wordsIn("#fl-f",1.5333);wordsIn("#fl-s",1.6667);draw();
+window.__timelines["field"]=tl;
+})();
+</script>
+</template>

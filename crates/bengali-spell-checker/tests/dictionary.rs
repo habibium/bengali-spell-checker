@@ -66,9 +66,12 @@ const REJECT_BOTH_MODES: &[&str] = &[
     "আফগানিস্থান",
     "কর্ণেল",
     "প্রমূখ",
+    "গোা",
+    "ভিেস",
+    "সিরাজদেৌল্লাহ",
 ];
 // Variants non-strict mode keeps and strict mode flags.
-const VARIANTS: &[&str] = &["খ্রিষ্টান", "খ্রিষ্টপূর্ব", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
+const VARIANTS: &[&str] = &["খ্রিস্টান", "খ্রিস্টপূর্ব", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
 const STANDARD: &[&str] = &[
     "জাপানি",
     "জ্ঞানী",
@@ -77,7 +80,12 @@ const STANDARD: &[&str] = &[
     "দেয়ালের",
     "অনুবাদক",
     "বিদআত",
-    "খ্রিস্টান",
+    "শব্দরূপ",
+    "শব্দরূপের",
+    "সেটুকু",
+    "ডকস",
+    "ভিএস",
+    "খ্রিষ্টান",
 ];
 
 #[test]
@@ -101,8 +109,8 @@ fn built_dictionary_flags_the_fixed_misspellings() {
         }
     }
     assert_eq!(
-        checker.suggest("খ্রিষ্টান", 3).first().map(String::as_str),
-        Some("খ্রিস্টান")
+        checker.suggest("খ্রিস্টান", 3).first().map(String::as_str),
+        Some("খ্রিষ্টান")
     );
 }
 
@@ -126,4 +134,25 @@ fn embedded_dictionary_loads_every_table() {
     checker.set_strict(true);
     assert!(!checker.correct("জানুয়ারী"));
     assert_eq!(checker.suggest("জানুয়ারী", 5), ["জানুয়ারি"]);
+}
+
+#[test]
+fn the_right_fix_comes_first_for_everyday_typos() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("dictionary");
+    let checker = SpellChecker::new(&read(&dir, "bn_BD.aff"), &read(&dir, "bn_BD.dic"))
+        .expect("built dictionary")
+        .with_frequencies(&read(&dir, "bn_BD.freq"))
+        .with_variants(&read(&dir, "bn_BD.variants"))
+        .with_names(&read(&dir, "bn_BD.names"));
+    for (typo, fix) in [
+        ("পাএি", "পাত্রী"),
+        ("ছাএী", "ছাত্রী"),
+        ("মাএ", "মাত্র"),
+        ("মুর্খ", "মূর্খ"),
+        ("আসকে", "আজকে"),
+        ("নোয়াখালি", "নোয়াখালী"),
+    ] {
+        let first = checker.suggest(typo, 3).into_iter().next();
+        assert_eq!(first.as_deref(), Some(fix), "{typo}");
+    }
 }
