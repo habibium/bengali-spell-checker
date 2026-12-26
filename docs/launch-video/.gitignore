@@ -1,1 +1,9 @@
-out/
+.hyperframes/
+renders/
+snapshots/
+assets/clips/
+assets/sfx/*.wav
+blender/tex/
+blender/film/
+blender/words.json
+__pycache__/

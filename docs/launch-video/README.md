@@ -1,0 +1,24 @@
+# Launch film
+
+A [HyperFrames](https://hyperframes.heygen.com) project. `SPEC.md` is the shot list. Rendered clips, sounds and videos are not in git.
+
+```sh
+# 1. Material shots, about 90 minutes on 12 cores. Needs Python 3.13 with bpy, uharfbuzz, fonttools, skia-pathops, shapely, brotli.
+cd blender
+python get.py                  # CC0 textures from Poly Haven
+python outline.py              # the word's outlines, from ../assets/fonts/Kalpurush.woff2
+python scenes.py film && ./clips.sh
+# 2. Sounds. Needs numpy and ffmpeg.
+python ../sound/build.py
+# 3. The film
+cd .. && npx hyperframes render -o renders/launch-en.mp4
+npx hyperframes render --variables '{"lang":"bn"}' -o renders/launch-bn.mp4
+```
+
+## Credits
+
+Post this line with the video, two of the sounds need it:
+
+> Sounds: "Metal Clank 1" by JustInvoke and "Bicycle bell 2.wav" by KeyKrusher (freesound.org), CC BY 4.0
+
+Everything else is CC0: the tabla loop by lezaarth, the other Freesound recordings by CamoMano, mrrap4food, Rudmer_Rotteveel, cbakos, lolamadeus, Masgame and ludvique, and the textures from [Poly Haven](https://polyhaven.com). `impact-bass-1` and `click-soft` come with HyperFrames. Kalpurush, Tiro Bangla and Anek Bangla are under the SIL Open Font License. Product icons belong to their owners.

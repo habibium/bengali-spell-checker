@@ -1,0 +1,37 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Tiro Bangla",serif;-webkit-font-smoothing:antialiased}
+ .w{display:inline-block;white-space:pre} .bn{word-spacing:.08em}
+.fw{position:absolute;inset:0;font-family:Kalpurush}
+.fw-cap{position:absolute;z-index:3;left:180px;top:150px;font-size:110px;line-height:1.1;letter-spacing:-.018em;color:#fff}
+</style>
+<div id="root" data-composition-id="flips" data-width="1920" data-height="1080">
+<svg class="clip fw" id="fw-1" data-start="0.0" data-duration="0.3333" data-track-index="1" style="background:#b4491f" width="1920" height="1080"><text id="fw-t1" x="180" y="757" font-size="446" fill="#fff">মেহজাবীন</text></svg>
+<svg class="clip fw" id="fw-2" data-start="0.3333" data-duration="0.3333" data-track-index="1" style="background:#8d1030" width="1920" height="1080"><text id="fw-t2" x="180" y="749" font-size="433" fill="#fff">কক্সবাজার</text></svg>
+<svg class="clip fw" id="fw-3" data-start="0.6667" data-duration="0.3333" data-track-index="1" style="background:#0b4da6" width="1920" height="1080"><text id="fw-t3" x="180" y="792" font-size="500" fill="#fff">সুমাইয়া</text></svg>
+<svg class="clip fw" id="fw-4" data-start="1.0" data-duration="0.3333" data-track-index="1" style="background:#f0a800" width="1920" height="1080"><text id="fw-t4" x="180" y="792" font-size="500" fill="#101512">টেকনাফ</text></svg>
+<svg class="clip fw" id="fw-5" data-start="1.3333" data-duration="0.3333" data-track-index="1" style="background:#101512" width="1920" height="1080"><text id="fw-t5" x="180" y="776" font-size="476" fill="#fff">রবীন্দ্রনাথ</text></svg>
+<svg class="clip fw" id="fw-6" data-start="1.6667" data-duration="0.3333" data-track-index="1" style="background:#1f7a30" width="1920" height="1080"><text id="fw-t6" x="180" y="784" font-size="488" fill="#fff">স্মার্টফোন</text></svg>
+<svg class="clip fw" id="fw-7" data-start="2.0" data-duration="0.3333" data-track-index="1" style="background:#d61a55" width="1920" height="1080"><text id="fw-t7" x="180" y="757" font-size="446" fill="#fff">ইনস্টাগ্রাম</text></svg>
+<svg class="clip fw" id="fw-8" data-start="2.3333" data-duration="0.3333" data-track-index="1" style="background:#f2f4f2" width="1920" height="1080"><text id="fw-t8" x="180" y="770" font-size="465" fill="#101512">পাসওয়ার্ড</text></svg>
+<svg class="clip fw" id="fw-9" data-start="2.6667" data-duration="0.3333" data-track-index="1" style="background:#0b4da6" width="1920" height="1080"><text id="fw-t9" x="180" y="792" font-size="500" fill="#fff">স্ক্রিনশট</text></svg>
+<svg class="clip fw" id="fw-10" data-start="3.0" data-duration="0.3333" data-track-index="1" style="background:#ee6c0a" width="1920" height="1080"><text id="fw-t10" x="180" y="779" font-size="480" fill="#fff">ডেলিভারি</text></svg>
+<svg class="clip fw" id="fw-11" data-start="3.3333" data-duration="0.3333" data-track-index="1" style="background:#0a6b41" width="1920" height="1080"><text id="fw-t11" x="180" y="792" font-size="500" fill="#fff">স্টার্টআপ</text></svg>
+<svg class="clip fw" id="fw-12" data-start="3.6667" data-duration="0.3333" data-track-index="1" style="background:#f0a800" width="1920" height="1080"><text id="fw-t12" x="180" y="792" font-size="500" fill="#101512">পডকাস্ট</text></svg>
+<p class="clip fw-cap" id="fw-c1" data-start="0" data-duration="1.6667" data-track-index="2"><span class="en"><span class="w">It</span> <span class="w">knows</span> <span class="w">names</span></span><span class="bn"><span class="w">নামও</span> <span class="w">চেনে</span></span></p>
+<p class="clip fw-cap" id="fw-c2" data-start="1.6667" data-duration="2.3333" data-track-index="2"><span class="en"><span class="w">And</span> <span class="w">English</span> <span class="w">in</span> <span class="w">Bengali</span> <span class="w">script</span></span><span class="bn"><span class="w">বাংলায়</span> <span class="w">লেখা</span> <span class="w">ইংরেজিও</span></span></p>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const wordsIn=(sel,at)=>["en","bn"].forEach(l=>tl.fromTo(`${sel} .${l} .w`,{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out",stagger:.07},at));
+tl.set(".fw-cap",{color:"#fff"},0.0);tl.set(".fw-cap",{color:"#fff"},0.3333);tl.set(".fw-cap",{color:"#fff"},0.6667);tl.set(".fw-cap",{color:"#101512"},1.0);tl.set(".fw-cap",{color:"#fff"},1.3333);tl.set(".fw-cap",{color:"#fff"},1.6667);tl.set(".fw-cap",{color:"#fff"},2.0);tl.set(".fw-cap",{color:"#101512"},2.3333);tl.set(".fw-cap",{color:"#fff"},2.6667);tl.set(".fw-cap",{color:"#fff"},3.0);tl.set(".fw-cap",{color:"#fff"},3.3333);tl.set(".fw-cap",{color:"#101512"},3.6667);for(let n=0;n<12;n++) tl.fromTo("#fw-t"+(n+1),{x:n%2?26:-26},{x:0,duration:.2,ease:"expo.out"},n/3);
+window.__timelines["flips"]=tl;
+})();
+</script>
+</template>
