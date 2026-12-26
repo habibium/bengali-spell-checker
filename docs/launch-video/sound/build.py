@@ -1,7 +1,7 @@
 # No music in this film: only real sounds, natural ambience and voice.
 # Cuts the recordings in src/ into assets/sfx/ and writes the cue sheet (frames at 30 fps).
 # Needs numpy and ffmpeg: python build.py
-import json, pathlib, subprocess, wave
+import json, pathlib, re, subprocess, wave
 import numpy as np
 
 HERE = pathlib.Path(__file__).parent
@@ -30,6 +30,13 @@ def save(name, x):
 
 
 OUT.mkdir(parents=True, exist_ok=True)
+
+
+def loudness(x):
+    """Integrated loudness in LUFS. The clip is repeated because the meter needs a few blocks."""
+    raw = np.tile(x, (4, 1)).astype("<f4").tobytes()
+    log = subprocess.run(["ffmpeg", "-hide_banner", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-af", "ebur128", "-f", "null", "-"], input=raw, capture_output=True, check=True).stderr.decode()
+    return float(re.findall(r"I:\s+(-?[\d.]+) LUFS", log)[-1])
 
 
 def bed(name, frames, rms, fade_in=0.4, fade_out=0.5):
@@ -65,12 +72,12 @@ CUES = [
     (1, "stone", 0.9), (41, "stone", 0.55), (81, "stone", 0.7),
     (101, "type", 0.75), (116, "chalk", 0.8), (131, "stitch", 0.7), (146, "bell", 0.5), (161, "spray", 0.6), (171, "flowers", 0.6), (180, "neon", 0.55),
     (186, "air", 0.6), (223, "scratch", 0.6), (281, "click", 0.7), (321, "click", 0.7), (344, "air", 0.6),
-    (389, "tick", 0.6), (409, "tick", 0.6), (454, "air", 0.7), (480, "bass", 0.7),
+    (389, "tick", 0.6), (409, "tick", 0.6), (454, "air", 0.7), (480, "bass", 0.32),
     *[(591 + 27 * n, "whoosh-back" if n % 2 else "whoosh", 0.22) for n in range(6)],
     (796, "air", 0.6), (797, "tick", 0.7), (838, "air", 0.6),
     (851, "pop1", 0.38), (854, "pop2", 0.38), (857, "pop3", 0.38), (868, "click", 0.5), (902, "click", 0.5), (924, "pop1", 0.3),
     *[(980 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(6)], (1078, "air", 0.7), *[(1098 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(4)],
-    (1181, "stone", 0.9), (1182, "bass", 0.6),
+    (1181, "stone", 0.9), (1182, "bass", 0.3),
 ]
 # The Bengali voiceover: film frame, then where the phrase sits in its recording (seconds).
 VOICE = [
@@ -85,15 +92,14 @@ takes = {name: load(name) for name in ("voice-bn", "voice-bn-2")}
 voice = np.zeros((int(FILM / 30 * SR), 2), np.float32)
 for frame, a, b, *take in VOICE:
     x, n = takes[take[0] if take else "voice-bn"][int(a * SR):int(b * SR)].copy(), int(0.03 * SR)
-    spoken = x[abs(x).max(axis=1) > 0.02]
-    x *= 0.12 / np.sqrt((spoken**2).mean())  # every line equally loud
+    x *= 10 ** ((-19 - loudness(x)) / 20)  # every line equally loud
     x[:n] *= np.linspace(0, 1, n)[:, None]
     x[-n:] *= np.linspace(1, 0, n)[:, None]
     at = int(frame / 30 * SR)
     voice[at:at + len(x)] += x
 save("voice-raw", voice)
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", OUT / "voice-raw.wav", "-af",
-    "highpass=f=70,acompressor=threshold=-24dB:ratio=2.5:attack=8:release=160:makeup=2,alimiter=limit=0.8,loudnorm=I=-16:TP=-2:LRA=9,aresample=48000",
+    "highpass=f=70,acompressor=threshold=-22dB:ratio=2.5:attack=8:release=160:makeup=2.2,alimiter=limit=0.8:level=false,aresample=48000",
     OUT / "voice-bn.wav"], check=True)
 (OUT / "voice-raw.wav").unlink()
 save("voice-none", np.zeros_like(voice))
