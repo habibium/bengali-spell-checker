@@ -24,7 +24,7 @@ Every word is passed through `normalize` from the package before any checker see
 
 False positives use `tokenize` on `eval/data/correct-text.txt` and `eval/data/informal-text.txt`. Each token is a false positive when the checker rejects it.
 
-Complex-word pairs are the 604 lines in `complex-words.txt`. Wikipedia pairs are the 415 rows in `eval/data/wiki-typos.tsv`; the held-out half uses the same split as `eval/run.ts`. `wiktionary-proper-nouns.txt` and `wiktionary-english-loanwords.txt` in `eval/data` are the single-word titles of two Wiktionary categories, scored by how many words each checker accepts. The complex-word list was used while this dictionary was built, so it favours bnspell. The Wikipedia list is the fairer comparison.
+Complex-word pairs are the 604 lines in `complex-words.txt`. Wikipedia pairs are the 410 rows in `eval/data/wiki-typos.tsv`; the held-out half uses the same split as `eval/run.ts`. `wiktionary-proper-nouns.txt` and `wiktionary-english-loanwords.txt` in `eval/data` are the single-word titles of two Wiktionary categories, scored by how many words each checker accepts. The complex-word list was used while this dictionary was built, so it favours bnspell. The Wikipedia list is the fairer comparison.
 
 ## Checkers that are run
 

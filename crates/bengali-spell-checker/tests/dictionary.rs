@@ -68,7 +68,7 @@ const REJECT_BOTH_MODES: &[&str] = &[
     "প্রমূখ",
 ];
 // Variants non-strict mode keeps and strict mode flags.
-const VARIANTS: &[&str] = &["খ্রিষ্টান", "খ্রিষ্টপূর্ব", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
+const VARIANTS: &[&str] = &["খ্রিস্টান", "খ্রিস্টপূর্ব", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
 const STANDARD: &[&str] = &[
     "জাপানি",
     "জ্ঞানী",
@@ -77,7 +77,7 @@ const STANDARD: &[&str] = &[
     "দেয়ালের",
     "অনুবাদক",
     "বিদআত",
-    "খ্রিস্টান",
+    "খ্রিষ্টান",
 ];
 
 #[test]
@@ -101,8 +101,8 @@ fn built_dictionary_flags_the_fixed_misspellings() {
         }
     }
     assert_eq!(
-        checker.suggest("খ্রিষ্টান", 3).first().map(String::as_str),
-        Some("খ্রিস্টান")
+        checker.suggest("খ্রিস্টান", 3).first().map(String::as_str),
+        Some("খ্রিষ্টান")
     );
 }
 
