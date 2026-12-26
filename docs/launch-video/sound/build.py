@@ -72,18 +72,21 @@ CUES = [
     *[(980 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(6)], (1078, "air", 0.7), *[(1098 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(4)],
     (1181, "stone", 0.9), (1182, "bass", 0.6),
 ]
-# The Bengali voiceover: film frame, then where the phrase sits in the recording (seconds).
+# The Bengali voiceover: film frame, then where the phrase sits in its recording (seconds).
 VOICE = [
     (12, 0.08, 1.42), (101, 2.62, 3.24), (144, 3.32, 4.14), (163, 4.28, 4.98), (178, 5.14, 6.12),
     (216, 7.04, 9.02), (299, 9.90, 11.04), (357, 11.76, 13.24), (466, 14.10, 16.48),
-    (593, 17.08, 19.06), (672, 19.56, 22.06), (981, 22.88, 26.10), (1089, 26.80, 29.70),
+    (593, 17.08, 19.06), (672, 19.56, 22.06), (753, 0.24, 1.72, "voice-bn-2"), (800, 2.06, 3.06, "voice-bn-2"), (850, 4.12, 5.16, "voice-bn-2"), (888, 6.36, 7.40, "voice-bn-2"),
+    (981, 22.88, 26.10), (1089, 26.80, 29.70),
     (1196, 30.24, 31.74), (1260, 32.06, 34.12),
 ]
 FILM = 1340
-raw = load("voice-bn")
+takes = {name: load(name) for name in ("voice-bn", "voice-bn-2")}
 voice = np.zeros((int(FILM / 30 * SR), 2), np.float32)
-for frame, a, b in VOICE:
-    x, n = raw[int(a * SR):int(b * SR)].copy(), int(0.03 * SR)
+for frame, a, b, *take in VOICE:
+    x, n = takes[take[0] if take else "voice-bn"][int(a * SR):int(b * SR)].copy(), int(0.03 * SR)
+    spoken = x[abs(x).max(axis=1) > 0.02]
+    x *= 0.12 / np.sqrt((spoken**2).mean())  # every line equally loud
     x[:n] *= np.linspace(0, 1, n)[:, None]
     x[-n:] *= np.linspace(1, 0, n)[:, None]
     at = int(frame / 30 * SR)

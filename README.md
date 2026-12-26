@@ -5,7 +5,7 @@
 [![CI](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-bengali-spell-checker is a free, open-source, offline spell checker for Bengali as written in Bangladesh and West Bengal. It uses a dictionary and word-formation rules, not AI, and [checks 10,000 words in about 0.1 seconds](BENCHMARKS.md#speed-in-a-browser). Bangla Academy spelling is the standard. The project is in beta. The Rust library drives the `bnspell` command and the HTTP API, and it is compiled to WebAssembly for the npm package, the VS Code extension, the browser extension, and the web editor.
+bengali-spell-checker is a free, open-source, offline spell checker for Bengali as written in Bangladesh and West Bengal. It uses a dictionary and word-formation rules, not AI, and [checks 10,000 words in about 0.1 seconds](BENCHMARKS.md#speed-in-a-browser). Bangla Academy spelling is the standard. The Rust library drives the `bnspell` command and the HTTP API, and it is compiled to WebAssembly for the npm package, the VS Code extension, the browser extension, and the web editor.
 
 ## Demo
 
