@@ -22,13 +22,13 @@ Test data:
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়. When the listed correction is itself a variant in `data/variants.txt` (five Wikipedia pairs, such as সঙ্গিত → সঙ্গীত), its Academy form also counts as the right fix, because suggestions offer the Academy form.
 
-Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,035 entries.
+Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,054 entries.
 
 | Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |
 |---|---|---|---|
 | Correct spelling accepted (604 pairs) | 85.8% | 100.0% | 100.0% |
 | Misspelling caught | 91.1% | 91.1% | 98.2% |
-| Right fix is the first suggestion | 60.8% | 76.5% | 83.3% |
+| Right fix is the first suggestion | 60.8% | 76.7% | 83.4% |
 | Right fix in the top 5 | 67.4% | 84.3% | 91.6% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
@@ -60,6 +60,10 @@ The same pairs by half:
 ### খ্রিষ্ট is the standard spelling (2026-12-26)
 
 Standard Bangladeshi usage, including the Academy's dictionaries, keeps ষ্ট in খ্রিষ্ট, খ্রিষ্টাব্দ, খ্রিষ্টান, খ্রিষ্টীয় and খ্রিষ্টপূর্ব, an exception to the rule that foreign words take স. The dictionary had it the other way round, so strict mode flagged the right form. The খ্রিস্ট forms are now the variants.
+
+### এ for ত্র, and everyday words (2026-12-26)
+
+এ typed for the look-alike ত্র is now repaired: পাএি used to suggest পাখি, and ছাএী suggested ছাগী. A fix that only drops a রেফ ranks below other one-letter fixes, so মুর্খ gives মূর্খ before মুখ. আসকে, a kind of pitha but far more often a misspelling, is a variant of আজকে in strict mode. The hundreds from দুইশ to নয়শো, বায়োডাটা and মাশাআল্লাহ are accepted. The first suggestion is right for 83.4% of the complex-word pairs in strict mode, up from 83.3%; no other figure changed.
 
 ### Impossible spellings (2026-12-26)
 
@@ -201,7 +205,7 @@ Real typos (Wikipedia), 410 pairs.
 
 Versions:
 
-- bnspell: dictionary built that day, 102,035 entries, WebAssembly core. Strict is the same checker with strict mode on.
+- bnspell: dictionary built that day, 102,054 entries, WebAssembly core. Strict is the same checker with strict mode on.
 - Hunspell 1.7.6, the system libhunspell, with Jacob Thomas bn_BD 0.01 (2022-08-02, GPL-2.0-or-later, 87,639 dictionary lines). The Firefox add-on BCM Bengali (Bangladesh) Spellchecker 1.0.1 is those same aff and dic bytes. The add-on listing says GPL-2.0-only.
 - Hunspell 1.7.6 with LibreOffice/dictionaries commit `6f1303d9eb03d1d6e0f8dcbfa9c007e651a932ea` (2025-10-23, GPL-2.0-or-later). The dic file hashes to the same value as the 2022 dictionary. The aff file adds an `ICONV` from decomposed য় to precomposed য়. LibreOffice uses this dictionary for bn_BD and bn_IN. The separate bn_IN files were removed in commit `1d83225` (2025-05-10) because they were copies of bn_BD.
 - Hunspell 1.7.6 with the Ankur Firefox add-on Bengali (Bangladesh) Dictionary 0.9b.2resigned1. The dictionary readme inside it says version 0.09b, 2016-04-18, 503,573 entries, and no affix rules. It is based on the Aspell list by Dr. Abhijit Das and Taneem Ahmed, extended by the Ankur group. GPL-2.0-or-later in the add-on's Copyright file.

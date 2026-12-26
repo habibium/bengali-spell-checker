@@ -278,7 +278,7 @@ complex-words, 604 pairs:
 | --- | --- | --- |
 | Correct spelling accepted | 100.0% | 100.0% |
 | Misspelling caught | 91.1% | 98.2% |
-| Right fix is the first suggestion | 76.5% | 83.3% |
+| Right fix is the first suggestion | 76.7% | 83.4% |
 | Right fix in the top 5 | 84.3% | 91.6% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) |

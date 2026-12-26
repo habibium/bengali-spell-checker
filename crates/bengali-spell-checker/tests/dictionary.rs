@@ -135,3 +135,24 @@ fn embedded_dictionary_loads_every_table() {
     assert!(!checker.correct("জানুয়ারী"));
     assert_eq!(checker.suggest("জানুয়ারী", 5), ["জানুয়ারি"]);
 }
+
+#[test]
+fn the_right_fix_comes_first_for_everyday_typos() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("dictionary");
+    let checker = SpellChecker::new(&read(&dir, "bn_BD.aff"), &read(&dir, "bn_BD.dic"))
+        .expect("built dictionary")
+        .with_frequencies(&read(&dir, "bn_BD.freq"))
+        .with_variants(&read(&dir, "bn_BD.variants"))
+        .with_names(&read(&dir, "bn_BD.names"));
+    for (typo, fix) in [
+        ("পাএি", "পাত্রী"),
+        ("ছাএী", "ছাত্রী"),
+        ("মাএ", "মাত্র"),
+        ("মুর্খ", "মূর্খ"),
+        ("আসকে", "আজকে"),
+        ("নোয়াখালি", "নোয়াখালী"),
+    ] {
+        let first = checker.suggest(typo, 3).into_iter().next();
+        assert_eq!(first.as_deref(), Some(fix), "{typo}");
+    }
+}

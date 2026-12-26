@@ -20,6 +20,9 @@ const REPAIR_BUMP: f64 = 4.0;
 /// Eight still left a name ahead of the worse ordinary fix; frequency cannot close 9.
 const NAME_PENALTY: f64 = 9.0;
 
+/// Frequency differences between two one-edit fixes stay under about 3.
+const LOST_REPH_PENALTY: f64 = 3.0;
+
 const HASANT: char = '\u{09CD}';
 const NUKTA: char = '\u{09BC}';
 const CHANDRA: char = '\u{0981}';
@@ -31,6 +34,8 @@ const BA_PHOLA: &str = "\u{09CD}\u{09AC}";
 const REPH: &str = "\u{09B0}\u{09CD}";
 const CHANDRA_STR: &str = "\u{0981}";
 const HASANT_STR: &str = "\u{09CD}";
+const E_LETTER: char = '\u{098F}';
+const TRA: &str = "\u{09A4}\u{09CD}\u{09B0}";
 
 const CLASSES: [&str; 7] = ["িী", "ুূ", "নণ", "শষস", "জয", "ংঙ", "তৎ"];
 const GROUPS: [&[&str]; 9] = [
@@ -238,6 +243,12 @@ fn candidates(
             .and_modify(|slot: &mut u8| *slot = (*slot).min(edit.distance))
             .or_insert(edit.distance);
     }
+    if let Some(fixed) = with_tra(query) {
+        let mut fixes = Vec::new();
+        apply_classes(&fixed, &mut fixes);
+        fixes.push(fixed);
+        distance.extend(fixes.into_iter().map(|word| (word, 1)));
+    }
 
     let mut ranked = Vec::new();
     let mut seen = HashSet::new();
@@ -293,6 +304,14 @@ fn candidates(
     ranked
 }
 
+/// এ typed for the look-alike ত্র: পাএ → পাত্র. এ stays at the start of a word, where it belongs.
+fn with_tra(word: &str) -> Option<String> {
+    let first = next_len(word, 0);
+    let (head, tail) = word.split_at_checked(first)?;
+    tail.contains(E_LETTER)
+        .then(|| format!("{head}{}", tail.replace(E_LETTER, TRA)))
+}
+
 fn push_phola(word: &str, out: &mut Vec<String>) {
     let mut index = 0;
     while index < word.len() {
@@ -341,6 +360,10 @@ fn features(
     }
     let mut pos = pos.unwrap_or(u32::MAX);
     let mut adjust = 0.0;
+    // মুর্খ is মূর্খ, not the far more common মুখ: people rarely type a রেফ by accident.
+    if tier == 0 && query.matches(REPH).count() > word.matches(REPH).count() {
+        adjust = -LOST_REPH_PENALTY;
+    }
     // A late spellbook slot would bury the repair under its position penalty.
     if tier > 0 && is_repair(query, &word) {
         tier = 1;
@@ -955,7 +978,9 @@ fn next_len(word: &str, index: usize) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use super::{CANDIDATE_CAP, confuse, hamming1, is_name, keyboard_alts, single_insertion};
+    use super::{
+        CANDIDATE_CAP, confuse, hamming1, is_name, keyboard_alts, single_insertion, with_tra,
+    };
     use std::collections::{HashMap, HashSet};
 
     #[test]
@@ -984,6 +1009,14 @@ mod tests {
         assert_eq!(single_insertion("জানতার", "জান্তার"), Some("্"));
         assert_eq!(single_insertion("জানতার", "জোনতার"), None);
         assert!(hamming1("জানতার", "জোনতার"));
+    }
+
+    #[test]
+    fn e_typed_for_tra_is_fixed_inside_a_word_only() {
+        assert_eq!(with_tra("ছাএী").as_deref(), Some("ছাত্রী"));
+        assert_eq!(with_tra("একএ").as_deref(), Some("একত্র"));
+        assert_eq!(with_tra("এক"), None);
+        assert_eq!(with_tra(""), None);
     }
 
     #[test]
