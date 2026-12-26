@@ -9,6 +9,7 @@
 - License: GPL-3.0-only
 - Privacy: The web editor, the browser extension and the VS Code extension run 100% locally. No text is sent to any server. Privacy policy: https://bnspell.habibium.com/privacy/
 - Spelling standard: Bangla Academy rules. Strict mode is on by default: it flags common variants (such as `জানুয়ারী`) and suggests the Academy spelling (`জানুয়ারি`). Non-strict mode, which every tool offers as an opt-out, accepts those variants.
+- No AI: Words are matched against a dictionary and affix rules. No model, no network request. 10,000 different words take about 0.1 seconds in a desktop browser.
 - Suggestions: Ranked by word frequency derived from Bengali Wikipedia (99,978 word frequencies).
 - Dictionary size: more than 100,000 root entries and more than 19,800 names, plus curated loanwords and compound word heads.
 - Word forms accepted: 7.6 million, more than twice the Bengali dictionaries in LibreOffice and Firefox.

@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import LiveEditor from "../../components/LiveEditor.astro";
+import SpeedTest from "../../components/SpeedTest.astro";
 import Vocabulary from "../../components/Vocabulary.astro";
 import Site from "../../layouts/Site.astro";
 import { BROWSER_STORES, MARKETPLACE, href, langPaths, ui, type Lang, type PageKey } from "../../site/i18n.ts";
@@ -40,11 +41,11 @@ const copy = {
   bn: {
     title: "বাংলা বানান চেক ও শুদ্ধ করার ফ্রি টুল | বাংলা বানান যাচাই",
     description:
-      "অনলাইনে ফ্রি বাংলা বানান চেক করুন, এক ক্লিকে ভুল ঠিক করুন। ৭৬ লাখ শব্দরূপ চেনে, নাম আর বাংলায় লেখা ইংরেজি শব্দও। বাংলা একাডেমির বানান, পুরোপুরি অফলাইন।",
+      "অনলাইনে ফ্রি বাংলা বানান চেক করুন, এক ক্লিকে ভুল ঠিক করুন। ৭৬ লাখ শব্দরূপ চেনে, নাম আর বাংলায় লেখা ইংরেজি শব্দও। বাংলা একাডেমির বানান। ইন্টারনেট বা এআই লাগে না।",
     h1: "বাংলা বানান ঠিক করুন এক ক্লিকে",
-    lead: "ফ্রি, ওপেন সোর্স, পুরোপুরি অফলাইন। আপনার লেখা কোথাও যায় না।",
+    lead: "ফ্রি, ওপেন সোর্স, পুরোপুরি অফলাইন। এআই নেই, আপনার লেখাও কোথাও যায় না।",
     browserCta: "ব্রাউজারে যোগ করুন",
-    film: "৩৮ সেকেন্ডের পরিচিতি ভিডিও",
+    film: "৪৫ সেকেন্ডের পরিচিতি ভিডিও",
     whereTitle: "আপনি যেখানে লেখেন, সেখানেই",
     browsers: "Facebook, Gmail, WhatsApp Web, যেকোনো সাইটে।",
     editors: "VSCodium-সহ অন্যান্য ফর্কেও চলে।",
@@ -61,6 +62,16 @@ const copy = {
         question: "আমার লেখা কি কোনো সার্ভারে পাঠানো বা সেভ করা হয়?",
         answer:
           "না। বানান যাচাই হয় আপনার ফোন বা কম্পিউটারেই, লেখা কোথাও আপলোড হয় না।",
+      },
+      {
+        question: "এটি কি এআই দিয়ে চলে?",
+        answer:
+          "না। প্রতিটি শব্দ অভিধান আর বাংলা শব্দ গঠনের নিয়মের সঙ্গে মেলানো হয়। তাই একই শব্দে সব সময় একই উত্তর আসে, সঙ্গে সঙ্গে।",
+      },
+      {
+        question: "সরকারি «সঠিক» থেকে এটি আলাদা কীভাবে?",
+        answer:
+          "«সঠিক» এআই-ভিত্তিক, ব্যাকরণও দেখে, আর লেখা তাদের সার্ভারে পাঠিয়ে যাচাই করে। এটি শুধু বানান দেখে, আপনার ডিভাইসেই, আর এর কোড সবার জন্য উন্মুক্ত।",
       },
       {
         question: "কোন বানানকে এখানে সঠিক ধরা হয়?",
@@ -94,11 +105,11 @@ const copy = {
   en: {
     title: "Bengali Spell Checker (বাংলা বানান যাচাই): Free Online Bangla Spell Check",
     description:
-      "Free online Bengali (Bangla) spell checker. Knows 7.6 million word forms, names and English loanwords. Fix mistakes in one click, offline, with Bangla Academy spelling.",
+      "Free online Bengali (Bangla) spell checker. Knows 7.6 million word forms, names and English loanwords. Works offline with no AI, follows Bangla Academy spelling.",
     h1: "Fix Bengali spelling in one click",
-    lead: "Free, open source and fully offline. Your text never leaves your device.",
+    lead: "Free, open source and fully offline. No AI, and your text never leaves your device.",
     browserCta: "Add to your browser",
-    film: "A 38-second introduction",
+    film: "A 45-second introduction",
     whereTitle: "It works where you write",
     browsers: "Facebook, Gmail, WhatsApp Web and every other site.",
     editors: "VSCodium and other forks too.",
@@ -115,6 +126,16 @@ const copy = {
         question: "Does my text get sent to a server?",
         answer:
           "No. Checking happens on your phone or computer, and nothing is uploaded.",
+      },
+      {
+        question: "Does it use AI?",
+        answer:
+          "No. It matches each word against a dictionary and the rules for building Bengali words, so the same word always gets the same answer, instantly.",
+      },
+      {
+        question: "How is it different from Sothik, the government's checker?",
+        answer:
+          "Sothik is AI-driven, also checks grammar, and sends your text to its server. This one checks spelling only, on your device, and its code is open.",
       },
       {
         question: "Which Bengali spelling standard does it use?",
@@ -188,6 +209,8 @@ const schemas = [
       src={`/launch-${lang}.mp4`}
       aria-label={copy.film}></video>
   </section>
+
+  <SpeedTest lang={lang} />
 
   <Vocabulary lang={lang} />
 

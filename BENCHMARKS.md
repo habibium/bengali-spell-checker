@@ -103,6 +103,12 @@ Known weaknesses: on the Wikipedia pairs, non-strict mode still accepts 22.2% of
 
 On the science text, the built dictionary flagged 6.3% of words (667) before the science additions and 4.8% (512) after; strict mode went from 6.9% (733) to 5.5% (578). Those figures are from before the spelling review of the text; on the reviewed text the same dictionary flags 4.6% (491), and strict mode 4.7% (500). Strict mode dropped more because the review replaced variant spellings, which it rightly flags, with their Academy forms. What is still flagged is mostly terms that appear only in those held-out articles, such as কাইনেজ, নিউক্লাইড and ইউক্যারিওটিক. Strict mode now flags 499: দেয়ালের is no longer read as a variant.
 
+## Speed in a browser
+
+Measured on 2026-12-26 in headless Chromium on an Intel Core i5-12400, with the website's own worker in strict mode. The text is the 10,000 most frequent words of `bn_BD.freq`, all different. Checking it took 57 to 71 ms over 18 runs, and 81 to 94 ms when three pages ran at once. Loading the dictionary took about 0.3 s, once. The "Time it on this device" button on the home page runs the same check, so slower devices will show a higher number.
+
+Checking uses the dictionary and affix rules only. There is no AI model and no network request.
+
 ## Hunspell export
 
 `pnpm export:dictionary` writes the Hunspell files. Hunspell cannot rank suggestions by frequency: it lists REP replacements in table order, then MAP, KEY and TRY edits, and uses n-grams only when nothing else matched. The export therefore orders REP: the engine's one-letter confusion swaps first, then the repairs in `data/hunspell-rep.tsv`, chosen from Bengali Wikipedia misspellings, then the source dictionary's REP entries that help more than they hurt on those misspellings. KEY lists the engine's keyboard slips. Scored with libhunspell 1.7.6 on the same pairs as the engine, 10 suggestions each, inputs normalized:

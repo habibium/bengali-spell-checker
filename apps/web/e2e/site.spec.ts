@@ -180,6 +180,13 @@ for (const lang of ["bn", "en"] as const) {
   });
 }
 
+test("the speed test times the real engine on this device", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Time it on this device" }).click();
+  const result = page.locator("[data-speed-out]");
+  await expect(result).toHaveText(/^10,000 words in [\d,]+ ms\. None of them left your device\.$/, { timeout: 60_000 });
+});
+
 test("the home page does not scroll sideways on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/bn/"]) {

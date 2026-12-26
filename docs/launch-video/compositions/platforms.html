@@ -23,7 +23,7 @@
 (()=>{
 const tl=gsap.timeline({paused:true});
 const wordsIn=(sel,at)=>["en","bn"].forEach(l=>tl.fromTo(`${sel} .${l} .w`,{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out",stagger:.07},at));
-tl.fromTo("#pl-line",{scaleX:0},{scaleX:.5,duration:0.7,ease:"power3.inOut"},0).to("#pl-line",{scaleX:1,duration:1.0667,ease:"power3.inOut"},3.8333);
+tl.fromTo("#pl-line",{scaleX:.5},{scaleX:.5,duration:0.7,ease:"power3.inOut"},0).to("#pl-line",{scaleX:1,duration:1.0667,ease:"power3.inOut"},3.8333);
 wordsIn("#pl-t1",0.2667);wordsIn("#pl-t2",4.3667);
 const hang=(n,at)=>{tl.fromTo("#it-"+n,{opacity:0},{opacity:1,duration:.04},at);tl.fromTo("#it-"+n,{rotation:n%2?-24:24,scaleY:.6},{rotation:0,scaleY:1,duration:1.1,ease:"elastic.out(1,.42)"},at);};
 for(let n=1;n<=6;n++)hang(n,0.4333+(n-1)*0.2333);

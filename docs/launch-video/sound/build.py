@@ -58,7 +58,7 @@ PARTS = {
 length = {name: save(name, shape(load(*part), 0.7)) for name, part in PARTS.items()}
 length["whoosh-back"] = save("whoosh-back", shape(load("soft-whoosh", 0.1, 0.65)[::-1], 0.7))
 BEDS = [  # start frame, length in frames, recording, level
-    (0, 108, "courtyard", 0.035), (92, 106, "street", 0.035), (184, 788, "room", 0.012), (956, 170, "courtyard", 0.035),
+    (0, 108, "courtyard", 0.035), (92, 106, "street", 0.035), (184, 1002, "room", 0.012), (1170, 170, "courtyard", 0.035),
 ]
 beds = [{"f": f, "n": f"{n}-{i + 1}", "v": 1, "d": save(f"{n}-{i + 1}", bed(n, d, rms))} for i, (f, d, n, rms) in enumerate(BEDS)]
 CUES = [
@@ -67,17 +67,19 @@ CUES = [
     (186, "air", 0.6), (223, "scratch", 0.6), (281, "click", 0.7), (321, "click", 0.7), (344, "air", 0.6),
     (389, "tick", 0.6), (409, "tick", 0.6), (454, "air", 0.7), (480, "bass", 0.7),
     *[(591 + 27 * n, "whoosh-back" if n % 2 else "whoosh", 0.22) for n in range(6)],
-    *[(766 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(6)], (864, "air", 0.7), *[(884 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(4)],
-    (967, "stone", 0.9), (968, "bass", 0.6),
+    (796, "air", 0.6), (797, "tick", 0.7), (838, "air", 0.6),
+    (851, "pop1", 0.38), (854, "pop2", 0.38), (857, "pop3", 0.38), (868, "click", 0.5), (902, "click", 0.5), (924, "pop1", 0.3),
+    *[(980 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(6)], (1078, "air", 0.7), *[(1098 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(4)],
+    (1181, "stone", 0.9), (1182, "bass", 0.6),
 ]
 # The Bengali voiceover: film frame, then where the phrase sits in the recording (seconds).
 VOICE = [
     (12, 0.08, 1.42), (101, 2.62, 3.24), (144, 3.32, 4.14), (163, 4.28, 4.98), (178, 5.14, 6.12),
     (216, 7.04, 9.02), (299, 9.90, 11.04), (357, 11.76, 13.24), (466, 14.10, 16.48),
-    (593, 17.08, 19.06), (672, 19.56, 22.06), (767, 22.88, 26.10), (875, 26.80, 29.70),
-    (982, 30.24, 31.74), (1046, 32.06, 34.12),
+    (593, 17.08, 19.06), (672, 19.56, 22.06), (981, 22.88, 26.10), (1089, 26.80, 29.70),
+    (1196, 30.24, 31.74), (1260, 32.06, 34.12),
 ]
-FILM = 1126
+FILM = 1340
 raw = load("voice-bn")
 voice = np.zeros((int(FILM / 30 * SR), 2), np.float32)
 for frame, a, b in VOICE:
