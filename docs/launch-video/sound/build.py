@@ -52,9 +52,11 @@ PARTS = {
     "stitch": ("sewing-cloth", 0.13, 0.5), "bell": ("bicycle-bell", 0, None), "spray": ("spray-paint", 0.02, 0.45),
     "flowers": ("flower-rustle", 7.3, 0.5), "neon": ("neon", 0, 0.75), "scratch": ("chalk-writing", 2.5, 0.45),
     "click": ("mouse-click", 1.83, 0.3), "whoosh": ("soft-whoosh", 0.1, None), "bass": ("impact-bass-1", 0.03, None),
-    "tick": ("click-soft", 0.04, 0.15), "peg": ("peg", 0.15, 0.3),
+    "tick": ("click-soft", 0.04, 0.15), "air": ("air", 0.2, 0.55),
+    "pop1": ("pop1", 0.06, 0.2), "pop2": ("pop2", 0, 0.2), "pop3": ("pop3", 0, 0.2),
 }
 length = {name: save(name, shape(load(*part), 0.7)) for name, part in PARTS.items()}
+length["whoosh-back"] = save("whoosh-back", shape(load("soft-whoosh", 0.1, 0.65)[::-1], 0.7))
 BEDS = [  # start frame, length in frames, recording, level
     (0, 108, "courtyard", 0.035), (92, 106, "street", 0.035), (184, 788, "room", 0.012), (956, 170, "courtyard", 0.035),
 ]
@@ -62,10 +64,10 @@ beds = [{"f": f, "n": f"{n}-{i + 1}", "v": 1, "d": save(f"{n}-{i + 1}", bed(n, d
 CUES = [
     (1, "stone", 0.9), (41, "stone", 0.55), (81, "stone", 0.7),
     (101, "type", 0.75), (116, "chalk", 0.8), (131, "stitch", 0.7), (146, "bell", 0.5), (161, "spray", 0.6), (171, "flowers", 0.6), (180, "neon", 0.55),
-    (186, "whoosh", 0.5), (223, "scratch", 0.6), (281, "click", 0.7), (321, "click", 0.7), (344, "whoosh", 0.45),
-    (389, "tick", 0.6), (409, "tick", 0.6), (454, "whoosh", 0.6), (480, "bass", 0.7),
-    *[(591 + 27 * n, "whoosh", 0.3) for n in range(6)],
-    *[(766 + round(20 / 3 * n), "peg", 0.4) for n in range(6)], (864, "whoosh", 0.5), *[(884 + round(20 / 3 * n), "peg", 0.4) for n in range(4)],
+    (186, "air", 0.6), (223, "scratch", 0.6), (281, "click", 0.7), (321, "click", 0.7), (344, "air", 0.6),
+    (389, "tick", 0.6), (409, "tick", 0.6), (454, "air", 0.7), (480, "bass", 0.7),
+    *[(591 + 27 * n, "whoosh-back" if n % 2 else "whoosh", 0.22) for n in range(6)],
+    *[(766 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(6)], (864, "air", 0.7), *[(884 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(4)],
     (967, "stone", 0.9), (968, "bass", 0.6),
 ]
 # The Bengali voiceover: film frame, then where the phrase sits in the recording (seconds).
