@@ -32,7 +32,7 @@ const browser = await chromium.launch();
 for (const lang of ["bn", "en"] as const) {
   const dir = outDir(lang);
   await mkdir(dir, { recursive: true });
-  const prefix = lang === "bn" ? "/" : "/en/";
+  const prefix = lang === "bn" ? "/bn/" : "/";
   const context = await browser.newContext({
     viewport: { width: 390, height: 640 },
     deviceScaleFactor: 2,

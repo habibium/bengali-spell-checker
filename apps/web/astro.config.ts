@@ -16,8 +16,8 @@ export default defineConfig({
   // nginx caches /assets/ as immutable, so every hashed file must land there.
   build: { format: "directory", assets: "assets" },
   i18n: {
-    defaultLocale: "bn",
-    locales: ["bn", "en"],
+    defaultLocale: "en",
+    locales: ["en", "bn"],
     routing: {
       prefixDefaultLocale: false,
     },
@@ -27,7 +27,7 @@ export default defineConfig({
     icon(),
     sitemap({
       i18n: {
-        defaultLocale: "bn",
+        defaultLocale: "en",
         locales: {
           bn: "bn",
           en: "en",
@@ -36,15 +36,13 @@ export default defineConfig({
       filter: (page) => !page.includes("/404"),
       serialize(item) {
         const parsed = new URL(item.url);
-        const bnPath = parsed.pathname.startsWith("/en/")
-          ? parsed.pathname.slice(3) || "/"
-          : parsed.pathname;
-        const bnUrl = new URL(bnPath, parsed.origin).href;
-        const enUrl = new URL(bnPath === "/" ? "/en/" : `/en${bnPath}`, parsed.origin).href;
+        const path = parsed.pathname.startsWith("/bn/") ? parsed.pathname.slice(3) : parsed.pathname;
+        const enUrl = new URL(path, parsed.origin).href;
+        const bnUrl = new URL(`/bn${path}`, parsed.origin).href;
         item.links = [
-          { lang: "bn", url: bnUrl },
           { lang: "en", url: enUrl },
-          { lang: "x-default", url: bnUrl },
+          { lang: "bn", url: bnUrl },
+          { lang: "x-default", url: enUrl },
         ];
         return item;
       },

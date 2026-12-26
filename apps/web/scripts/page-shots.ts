@@ -18,7 +18,7 @@ for (const width of widths) {
   const page = await context.newPage();
   for (const lang of ["bn", "en"]) {
     for (const slug of slugs) {
-      const path = `${lang === "bn" ? "/" : "/en/"}${slug}`;
+      const path = `${lang === "bn" ? "/bn/" : "/"}${slug}`;
       await page.goto(new URL(path, base).href, { waitUntil: "networkidle" });
       if (slug === "editor/") await page.locator(".cm-content").waitFor();
       await page.evaluate(async () => {

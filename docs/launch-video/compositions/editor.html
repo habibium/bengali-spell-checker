@@ -1,0 +1,40 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Tiro Bangla",serif;-webkit-font-smoothing:antialiased}
+ .w{display:inline-block;white-space:pre} .bn{word-spacing:.08em}
+#root{background:#fff}
+#ed-title{position:absolute;font-weight:400;left:205px;top:72px;font-size:132px;line-height:1.1;letter-spacing:-.022em;color:#101512}
+.win{position:absolute;left:210px;top:262px;width:1500px;height:829px;border-radius:20px;overflow:hidden;box-shadow:0 0 0 2px #dfe4e0,0 50px 110px -50px rgb(16 21 18/.5);transform-origin:0 0}
+.win img{position:absolute;inset:0;width:100%}
+.hit{position:absolute;border-radius:8px;background:#12b36c;mix-blend-mode:multiply}
+.word{position:absolute;left:0;top:0;width:10px;height:10px;overflow:visible;transform-origin:0 0}
+</style>
+<div id="root" data-composition-id="editor" data-width="1920" data-height="1080">
+<h1 id="ed-title"><span class="en"><span class="w">Bengali</span> <span class="w">Spell</span> <span class="w">Checker</span></span><span class="bn"><span class="w">বাংলা</span> <span class="w">বানান</span> <span class="w">যাচাই</span></span></h1>
+<div class="win en" id="ed-win-en"><img id="ed-en-1" src="assets/ui/en-1.png" alt=""><img id="ed-en-2" src="assets/ui/en-2.png" alt=""><img id="ed-en-3" src="assets/ui/en-3.png" alt=""><i id="ed-en-hm" class="hit" style="left:569.0px;top:163.8px;width:181.8px;height:71.1px"></i><i id="ed-en-hj" class="hit" style="left:86.7px;top:163.8px;width:150.2px;height:71.1px"></i></div>
+<div class="win bn" id="ed-win-bn"><img id="ed-bn-1" src="assets/ui/bn-1.png" alt=""><img id="ed-bn-2" src="assets/ui/bn-2.png" alt=""><img id="ed-bn-3" src="assets/ui/bn-3.png" alt=""><i id="ed-bn-hm" class="hit" style="left:569.0px;top:163.8px;width:181.8px;height:71.1px"></i><i id="ed-bn-hj" class="hit" style="left:86.7px;top:163.8px;width:150.2px;height:71.1px"></i></div>
+<svg class="word en" id="ed-w-en"><g transform="scale(1 -1)" fill="#101512"><path d="M-3 588 -60 644H565L623 588ZM577 335Q577 284 563.0 241.5Q549 199 520 164Q458 89 359 89Q221 89 126 250Q103 288 75.0 359.5Q47 431 14 531L48 520Q68 454 97.5 395.5Q127 337 157 295Q201 241 255.0 211.5Q309 182 370 182Q432 182 477 226Q523 270 523 333Q523 416 497 416Q421 324 316 324Q264 324 227 356Q186 388 186 441Q186 530 278 530Q307 530 328.5 510.5Q350 491 350 462Q350 437 325 403Q363 402 406 446Q423 465 435.5 485.0Q448 505 461 526Q481 524 502.0 505.5Q523 487 544 452Q577 385 577 335Z"/><path d="M540 -188Q525 -168 507.0 -147.5Q489 -127 469.5 -108.5Q450 -90 430.5 -74.5Q411 -59 394 -49Q350 -111 280 -116Q237 -116 204 -93Q172 -69 172 -30Q172 -10 180.5 6.5Q189 23 203.0 35.0Q217 47 235.5 53.5Q254 60 274 60Q306 60 356 30Q363 45 361.5 75.5Q360 106 353 143L400 112Q411 88 412.5 56.0Q414 24 412 0Q434 -19 457.5 -42.5Q481 -66 501 -89Q518 -109 525.5 -120.5Q533 -132 540 -144ZM286 7Q230 6 228 -27Q228 -53 256 -58Q280 -61 306 -49Q329 -34 337 -18Q327 -7 314.5 -1.5Q302 4 286 7Z"/><path d="M1119 588V-3L1061 51V371Q1061 401 1039.5 423.5Q1018 446 988 446Q940 446 940 388Q940 375 945 353L922 344Q914 389 877 418Q841 447 793 447Q772 447 753.0 438.5Q734 430 719.5 416.0Q705 402 696.5 382.5Q688 363 688 342Q688 274 769 262Q751 289 751 309Q751 333 770.5 351.5Q790 370 814 370Q891 365 891 287Q890 254 867.0 233.0Q844 212 800 209Q764 209 734.0 220.5Q704 232 682.5 253.0Q661 274 649.0 303.5Q637 333 637 369Q637 427 669 476Q705 530 761 530Q833 530 890 456Q890 482 913 504Q936 527 959 527Q1029 527 1063 434V588H605L547 644H1166L1223 588Z"/></g></svg>
+<svg class="word bn" id="ed-w-bn"><g transform="scale(1 -1)" fill="#101512"><path d="M-3 588 -60 644H565L623 588ZM577 335Q577 284 563.0 241.5Q549 199 520 164Q458 89 359 89Q221 89 126 250Q103 288 75.0 359.5Q47 431 14 531L48 520Q68 454 97.5 395.5Q127 337 157 295Q201 241 255.0 211.5Q309 182 370 182Q432 182 477 226Q523 270 523 333Q523 416 497 416Q421 324 316 324Q264 324 227 356Q186 388 186 441Q186 530 278 530Q307 530 328.5 510.5Q350 491 350 462Q350 437 325 403Q363 402 406 446Q423 465 435.5 485.0Q448 505 461 526Q481 524 502.0 505.5Q523 487 544 452Q577 385 577 335Z"/><path d="M540 -188Q525 -168 507.0 -147.5Q489 -127 469.5 -108.5Q450 -90 430.5 -74.5Q411 -59 394 -49Q350 -111 280 -116Q237 -116 204 -93Q172 -69 172 -30Q172 -10 180.5 6.5Q189 23 203.0 35.0Q217 47 235.5 53.5Q254 60 274 60Q306 60 356 30Q363 45 361.5 75.5Q360 106 353 143L400 112Q411 88 412.5 56.0Q414 24 412 0Q434 -19 457.5 -42.5Q481 -66 501 -89Q518 -109 525.5 -120.5Q533 -132 540 -144ZM286 7Q230 6 228 -27Q228 -53 256 -58Q280 -61 306 -49Q329 -34 337 -18Q327 -7 314.5 -1.5Q302 4 286 7Z"/><path d="M1119 588V-3L1061 51V371Q1061 401 1039.5 423.5Q1018 446 988 446Q940 446 940 388Q940 375 945 353L922 344Q914 389 877 418Q841 447 793 447Q772 447 753.0 438.5Q734 430 719.5 416.0Q705 402 696.5 382.5Q688 363 688 342Q688 274 769 262Q751 289 751 309Q751 333 770.5 351.5Q790 370 814 370Q891 365 891 287Q890 254 867.0 233.0Q844 212 800 209Q764 209 734.0 220.5Q704 232 682.5 253.0Q661 274 649.0 303.5Q637 333 637 369Q637 427 669 476Q705 530 761 530Q833 530 890 456Q890 482 913 504Q936 527 959 527Q1029 527 1063 434V588H605L547 644H1166L1223 588Z"/></g></svg>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const wordsIn=(sel,at)=>["en","bn"].forEach(l=>tl.fromTo(`${sel} .${l} .w`,{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out",stagger:.07},at));
+const T={"en": {"sb": 0.047368421052631574, "ox": 420.07401315789474, "oy": 567.5201480263158, "dx": 210.07401315789474, "dy": 305.5201480263158}, "bn": {"sb": 0.047368421052631574, "ox": 420.07401315789474, "oy": 567.5201480263158, "dx": 210.07401315789474, "dy": 305.5201480263158}}, S0=0.7157, D=0.8667;
+for(const l of ["en","bn"]){const t=T[l],k=S0/t.sb;
+ tl.fromTo("#ed-w-"+l,{x:456,y:737,scale:S0},{x:t.ox,y:t.oy,scale:t.sb,duration:D,ease:"power4.inOut"},0);
+ tl.fromTo("#ed-win-"+l,{x:456-k*t.dx-210,y:737-k*t.dy-262,scale:k},{x:0,y:0,scale:1,duration:D,ease:"power4.inOut"},0);
+ tl.fromTo("#ed-win-"+l,{opacity:0},{opacity:1,duration:0.2333},0.4);
+ tl.to("#ed-w-"+l,{opacity:0,duration:0.1},0.6);
+ [["2","m",1.6],["3","j",2.2667]].forEach(([n,h,at])=>{tl.fromTo(`#ed-${l}-${n}`,{opacity:0},{opacity:1,duration:.01},at);tl.fromTo(`#ed-${l}-h${h}`,{opacity:0},{opacity:.45,duration:.05},at-.03).to(`#ed-${l}-h${h}`,{opacity:0,duration:.45,ease:"power2.out"},at+.06);});
+}
+wordsIn("#ed-title",0.6667);
+window.__timelines["editor"]=tl;
+})();
+</script>
+</template>

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const slugs = ["", "guide/", "browser-extension/", "vscode/", "cli/", "npm/", "rust/", "http-api/", "dictionary/", "privacy/"];
-const prefix = { bn: "/", en: "/en/" } as const;
+const prefix = { bn: "/bn/", en: "/" } as const;
 
 for (const lang of ["bn", "en"] as const) {
   for (const slug of slugs) {
@@ -12,8 +12,8 @@ for (const lang of ["bn", "en"] as const) {
       expect(response?.status()).toBe(200);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://bnspell.habibium.com${path}`);
-      await expect(page.locator('link[hreflang="bn"]')).toHaveAttribute("href", `https://bnspell.habibium.com/${slug}`);
-      await expect(page.locator('link[hreflang="en"]')).toHaveAttribute("href", `https://bnspell.habibium.com/en/${slug}`);
+      await expect(page.locator('link[hreflang="bn"]')).toHaveAttribute("href", `https://bnspell.habibium.com/bn/${slug}`);
+      await expect(page.locator('link[hreflang="en"]')).toHaveAttribute("href", `https://bnspell.habibium.com/${slug}`);
       await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", `https://bnspell.habibium.com/${slug}`);
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://bnspell.habibium.com/og.jpg");
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
@@ -28,11 +28,11 @@ for (const lang of ["bn", "en"] as const) {
 }
 
 test("the Bengali editor speaks Bengali and links back home", async ({ page }) => {
-  await page.goto("/editor/");
+  await page.goto("/bn/editor/");
   await expect(page.locator("html")).toHaveAttribute("lang", "bn");
   await expect(page.getByRole("button", { name: "খুলুন" })).toBeVisible();
-  await expect(page.locator(".toolbar .brand")).toHaveAttribute("href", "/");
-  await expect(page.locator(".toolbar .lang-switch")).toHaveAttribute("href", "/en/editor/");
+  await expect(page.locator(".toolbar .brand")).toHaveAttribute("href", "/bn/");
+  await expect(page.locator(".toolbar .lang-switch")).toHaveAttribute("href", "/editor/");
   await expect(page.getByRole("progressbar")).toHaveCount(0, { timeout: 60_000 });
   await page.locator(".cm-content").click();
   await page.keyboard.insertText("ঢাকা শহরে বাংলাদেস।");
@@ -46,7 +46,7 @@ test("the Bengali editor speaks Bengali and links back home", async ({ page }) =
 test("an unknown address is a real 404 page", async ({ page }) => {
   const response = await page.goto("/no-such-page/");
   expect(response?.status()).toBe(404);
-  await expect(page.locator("h1")).toHaveText("পাতাটি পাওয়া যায়নি");
+  await expect(page.locator("h1")).toHaveText("Page not found");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
 });
 
@@ -59,11 +59,11 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
 
   const body = await (await request.get("/sitemap-0.xml")).text();
   expect(body.match(/<loc>/g)).toHaveLength(22);
-  expect(body).toContain("https://bnspell.habibium.com/en/browser-extension/");
+  expect(body).toContain("https://bnspell.habibium.com/bn/browser-extension/");
   expect(body).toContain("https://bnspell.habibium.com/privacy/");
   expect(body).toContain('hreflang="x-default" href="https://bnspell.habibium.com/editor/"');
-  expect(body).toContain('hreflang="bn" href="https://bnspell.habibium.com/"');
-  expect(body).toContain('hreflang="en" href="https://bnspell.habibium.com/en/"');
+  expect(body).toContain('hreflang="bn" href="https://bnspell.habibium.com/bn/"');
+  expect(body).toContain('hreflang="en" href="https://bnspell.habibium.com/"');
 
   const llms = await request.get("/llms.txt");
   expect(llms.status()).toBe(200);
@@ -72,7 +72,7 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
   const llmsFull = await request.get("/llms-full.txt");
   expect(llmsFull.status()).toBe(200);
   expect(await llmsFull.text()).toContain("habibium.bengali-spell-checker-vscode");
-  expect(await llmsFull.text()).toContain("https://bnspell.habibium.com/en/browser-extension/");
+  expect(await llmsFull.text()).toContain("https://bnspell.habibium.com/browser-extension/");
 });
 
 test("home page includes structured data JSON-LD", async ({ page }) => {
@@ -125,10 +125,72 @@ for (const lang of ["bn", "en"] as const) {
 
 test("the desktop header fits at its narrowest width in both languages", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
-  for (const path of ["/", "/en/"]) {
+  for (const path of ["/", "/bn/"]) {
     await page.goto(path);
     await expect(page.locator(".site-nav")).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(1);
+  }
+});
+
+test("the home page editor fixes a mistake in one click and checks what is typed", async ({ page }) => {
+  await page.goto("/");
+  const area = page.getByLabel("Type Bengali here");
+  const marks = page.locator(".live-marks mark");
+  await expect(marks).toHaveText(["জানুয়ারী", "মুহুর্তগুলো", "ভূল"]);
+  await page.locator(".live-pop button", { hasText: "ভুল" }).click();
+  await expect(marks).toHaveCount(2);
+  await expect(area).toHaveValue(/একটা বানান ভুল ছিল/);
+  await page.locator(".live-fixes button", { hasText: "জানুয়ারি" }).click();
+  await expect(area).toHaveValue(/^জানুয়ারি মাসে/);
+
+  await area.fill("সড়ক দূর্ঘটনা কমেছে");
+  await expect(marks).toHaveText(["দূর্ঘটনা"], { timeout: 60_000 });
+  await page.locator(".live-fixes button").click();
+  await expect(area).toHaveValue("সড়ক দুর্ঘটনা কমেছে");
+  await expect(page.locator(".live-status")).toHaveText("No mistakes");
+});
+
+test("the sample's built-in fixes and every word shown as known match the real engine", async ({ page }) => {
+  await page.goto("/");
+  const area = page.getByLabel("Type Bengali here");
+  const sample = await area.inputValue();
+  const before = await page.locator(".live-fixes li").allTextContents();
+  const words = await page.locator("[data-known] li, .fixes ins").allTextContents();
+  expect(words.length).toBeGreaterThan(60);
+
+  await area.fill(words.join(" "));
+  await expect(page.locator(".live-status")).toHaveText("No mistakes", { timeout: 60_000 });
+  await expect(page.locator(".live-marks mark")).toHaveCount(0);
+
+  await area.fill(sample);
+  await expect(page.locator(".live-marks mark")).toHaveCount(3);
+  expect(await page.locator(".live-fixes li").allTextContents()).toEqual(before);
+});
+
+for (const lang of ["bn", "en"] as const) {
+  test(`${lang} home page has its own film and poster`, async ({ page, request }) => {
+    await page.goto(prefix[lang]);
+    const film = page.locator("video.film");
+    await expect(film).toHaveAttribute("src", `/launch-${lang}.mp4`);
+    for (const attribute of ["src", "poster"]) {
+      const response = await request.head((await film.getAttribute(attribute))!);
+      expect(response.status(), attribute).toBe(200);
+    }
+  });
+}
+
+test("the speed test times the real engine on this device", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Time it on this device" }).click();
+  const result = page.locator("[data-speed-out]");
+  await expect(result).toHaveText(/^10,000 words in [\d,]+ ms\. None of them left your device\.$/, { timeout: 60_000 });
+});
+
+test("the home page does not scroll sideways on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["/", "/bn/"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBeLessThanOrEqual(0);
   }
 });

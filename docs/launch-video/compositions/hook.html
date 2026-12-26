@@ -1,0 +1,23 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Tiro Bangla",serif;-webkit-font-smoothing:antialiased}
+ .w{display:inline-block;white-space:pre} .bn{word-spacing:.08em}
+#hook-line{position:absolute;left:408px;top:104px;font-size:80px;line-height:1.15;color:#fff;letter-spacing:-.01em;text-shadow:0 2px 30px rgb(40 12 0/.55)}
+</style>
+<div id="root" data-composition-id="hook" data-width="1920" data-height="1080">
+<p id="hook-line"><span class="en"><span class="w">This</span> <span class="w">is</span> <span class="w">the</span> <span class="w">Bengali</span> <span class="w">word</span> <span class="w">for</span> <span class="w">“mistake”</span></span><span class="bn"><span class="w">এই</span> <span class="w">শব্দটা</span> <span class="w">চেনেন?</span></span></p>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const wordsIn=(sel,at)=>["en","bn"].forEach(l=>tl.fromTo(`${sel} .${l} .w`,{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out",stagger:.07},at));
+wordsIn("#hook-line",0.2667); tl.to("#hook-line",{opacity:0,filter:"blur(8px)",duration:.12,ease:"power2.in"},3.2);
+window.__timelines["hook"]=tl;
+})();
+</script>
+</template>

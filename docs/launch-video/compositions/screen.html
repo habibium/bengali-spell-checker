@@ -1,0 +1,53 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Tiro Bangla",serif;-webkit-font-smoothing:antialiased}
+ .w{display:inline-block;white-space:pre} .bn{word-spacing:.08em}
+#root{background:#fff}
+#scr-cam{position:absolute;inset:0;transform-origin:960px 276px}
+#scr-px{position:absolute;inset:0;width:1920px;height:1080px;image-rendering:pixelated}
+#scr-grid{position:absolute;inset:0;mix-blend-mode:multiply;background-image:linear-gradient(90deg,#f33 0 4px,#2e2 4px 8px,#33f 8px 12px),linear-gradient(#0000 0 10px,#000 10px 12px);background-size:12px 12px}
+#scr-word{position:absolute;left:0;top:0;overflow:visible}
+#scr-line{position:absolute;left:408px;top:104px;font-size:96px;line-height:1.1;color:#101512;letter-spacing:-.015em}
+#scr-pop{position:absolute;left:1408px;top:300px;height:1112px;border-radius:22px;overflow:hidden;box-shadow:0 40px 90px -30px rgb(16 21 18/.45)}
+#scr-pop img{height:1112px;width:auto}
+#scr-pick{position:absolute;left:17px;top:116px;right:17px;height:105px;border-radius:14px;background:#0a6b41;mix-blend-mode:multiply;opacity:0}
+#scr-cur{position:absolute;left:0;top:0;width:78px}
+</style>
+<div id="root" data-composition-id="screen" data-width="1920" data-height="1080">
+<div id="scr-cam"><canvas id="scr-px" width="160" height="90"></canvas><div id="scr-grid"></div>
+<svg id="scr-word" width="1920" height="1080"><g transform="translate(456 737) scale(.7157 -.7157)" fill="#101512"><path id="scr-bh" class="" d="M-3 588 -60 644H565L623 588ZM577 335Q577 284 563.0 241.5Q549 199 520 164Q458 89 359 89Q221 89 126 250Q103 288 75.0 359.5Q47 431 14 531L48 520Q68 454 97.5 395.5Q127 337 157 295Q201 241 255.0 211.5Q309 182 370 182Q432 182 477 226Q523 270 523 333Q523 416 497 416Q421 324 316 324Q264 324 227 356Q186 388 186 441Q186 530 278 530Q307 530 328.5 510.5Q350 491 350 462Q350 437 325 403Q363 402 406 446Q423 465 435.5 485.0Q448 505 461 526Q481 524 502.0 505.5Q523 487 544 452Q577 385 577 335Z"/><path id="scr-uu" class="" d="M605 -250 445 -114Q391 -150 334 -149Q292 -149 261 -118Q229 -87 229 -46Q229 -23 237.5 -4.5Q246 14 264 28Q296 54 342 54Q360 54 376 50L379 118Q390 107 399.5 93.5Q409 80 416 69Q418 58 410 1Q393 7 378 7Q358 7 347.5 6.5Q337 6 321 0Q286 -20 289 -52Q290 -63 300.0 -73.0Q310 -83 334 -84Q352 -87 379.5 -80.5Q407 -74 439 -48L606 -192Z"/><path id="scr-u" class="" d="M540 -188Q525 -168 507.0 -147.5Q489 -127 469.5 -108.5Q450 -90 430.5 -74.5Q411 -59 394 -49Q350 -111 280 -116Q237 -116 204 -93Q172 -69 172 -30Q172 -10 180.5 6.5Q189 23 203.0 35.0Q217 47 235.5 53.5Q254 60 274 60Q306 60 356 30Q363 45 361.5 75.5Q360 106 353 143L400 112Q411 88 412.5 56.0Q414 24 412 0Q434 -19 457.5 -42.5Q481 -66 501 -89Q518 -109 525.5 -120.5Q533 -132 540 -144ZM286 7Q230 6 228 -27Q228 -53 256 -58Q280 -61 306 -49Q329 -34 337 -18Q327 -7 314.5 -1.5Q302 4 286 7Z"/><path id="scr-l" class="" d="M1119 588V-3L1061 51V371Q1061 401 1039.5 423.5Q1018 446 988 446Q940 446 940 388Q940 375 945 353L922 344Q914 389 877 418Q841 447 793 447Q772 447 753.0 438.5Q734 430 719.5 416.0Q705 402 696.5 382.5Q688 363 688 342Q688 274 769 262Q751 289 751 309Q751 333 770.5 351.5Q790 370 814 370Q891 365 891 287Q890 254 867.0 233.0Q844 212 800 209Q764 209 734.0 220.5Q704 232 682.5 253.0Q661 274 649.0 303.5Q637 333 637 369Q637 427 669 476Q705 530 761 530Q833 530 890 456Q890 482 913 504Q936 527 959 527Q1029 527 1063 434V588H605L547 644H1166L1223 588Z"/></g>
+<path id="scr-sq" d="M0 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0 q 11 -22 22 0 q 11 22 22 0" transform="translate(410 975)" fill="none" stroke="#d0211c" stroke-width="9" pathLength="100"/></svg></div>
+<p id="scr-line"><span class="en"><span class="w">It’s</span> <span class="w">misspelled</span></span><span class="bn"><span class="w">বানানটা</span> <span class="w">ভুল</span></span></p>
+<div id="scr-pop"><img class="en" src="assets/ui/en-popover.png" alt=""><img class="bn" src="assets/ui/bn-popover.png" alt=""><div id="scr-pick"></div></div>
+<svg id="scr-cur" viewBox="0 0 24 24"><path d="M4 2l15.5 11.2-6.9 1.1 4 7.3-3 1.6-3.9-7.4L4 20.6z" fill="#101512" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const wordsIn=(sel,at)=>["en","bn"].forEach(l=>tl.fromTo(`${sel} .${l} .w`,{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out",stagger:.07},at));
+const cx=document.getElementById("scr-px").getContext("2d"); cx.fillStyle="#fff"; cx.fillRect(0,0,160,90); cx.setTransform(.7157/12,0,0,-.7157/12,38,737/12); cx.fillStyle="#101512";
+["M-3 588 -60 644H565L623 588ZM577 335Q577 284 563.0 241.5Q549 199 520 164Q458 89 359 89Q221 89 126 250Q103 288 75.0 359.5Q47 431 14 531L48 520Q68 454 97.5 395.5Q127 337 157 295Q201 241 255.0 211.5Q309 182 370 182Q432 182 477 226Q523 270 523 333Q523 416 497 416Q421 324 316 324Q264 324 227 356Q186 388 186 441Q186 530 278 530Q307 530 328.5 510.5Q350 491 350 462Q350 437 325 403Q363 402 406 446Q423 465 435.5 485.0Q448 505 461 526Q481 524 502.0 505.5Q523 487 544 452Q577 385 577 335Z", "M605 -250 445 -114Q391 -150 334 -149Q292 -149 261 -118Q229 -87 229 -46Q229 -23 237.5 -4.5Q246 14 264 28Q296 54 342 54Q360 54 376 50L379 118Q390 107 399.5 93.5Q409 80 416 69Q418 58 410 1Q393 7 378 7Q358 7 347.5 6.5Q337 6 321 0Q286 -20 289 -52Q290 -63 300.0 -73.0Q310 -83 334 -84Q352 -87 379.5 -80.5Q407 -74 439 -48L606 -192Z", "M1119 588V-3L1061 51V371Q1061 401 1039.5 423.5Q1018 446 988 446Q940 446 940 388Q940 375 945 353L922 344Q914 389 877 418Q841 447 793 447Q772 447 753.0 438.5Q734 430 719.5 416.0Q705 402 696.5 382.5Q688 363 688 342Q688 274 769 262Q751 289 751 309Q751 333 770.5 351.5Q790 370 814 370Q891 365 891 287Q890 254 867.0 233.0Q844 212 800 209Q764 209 734.0 220.5Q704 232 682.5 253.0Q661 274 649.0 303.5Q637 333 637 369Q637 427 669 476Q705 530 761 530Q833 530 890 456Q890 482 913 504Q936 527 959 527Q1029 527 1063 434V588H605L547 644H1166L1223 588Z"].forEach(d=>cx.fill(new Path2D(d)));
+gsap.set("#scr-sq",{strokeDasharray:"100 120",strokeDashoffset:110});
+tl.fromTo("#scr-cam",{scale:9},{scale:1,duration:0.8667,ease:"power4.out"},0);
+tl.fromTo("#scr-grid",{opacity:1},{opacity:0,duration:0.2333,ease:"power1.in"},0.1667); tl.fromTo("#scr-px",{opacity:1},{opacity:0,duration:0.1333},0.3); tl.fromTo("#scr-word",{opacity:0},{opacity:1,duration:0.1333},0.2333);
+tl.fromTo("#scr-u",{opacity:0},{opacity:0,duration:.01},0);
+wordsIn("#scr-line",1.0); tl.to("#scr-sq",{strokeDashoffset:0,duration:0.4667,ease:"power2.inOut",autoRound:false},1.0667);
+tl.fromTo("#scr-cur",{x:1500,y:1120},{x:720,y:640,duration:0.6667,ease:"power3.inOut"},2.2);
+const press=t=>{tl.to("#scr-cur",{scale:.84,duration:.05,transformOrigin:"0 0"},t-.05).to("#scr-cur",{scale:1,duration:.12,ease:"power2.out"},t);};
+press(3.0);
+tl.fromTo("#scr-pop",{opacity:0,scale:.92,transformOrigin:"0 0"},{opacity:1,scale:1,duration:.22,ease:"expo.out"},3.0);
+tl.to("#scr-cur",{x:1560,y:476,duration:0.6,ease:"power3.inOut"},3.2667); tl.to("#scr-pick",{opacity:.13,duration:.08},3.8);
+press(4.3333);
+tl.to("#scr-pop",{opacity:0,scale:.96,duration:.1,ease:"power2.in"},4.3667); tl.to("#scr-line",{opacity:0,filter:"blur(8px)",duration:.12},4.3667);
+tl.to("#scr-uu",{opacity:0,duration:.05},4.3333); tl.to("#scr-u",{opacity:1,duration:.05},4.3667); tl.fromTo("#scr-u",{fill:"#12b36c",y:70},{y:0,duration:.35,ease:"back.out(2.2)"},4.3667); tl.to("#scr-u",{fill:"#101512",duration:.25},4.7333);
+tl.to("#scr-sq",{strokeDashoffset:-110,duration:0.3333,ease:"power2.in",autoRound:false},4.3333);
+tl.to("#scr-cur",{x:2000,y:900,duration:0.5333,ease:"power2.in"},4.4667);
+window.__timelines["screen"]=tl;
+})();
+</script>
+</template>

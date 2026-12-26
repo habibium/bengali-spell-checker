@@ -7,7 +7,8 @@ use thiserror::Error;
 
 use crate::normalize::normalize;
 use crate::suggest::{
-    Accepted, is_name, parse_frequencies, parse_names, parse_standard_lines, parse_variants, rank,
+    Accepted, has_stacked_vowel_signs, is_name, parse_frequencies, parse_names,
+    parse_standard_lines, parse_variants, rank,
 };
 use crate::tokenize::{Token, tokenize};
 
@@ -228,6 +229,10 @@ impl SpellChecker {
         }
         if self.added.contains(word) {
             return true;
+        }
+        // Typos in the source dictionary (গোা) and suffixes on foreign stems (ভিেস) build these.
+        if has_stacked_vowel_signs(word) {
+            return false;
         }
         if strict && self.strict_standard(word).is_some() {
             return false;

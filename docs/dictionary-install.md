@@ -29,7 +29,7 @@ Last checked in December 2026. Each step below says whether we tested it ourselv
 | Microsoft Word | No. Word does not read these files. | [Microsoft Word](#microsoft-word) |
 | Android, iPhone and iPad | No. A dictionary file cannot change spelling on a phone. | [Phones and tablets](#android-iphone-and-ipad) |
 
-For Chrome, Edge and Firefox on a computer, the project also has a [browser extension](https://bnspell.habibium.com/en/browser-extension/). It brings its own dictionary, so it needs none of these files.
+For Chrome, Edge and Firefox on a computer, the project also has a [browser extension](https://bnspell.habibium.com/browser-extension/). It brings its own dictionary, so it needs none of these files.
 
 ## LibreOffice
 

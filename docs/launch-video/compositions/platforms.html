@@ -1,0 +1,35 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Tiro Bangla",serif;-webkit-font-smoothing:antialiased}
+ .w{display:inline-block;white-space:pre} .bn{word-spacing:.08em}
+#root{background:#fff}
+#pl-cam{position:absolute;left:0;top:0;width:3840px;height:1080px}
+#pl-line{position:absolute;left:0;top:452px;width:3840px;height:14px;background:#101512;transform-origin:0 50%}
+.pl-t{position:absolute;top:180px;font-size:160px;line-height:1.1;letter-spacing:-.022em;color:#101512;white-space:nowrap}
+.it{position:absolute;top:466px;width:270px;text-align:center;transform-origin:135px 0}
+.it .th{display:block;width:6px;height:78px;margin:0 auto;background:#101512}
+.it img{display:block;width:196px;height:196px;margin:0 auto;object-fit:contain}
+.it b{display:block;margin-top:34px;font:500 46px/1.2 "Anek Bangla",sans-serif;color:#101512;white-space:nowrap}
+</style>
+<div id="root" data-composition-id="platforms" data-width="1920" data-height="1080">
+<div id="pl-cam"><div id="pl-line"></div><p class="pl-t" id="pl-t1" style="left:150px"><span class="en"><span class="w">Get</span> <span class="w">it</span> <span class="w">now</span> <span class="w">for</span></span><span class="bn"><span class="w">এখনই</span> <span class="w">ব্যবহার</span> <span class="w">করুন</span></span></p><p class="pl-t" id="pl-t2" style="left:2070px;color:#0a6b41"><span class="en"><span class="w">Coming</span> <span class="w">soon</span></span><span class="bn"><span class="w">শিগগিরই</span> <span class="w">আসছে</span></span></p><div class="it" id="it-1" style="left:135px"><i class="th"></i><img src="assets/icons/chrome.svg" alt=""><b>Chrome</b></div><div class="it" id="it-2" style="left:411px"><i class="th"></i><img src="assets/icons/edge.svg" alt=""><b>Edge</b></div><div class="it" id="it-3" style="left:687px"><i class="th"></i><img src="assets/icons/firefox.svg" alt=""><b>Firefox</b></div><div class="it" id="it-4" style="left:963px"><i class="th"></i><img src="assets/icons/vscode.svg" alt=""><b>VS Code</b></div><div class="it" id="it-5" style="left:1239px"><i class="th"></i><img src="assets/icons/cursor.svg" alt=""><b>Cursor</b></div><div class="it" id="it-6" style="left:1515px"><i class="th"></i><img src="assets/icons/libreoffice.svg" alt=""><b>LibreOffice</b></div><div class="it" id="it-7" style="left:2055px"><i class="th"></i><img src="assets/icons/docs.svg" alt=""><b>Google Docs</b></div><div class="it" id="it-8" style="left:2455px"><i class="th"></i><img src="assets/icons/sheets.svg" alt=""><b>Google Sheets</b></div><div class="it" id="it-9" style="left:2855px"><i class="th"></i><img src="assets/icons/slides.svg" alt=""><b>Google Slides</b></div><div class="it" id="it-10" style="left:3255px"><i class="th"></i><img src="assets/icons/android.svg" alt=""><b>Android</b></div></div>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const wordsIn=(sel,at)=>["en","bn"].forEach(l=>tl.fromTo(`${sel} .${l} .w`,{opacity:0,filter:"blur(10px)"},{opacity:1,filter:"blur(0px)",duration:.22,ease:"power3.out",stagger:.07},at));
+tl.fromTo("#pl-line",{scaleX:.5},{scaleX:.5,duration:0.7,ease:"power3.inOut"},0).to("#pl-line",{scaleX:1,duration:1.0667,ease:"power3.inOut"},3.8333);
+wordsIn("#pl-t1",0.2667);wordsIn("#pl-t2",4.3667);
+const hang=(n,at)=>{tl.fromTo("#it-"+n,{opacity:0},{opacity:1,duration:.04},at);tl.fromTo("#it-"+n,{rotation:n%2?-24:24,scaleY:.6},{rotation:0,scaleY:1,duration:1.1,ease:"elastic.out(1,.42)"},at);};
+for(let n=1;n<=6;n++)hang(n,0.4333+(n-1)*0.2333);
+tl.fromTo("#pl-cam",{x:0},{x:-1920,duration:1.0667,ease:"power4.inOut"},3.6333);
+for(let n=7;n<=10;n++)hang(n,4.3667+(n-7)*0.2333);
+window.__timelines["platforms"]=tl;
+})();
+</script>
+</template>
