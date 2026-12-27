@@ -156,3 +156,14 @@ fn the_right_fix_comes_first_for_everyday_typos() {
         assert_eq!(first.as_deref(), Some(fix), "{typo}");
     }
 }
+
+#[cfg(feature = "embedded-dictionary")]
+#[test]
+fn everyday_words_are_accepted() {
+    let checker = SpellChecker::embedded().expect("embedded dictionary");
+    for word in "চায়ের চায়ে ঘিয়ের ঝিয়ের বৌয়ের ভাইয়েরা উনার উনাকে নানুর পেটব্যথা চিঁড়া কাঁপিয়ে শোয়ের ড্রয়ের একষট্টি"
+        .split(' ')
+    {
+        assert!(checker.correct(word), "{word}");
+    }
+}
