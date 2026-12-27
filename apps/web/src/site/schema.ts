@@ -1,5 +1,7 @@
 import { REPO, SITE, href, ui, type Lang, type PageKey } from "./i18n.ts";
 
+const formerName = "বাংলা বানান যাচাই";
+
 export interface FaqEntry {
   question: string;
   answer: string;
@@ -15,7 +17,7 @@ export function organizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: "Bengali Spell Checker",
-    alternateName: "বাংলা বানান যাচাই",
+    alternateName: ["বাংলা স্পেল চেকার", formerName],
     url: SITE,
     logo: new URL("/icon.png", SITE).href,
     sameAs: [REPO],
@@ -26,8 +28,8 @@ export function websiteSchema(lang: Lang) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: lang === "bn" ? "বাংলা বানান যাচাই" : "Bengali Spell Checker",
-    alternateName: lang === "bn" ? "Bengali Spell Checker" : "বাংলা বানান যাচাই",
+    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bengali Spell Checker",
+    alternateName: [lang === "bn" ? "Bengali Spell Checker" : "বাংলা স্পেল চেকার", formerName],
     url: new URL(href(lang, "home"), SITE).href,
     inLanguage: lang === "bn" ? "bn-BD" : "en",
   };
@@ -37,8 +39,8 @@ export function webAppSchema(lang: Lang, page: PageKey, description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: lang === "bn" ? "বাংলা বানান যাচাই" : "Bengali Spell Checker",
-    alternateName: lang === "bn" ? "Bangla Spell Checker" : "বাংলা বানান যাচাই",
+    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bengali Spell Checker",
+    alternateName: [lang === "bn" ? "Bangla Spell Checker" : "বাংলা স্পেল চেকার", formerName],
     url: new URL(href(lang, page), SITE).href,
     description,
     applicationCategory: "UtilitiesApplication",

@@ -1,4 +1,4 @@
-# Bengali Spell Checker (বাংলা বানান যাচাই)
+# Bengali Spell Checker (বাংলা স্পেল চেকার)
 
 > Free, open-source, offline Bengali (Bangla) spell checker built around Bangla Academy spelling rules. Runs locally in the browser with WebAssembly, as a Chrome, Edge and Firefox extension on every website, in VS Code and Open VSX editors, from the command line, in Node.js and Rust, and over an HTTP API.
 

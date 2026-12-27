@@ -1,4 +1,4 @@
-<img src="docs/banner.jpg" alt="Bengali Spell Checker (বাংলা বানান যাচাই): an editor underlines the misspelled শুন্য and suggests শূন্য">
+<img src="docs/banner.jpg" alt="Bengali Spell Checker (বাংলা স্পেল চেকার): an editor underlines the misspelled শুন্য and suggests শূন্য">
 
 # bengali-spell-checker
 

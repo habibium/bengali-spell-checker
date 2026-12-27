@@ -15,10 +15,10 @@ const bn = lang === "bn";
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
 const title = bn
-  ? "Chrome, Edge ও Firefox-এর জন্য বাংলা বানান এক্সটেনশন | বাংলা বানান যাচাই"
+  ? "Chrome, Edge ও Firefox-এর জন্য বাংলা বানান এক্সটেনশন | বাংলা স্পেল চেকার"
   : "Bengali Spell Checker Extension for Chrome, Edge & Firefox";
 const description = bn
-  ? "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েবসহ যেকোনো ওয়েবসাইটে লেখার সময় বাংলা বানান যাচাই। Chrome, Edge ও Firefox-এ চলে, পুরোপুরি অফলাইনে।"
+  ? "ফেসবুক, জিমেইল, হোয়াটসঅ্যাপ ওয়েবসহ যেকোনো ওয়েবসাইটে লেখার সময় বাংলা বানান চেক করুন। Chrome, Edge ও Firefox-এ চলে, পুরোপুরি অফলাইনে।"
   : "Check Bengali spelling as you type on Facebook, Gmail, WhatsApp Web and any other site. Runs offline in Chrome, Edge and Firefox.";
 
 interface Browser {
@@ -68,7 +68,7 @@ const image = shot(lang, "extension-menu");
 const schemas = [
   breadcrumbSchema(lang, "extension"),
   softwareAppSchema({
-    name: bn ? "বাংলা বানান যাচাই: ব্রাউজার এক্সটেনশন" : "Bengali Spell Checker browser extension",
+    name: bn ? "বাংলা স্পেল চেকার: ব্রাউজার এক্সটেনশন" : "Bengali Spell Checker browser extension",
     description,
     url: new URL(href(lang, "extension"), SITE).href,
     category: "BrowserApplication",

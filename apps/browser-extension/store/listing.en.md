@@ -2,7 +2,7 @@
 
 Paste these into the English (en) listing in each store's dashboard. The name and the summary come from the extension's `_locales/en/messages.json`; to change them, edit that file and release a new version.
 
-AMO has no Bengali listing locale. Its English listing carries this description followed by the Bengali one, and the release workflow sends it through `scripts/amo-metadata.mjs`, with the name `Bengali Spell Checker (বাংলা বানান যাচাই)`.
+AMO has no Bengali listing locale. Its English listing carries this description followed by the Bengali one, and the release workflow sends it through `scripts/amo-metadata.mjs`, with the name `Bengali Spell Checker (বাংলা স্পেল চেকার)`.
 
 ## Name
 

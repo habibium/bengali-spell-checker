@@ -7,7 +7,7 @@ export interface Bar {
   label: { bn: string; en: string };
 }
 
-const us = { bn: "বাংলা বানান যাচাই", en: "Bengali Spell Checker" };
+const us = { bn: "বাংলা স্পেল চেকার", en: "Bengali Spell Checker" };
 
 /** Distinct word forms each dictionary accepts. */
 export const wordForms: Bar[] = [

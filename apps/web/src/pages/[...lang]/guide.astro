@@ -12,10 +12,10 @@ const { lang } = Astro.props as { lang: Lang };
 const t = ui[lang];
 const bn = lang === "bn";
 const title = bn
-  ? "ওয়েব এডিটর ব্যবহারের গাইড | বাংলা বানান যাচাই"
+  ? "ওয়েব এডিটর ব্যবহারের গাইড | বাংলা স্পেল চেকার"
   : "How to Use the Web Editor | Bengali Spell Checker";
 const description = bn
-  ? "ফোন বা কম্পিউটারে অনলাইন বাংলা বানান যাচাই এডিটর ব্যবহারের সহজ গাইড। লেখা পেস্ট করা, ভুল বানান ঠিক করা, শর্টকাট ও সেভ করার নিয়ম।"
+  ? "ফোন বা কম্পিউটার থেকে অনলাইন এডিটরে বাংলা বানান চেক করার সহজ গাইড। লেখা পেস্ট করা, ভুল বানান ঠিক করা, শর্টকাট ও সেভ করার নিয়ম।"
   : "Step-by-step guide to checking Bengali spelling in the browser editor on phone or computer, including shortcuts, strict mode, and saving files.";
 ---
 
@@ -205,7 +205,7 @@ const description = bn
     <p>
       {
         bn
-          ? "ফেসবুক, জিমেইল বা অন্য কোনো সাইটে সরাসরি লেখার সময় বানান যাচাই চাইলে Chrome, Edge বা Firefox-এ এক্সটেনশন ইনস্টল করুন। এডিটরের মতোই লাল দাগ আর সাজেশন দেখাবে, লেখা কপি করে এখানে আনতে হবে না।"
+          ? "ফেসবুক, জিমেইল বা অন্য কোনো সাইটে সরাসরি লেখার সময় বানান চেক করতে চাইলে Chrome, Edge বা Firefox-এ এক্সটেনশন ইনস্টল করুন। এডিটরের মতোই লাল দাগ আর সাজেশন দেখাবে, লেখা কপি করে এখানে আনতে হবে না।"
           : "To check spelling while you write on Facebook, Gmail or any other site, install the extension for Chrome, Edge or Firefox. It shows the same underlines and suggestions as the editor, without copying your text here."
       }{" "}
       <a href={href(lang, "extension")}>{t.labels.extension}</a>
