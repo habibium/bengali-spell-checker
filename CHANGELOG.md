@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **web:** Redesign the site and make English the default language ([a898cfa](https://github.com/habibium/bengali-spell-checker/commit/a898cfaaeeb5dc70c38eb9f7291c66eb9df453ff))
 - **web:** Show that checking is offline, instant and AI-free ([87def46](https://github.com/habibium/bengali-spell-checker/commit/87def46e4140dd550856ed746369982e8db76d3b))
 - Rename the Bengali product name to বাংলা স্পেল চেকার ([3f85907](https://github.com/habibium/bengali-spell-checker/commit/3f85907d4e37240d829c503cd4681a6511090912))
+- **web:** Show the word count against other checkers on the link preview and film posters ([5868be6](https://github.com/habibium/bengali-spell-checker/commit/5868be69f38275101ac0db4b59b06d12ca6ea549))
 
 ### Bug fixes
 - **extension:** Keep textarea underlines while the suggestion menu is open ([11af882](https://github.com/habibium/bengali-spell-checker/commit/11af882d3b6e096853f29de60264692d3ff55796))
@@ -21,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **dictionary:** Make খ্রিষ্টাব্দ and its family the standard spelling ([139222f](https://github.com/habibium/bengali-spell-checker/commit/139222f2e323d9f24320a75f4e2c8f68024ac033))
 - **dictionary:** Reject impossible spellings and accept শব্দরূপ, সেটুকু, ডকস and ভিএস ([c8d9153](https://github.com/habibium/bengali-spell-checker/commit/c8d91531ba13b733a8b611dcb0fa3257b7b53dd0))
 - Suggest পাত্রী for পাএি, and accept the hundreds and other everyday words ([21a8833](https://github.com/habibium/bengali-spell-checker/commit/21a8833749bd720d9caca3b3cff9acd5b9a168b2))
+- **dictionary:** Accept চায়ের, ভাইয়েরা, উনার and other everyday words ([9f3ba33](https://github.com/habibium/bengali-spell-checker/commit/9f3ba33a9da36e3a6099dc80947b810aebabc6ba))
 
 ### Documentation
 - **web:** Update dictionary and benchmark figures ([52ea2de](https://github.com/habibium/bengali-spell-checker/commit/52ea2deb76cb735d9aed3cb73438d2a544392b6b))

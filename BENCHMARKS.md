@@ -69,6 +69,8 @@ Standard Bangladeshi usage, including the Academy's dictionaries, keeps ষ্�
 
 23 entries of the source dictionary have two vowel signs on one letter (গোা, সিরাজদেৌল্লাহ), and suffix rules built more of them, such as the suggestion ভিেস. The engine now rejects every such word, which removes about 3,000 of the 7.6 million accepted forms. No accuracy figure changed.
 
+On 2026-12-27 about 60 everyday words the dictionary wrongly flagged were added, among them চায়ের, ভাইয়েরা, উনার and একষট্টি. They came from hand-written lists of household, family and chat words and from frequent Bengali Wikipedia words, not from the test texts. No accuracy figure changed.
+
 ### Common misspellings and new words (2026-12-26)
 
 A hand-written list of 230 well-known misspellings turned up entries the source dictionary or the Wikidata names accepted: উজ্জল, দুষিত, দূর্গা, আকাঙ্খা, দীর্ঘজীবি, বাল্মিকী, শান্তনা and নারি are removed, and রানী, রাণী, দাদী, উল্লেখিত and কীবোর্ড are variants. Ten everyday loanwords (ব্লুটুথ, স্যানিটাইজার, পাওয়ারব্যাংক, ...) and the name সেন্টমার্টিন are added. None of them was taken from the test files or from the Wiktionary lists below.
