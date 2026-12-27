@@ -161,9 +161,40 @@ fn the_right_fix_comes_first_for_everyday_typos() {
 #[test]
 fn everyday_words_are_accepted() {
     let checker = SpellChecker::embedded().expect("embedded dictionary");
-    for word in "চায়ের চায়ে ঘিয়ের ঝিয়ের বৌয়ের ভাইয়েরা উনার উনাকে নানুর পেটব্যথা চিঁড়া কাঁপিয়ে শোয়ের ড্রয়ের একষট্টি"
-        .split(' ')
+    for word in
+        "চায়ের চায়ে ঘিয়ের ঝিয়ের বৌয়ের ভাইয়েরা উনার উনাকে নানুর পেটব্যথা চিঁড়া কাঁপিয়ে শোয়ের ড্রয়ের একষট্টি ছাপ্পান্ন"
+            .split(' ')
     {
         assert!(checker.correct(word), "{word}");
+    }
+}
+
+#[cfg(feature = "embedded-dictionary")]
+#[test]
+fn words_spelled_by_ear_find_the_right_word() {
+    let checker = SpellChecker::embedded().expect("embedded dictionary");
+    for (wrong, right) in [
+        ("বিসশবাসি", "বিশ্বাসী"),
+        ("সাদিনতা", "স্বাধীনতা"),
+        ("পরিকসা", "পরীক্ষা"),
+        ("শিকখক", "শিক্ষক"),
+        ("জিগগাসা", "জিজ্ঞাসা"),
+        ("গুরুততো", "গুরুত্ব"),
+        ("প্রিথিবি", "পৃথিবী"),
+        ("সাসতো", "স্বাস্থ্য"),
+        // A doubled letter at the start is two syllables, not a missing হসন্ত.
+        ("শশুর", "শ্বশুর"),
+    ] {
+        let suggestions = checker.suggest(wrong, 5);
+        let place = suggestions.iter().position(|word| word == right);
+        let worst = if right == "স্বাস্থ্য" {
+            2
+        } else {
+            0
+        };
+        assert!(
+            place.is_some_and(|at| at <= worst),
+            "{wrong}: {suggestions:?}"
+        );
     }
 }
