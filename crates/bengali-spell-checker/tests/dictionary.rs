@@ -161,9 +161,38 @@ fn the_right_fix_comes_first_for_everyday_typos() {
 #[test]
 fn everyday_words_are_accepted() {
     let checker = SpellChecker::embedded().expect("embedded dictionary");
-    for word in "চায়ের চায়ে ঘিয়ের ঝিয়ের বৌয়ের ভাইয়েরা উনার উনাকে নানুর পেটব্যথা চিঁড়া কাঁপিয়ে শোয়ের ড্রয়ের একষট্টি"
-        .split(' ')
+    for word in
+        "চায়ের চায়ে ঘিয়ের ঝিয়ের বৌয়ের ভাইয়েরা উনার উনাকে নানুর পেটব্যথা চিঁড়া কাঁপিয়ে শোয়ের ড্রয়ের একষট্টি ছাপ্পান্ন"
+            .split(' ')
     {
         assert!(checker.correct(word), "{word}");
+    }
+}
+
+#[cfg(feature = "embedded-dictionary")]
+#[test]
+fn words_spelled_by_ear_find_the_right_word() {
+    let checker = SpellChecker::embedded().expect("embedded dictionary");
+    // The number is the lowest place the right word may take.
+    for (wrong, right, lowest) in [
+        ("বিসশবাসি", "বিশ্বাসী", 1),
+        ("বিসশবাসি", "বিশ্ববাসী", 2),
+        ("বিশশোবাসি", "বিশ্ববাসী", 3),
+        ("সাদিনতা", "স্বাধীনতা", 1),
+        ("পরিকসা", "পরীক্ষা", 1),
+        ("শিকখক", "শিক্ষক", 1),
+        ("জিগগাসা", "জিজ্ঞাসা", 1),
+        ("গুরুততো", "গুরুত্ব", 1),
+        ("গনতোনতরো", "গণতন্ত্র", 1),
+        ("প্রিথিবি", "পৃথিবী", 1),
+        ("সাসতো", "স্বাস্থ্য", 5),
+        // A doubled letter at the start is two syllables, not a missing হসন্ত.
+        ("শশুর", "শ্বশুর", 1),
+    ] {
+        let suggestions = checker.suggest(wrong, 5);
+        assert!(
+            suggestions.iter().take(lowest).any(|word| word == right),
+            "{wrong}: {suggestions:?}"
+        );
     }
 }

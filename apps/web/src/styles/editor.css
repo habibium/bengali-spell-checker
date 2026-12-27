@@ -595,13 +595,6 @@ html.editor-page,
   }
 }
 
-.suggest-word {
-  margin: 0.25rem 0.55rem 0.15rem;
-  color: var(--muted);
-  font-family: var(--font-editor);
-  font-size: 1.125rem;
-}
-
 .suggest-note {
   margin: 0.1rem 0.55rem 0.35rem;
   color: var(--muted);

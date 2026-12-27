@@ -22,17 +22,17 @@ Test data:
 
 Suggestions are compared after normalization, so the raw dictionary is not penalized for suggesting precomposed ড় ঢ় য়. When the listed correction is itself a variant in `data/variants.txt` (five Wikipedia pairs, such as সঙ্গিত → সঙ্গীত), its Academy form also counts as the right fix, because suggestions offer the Academy form.
 
-Results from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,054 entries.
+Results from 2026-12-27, with speed and load from 2026-12-26 (nspell 2.1.5 for the source column, Rust core via WebAssembly for the built columns, Node 26.15.1, Linux). This `build:dictionary` run wrote 102,055 entries.
 
 | Metric | Source dictionary, raw input | Built dictionary, Rust engine | Built dictionary, strict |
 |---|---|---|---|
 | Correct spelling accepted (604 pairs) | 85.8% | 100.0% | 100.0% |
 | Misspelling caught | 91.1% | 91.1% | 98.2% |
-| Right fix is the first suggestion | 60.8% | 76.7% | 83.4% |
-| Right fix in the top 5 | 67.4% | 84.3% | 91.6% |
+| Right fix is the first suggestion | 60.8% | 82.5% | 89.4% |
+| Right fix in the top 5 | 67.4% | 87.1% | 94.2% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
-| False positives on science text (10603 words) | 22.5% (2384) | 4.6% (491) | 4.7% (499) |
+| False positives on science text (10603 words) | 22.5% (2384) | 4.6% (490) | 4.7% (498) |
 | Dictionary load | 4.7 s | 0.2 s | — |
 | Heap after load | 379 MB | 0 MB | — |
 | Check, per word | 0.1 µs | 2.7 µs | 4.1 µs |
@@ -43,10 +43,10 @@ Real typos (Wikipedia), 410 pairs. Both columns are the built dictionary. Non-st
 | Metric | Non-strict | Strict |
 |---|---|---|
 | Misspelling caught | 78.3% | 93.4% |
-| Right fix is the first suggestion | 72.9% | 87.6% |
-| Right fix in the top 5 | 75.4% | 90.5% |
-| Right fix is the first suggestion, among caught | 93.1% | 93.7% |
-| Right fix in the top 5, among caught | 96.3% | 96.9% |
+| Right fix is the first suggestion | 74.4% | 89.3% |
+| Right fix in the top 5 | 76.8% | 92.0% |
+| Right fix is the first suggestion, among caught | 95.0% | 95.6% |
+| Right fix in the top 5, among caught | 98.1% | 98.4% |
 | Suggest, median / p95 | 52 / 169 ms | 44 / 154 ms |
 
 The same pairs by half:
@@ -54,8 +54,14 @@ The same pairs by half:
 | Metric | Training, non-strict | Training, strict | Held-out, non-strict | Held-out, strict |
 |---|---|---|---|---|
 | Misspelling caught | 79.7% | 94.3% | 76.8% | 92.4% |
-| Right fix is the first suggestion | 75.5% | 89.6% | 70.2% | 85.4% |
-| Right fix in the top 5 | 77.4% | 92.0% | 73.2% | 88.9% |
+| Right fix is the first suggestion | 76.9% | 91.5% | 71.7% | 86.9% |
+| Right fix in the top 5 | 78.8% | 93.4% | 74.7% | 90.4% |
+
+### Words spelled by ear (2026-12-27)
+
+A reader typed বিসশবাসি for বিশ্বাসী and got বিসিসি. Suggestions now include words that sound like the query: হসন্ত and doubled consonants are ignored, look-alike letters (শ ষ স, ন ণ, ি ী, ক্ষ খ, জ্ঞ গ্গ, ৃ রি) count as one, and ব, ম and য ফলা may be missing. A match that also needs aspirated letters folded (দ for ধ) or ো ignored (বিশশোবাসি for বিশ্ববাসী) ranks lower. The scan covers the 99,978 words with a known frequency and added no measurable time when both builds ran back to back. The first suggestion is right for 89.4% of the complex-word pairs in strict mode, up from 83.4%, and for 89.3% of the Wikipedia pairs, up from 87.6%.
+
+Two held-out pairs (শশুর, সম্মননা) were seen while the rules were refined. Both were already right before this change, but the held-out half is no longer strictly unseen for suggestions, so "Typos nobody tuned for" below and the website keep the scores measured before it.
 
 ### খ্রিষ্ট is the standard spelling (2026-12-26)
 
@@ -134,7 +140,7 @@ This table is from the 2026-12-13 dictionary fixes; before them they were 75.3%,
 
 ## Engine comparison
 
-Measured on 2026-12-26 with `packages/bengali-spell-checker/eval/compare/run.ts` (Node 26.15.1, Linux). Every input word is passed through `normalize` first. Suggestions are passed through the same function before they are compared with the correction, and each checker is asked for 10 suggestions. A fix is counted across all pairs, including misspellings the checker accepted. Suggestion time is the checker's own call, after one discarded warmup, and only for the misspellings that checker flagged. The table rounds that time to the nearest millisecond.
+Measured on 2026-12-26 with `packages/bengali-spell-checker/eval/compare/run.ts` (Node 26.15.1, Linux); the bnspell suggestion scores under "All pairs" are from 2026-12-27. Every input word is passed through `normalize` first. Suggestions are passed through the same function before they are compared with the correction, and each checker is asked for 10 suggestions. A fix is counted across all pairs, including misspellings the checker accepted. Suggestion time is the checker's own call, after one discarded warmup, and only for the misspellings that checker flagged. The table rounds that time to the nearest millisecond.
 
 bnspell is the built dictionary through the WebAssembly build of the Rust core, the same engine as the built columns above, so its scores here differ slightly only because it is asked for 10 suggestions instead of 5. Strict mode, the default, is that checker with variants flagged. The other columns are other products, not other modes of this one.
 
@@ -183,10 +189,10 @@ The complex-word list was used while this dictionary was built, so it favours bn
 |---|---|---|---|---|---|---|---|---|---|
 | Correct spelling accepted (604 pairs) | 100.0% | 100.0% | 85.8% | 93.5% | 88.2% | 85.3% | 2.8% | 97.0% | 98.3% |
 | Misspelling caught | 91.1% | 98.2% | 90.2% | 89.9% | 58.9% | 87.6% | 100.0% | 85.9% | 44.7% |
-| Right fix is the first suggestion | 76.5% | 83.3% | 61.1% | 66.1% | 24.3% | 40.9% | 2.6% | 57.8% | 21.7% |
-| Right fix in the top 5 | 84.3% | 91.6% | 66.6% | 72.8% | 36.1% | 64.4% | 2.8% | 63.2% | 34.8% |
-| Right fix is the first suggestion, among caught | 84.0% | 84.8% | 67.7% | 73.5% | 41.3% | 46.7% | 2.6% | 67.2% | 48.5% |
-| Right fix in the top 5, among caught | 92.5% | 93.3% | 73.8% | 81.0% | 61.2% | 73.5% | 2.8% | 73.6% | 77.8% |
+| Right fix is the first suggestion | 82.5% | 89.4% | 61.1% | 66.1% | 24.3% | 40.9% | 2.6% | 57.8% | 21.7% |
+| Right fix in the top 5 | 87.1% | 94.2% | 66.6% | 72.8% | 36.1% | 64.4% | 2.8% | 63.2% | 34.8% |
+| Right fix is the first suggestion, among caught | 90.5% | 91.1% | 67.7% | 73.5% | 41.3% | 46.7% | 2.6% | 67.2% | 48.5% |
+| Right fix in the top 5, among caught | 95.6% | 96.0% | 73.8% | 81.0% | 61.2% | 73.5% | 2.8% | 73.6% | 77.8% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) | 15.3% (45) | 3.1% (9) | 4.4% (13) | 29.3% (86) | 63.6% (187) | 10.5% (31) | 0.3% (1) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) | 14.2% (18) | 7.9% (10) | 6.3% (8) | 32.3% (41) | 48.0% (61) | 18.1% (23) | 3.9% (5) |
 | Suggest samples | 550 | 593 | 545 | 543 | 356 | 529 | 604 | 519 | 270 |
@@ -198,10 +204,10 @@ Real typos (Wikipedia), 410 pairs.
 |---|---|---|---|---|---|---|---|---|---|
 | Correct spelling accepted (410 pairs) | 100.0% | 99.0% | 88.0% | 94.6% | 91.7% | 58.5% | 7.6% | 92.7% | 96.3% |
 | Misspelling caught | 78.3% | 93.4% | 89.3% | 89.0% | 53.9% | 87.8% | 99.0% | 82.2% | 37.8% |
-| Right fix is the first suggestion | 72.4% | 87.6% | 65.9% | 70.0% | 27.8% | 29.8% | 6.1% | 46.1% | 21.2% |
-| Right fix in the top 5 | 74.9% | 90.0% | 71.7% | 77.1% | 42.2% | 43.2% | 6.8% | 48.3% | 31.5% |
-| Right fix is the first suggestion, among caught | 92.5% | 93.7% | 73.8% | 78.6% | 51.6% | 33.9% | 6.2% | 56.1% | 56.1% |
-| Right fix in the top 5, among caught | 95.6% | 96.3% | 80.3% | 86.6% | 78.3% | 49.2% | 6.9% | 58.8% | 83.2% |
+| Right fix is the first suggestion | 73.9% | 89.0% | 65.9% | 70.0% | 27.8% | 29.8% | 6.1% | 46.1% | 21.2% |
+| Right fix in the top 5 | 76.3% | 91.5% | 71.7% | 77.1% | 42.2% | 43.2% | 6.8% | 48.3% | 31.5% |
+| Right fix is the first suggestion, among caught | 94.4% | 95.3% | 73.8% | 78.6% | 51.6% | 33.9% | 6.2% | 56.1% | 56.1% |
+| Right fix in the top 5, among caught | 97.5% | 97.9% | 80.3% | 86.6% | 78.3% | 49.2% | 6.9% | 58.8% | 83.2% |
 | Suggest samples | 321 | 383 | 366 | 365 | 221 | 360 | 406 | 337 | 155 |
 | Suggest, median / p95 | 43 / 152 ms | 60 / 237 ms | 1 / 96 ms | 0 / 80 ms | 133 / 194 ms | 0 / 1 ms | 0 / 0 ms | 1 / 4 ms | 3 / 5 ms |
 

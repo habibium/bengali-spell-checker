@@ -16,6 +16,8 @@ const MISSING_POSITION: f64 = 12.0;
 /// Added when a hasant, ফলা, or keyboard repair is not already a one-edit confusion.
 /// Spellbook's first five score 8, so 4 puts the repair ahead of them. Frequency cannot cross 4.
 const REPAIR_BUMP: f64 = 4.0;
+/// A word that only sounds right with aspirated letters folded together or ো left out.
+const LOOSE_SOUND_BUMP: f64 = 0.0;
 /// One point past the gap from one edit (16) to spellbook's top five (8).
 /// Eight still left a name ahead of the worse ordinary fix; frequency cannot close 9.
 const NAME_PENALTY: f64 = 9.0;
@@ -233,6 +235,7 @@ fn candidates(
         spell_pos.entry(item).or_insert(pos);
     }
 
+    let sound = Sound::new(query);
     let mut distance = HashMap::new();
     for edit in confuse(query, variants) {
         if edit.word == query {
@@ -264,6 +267,7 @@ fn candidates(
             Some(*pos),
             freq.get(word).copied().unwrap_or(0),
             how == Accepted::Compound || is_name(names, word),
+            sound.bump(word),
         ));
     }
     for (word, dist) in &distance {
@@ -281,6 +285,7 @@ fn candidates(
             None,
             freq.get(word).copied().unwrap_or(0),
             how == Accepted::Compound || is_name(names, word),
+            sound.bump(word),
         ));
     }
     // Not a confusion edit, so this does not enter tier 0. Position 0 lets the repair bump
@@ -289,6 +294,11 @@ fn candidates(
     push_keyboard_vowel(query, &mut repairs);
     push_hasant(query, &mut repairs);
     push_phola(query, &mut repairs);
+    repairs.extend(
+        freq.keys()
+            .filter(|word| sound.bump(word).is_some())
+            .cloned(),
+    );
     for word in repairs {
         if word == query || seen.contains(&word) {
             continue;
@@ -299,9 +309,147 @@ fn candidates(
         let count = freq.get(&word).copied().unwrap_or(0);
         let name = how == Accepted::Compound || is_name(names, &word);
         seen.insert(word.clone());
-        ranked.push(features(query, word, None, Some(0), count, name));
+        let alike = sound.bump(&word);
+        ranked.push(features(query, word, None, Some(0), count, name, alike));
     }
     ranked
+}
+
+/// The query as someone who spells by ear hears it, to find words that sound the same.
+struct Sound {
+    initial: char,
+    close: Vec<String>,
+    loose: Vec<String>,
+}
+
+impl Sound {
+    fn new(query: &str) -> Self {
+        let keys = |loose| {
+            let mut keys = Vec::new();
+            for silent in [false, true] {
+                let key = sound_key(query, true, silent, loose);
+                // A final ো is often the vowel nobody writes: গুরুততো → গুরুত্ব.
+                keys.extend(key.strip_suffix('ো').map(str::to_string));
+                keys.push(key);
+            }
+            keys
+        };
+        Self {
+            initial: query.chars().next().map_or(' ', initial_sound),
+            close: keys(false),
+            loose: keys(true),
+        }
+    }
+
+    /// The bump for a word that sounds like the query.
+    fn bump(&self, word: &str) -> Option<f64> {
+        if word.chars().next().map(initial_sound) != Some(self.initial) {
+            return None;
+        }
+        let heard = |keys: &[String], loose| {
+            [false, true]
+                .into_iter()
+                .any(|silent| keys.contains(&sound_key(word, false, silent, loose)))
+        };
+        if heard(&self.close, false) {
+            Some(REPAIR_BUMP)
+        } else if heard(&self.loose, true) {
+            Some(LOOSE_SOUND_BUMP)
+        } else {
+            None
+        }
+    }
+}
+
+/// Folds letters that sound alike and drops হসন্ত and doubled consonants. `silent` also drops
+/// ব, ম and য ফলা; `loose` also folds aspirated letters and drops ো. In a query, letters side by side count
+/// as doubled even without a হসন্ত, because that is the mistake.
+fn sound_key(word: &str, query: bool, silent: bool, loose: bool) -> String {
+    let mut out = String::with_capacity(word.len());
+    let mut chars = word.chars().peekable();
+    let mut joined = false;
+    while let Some(mut ch) = chars.next() {
+        if ch == HASANT {
+            joined = true;
+            if silent
+                && chars
+                    .next_if(|next| matches!(next, 'ব' | 'ম' | 'য'))
+                    .is_some()
+            {
+                joined = false;
+            }
+            continue;
+        }
+        if chars.next_if_eq(&NUKTA).is_some() {
+            ch = if ch == 'য' { 'এ' } else { 'র' };
+        }
+        let last = out.chars().next_back();
+        let folded = match ch {
+            CHANDRA | VISARGA => continue,
+            // The same vowel is often left unwritten: বিশশোবাসি → বিশ্ববাসী.
+            'ো' if loose => continue,
+            'ৃ' => {
+                out.push_str("রি");
+                joined = false;
+                continue;
+            }
+            'ঞ' if joined && last == Some('জ') => {
+                out.pop();
+                'গ'
+            }
+            'শ' | 'ষ' | 'স' | 'খ' if (joined || query) && last == Some('ক') => {
+                out.pop();
+                'খ'
+            }
+            'শ' | 'ষ' => 'স',
+            'ণ' | 'ঞ' => 'ন',
+            'য' => 'জ',
+            'ঙ' => 'ং',
+            'ৎ' => 'ত',
+            'ী' => 'ি',
+            'ূ' => 'ু',
+            'ঈ' => 'ই',
+            'ঊ' => 'উ',
+            _ => ch,
+        };
+        let folded = if loose { unaspirated(folded) } else { folded };
+        let doubled = out.ends_with(folded)
+            && is_consonant(folded)
+            && (joined || (query && out.len() > folded.len_utf8()));
+        if !doubled {
+            out.push(folded);
+        }
+        joined = false;
+    }
+    out
+}
+
+fn unaspirated(ch: char) -> char {
+    match ch {
+        'খ' => 'ক',
+        'ঘ' => 'গ',
+        'ছ' => 'চ',
+        'ঝ' => 'জ',
+        'ঠ' => 'ট',
+        'ঢ' => 'ড',
+        'থ' => 'ত',
+        'ধ' => 'দ',
+        'ফ' => 'প',
+        'ভ' => 'ব',
+        _ => ch,
+    }
+}
+
+/// A coarse first-letter class, so most of the word list is skipped without building a key.
+fn initial_sound(ch: char) -> char {
+    match unaspirated(ch) {
+        'য' | 'গ' => 'জ',
+        'শ' | 'ষ' => 'স',
+        'ণ' => 'ন',
+        'ঈ' => 'ই',
+        'ঊ' => 'উ',
+        other => other,
+    }
 }
 
 /// এ typed for the look-alike ত্র: পাএ → পাত্র. এ stays at the start of a word, where it belongs.
@@ -349,6 +497,7 @@ fn features(
     pos: Option<u32>,
     count: u64,
     name: bool,
+    alike: Option<f64>,
 ) -> Ranked {
     let mut tier = 4u8;
     if let Some(pos) = pos {
@@ -365,10 +514,13 @@ fn features(
         adjust = -LOST_REPH_PENALTY;
     }
     // A late spellbook slot would bury the repair under its position penalty.
-    if tier > 0 && is_repair(query, &word) {
+    let repair = is_repair(query, &word).then_some(REPAIR_BUMP).or(alike);
+    if tier > 0
+        && let Some(bump) = repair
+    {
         tier = 1;
         pos = 0;
-        adjust = REPAIR_BUMP;
+        adjust = bump;
     }
     Ranked {
         word,

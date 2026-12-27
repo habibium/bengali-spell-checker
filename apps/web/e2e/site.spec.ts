@@ -15,7 +15,7 @@ for (const lang of ["bn", "en"] as const) {
       await expect(page.locator('link[hreflang="bn"]')).toHaveAttribute("href", `https://bnspell.habibium.com/bn/${slug}`);
       await expect(page.locator('link[hreflang="en"]')).toHaveAttribute("href", `https://bnspell.habibium.com/${slug}`);
       await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute("href", `https://bnspell.habibium.com/${slug}`);
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://bnspell.habibium.com/og.jpg");
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /^https:\/\/bnspell\.habibium\.com\/og\.jpg\?v=[0-9a-f]{8}$/);
       await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
       await expect(page.locator(".site-header .header-cta")).toHaveAttribute("href", `${prefix[lang]}editor/`);
       await expect(page.locator("h1")).toHaveCount(1);
@@ -172,7 +172,7 @@ for (const lang of ["bn", "en"] as const) {
   test(`${lang} home page has its own film and poster`, async ({ page, request }) => {
     await page.goto(prefix[lang]);
     const film = page.locator("video.film");
-    await expect(film).toHaveAttribute("src", `/launch-${lang}.mp4`);
+    await expect(film).toHaveAttribute("src", new RegExp(`^/launch-${lang}\\.mp4\\?v=[0-9a-f]{8}$`));
     for (const attribute of ["src", "poster"]) {
       const response = await request.head((await film.getAttribute(attribute))!);
       expect(response.status(), attribute).toBe(200);

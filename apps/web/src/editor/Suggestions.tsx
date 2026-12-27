@@ -151,14 +151,13 @@ export function Suggestions({
       >
         {target ? (
           <>
-            <p className="suggest-word" lang="bn">
-              {target.word}
-            </p>
             {target.kind === "variant" ? (
               <p className="suggest-note">{t.variantNote}</p>
             ) : null}
             {suggestions === null ? <p className="suggest-note">{t.lookingUp}</p> : null}
-            {suggestions?.length === 0 ? <p className="suggest-note">{t.noSuggestions}</p> : null}
+            {suggestions ? (
+              <p className="suggest-note">{suggestions.length > 0 ? t.pick : t.noSuggestions}</p>
+            ) : null}
             <div ref={menuRef} aria-label={t.suggestionsFor(target.word)} aria-busy={suggestions === null}>
               {suggestions?.map((suggestion) => (
                 <button key={suggestion} type="button" lang="bn" onClick={() => onReplace(suggestion)}>

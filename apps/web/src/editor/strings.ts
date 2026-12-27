@@ -59,6 +59,7 @@ export interface EditorStrings {
   variantNote: string;
   lookingUp: string;
   noSuggestions: string;
+  pick: string;
   suggestionsFor: (word: string) => string;
   ignore: string;
   addWord: string;
@@ -131,6 +132,7 @@ export const bn: EditorStrings = {
   variantNote: "বাংলা একাডেমির প্রমিত বানান অন্যটি।",
   lookingUp: "সাজেশন খোঁজা হচ্ছে…",
   noSuggestions: "কোনো সাজেশন নেই",
+  pick: "ঠিক বানানটিতে চাপুন",
   suggestionsFor: (word) => `${word}-এর সাজেশন`,
   ignore: "এড়িয়ে যান",
   addWord: "অভিধানে যোগ করুন",
@@ -200,6 +202,7 @@ export const en: EditorStrings = {
   variantNote: "Bangla Academy prefers another spelling.",
   lookingUp: "Looking up suggestions…",
   noSuggestions: "No suggestions",
+  pick: "Tap the right spelling",
   suggestionsFor: (word) => `Suggestions for ${word}`,
   ignore: "Ignore",
   addWord: "Add to dictionary",

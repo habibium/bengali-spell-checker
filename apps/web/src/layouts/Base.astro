@@ -2,6 +2,7 @@
 import "@fontsource/tiro-bangla/400.css";
 import "@fontsource-variable/anek-bangla/wght.css";
 import "../styles/tokens.css";
+import { asset } from "../site/asset.ts";
 import { SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
 
 const { lang, page, title, description, htmlClass, bodyClass, noindex = false, schemas = [] } = Astro.props;
 const canonical = page ? new URL(href(lang, page), SITE).href : null;
-const image = new URL("/og.jpg", SITE).href;
+const image = new URL(asset("/og.jpg"), SITE).href;
 const imageAlt =
   lang === "bn"
     ? "বাংলা স্পেল চেকার ৭৬ লাখ শব্দরূপ চেনে, Firefox-এর অভিধান ৩৭ লাখ, LibreOffice ৩৬ লাখ, পেছনে সারি সারি বাংলা শব্দ"

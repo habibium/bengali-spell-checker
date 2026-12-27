@@ -79,20 +79,19 @@ CUES = [
     *[(980 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(6)], (1078, "air", 0.7), *[(1098 + round(20 / 3 * n), f"pop{n % 3 + 1}", 0.38) for n in range(4)],
     (1181, "stone", 0.9), (1182, "bass", 0.3),
 ]
-# The Bengali voiceover: film frame, then where the phrase sits in its recording (seconds).
+# The Bengali voiceover, one take: film frame, then where the phrase sits in the recording (seconds).
+# Cuts fall only in the speaker's own pauses, and the take keeps its own dynamics.
 VOICE = [
-    (12, 0.08, 1.42), (101, 2.62, 3.24), (144, 3.32, 4.14), (163, 4.28, 4.98), (178, 5.14, 6.12),
-    (216, 7.04, 9.02), (299, 9.90, 11.04), (357, 0.10, 1.34, "voice-bn-3"), (466, 14.10, 16.48),
-    (593, 17.08, 19.06), (672, 19.56, 22.06), (753, 0.24, 1.72, "voice-bn-2"), (800, 2.06, 3.06, "voice-bn-2"), (850, 4.12, 5.16, "voice-bn-2"), (888, 6.36, 7.40, "voice-bn-2"),
-    (981, 22.88, 26.10), (1089, 26.80, 29.70),
-    (1196, 30.24, 31.74), (1260, 32.06, 34.12),
+    (12, 0.04, 1.12), (112, 1.48, 4.72), (218, 5.14, 6.84), (299, 7.39, 8.46), (357, 8.73, 9.97), (466, 10.50, 12.36),
+    (593, 12.62, 14.36), (672, 14.59, 17.03), (753, 17.39, 18.72), (800, 18.93, 19.80), (850, 20.13, 21.05), (888, 21.28, 22.12),
+    (981, 22.49, 25.50), (1089, 25.77, 28.45), (1196, 28.76, 30.24), (1260, 30.50, 32.32),
 ]
 FILM = 1340
-takes = {name: load(name) for name in ("voice-bn", "voice-bn-2", "voice-bn-3")}
+take = load("voice-bn")
+take *= 10 ** ((-19 - loudness(take)) / 20)
 voice = np.zeros((int(FILM / 30 * SR), 2), np.float32)
-for frame, a, b, *take in VOICE:
-    x, n = takes[take[0] if take else "voice-bn"][int(a * SR):int(b * SR)].copy(), int(0.03 * SR)
-    x *= 10 ** ((-19 - loudness(x)) / 20)  # every line equally loud
+for frame, a, b in VOICE:
+    x, n = take[int(a * SR):int(b * SR)].copy(), int(0.03 * SR)
     x[:n] *= np.linspace(0, 1, n)[:, None]
     x[-n:] *= np.linspace(1, 0, n)[:, None]
     at = int(frame / 30 * SR)

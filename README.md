@@ -270,7 +270,7 @@ The Hunspell files are a translation of the engine. They take compounds, removal
 
 ## Accuracy
 
-Numbers below are from 2026-12-26, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 410 Wikipedia pairs are spelling fixes from articles, counted once each.
+Numbers below are from 2026-12-27, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 410 Wikipedia pairs are spelling fixes from articles, counted once each.
 
 complex-words, 604 pairs:
 
@@ -278,23 +278,23 @@ complex-words, 604 pairs:
 | --- | --- | --- |
 | Correct spelling accepted | 100.0% | 100.0% |
 | Misspelling caught | 91.1% | 98.2% |
-| Right fix is the first suggestion | 76.7% | 83.4% |
-| Right fix in the top 5 | 84.3% | 91.6% |
+| Right fix is the first suggestion | 82.5% | 89.4% |
+| Right fix in the top 5 | 87.1% | 94.2% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) |
-| False positives on science text (10,603 words) | 4.6% (491) | 4.7% (499) |
+| False positives on science text (10,603 words) | 4.6% (490) | 4.7% (498) |
 
 Wikipedia typos, 410 pairs:
 
 | Metric | Non-strict | Strict |
 | --- | --- | --- |
 | Misspelling caught | 78.3% | 93.4% |
-| Right fix is the first suggestion | 72.9% | 87.6% |
-| Right fix in the top 5 | 75.4% | 90.5% |
+| Right fix is the first suggestion | 74.4% | 89.3% |
+| Right fix in the top 5 | 76.8% | 92.0% |
 
 The science text comes from Bengali Wikipedia articles, with misspellings corrected. The words flagged there are mostly technical terms that are not in the dictionary.
 
-[BENCHMARKS.md](BENCHMARKS.md#engine-comparison) also compares seven other Bengali checkers on the same words. On 198 real typos that were never used to improve this dictionary, the right fix comes first this often:
+[BENCHMARKS.md](BENCHMARKS.md#engine-comparison) also compares seven other Bengali checkers on the same words. On 198 real typos that had not been used to improve it, measured on 2026-12-26, the right fix came first this often:
 
 | Checker | Right fix first |
 | --- | --- |

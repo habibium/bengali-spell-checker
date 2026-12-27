@@ -4,6 +4,7 @@ import LiveEditor from "../../components/LiveEditor.astro";
 import SpeedTest from "../../components/SpeedTest.astro";
 import Vocabulary from "../../components/Vocabulary.astro";
 import Site from "../../layouts/Site.astro";
+import { asset } from "../../site/asset.ts";
 import { BROWSER_STORES, MARKETPLACE, href, langPaths, ui, type Lang, type PageKey } from "../../site/i18n.ts";
 import { faqSchema, organizationSchema, webAppSchema, websiteSchema, type FaqEntry } from "../../site/schema.ts";
 
@@ -205,8 +206,8 @@ const schemas = [
       preload="none"
       width="1920"
       height="1080"
-      poster={`/launch-${lang}.jpg`}
-      src={`/launch-${lang}.mp4`}
+      poster={asset(`/launch-${lang}.jpg`)}
+      src={asset(`/launch-${lang}.mp4`)}
       aria-label={copy.film}></video>
   </section>
 
