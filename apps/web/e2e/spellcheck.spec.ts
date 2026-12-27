@@ -57,6 +57,7 @@ test("underlines a misspelling, replaces it in one undo step, and ignores it", a
   await mark.click();
   const fix = suggestion(page, "ব্যবহার");
   await expect(fix).toBeVisible();
+  await expect(page.locator(".suggest-popover")).toContainText("Tap the right spelling");
   await page.screenshot({ path: "test-results/suggestions.png" });
   await fix.click();
   await expect(page.locator(".cm-content")).toContainText("ব্যবহার");
@@ -205,11 +206,11 @@ test("F8 and Shift+F8 move between misspellings", async ({ page }) => {
   await page.keyboard.insertText("ব্যাবহার করার আগে বাংলাদেস দেখো।");
   await expect(page.locator(".cm-lintRange-error")).toHaveCount(2);
   await page.keyboard.press("F8");
-  await expect(page.locator(".suggest-word")).toHaveText("ব্যাবহার");
+  await expect(page.locator(".suggest-popover").getByLabel("Suggestions for ব্যাবহার")).toBeVisible();
   await page.keyboard.press("F8");
-  await expect(page.locator(".suggest-word")).toHaveText("বাংলাদেস");
+  await expect(page.locator(".suggest-popover").getByLabel("Suggestions for বাংলাদেস")).toBeVisible();
   await page.keyboard.press("Shift+F8");
-  await expect(page.locator(".suggest-word")).toHaveText("ব্যাবহার");
+  await expect(page.locator(".suggest-popover").getByLabel("Suggestions for ব্যাবহার")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".suggest-popover")).toBeHidden();
   await expect(page.locator(".cm-content")).toBeFocused();
