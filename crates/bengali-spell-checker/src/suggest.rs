@@ -16,7 +16,7 @@ const MISSING_POSITION: f64 = 12.0;
 /// Added when a hasant, ফলা, or keyboard repair is not already a one-edit confusion.
 /// Spellbook's first five score 8, so 4 puts the repair ahead of them. Frequency cannot cross 4.
 const REPAIR_BUMP: f64 = 4.0;
-/// A word that only sounds right with aspirated letters folded together.
+/// A word that only sounds right with aspirated letters folded together or ো left out.
 const LOOSE_SOUND_BUMP: f64 = 0.0;
 /// One point past the gap from one edit (16) to spellbook's top five (8).
 /// Eight still left a name ahead of the worse ordinary fix; frequency cannot close 9.
@@ -362,7 +362,7 @@ impl Sound {
 }
 
 /// Folds letters that sound alike and drops হসন্ত and doubled consonants. `silent` also drops
-/// ব, ম and য ফলা; `loose` folds aspirated letters too. In a query, letters side by side count
+/// ব, ম and য ফলা; `loose` also folds aspirated letters and drops ো. In a query, letters side by side count
 /// as doubled even without a হসন্ত, because that is the mistake.
 fn sound_key(word: &str, query: bool, silent: bool, loose: bool) -> String {
     let mut out = String::with_capacity(word.len());
@@ -386,6 +386,8 @@ fn sound_key(word: &str, query: bool, silent: bool, loose: bool) -> String {
         let last = out.chars().next_back();
         let folded = match ch {
             CHANDRA | VISARGA => continue,
+            // The same vowel is often left unwritten: বিশশোবাসি → বিশ্ববাসী.
+            'ো' if loose => continue,
             'ৃ' => {
                 out.push_str("রি");
                 joined = false;

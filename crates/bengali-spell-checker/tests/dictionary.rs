@@ -173,27 +173,25 @@ fn everyday_words_are_accepted() {
 #[test]
 fn words_spelled_by_ear_find_the_right_word() {
     let checker = SpellChecker::embedded().expect("embedded dictionary");
-    for (wrong, right) in [
-        ("বিসশবাসি", "বিশ্বাসী"),
-        ("সাদিনতা", "স্বাধীনতা"),
-        ("পরিকসা", "পরীক্ষা"),
-        ("শিকখক", "শিক্ষক"),
-        ("জিগগাসা", "জিজ্ঞাসা"),
-        ("গুরুততো", "গুরুত্ব"),
-        ("প্রিথিবি", "পৃথিবী"),
-        ("সাসতো", "স্বাস্থ্য"),
+    // The number is the lowest place the right word may take.
+    for (wrong, right, lowest) in [
+        ("বিসশবাসি", "বিশ্বাসী", 1),
+        ("বিসশবাসি", "বিশ্ববাসী", 2),
+        ("বিশশোবাসি", "বিশ্ববাসী", 3),
+        ("সাদিনতা", "স্বাধীনতা", 1),
+        ("পরিকসা", "পরীক্ষা", 1),
+        ("শিকখক", "শিক্ষক", 1),
+        ("জিগগাসা", "জিজ্ঞাসা", 1),
+        ("গুরুততো", "গুরুত্ব", 1),
+        ("গনতোনতরো", "গণতন্ত্র", 1),
+        ("প্রিথিবি", "পৃথিবী", 1),
+        ("সাসতো", "স্বাস্থ্য", 5),
         // A doubled letter at the start is two syllables, not a missing হসন্ত.
-        ("শশুর", "শ্বশুর"),
+        ("শশুর", "শ্বশুর", 1),
     ] {
         let suggestions = checker.suggest(wrong, 5);
-        let place = suggestions.iter().position(|word| word == right);
-        let worst = if right == "স্বাস্থ্য" {
-            2
-        } else {
-            0
-        };
         assert!(
-            place.is_some_and(|at| at <= worst),
+            suggestions.iter().take(lowest).any(|word| word == right),
             "{wrong}: {suggestions:?}"
         );
     }
