@@ -63,7 +63,7 @@ export const ogLocale: Record<Lang, string> = { bn: "bn_BD", en: "en_US" };
 
 export const ui = {
   bn: {
-    name: "বাংলা বানান যাচাই",
+    name: "বাংলা স্পেল চেকার",
     otherName: "Bengali Spell Checker",
     skip: "মূল কনটেন্টে যান",
     home: "হোম পেজ",
@@ -107,7 +107,7 @@ export const ui = {
   },
   en: {
     name: "Bengali Spell Checker",
-    otherName: "বাংলা বানান যাচাই",
+    otherName: "বাংলা স্পেল চেকার",
     skip: "Skip to content",
     home: "Home",
     cta: "Open editor",

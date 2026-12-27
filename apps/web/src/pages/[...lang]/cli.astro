@@ -18,7 +18,7 @@ const download = (name: string) => `curl -LO ${RELEASES}/${name}`;
 const sample = "ঢাকা শহরে বাংলাদেস।";
 
 const title = bn
-  ? "কমান্ড লাইন টুল (bnspell CLI) | বাংলা বানান যাচাই"
+  ? "কমান্ড লাইন টুল (bnspell CLI) | বাংলা স্পেল চেকার"
   : "Command Line Tool (bnspell CLI) | Bengali Spell Checker";
 const description = bn
   ? "bnspell CLI দিয়ে টার্মিনাল থেকে বাংলা ফাইলের বানান চেক করুন। Windows, macOS ও Linux-এ ইনস্টল ও ব্যবহারের গাইড।"
@@ -52,7 +52,7 @@ const schemas = [
     <p class="summary-bar">
       {
         bn
-          ? "অনেক ফাইল একসাথে চেক করতে, CI পাইপলাইনে চালাতে, অথবা স্ক্রিপ্টে বানান যাচাই যোগ করতে ব্যবহার করুন।"
+          ? "অনেক ফাইল একসাথে চেক করতে, CI পাইপলাইনে চালাতে, অথবা স্ক্রিপ্টে স্পেল চেক যোগ করতে ব্যবহার করুন।"
           : "Built for batch checks, scripts, and CI pipelines on Windows, macOS, and Linux."
       }
     </p>

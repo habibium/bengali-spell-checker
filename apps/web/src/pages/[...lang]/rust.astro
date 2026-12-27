@@ -15,10 +15,10 @@ const bn = lang === "bn";
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
 const title = bn
-  ? "bengali-spell-checker Rust ক্রেট | বাংলা বানান যাচাই"
+  ? "bengali-spell-checker Rust ক্রেট | বাংলা স্পেল চেকার"
   : "bengali-spell-checker Rust Crates | Bengali Spell Checker";
 const description = bn
-  ? "Rust অ্যাপ ও সার্ভারে সরাসরি বাংলা বানান যাচাই যোগ করুন। bengali-spell-checker, bnspell-cli ও bnspell-api ক্রেটের ব্যবহার।"
+  ? "Rust অ্যাপ ও সার্ভারে সরাসরি বাংলা বানান চেক করার সুবিধা যোগ করুন। bengali-spell-checker, bnspell-cli ও bnspell-api ক্রেটের ব্যবহার।"
   : "Embed offline Bengali spell checking directly in Rust programs using the bengali-spell-checker crate, with optional embedded dictionary.";
 
 const embedded = `use bengali_spell_checker::SpellChecker;
@@ -90,7 +90,7 @@ const schemas = [
     <p class="lead">
       {
         bn
-          ? "পুরো বানান যাচাই ইঞ্জিন Rust-এ লেখা। ওয়েব এডিটর, npm প্যাকেজ, VS Code এক্সটেনশন, CLI এবং HTTP API সবই এই মূল ক্রেটের ওপর চলে।"
+          ? "পুরো স্পেল চেক ইঞ্জিন Rust-এ লেখা। ওয়েব এডিটর, npm প্যাকেজ, VS Code এক্সটেনশন, CLI এবং HTTP API সবই এই মূল ক্রেটের ওপর চলে।"
           : "The core spell-checking engine is written in Rust. The web editor, npm package, VS Code extension, CLI, and HTTP API all build on this crate."
       }
     </p>

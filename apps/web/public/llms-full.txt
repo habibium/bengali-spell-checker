@@ -1,4 +1,4 @@
-# Bengali Spell Checker (বাংলা বানান যাচাই) - Full Reference
+# Bengali Spell Checker (বাংলা স্পেল চেকার) - Full Reference
 
 Website: https://bnspell.habibium.com
 Bengali site: https://bnspell.habibium.com/bn/
@@ -8,7 +8,7 @@ Public HTTP API: https://bnspell-api.habibium.com (interactive docs at https://b
 
 ## What it is
 
-Bengali Spell Checker (বাংলা বানান যাচাই) is a free, open-source, offline spell checker for Bengali (Bangla) as written in Bangladesh and West Bengal. Bangla Academy spelling is the standard.
+Bengali Spell Checker (বাংলা স্পেল চেকার) is a free, open-source, offline spell checker for Bengali (Bangla) as written in Bangladesh and West Bengal. Bangla Academy spelling is the standard.
 
 The core checker is written in Rust (`bengali-spell-checker` crate). It drives the `bnspell` CLI and `bnspell-api` HTTP server directly, and compiles to WebAssembly for the npm package, the VS Code extension, the browser extension, and the browser editor.
 

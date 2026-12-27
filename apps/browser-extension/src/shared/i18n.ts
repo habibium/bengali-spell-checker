@@ -51,9 +51,9 @@ const enDigits = new Intl.NumberFormat("en");
 export const bn: Strings = {
   lang: "bn",
   number: (value) => bnDigits.format(value),
-  name: "বাংলা বানান যাচাই",
+  name: "বাংলা স্পেল চেকার",
   tagline: "সব ওয়েবসাইটে, পুরোপুরি অফলাইনে",
-  site: "এই সাইটে বানান যাচাই",
+  site: "এই সাইটে বানান চেক",
   siteOff: "এই সাইটে বন্ধ আছে",
   strict: "স্ট্রিক্ট মোড",
   strictHelp: "চালু থাকলে বাংলা একাডেমির প্রমিত বানান থেকে আলাদা বানানেও দাগ পড়ে।",
@@ -75,7 +75,7 @@ export const bn: Strings = {
   remove: (word) => `${word} মুছে ফেলুন`,
   noWords: "এখনো কোনো শব্দ যোগ করা হয়নি।",
   disabledSites: "যেসব সাইটে বন্ধ",
-  disabledHelp: "এই সাইটগুলোতে বানান যাচাই হয় না।",
+  disabledHelp: "এই সাইটগুলোতে বানান চেক হয় না।",
   noDisabledSites: "সব সাইটে চালু আছে।",
   turnOnButton: "চালু করুন",
   turnOn: (site) => `${site} সাইটে চালু করুন`,
@@ -86,7 +86,7 @@ export const bn: Strings = {
   ignore: "এড়িয়ে যান",
   addWord: "অভিধানে যোগ করুন",
   replaceFailed: "এই এডিটরে শব্দটি বদলানো গেল না।",
-  engineFailed: "বানান যাচাই এখন কাজ করছে না।",
+  engineFailed: "স্পেল চেকার এখন কাজ করছে না।",
   close: "বন্ধ করুন",
 };
 
