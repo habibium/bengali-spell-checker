@@ -28,7 +28,7 @@ Results from 2026-12-27, with speed and load from 2026-12-26 (nspell 2.1.5 for t
 |---|---|---|---|
 | Correct spelling accepted (604 pairs) | 85.8% | 100.0% | 100.0% |
 | Misspelling caught | 91.1% | 91.1% | 98.2% |
-| Right fix is the first suggestion | 60.8% | 82.3% | 89.1% |
+| Right fix is the first suggestion | 60.8% | 82.5% | 89.4% |
 | Right fix in the top 5 | 67.4% | 87.1% | 94.2% |
 | False positives on formal text (294 words) | 17.0% (50) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 18.9% (24) | 0.0% (0) | 0.0% (0) |
@@ -59,7 +59,7 @@ The same pairs by half:
 
 ### Words spelled by ear (2026-12-27)
 
-A reader typed বিসশবাসি for বিশ্বাসী and got বিসিসি. Suggestions now include words that sound like the query: হসন্ত and doubled consonants are ignored, look-alike letters (শ ষ স, ন ণ, ি ী, ক্ষ খ, জ্ঞ গ্গ, ৃ রি) count as one, and ব, ম and য ফলা may be missing. A match that also needs aspirated letters folded (দ for ধ) ranks lower. The scan covers the 99,978 words with a known frequency and added no measurable time when both builds ran back to back. The first suggestion is right for 89.1% of the complex-word pairs in strict mode, up from 83.4%, and for 89.3% of the Wikipedia pairs, up from 87.6%.
+A reader typed বিসশবাসি for বিশ্বাসী and got বিসিসি. Suggestions now include words that sound like the query: হসন্ত and doubled consonants are ignored, look-alike letters (শ ষ স, ন ণ, ি ী, ক্ষ খ, জ্ঞ গ্গ, ৃ রি) count as one, and ব, ম and য ফলা may be missing. A match that also needs aspirated letters folded (দ for ধ) or ো ignored (বিশশোবাসি for বিশ্ববাসী) ranks lower. The scan covers the 99,978 words with a known frequency and added no measurable time when both builds ran back to back. The first suggestion is right for 89.4% of the complex-word pairs in strict mode, up from 83.4%, and for 89.3% of the Wikipedia pairs, up from 87.6%.
 
 Two held-out pairs (শশুর, সম্মননা) were seen while the rules were refined. Both were already right before this change, but the held-out half is no longer strictly unseen for suggestions, so "Typos nobody tuned for" below and the website keep the scores measured before it.
 
@@ -189,9 +189,9 @@ The complex-word list was used while this dictionary was built, so it favours bn
 |---|---|---|---|---|---|---|---|---|---|
 | Correct spelling accepted (604 pairs) | 100.0% | 100.0% | 85.8% | 93.5% | 88.2% | 85.3% | 2.8% | 97.0% | 98.3% |
 | Misspelling caught | 91.1% | 98.2% | 90.2% | 89.9% | 58.9% | 87.6% | 100.0% | 85.9% | 44.7% |
-| Right fix is the first suggestion | 82.3% | 89.1% | 61.1% | 66.1% | 24.3% | 40.9% | 2.6% | 57.8% | 21.7% |
+| Right fix is the first suggestion | 82.5% | 89.4% | 61.1% | 66.1% | 24.3% | 40.9% | 2.6% | 57.8% | 21.7% |
 | Right fix in the top 5 | 87.1% | 94.2% | 66.6% | 72.8% | 36.1% | 64.4% | 2.8% | 63.2% | 34.8% |
-| Right fix is the first suggestion, among caught | 90.4% | 90.7% | 67.7% | 73.5% | 41.3% | 46.7% | 2.6% | 67.2% | 48.5% |
+| Right fix is the first suggestion, among caught | 90.5% | 91.1% | 67.7% | 73.5% | 41.3% | 46.7% | 2.6% | 67.2% | 48.5% |
 | Right fix in the top 5, among caught | 95.6% | 96.0% | 73.8% | 81.0% | 61.2% | 73.5% | 2.8% | 73.6% | 77.8% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) | 15.3% (45) | 3.1% (9) | 4.4% (13) | 29.3% (86) | 63.6% (187) | 10.5% (31) | 0.3% (1) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) | 14.2% (18) | 7.9% (10) | 6.3% (8) | 32.3% (41) | 48.0% (61) | 18.1% (23) | 3.9% (5) |

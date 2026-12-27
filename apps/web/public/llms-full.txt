@@ -26,7 +26,7 @@ The core checker is written in Rust (`bengali-spell-checker` crate). It drives t
 Complex-words set (604 pairs):
 - Correct spelling accepted: 100.0% (non-strict), 100.0% (strict)
 - Misspelling caught: 91.1% (non-strict), 98.2% (strict)
-- Right fix is first suggestion: 82.3% (non-strict), 89.1% (strict)
+- Right fix is first suggestion: 82.5% (non-strict), 89.4% (strict)
 - Right fix in top 5: 87.1% (non-strict), 94.2% (strict)
 - False positives on formal text (294 words): 0.0%
 - False positives on informal text (127 words): 0.0%
