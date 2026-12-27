@@ -5,6 +5,45 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.1] - 2026-12-27
+
+### Features
+- **dictionary:** Reject common misspellings and accept everyday loanwords ([8ec68fc](https://github.com/habibium/bengali-spell-checker/commit/8ec68fcf2b59549b1489e025809d77620935d086))
+- **web:** Show what the checker knows with a live test, charts and fewer words ([23a387e](https://github.com/habibium/bengali-spell-checker/commit/23a387e002955efe0adb0c4b72cfa2f958f65958))
+- **web:** Redesign the site and make English the default language ([a898cfa](https://github.com/habibium/bengali-spell-checker/commit/a898cfaaeeb5dc70c38eb9f7291c66eb9df453ff))
+- **web:** Show that checking is offline, instant and AI-free ([87def46](https://github.com/habibium/bengali-spell-checker/commit/87def46e4140dd550856ed746369982e8db76d3b))
+- Rename the Bengali product name to বাংলা স্পেল চেকার ([3f85907](https://github.com/habibium/bengali-spell-checker/commit/3f85907d4e37240d829c503cd4681a6511090912))
+
+### Bug fixes
+- **extension:** Keep textarea underlines while the suggestion menu is open ([11af882](https://github.com/habibium/bengali-spell-checker/commit/11af882d3b6e096853f29de60264692d3ff55796))
+- **extension:** Shorten the English short name to fit Edge's 12 characters ([b7a194b](https://github.com/habibium/bengali-spell-checker/commit/b7a194b59ce7ceeb7d53c5a3efddf2f88b53e2d1))
+- **release:** Keep the Firefox listing when the add-on is still in review ([77bae1b](https://github.com/habibium/bengali-spell-checker/commit/77bae1b3a04cd70f41e9b0bfa5397fd94e3d0932))
+- **dictionary:** Make খ্রিষ্টাব্দ and its family the standard spelling ([139222f](https://github.com/habibium/bengali-spell-checker/commit/139222f2e323d9f24320a75f4e2c8f68024ac033))
+- **dictionary:** Reject impossible spellings and accept শব্দরূপ, সেটুকু, ডকস and ভিএস ([c8d9153](https://github.com/habibium/bengali-spell-checker/commit/c8d91531ba13b733a8b611dcb0fa3257b7b53dd0))
+- Suggest পাত্রী for পাএি, and accept the hundreds and other everyday words ([21a8833](https://github.com/habibium/bengali-spell-checker/commit/21a8833749bd720d9caca3b3cff9acd5b9a168b2))
+
+### Documentation
+- **web:** Update dictionary and benchmark figures ([52ea2de](https://github.com/habibium/bengali-spell-checker/commit/52ea2deb76cb735d9aed3cb73438d2a544392b6b))
+- Bring the README and guides up to date with 0.4.0 ([ea6a922](https://github.com/habibium/bengali-spell-checker/commit/ea6a9226e91364494e1063df704dfc30d671e4ff))
+- Link to the live browser store listings ([dea0c09](https://github.com/habibium/bengali-spell-checker/commit/dea0c09023212512a67e52bad2b69dfe316fa416))
+- **extension:** Record the working Chrome Web Store access ([0432b85](https://github.com/habibium/bengali-spell-checker/commit/0432b858929495a7ae09dce8972930c204e43f19))
+- Compare word forms, names and unseen typos with seven other checkers ([7fe1dbf](https://github.com/habibium/bengali-spell-checker/commit/7fe1dbfa647a4f886b59ddd4dd648bbfa1ecc795))
+- Launch video sources in Bengali and English, wide and vertical ([70a6fe7](https://github.com/habibium/bengali-spell-checker/commit/70a6fe7f29335a98c6e3193d56d03ebb46ff6ded))
+- Rerun the engine comparison without the disputed খ্রিষ্ট pairs ([611fac0](https://github.com/habibium/bengali-spell-checker/commit/611fac03c82513788ee03cbe80bf5725bed1de5e))
+- Rebuild the launch film in HyperFrames ([f9ddca3](https://github.com/habibium/bengali-spell-checker/commit/f9ddca3513b559ce146d918480935b5cd1473f39))
+- Drop the music from the launch film and slow it down ([6abf599](https://github.com/habibium/bengali-spell-checker/commit/6abf59925fff94144ec6be0d560e3d64352aee10))
+- Add a Bengali voiceover to the launch film ([37d20fa](https://github.com/habibium/bengali-spell-checker/commit/37d20fa86dcd6b69a3d5380eb3f9e0c345d6e63e))
+- Replace the ringing sounds in the launch film ([a357ca9](https://github.com/habibium/bengali-spell-checker/commit/a357ca95cd6d7c836d6af217046b1421cdec4e85))
+- Voice the speed scene and drop the beta notice ([a75f216](https://github.com/habibium/bengali-spell-checker/commit/a75f2165285636c8cf71165ca7e59d2dcd0434b5))
+- Even out the voice and soften the bass in the launch film ([799eac6](https://github.com/habibium/bengali-spell-checker/commit/799eac6d54fd4bd4674a93ea5f29c8024647d13a))
+- Add the matrimony post film for Facebook and Reels ([3032fea](https://github.com/habibium/bengali-spell-checker/commit/3032fea5b46dd85b4d23dfffcc8acd7b234e21e1))
+- Say and show বাংলা স্পেল চেকার in the Bengali launch film ([8044de9](https://github.com/habibium/bengali-spell-checker/commit/8044de9a87da8570665d48ffd7b123e67df49b91))
+
+### Other
+- Add the padded 128px Chrome Web Store icon ([9f25791](https://github.com/habibium/bengali-spell-checker/commit/9f25791f4f1f03381f18ea4238cd6b42a16f4659))
+- Build the promo videos from the real extension ([508f356](https://github.com/habibium/bengali-spell-checker/commit/508f35630d878f95dbd0298b1e4339f61465d99a))
+- **extension:** Re-measure typing speed before failing on a slow runner ([80e5452](https://github.com/habibium/bengali-spell-checker/commit/80e54523248040afd28949100490267823e6670c))
+
 ## [0.4.0] - 2026-12-20
 
 ### Features

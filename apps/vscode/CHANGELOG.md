@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- Better suggestions: পাএি now suggests পাত্রী (এ typed for ত্র), and খ্রিষ্টাব্দ and its family are the standard spelling.
+- Catches more real misspellings, including spellings that Bengali doesn't allow at all.
+- Fewer false flags on everyday words: English loanwords in Bengali script, numbers such as আটশো and তিনশো, and words such as শব্দরূপ, সেটুকু, ডকস and ভিএস.
+- The Bengali name is now বাংলা স্পেল চেকার.
+
 ## 0.4.0
 
 - Strict mode is now on by default: widely used non-standard spellings are flagged and the Bangla Academy form is suggested first. Set `bengaliSpellChecker.strict` to `false` to accept them.
