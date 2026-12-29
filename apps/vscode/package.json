@@ -1,6 +1,6 @@
 {
   "name": "bengali-spell-checker-vscode",
-  "displayName": "Bengali Spell Checker",
+  "displayName": "Bangla Spell Checker",
   "publisher": "habibium",
   "version": "0.4.1",
   "description": "Offline Bengali (Bangla) spell checker for Visual Studio Code and the web",
@@ -46,17 +46,17 @@
       {
         "command": "bengaliSpellChecker.checkDocument",
         "title": "Check current document",
-        "category": "Bengali Spell Checker"
+        "category": "Bangla Spell Checker"
       },
       {
         "command": "bengaliSpellChecker.toggle",
         "title": "Toggle",
-        "category": "Bengali Spell Checker"
+        "category": "Bangla Spell Checker"
       },
       {
         "command": "bengaliSpellChecker.addWord",
         "title": "Add word",
-        "category": "Bengali Spell Checker"
+        "category": "Bangla Spell Checker"
       }
     ],
     "menus": {
@@ -69,7 +69,7 @@
       ]
     },
     "configuration": {
-      "title": "Bengali Spell Checker",
+      "title": "Bangla Spell Checker",
       "properties": {
         "bengaliSpellChecker.enabled": {
           "type": "boolean",

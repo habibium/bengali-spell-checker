@@ -16,7 +16,7 @@ The Bengali word for "mistake", ভুল, is itself often written wrong, as ভ
 | 0–100 | ভূল in terracotta relief, low sun moving across it | This is the Bengali word for "mistake" | chisel |
 | 100–190 | the same word as lead type, chalk, nakshi kantha stitching, rickshaw paint, wall writing, marigolds, neon | none | street, one real sound per material |
 | 190–340 | screen pixels pull back to the editor; underline, click, ূ becomes ু | It's misspelled | scratch, two clicks |
-| 340–440 | the word shrinks into its sentence in the real editor, which fixes the rest | Bengali Spell Checker | |
+| 340–440 | the word shrinks into its sentence in the real editor, which fixes the rest | Bangla Spell Checker | |
 | 440–590 | out from that word to thousands | 7.6 million word forms. More than twice LibreOffice or Firefox | bass on the number |
 | 590–752 | six words, 0.9 s each, on the same line | It knows names. And English in Bengali script | |
 | 752–966 | a page checked in three frames, real time; then Wi-Fi and AI icons are cut from the line and only the laptop stays | 10,000 words in 0.1 seconds. No internet. No AI. Just your device | air, clicks, pops |

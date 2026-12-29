@@ -1,4 +1,4 @@
-Bengali Spell Checker {{version}}: dictionary files
+Bangla Spell Checker {{version}}: dictionary files
 https://github.com/habibium/bengali-spell-checker
 
 The dictionary in this package is distributed under the GNU General Public
@@ -15,7 +15,7 @@ It combines material from these sources:
    licenses/bn_BD/README-bn_BD.txt.
    Source: http://banglatypefoundry.com/spellchecker/
 
-2. Changes and additions by the Bengali Spell Checker contributors
+2. Changes and additions by the Bangla Spell Checker contributors
    (corrected affix rules, added words, loanwords, older spellings, removals),
    GPL-3.0-only.
 

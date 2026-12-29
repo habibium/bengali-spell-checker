@@ -93,7 +93,7 @@ export const bn: Strings = {
 export const en: Strings = {
   lang: "en",
   number: (value) => enDigits.format(value),
-  name: "Bengali Spell Checker",
+  name: "Bangla Spell Checker",
   tagline: "On every website, fully offline",
   site: "Check spelling on this site",
   siteOff: "Off on this site",

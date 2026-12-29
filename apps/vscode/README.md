@@ -1,8 +1,8 @@
-# Bengali Spell Checker
+# Bangla Spell Checker
 
 Offline Bengali spell checking for Visual Studio Code. Misspellings come from the WebAssembly checker and the bundled Hunspell dictionary. The same extension runs on the desktop and in VS Code for the Web.
 
-Search for **Bengali Spell Checker** in the Extensions view. The publisher id is `habibium`. You can also install a `.vsix` with `code --install-extension`.
+Search for **Bangla Spell Checker** in the Extensions view. The publisher id is `habibium`. You can also install a `.vsix` with `code --install-extension`.
 
 Requires Visual Studio Code 1.146.0 or newer. Checking does not call a server.
 
@@ -16,9 +16,9 @@ The bundled word list is the Bengali (Bangladesh) spellchecking dictionary by Ja
 
 ## Commands
 
-- **Bengali Spell Checker: Check current document** checks the active editor immediately.
-- **Bengali Spell Checker: Toggle** turns checking on or off.
-- **Bengali Spell Checker: Add word** adds the selected word to the user dictionary. It is also on the editor context menu when text is selected.
+- **Bangla Spell Checker: Check current document** checks the active editor immediately.
+- **Bangla Spell Checker: Toggle** turns checking on or off.
+- **Bangla Spell Checker: Add word** adds the selected word to the user dictionary. It is also on the editor context menu when text is selected.
 
 ## Settings
 
@@ -34,7 +34,7 @@ The bundled word list is the Bengali (Bangladesh) spellchecking dictionary by Ja
 
 Changing `userWords` or `ignoreWords` updates the running checker. Removing a word makes it misspelled again, unless it is still in the other list.
 
-Load time is written to the **Bengali Spell Checker** output channel.
+Load time is written to the **Bangla Spell Checker** output channel.
 
 ## Using it with Code Spell Checker
 

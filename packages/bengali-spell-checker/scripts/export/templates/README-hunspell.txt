@@ -1,4 +1,4 @@
-Bengali Spell Checker {{version}}: Hunspell dictionary for Bengali (bn_BD)
+Bangla Spell Checker {{version}}: Hunspell dictionary for Bengali (bn_BD)
 
 A Bengali (Bangla) spelling dictionary that follows Bangla Academy spelling.
 It accepts common older spellings (for example শ্রেণী as well as শ্রেণি),
@@ -13,7 +13,7 @@ Files
 Install instructions for each system:
 https://github.com/habibium/bengali-spell-checker/blob/main/docs/dictionary-install.md
 
-Differences from the Bengali Spell Checker app and library
+Differences from the Bangla Spell Checker app and library
 Hunspell cannot do everything the full checker does. In particular:
   - suggestions are not ranked by how common a word is;
   - compound words (for example a word plus ভিত্তিক or মুক্ত) are accepted

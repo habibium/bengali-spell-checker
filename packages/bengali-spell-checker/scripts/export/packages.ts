@@ -1,5 +1,5 @@
 const HOMEPAGE = "https://github.com/habibium/bengali-spell-checker";
-const NAME = "Bengali Spell Checker (bn_BD)";
+const NAME = "Bangla Spell Checker (bn_BD)";
 const SUMMARY =
   "Bengali (Bangla) spelling dictionary following Bangla Academy rules, with names, loanwords and common older spellings.";
 
@@ -23,7 +23,7 @@ export function oxtDescription(version: string): string {
     <name lang="en">${NAME}</name>
   </display-name>
   <publisher>
-    <name xlink:href="${HOMEPAGE}" lang="en">Bengali Spell Checker</name>
+    <name xlink:href="${HOMEPAGE}" lang="en">Bangla Spell Checker</name>
   </publisher>
   <extension-description>
     <src xlink:href="README.txt" lang="en"/>

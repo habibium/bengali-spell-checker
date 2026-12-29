@@ -1,4 +1,4 @@
-# Bengali Spell Checker for Chrome, Edge and Firefox
+# Bangla Spell Checker for Chrome, Edge and Firefox
 
 The browser extension runs the project's spell checking engine (Rust compiled to WebAssembly, with the full dictionary) on every website. Text is checked on your device and is never sent anywhere. The extension makes no network requests.
 

@@ -2,11 +2,11 @@
 
 Paste these into the English (en) listing in each store's dashboard. The name and the summary come from the extension's `_locales/en/messages.json`; to change them, edit that file and release a new version.
 
-AMO has no Bengali listing locale. Its English listing carries this description followed by the Bengali one, and the release workflow sends it through `scripts/amo-metadata.mjs`, with the name `Bengali Spell Checker (বাংলা স্পেল চেকার)`.
+AMO has no Bengali listing locale. Its English listing carries this description followed by the Bengali one, and the release workflow sends it through `scripts/amo-metadata.mjs`, with the name `Bangla Spell Checker (বাংলা স্পেল চেকার)`.
 
 ## Name
 
-Bengali Spell Checker
+Bangla Spell Checker
 
 ## Summary
 
@@ -19,7 +19,7 @@ Bengali spell checking on Facebook, Gmail, WhatsApp Web and every other site. Fu
 Edge requires at least 250 characters. Copy the block as it is.
 
 ```text
-Bengali Spell Checker puts a red wavy underline under misspelled Bengali (Bangla) words while you type on any website: Facebook posts, Gmail, WhatsApp Web, Google Forms, Wikipedia and ordinary text boxes.
+Bangla Spell Checker puts a red wavy underline under misspelled Bengali (Bangla) words while you type on any website: Facebook posts, Gmail, WhatsApp Web, Google Forms, Wikipedia and ordinary text boxes.
 
 What it does
 • Click or right-click an underlined word to see suggestions. With the caret in the word, Ctrl+. (⌘. on macOS) opens the same menu.

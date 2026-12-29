@@ -181,7 +181,7 @@ test("extension manifest matches the published commands and defaults", () => {
     };
   };
   assert.equal(manifest.name, "bengali-spell-checker-vscode");
-  assert.equal(manifest.displayName, "Bengali Spell Checker");
+  assert.equal(manifest.displayName, "Bangla Spell Checker");
   assert.equal(manifest.publisher, "habibium");
   assert.equal(manifest.license, "GPL-3.0-only");
   assert.equal(manifest.engines.vscode, "^1.146.0");
@@ -191,9 +191,9 @@ test("extension manifest matches the published commands and defaults", () => {
   assert.deepEqual(
     manifest.contributes.commands.map((command) => `${command.category}: ${command.title}`),
     [
-      "Bengali Spell Checker: Check current document",
-      "Bengali Spell Checker: Toggle",
-      "Bengali Spell Checker: Add word",
+      "Bangla Spell Checker: Check current document",
+      "Bangla Spell Checker: Toggle",
+      "Bangla Spell Checker: Add word",
     ],
   );
   const properties = manifest.contributes.configuration.properties;

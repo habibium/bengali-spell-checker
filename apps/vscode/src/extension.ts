@@ -13,7 +13,7 @@ import {
   type SkipReason,
 } from "./text.ts";
 
-const SOURCE = "Bengali Spell Checker";
+const SOURCE = "Bangla Spell Checker";
 const SUGGESTION_LIMIT = 5;
 const SELECTOR: vscode.DocumentSelector = [
   { scheme: "file" },
@@ -125,7 +125,7 @@ class SpellCheckController {
     } catch (error) {
       this.loadError = formatError(error);
       this.channel.appendLine(`Failed to load spell checker: ${this.loadError}`);
-      void vscode.window.showErrorMessage("Bengali Spell Checker failed to load. See the output for details.");
+      void vscode.window.showErrorMessage("Bangla Spell Checker failed to load. See the output for details.");
       return;
     }
     this.applySettings();
@@ -184,8 +184,8 @@ class SpellCheckController {
       if (!demand) return;
       void vscode.window.showErrorMessage(
         this.loadError
-          ? "Bengali Spell Checker failed to load. See the output for details."
-          : "Bengali Spell Checker is still loading.",
+          ? "Bangla Spell Checker failed to load. See the output for details."
+          : "Bangla Spell Checker is still loading.",
       );
       return;
     }
@@ -425,13 +425,13 @@ function toSeverity(name: string): vscode.DiagnosticSeverity {
 function skipMessage(reason: SkipReason, document: vscode.TextDocument): string {
   switch (reason) {
     case "disabled":
-      return "Bengali Spell Checker is turned off.";
+      return "Bangla Spell Checker is turned off.";
     case "scheme":
-      return "Bengali Spell Checker does not check this document.";
+      return "Bangla Spell Checker does not check this document.";
     case "language":
-      return `Bengali Spell Checker is not enabled for language "${document.languageId}".`;
+      return `Bangla Spell Checker is not enabled for language "${document.languageId}".`;
     case "size":
-      return "This document is over the Bengali Spell Checker size limit.";
+      return "This document is over the Bangla Spell Checker size limit.";
   }
 }
 

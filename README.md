@@ -1,4 +1,4 @@
-<img src="docs/banner.jpg" alt="Bengali Spell Checker (বাংলা স্পেল চেকার): an editor underlines the misspelled শুন্য and suggests শূন্য">
+<img src="docs/banner.jpg" alt="Bangla Spell Checker (বাংলা স্পেল চেকার): an editor underlines the misspelled শুন্য and suggests শূন্য">
 
 # bengali-spell-checker
 
@@ -298,7 +298,7 @@ The science text comes from Bengali Wikipedia articles, with misspellings correc
 
 | Checker | Right fix first |
 | --- | --- |
-| Bengali Spell Checker | 85.4% |
+| Bangla Spell Checker | 85.4% |
 | LibreOffice's dictionary | 68.2% |
 | Firefox's dictionary add-on | 63.6% |
 | bhashabid | 48.5% |
