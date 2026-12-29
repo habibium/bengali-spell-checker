@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { amoToken, listingUpdate } from "../scripts/amo-listing.mjs";
 import { amoMetadata } from "../scripts/amo-metadata.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -28,4 +30,17 @@ test("AMO metadata has what a first listed version needs", () => {
   assert.equal(full.version.license, "GPL-3.0-only");
   assert.ok(full.summary["en-US"]);
   assert.deepEqual(Object.keys(amoMetadata({ update: true })), ["version"]);
+});
+
+test("the Firefox listing update carries the current name and nothing about versions", () => {
+  assert.deepEqual(Object.keys(listingUpdate()), ["name", "summary", "description", "homepage"]);
+  assert.equal(listingUpdate().name["en-US"], "Bangla Spell Checker (বাংলা স্পেল চেকার)");
+});
+
+test("the AMO token is a short-lived HS256 JWT", () => {
+  const [head, claims, signature] = amoToken("user:1:2", "secret", 1000).split(".") as [string, string, string];
+  assert.deepEqual(JSON.parse(Buffer.from(head, "base64url").toString()), { alg: "HS256", typ: "JWT" });
+  const { iss, iat, exp } = JSON.parse(Buffer.from(claims, "base64url").toString());
+  assert.deepEqual([iss, iat, exp], ["user:1:2", 1000, 1060]);
+  assert.equal(signature, createHmac("sha256", "secret").update(`${head}.${claims}`).digest("base64url"));
 });
