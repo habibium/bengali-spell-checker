@@ -47,5 +47,10 @@ const schemas = [webAppSchema(lang, "editor", copy.description)];
       <p role="status">{copy.loading}</p>
     </div>
   </EditorIsland>
+  <script>
+    import { watchInstall } from "../../site/install.ts";
+
+    watchInstall();
+  </script>
   <noscript><p class="editor-fallback">{copy.noscript}</p></noscript>
 </Base>

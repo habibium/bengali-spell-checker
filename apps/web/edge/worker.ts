@@ -1,8 +1,8 @@
-import { INSTALL_HOSTS, type Counted, type CountEvent } from "../src/site/events.ts";
+import { APP_TARGET, INSTALL_HOSTS, type Counted, type CountEvent } from "../src/site/events.ts";
 import { pages } from "../src/site/i18n.ts";
 
 const EVENTS: readonly CountEvent[] = ["view", "editor", "install"];
-const TARGETS = Object.values(INSTALL_HOSTS);
+const TARGETS = [APP_TARGET, ...Object.values(INSTALL_HOSTS)];
 const PATHS = new Set(Object.values(pages).flatMap((slug) => [`/${slug}`, `/bn/${slug}`]));
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|facebookcatalog|python|curl|wget/i;
 const SITES = ["facebook", "messenger", "instagram", "whatsapp", "linkedin", "youtube", "reddit", "google", "bing"];

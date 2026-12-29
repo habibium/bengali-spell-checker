@@ -56,6 +56,8 @@ pnpm --filter web build
 pnpm --filter web test:e2e
 ```
 
+`e2e/server-gone.spec.ts` also runs in Firefox and WebKit. Where Playwright does not support WebKit, add `--project=chromium --project=firefox`.
+
 `e2e/large-paste.spec.ts` pastes 2,000,000 characters with Chromium's CPU slowed down 6x and fails if typing latency goes over 100 ms at p95 or 200 ms at worst.
 
 ## Hosting
@@ -68,6 +70,16 @@ To try a branch on a real address without touching the live site:
 pnpm --filter web build
 pnpm --filter web exec wrangler deploy --env preview
 ```
+
+## Offline
+
+The first visit to any page saves the whole site except the films: about 2.3 MB compressed for the pages, editor and dictionary, then 2 MB of pictures. `offline/sw.ts` is the service worker, and `scripts/build-sw.ts` adds the list of files and their hashes at the end of `build`. With Data Saver on, only the editor pages save it, without the pictures.
+
+Pages always come from the network when it answers within three seconds, so a deploy reaches everyone at once. A new build downloads only the files that changed and replaces the saved copy once every tab of the old one is closed. The dictionary's addresses carry their hash, so an engine never loads another build's dictionary.
+
+Never delete `sw.js` to turn this off, because browsers would keep the old one. Ship one that empties the `site` cache and calls `registration.unregister()`.
+
+The editor can be installed as an app. `public/app-*.webmanifest` describe it, `src/site/install.ts` knows how each browser installs it, and `pnpm --filter web app-shots` retakes its screenshots from a running `preview`.
 
 ## Visit counts
 

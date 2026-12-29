@@ -74,13 +74,13 @@ jobs:
           fi
       - run: pnpm --filter bengali-spell-checker build:wasm
       - name: Install Playwright browsers for the extension and website tests
-        run: pnpm --filter browser-extension exec playwright install --with-deps chromium firefox
+        run: pnpm --filter browser-extension exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test
       - run: pnpm --filter web build
       - run: pnpm --filter web typecheck
       - run: pnpm --filter web test:unit
       # large-paste.spec.ts measures typing latency, which a shared runner cannot do reliably.
-      - run: pnpm --filter web exec playwright test site.spec.ts spellcheck.spec.ts
+      - run: pnpm --filter web exec playwright test site.spec.ts spellcheck.spec.ts offline.spec.ts server-gone.spec.ts
       # The Deploy workflow publishes this build.
       - uses: actions/upload-artifact@v7
         with:

@@ -9,6 +9,9 @@ export interface Counted {
   referrer: string;
 }
 
+/** The editor installed as an app from the browser. */
+export const APP_TARGET = "app";
+
 export const INSTALL_HOSTS: Record<string, string> = {
   "chromewebstore.google.com": "chrome",
   "microsoftedge.microsoft.com": "edge",

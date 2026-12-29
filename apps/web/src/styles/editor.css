@@ -369,6 +369,43 @@ html.editor-page,
   margin: 0;
 }
 
+.install {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem max(1rem, env(safe-area-inset-right)) 0.5rem max(1rem, env(safe-area-inset-left));
+  border-block-start: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  font-size: 0.9375rem;
+}
+
+.install p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.install strong {
+  font-weight: 600;
+}
+
+.install-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.install-yes,
+.install-yes:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.install-yes:hover {
+  background: var(--accent-hover);
+}
+
 .editor-shell {
   position: relative;
   flex: 1;
@@ -541,13 +578,23 @@ html.editor-page,
   margin: 0;
 }
 
-.footer a {
+.footer a,
+.footer-install {
   color: var(--ink-2);
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
 
-.footer a:hover {
+.footer-install {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.footer a:hover,
+.footer-install:hover {
   color: var(--accent);
 }
 
@@ -711,6 +758,7 @@ html.editor-page,
 }
 
 @media (max-height: 520px) {
+  .install,
   .footer,
   .brand-tagline {
     display: none;

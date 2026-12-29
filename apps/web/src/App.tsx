@@ -7,6 +7,8 @@ import { Icon } from "./icons.tsx";
 import type { EditorStrings } from "./editor/strings.ts";
 import { loadDraft, loadStrict, saveStrict } from "./prefs.ts";
 import { renderedScheme, subscribeScheme, toggleScheme, type Scheme } from "./theme.ts";
+import { InstallRequest, useInstallWay } from "./editor/InstallRequest.tsx";
+import { install } from "./site/install.ts";
 import { countEditor } from "./site/count.ts";
 
 interface Notice {
@@ -195,6 +197,7 @@ export function App({ strings: t }: { strings: EditorStrings }) {
   }
 
 
+  const installWay = useInstallWay();
   const themeLabel = scheme === "dark" ? t.toLight : t.toDark;
   const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -283,6 +286,7 @@ export function App({ strings: t }: { strings: EditorStrings }) {
           ) : null}
         </div>
       </main>
+      {status === "ready" ? <InstallRequest strings={t} /> : null}
       <div className="statusbar">
         <span className="stat">{t.words(words)}</span>
         {status === "loading" ? (
@@ -363,6 +367,14 @@ export function App({ strings: t }: { strings: EditorStrings }) {
           </a>
           {" · "}
           {t.dictionaryCredit}
+          {installWay === "button" ? (
+            <>
+              {" · "}
+              <button type="button" className="footer-install" onClick={() => void install()}>
+                {t.installTitle}
+              </button>
+            </>
+          ) : null}
         </p>
       </footer>
       <input

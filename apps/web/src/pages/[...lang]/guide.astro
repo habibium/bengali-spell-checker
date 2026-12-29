@@ -226,6 +226,52 @@ const description = bn
       </li>
     </ul>
 
+    <h3>{bn ? "ইন্টারনেট ছাড়া ব্যবহার" : "Use it without internet"}</h3>
+    <p>
+      {
+        bn
+          ? "সাইটে একবার এলেই এডিটর, অভিধান আর সব পেজ আপনার ডিভাইসে সেভ হয়ে যায়। এরপর ইন্টারনেট না থাকলেও একই ঠিকানায় গেলে সব খুলবে। শুধু হোম পেজের ভিডিওটা চলবে না।"
+          : "After one visit, the editor, the dictionary and every page are saved on your device. The same address then opens without a connection. Only the film on the home page needs internet."
+      }
+    </p>
+    <p>
+      {
+        bn
+          ? "আলাদা অ্যাপের মতো খুলতে চাইলে ইনস্টল করে রাখুন:"
+          : "To open it like any other app, install it:"
+      }
+    </p>
+    <ul>
+      <li>
+        {
+          bn
+            ? "Chrome বা Edge: এডিটরের নিচে «ইনস্টল করুন» বাটনে চাপুন।"
+            : "Chrome or Edge: press Install at the bottom of the editor."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "iPhone বা iPad: Safari-তে এডিটর খুলে শেয়ার বাটনে চাপুন, তারপর «Add to Home Screen» বেছে নিন।"
+            : "iPhone or iPad: open the editor in Safari, tap the Share button, then Add to Home Screen."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "Mac-এর Safari: File মেনু থেকে «Add to Dock» বেছে নিন।"
+            : "Safari on a Mac: open the File menu and choose Add to Dock."
+        }
+      </li>
+    </ul>
+    <p>
+      {
+        bn
+          ? "Safari-তে ইনস্টল না করলে, অনেক দিন সাইটে না এলে সেভ করা কপি মুছে যেতে পারে।"
+          : "If you do not install it in Safari, the saved copy can be removed after a while without a visit."
+      }
+    </p>
+
     <h3>{bn ? "সীমাবদ্ধতা" : "What it cannot catch"}</h3>
     <p>
       {
