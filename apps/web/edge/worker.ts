@@ -74,7 +74,8 @@ async function record(request: Request<unknown, IncomingRequestCfProperties>, en
   if (agent && !BOTS.test(agent)) {
     // scripts/visits.ts reads these by position.
     env.VISITS.writeDataPoint({
-      indexes: [counted.event],
+      // Cloudflare keeps only a sample when one index gets many events at once, so visits are spread over a hundred.
+      indexes: [String(Math.floor(Math.random() * 100))],
       blobs: [
         counted.event,
         PATHS.has(counted.path) ? counted.path : "other",
