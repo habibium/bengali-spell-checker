@@ -1,0 +1,132 @@
+---
+import Breadcrumb from "../../components/Breadcrumb.astro";
+import LiveEditor from "../../components/LiveEditor.astro";
+import Site from "../../layouts/Site.astro";
+import { href, langPaths, ui, type Lang } from "../../site/i18n.ts";
+import { breadcrumbSchema } from "../../site/schema.ts";
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const bn = lang === "bn";
+const external = { target: "_blank", rel: "noopener noreferrer" };
+const microsoft = "https://support.microsoft.com/en-us/office/languages/language-accessory-pack-for-microsoft-365";
+const title = bn
+  ? "MS Word-এ বাংলা বানান চেক করার ৩টি উপায় (Bangla Spell Check)"
+  : "Bangla Spell Checker for MS Word: 3 Free Ways to Check";
+const description = bn
+  ? "Microsoft Word-এ লেখা বাংলা ফাইলের বানান চেক করার তিনটি ফ্রি উপায়: অনলাইন এডিটর, Word-এর নিজের বাংলা প্রুফিং প্যাক আর LibreOffice। বিজয় ফন্টের লেখা নিয়েও বলা আছে।"
+  : "Check Bengali spelling in a Microsoft Word document for free: paste it into an online editor, install Microsoft's Bangla proofing pack, or open the file in LibreOffice. Covers Bijoy fonts too.";
+---
+
+<Site lang={lang} page="word" title={title} description={description} schemas={[breadcrumbSchema(lang, "word")]}>
+  <article class="wrap doc">
+    <Breadcrumb lang={lang} page="word" />
+    {
+      bn ? (
+        <Fragment>
+          <h1>MS Word-এ বাংলা বানান চেক</h1>
+          <p class="lead">
+            Word শুরুতে বাংলা বানান চেক করে না, তাই হয় সব শব্দে লাল দাগ পড়ে, নয়তো কোনোটিতেই পড়ে না। নিচের তিনটি উপায়ই ফ্রি।
+          </p>
+
+          <h2>১. লেখা কপি করে অনলাইনে চেক করুন</h2>
+          <p>সবচেয়ে সহজ উপায়, কিছু ইনস্টল করতে হয় না।</p>
+          <ol>
+            <li>Word-এ Ctrl+A চেপে সব লেখা সিলেক্ট করুন, তারপর Ctrl+C চেপে কপি করুন।</li>
+            <li><a href={href(lang, "editor")}>বাংলা বানান চেক করার এডিটর</a> খুলে Ctrl+V চেপে পেস্ট করুন।</li>
+            <li>লাল দাগ দেওয়া শব্দে ক্লিক করে সঠিক বানান বেছে নিন।</li>
+          </ol>
+          <p>
+            লেখা আপনার কম্পিউটারেই থাকে, কোথাও আপলোড হয় না। তবে কপি করলে বোল্ড, টেবিল বা ছবির মতো ফরম্যাট আসে না। তাই সাজানো ফাইলে এডিটরে ভুলগুলো দেখে Word-এ গিয়ে ঠিক করুন।
+          </p>
+
+          <h2>২. Word-এর বাংলা প্রুফিং প্যাক ইনস্টল করুন</h2>
+          <p>মাইক্রোসফট বাংলা (বাংলাদেশ)-এর জন্য ফ্রি প্রুফিং টুল দেয়।</p>
+          <ol>
+            <li>Word-এ File, তারপর Options, তারপর Language খুলুন।</li>
+            <li>Office authoring languages and proofing অংশে Add a Language চেপে Bangla (Bangladesh) যোগ করুন।</li>
+            <li>পাশে Proofing available লেখা দেখালে সেখানে ক্লিক করে প্যাকটি ইনস্টল করুন, তারপর Word আবার চালু করুন।</li>
+            <li>লেখা সিলেক্ট করে Review, Language, Set Proofing Language থেকে Bangla (Bangladesh) বেছে নিন।</li>
+          </ol>
+          <p class="muted">
+            মাইক্রোসফটের <a href={microsoft} {...external}>ভাষা প্যাকের পাতায়<span class="visually-hidden"> (নতুন ট্যাবে খুলবে)</span></a> প্যাকটি আর পুরো নির্দেশনা আছে। মেনুর নাম সংস্করণভেদে একটু আলাদা হতে পারে।
+          </p>
+
+          <h2>৩. LibreOffice দিয়ে খুলুন</h2>
+          <p>
+            LibreOffice ফ্রি, আর Word-এর .docx ফাইল খুলতে পারে। <a href={href(lang, "dictionary")}>আমাদের বাংলা অভিধান</a> সেখানে ইনস্টল করলে ফরম্যাটসহ পুরো ফাইলের বানান সরাসরি চেক করা যায়।
+          </p>
+
+          <h2>বিজয় বা SutonnyMJ ফন্টে লেখা হলে</h2>
+          <p>
+            পুরোনো অনেক ফাইল বিজয় দিয়ে SutonnyMJ ফন্টে লেখা। সেই লেখা অন্য কোথাও পেস্ট করলে ইংরেজি অক্ষর আর চিহ্নের জগাখিচুড়ি দেখায়। কোনো ইউনিকোড বানান চেকার তা পড়তে পারে না। আগে একটি বিজয় থেকে ইউনিকোড কনভার্টারে লেখাটি বদলে নিন, তারপর বানান চেক করুন।
+          </p>
+
+          <h2>Google Docs-এ লিখলে</h2>
+          <p>
+            Google Docs-এর জন্য আমাদের অ্যাড-অন তৈরি হচ্ছে। ততদিন লেখা কপি করে এডিটরে চেক করুন। ফেসবুক, জিমেইল বা অন্য ওয়েবসাইটে লিখলে <a href={href(lang, "extension")}>ব্রাউজার এক্সটেনশন</a> লেখার সময়ই ভুল ধরবে।
+          </p>
+
+          <h2>এখানেই চেক করে দেখুন</h2>
+          <p>নিচের বক্সে বাংলা লিখুন বা পেস্ট করুন। সঠিক বানানটিতে চাপলেই বসে যাবে।</p>
+        </Fragment>
+      ) : (
+        <Fragment>
+          <h1>Bangla spell checker for MS Word</h1>
+          <p class="lead">
+            Word does not check Bengali until you add the language, so it either underlines every word or none. These three ways are all free.
+          </p>
+
+          <h2>1. Copy the text and check it online</h2>
+          <p>The quickest way, with nothing to install.</p>
+          <ol>
+            <li>In Word, press Ctrl+A to select everything, then Ctrl+C to copy it.</li>
+            <li>
+              Open the <a href={href(lang, "editor")}>Bangla spelling editor</a> and press Ctrl+V to paste.
+            </li>
+            <li>Click each underlined word and pick the right spelling.</li>
+          </ol>
+          <p>
+            Your text stays on your computer and is not uploaded. Bold text, tables and pictures are not carried over, so for a formatted document, use the editor to find the mistakes and correct them in Word.
+          </p>
+
+          <h2>2. Install Microsoft's Bangla proofing pack</h2>
+          <p>Microsoft offers free proofing tools for Bangla (Bangladesh).</p>
+          <ol>
+            <li>In Word, open File, then Options, then Language.</li>
+            <li>Under Office authoring languages and proofing, choose Add a Language and add Bangla (Bangladesh).</li>
+            <li>If it says Proofing available, click that to install the pack, then restart Word.</li>
+            <li>Select your text and choose Bangla (Bangladesh) under Review, Language, Set Proofing Language.</li>
+          </ol>
+          <p class="muted">
+            The pack and Microsoft's full instructions are on its{" "}
+            <a href={microsoft} {...external}>
+              language pack page<span class="visually-hidden">{ui.en.newTab}</span>
+            </a>
+            . Menu names differ a little between versions.
+          </p>
+
+          <h2>3. Open the file in LibreOffice</h2>
+          <p>
+            LibreOffice is free and opens Word's .docx files. With <a href={href(lang, "dictionary")}>our Bangla dictionary</a> installed, it checks the whole document in place and keeps the formatting.
+          </p>
+
+          <h2>If the document uses Bijoy or SutonnyMJ</h2>
+          <p>
+            Many older files were typed with Bijoy in the SutonnyMJ font. Pasted anywhere else, that text turns into a jumble of English letters and symbols, and no Unicode spell checker can read it. Convert it with a Bijoy to Unicode converter first, then check the spelling.
+          </p>
+
+          <h2>If you write in Google Docs or on websites</h2>
+          <p>
+            Our Google Docs add-on is on its way. Until then, paste the text into the editor. For Facebook, Gmail and other websites, the <a href={href(lang, "extension")}>browser extension</a> marks mistakes while you type.
+          </p>
+
+          <h2>Try it here</h2>
+          <p>Type or paste some Bengali. Click a correction to put it in.</p>
+        </Fragment>
+      )
+    }
+    <LiveEditor lang={lang} />
+  </article>
+</Site>

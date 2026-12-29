@@ -1,4 +1,4 @@
-const slugs = ["", "editor/", "guide/", "browser-extension/", "vscode/", "cli/", "npm/", "rust/", "http-api/", "dictionary/", "privacy/"];
+const slugs = ["", "editor/", "guide/", "browser-extension/", "vscode/", "cli/", "npm/", "rust/", "http-api/", "dictionary/", "ms-word-bangla-spell-check/", "privacy/"];
 
 export const pages = [
   ...slugs.flatMap((slug) => [`/${slug}`, `/bn/${slug}`]),
@@ -6,5 +6,4 @@ export const pages = [
   "/bn/shuddho-banan/",
   "/bn/bananer-niyom/",
   "/bn/ki-naki-kee/",
-  "/bn/ms-word-bangla-spell-check/",
 ];

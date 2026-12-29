@@ -16,8 +16,8 @@ export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Bengali Spell Checker",
-    alternateName: ["বাংলা স্পেল চেকার", formerName],
+    name: "Bangla Spell Checker",
+    alternateName: ["Bengali Spell Checker", "বাংলা স্পেল চেকার", formerName],
     url: SITE,
     logo: new URL("/icon.png", SITE).href,
     sameAs: [REPO, "https://www.facebook.com/banglaspellchecker", ...Object.values(BROWSER_STORES), MARKETPLACE],
@@ -28,8 +28,8 @@ export function websiteSchema(lang: Lang) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bengali Spell Checker",
-    alternateName: [lang === "bn" ? "Bengali Spell Checker" : "বাংলা স্পেল চেকার", formerName],
+    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bangla Spell Checker",
+    alternateName: [lang === "bn" ? "Bangla Spell Checker" : "বাংলা স্পেল চেকার", "Bengali Spell Checker", formerName],
     url: new URL(href(lang, "home"), SITE).href,
     inLanguage: lang === "bn" ? "bn-BD" : "en",
   };
@@ -39,8 +39,8 @@ export function webAppSchema(lang: Lang, page: PageKey, description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bengali Spell Checker",
-    alternateName: ["Bangla Spell Checker", lang === "bn" ? "Bengali Spell Checker" : "বাংলা স্পেল চেকার", "বাংলা বানান চেকার", formerName],
+    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bangla Spell Checker",
+    alternateName: [lang === "bn" ? "Bangla Spell Checker" : "বাংলা স্পেল চেকার", "Bengali Spell Checker", "বাংলা বানান চেকার", formerName],
     url: new URL(href(lang, page), SITE).href,
     description,
     applicationCategory: "UtilitiesApplication",
@@ -116,7 +116,7 @@ export function articleSchema(path: string, headline: string, description: strin
       inLanguage: "bn-BD",
       image: new URL("/og.jpg", SITE).href,
       author: { "@type": "Person", name: "Habibur Rahman", url: "https://github.com/habibium" },
-      publisher: { "@type": "Organization", name: "Bengali Spell Checker", url: SITE },
+      publisher: { "@type": "Organization", name: "Bangla Spell Checker", url: SITE },
     },
     {
       "@context": "https://schema.org",

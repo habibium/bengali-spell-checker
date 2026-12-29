@@ -34,7 +34,7 @@ const image = new URL(asset("/og.jpg"), SITE).href;
 const imageAlt =
   lang === "bn"
     ? "বাংলা স্পেল চেকার ৭৬ লাখ শব্দরূপ চেনে, Firefox-এর অভিধান ৩৭ লাখ, LibreOffice ৩৬ লাখ, পেছনে সারি সারি বাংলা শব্দ"
-    : "Bengali Spell Checker knows 7.6 million word forms, the Firefox dictionary 3.7 million and LibreOffice 3.6 million, over rows of Bengali words";
+    : "Bangla Spell Checker knows 7.6 million word forms, the Firefox dictionary 3.7 million and LibreOffice 3.6 million, over rows of Bengali words";
 ---
 
 <!doctype html>
@@ -63,7 +63,7 @@ const imageAlt =
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0e0d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={lang === "bn" ? "বাংলা স্পেল চেকার" : "Bengali Spell Checker"} />
+    <meta property="og:site_name" content={lang === "bn" ? "বাংলা স্পেল চেকার" : "Bangla Spell Checker"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical ? <meta property="og:url" content={canonical} /> : null}

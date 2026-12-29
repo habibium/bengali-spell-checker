@@ -1,4 +1,4 @@
-# Bengali Spell Checker
+# Bangla Spell Checker
 
 The website at https://bnspell.habibium.com, with the editor inside it. English pages are at `/`, Bengali pages under `/bn/`; `public/_redirects` handles the old `/en/` addresses. The editor (`/editor/`, `/bn/editor/`) checks spelling in the browser: the dictionary and the WebAssembly checker stay on the device, and nothing is sent to a server.
 

@@ -1,4 +1,4 @@
-# Bengali Spell Checker (বাংলা স্পেল চেকার)
+# Bangla Spell Checker (বাংলা স্পেল চেকার)
 
 > Free, open-source, offline Bengali (Bangla) spell checker built around Bangla Academy spelling rules. Runs locally in the browser with WebAssembly, as a Chrome, Edge and Firefox extension on every website, in VS Code and Open VSX editors, from the command line, in Node.js and Rust, and over an HTTP API.
 
@@ -27,7 +27,7 @@
 - [Commonly misspelled Bengali words](https://bnspell.habibium.com/bn/shuddho-banan/): Wrong and right spellings in pairs, grouped by rule, in Bengali.
 - [Bangla Academy spelling rules](https://bnspell.habibium.com/bn/bananer-niyom/): Ten rules with examples and their history, in Bengali.
 - [কি or কী](https://bnspell.habibium.com/bn/ki-naki-kee/): When to use each, in Bengali.
-- [Checking Bengali in Microsoft Word](https://bnspell.habibium.com/bn/ms-word-bangla-spell-check/): Three free ways, in Bengali.
+- [Bangla spell check in Microsoft Word](https://bnspell.habibium.com/ms-word-bangla-spell-check/): Three free ways, in English and [Bengali](https://bnspell.habibium.com/bn/ms-word-bangla-spell-check/).
 - [Bangla banan check](https://bnspell.habibium.com/bangla-banan-check/): The home page for people who read Bengali in Latin letters.
 - [Privacy Policy](https://bnspell.habibium.com/privacy/): What each tool sees and keeps. The extensions and editor send nothing; the HTTP API logs request addresses, not check text.
 

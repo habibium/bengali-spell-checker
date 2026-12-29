@@ -20,7 +20,7 @@ const t = ui[lang];
 const alt = other(lang);
 const switchTo = page ? href(alt, page) : (switchHref ?? href(alt, "home"));
 const external = { target: "_blank", rel: "noopener noreferrer" };
-const useLinks: PageKey[] = ["editor", "guide", "extension", "vscode", "dictionary"];
+const useLinks: PageKey[] = ["editor", "guide", "extension", "word", "vscode", "dictionary"];
 const primaryLinks = ["guide", "extension", "vscode", "dictionary"] as const satisfies PageKey[];
 const isDevPage = page !== null && devPages.includes(page);
 

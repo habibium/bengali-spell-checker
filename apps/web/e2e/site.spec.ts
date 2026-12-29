@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const slugs = ["", "guide/", "browser-extension/", "vscode/", "cli/", "npm/", "rust/", "http-api/", "dictionary/", "privacy/"];
+const slugs = ["", "guide/", "browser-extension/", "vscode/", "cli/", "npm/", "rust/", "http-api/", "dictionary/", "ms-word-bangla-spell-check/", "privacy/"];
 const prefix = { bn: "/bn/", en: "/" } as const;
 
 for (const lang of ["bn", "en"] as const) {
@@ -115,8 +115,8 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
   expect(index).toContain("https://bnspell.habibium.com/sitemap-0.xml");
 
   const body = await (await request.get("/sitemap-0.xml")).text();
-  expect(body.match(/<loc>/g)).toHaveLength(27);
-  for (const path of ["/bn/shuddho-banan/", "/bn/bananer-niyom/", "/bn/ki-naki-kee/", "/bn/ms-word-bangla-spell-check/"]) {
+  expect(body.match(/<loc>/g)).toHaveLength(28);
+  for (const path of ["/bn/shuddho-banan/", "/bn/bananer-niyom/", "/bn/ki-naki-kee/"]) {
     expect(body).toMatch(new RegExp(`<loc>https://bnspell\\.habibium\\.com${path}</loc></url>`));
   }
   expect(body.match(/hreflang="bn-Latn"/g)).toHaveLength(3);
@@ -128,7 +128,7 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
 
   const llms = await request.get("/llms.txt");
   expect(llms.status()).toBe(200);
-  expect(await llms.text()).toContain("Bengali Spell Checker");
+  expect(await llms.text()).toContain("Bangla Spell Checker");
 
   const llmsFull = await request.get("/llms-full.txt");
   expect(llmsFull.status()).toBe(200);
