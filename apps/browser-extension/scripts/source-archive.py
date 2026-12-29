@@ -56,7 +56,7 @@ def main() -> None:
     readme = f"""# Building the Firefox package from source
 
 This archive is commit {commit} of https://github.com/habibium/bengali-spell-checker,
-the source of Bengali Spell Checker {version}. Every tool below is open source and every
+the source of Bangla Spell Checker {version}. Every tool below is open source and every
 dependency comes from npm or crates.io through the lockfiles (`pnpm-lock.yaml`, `Cargo.lock`).
 
 ## What is generated

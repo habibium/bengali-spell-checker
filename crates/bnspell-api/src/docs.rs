@@ -23,7 +23,7 @@ pub(crate) struct ApiDoc;
 /// adds, so the served document matches this process.
 pub(crate) fn finish(spec: &mut Spec, server: &ServerConfig) {
     spec.info = InfoBuilder::new()
-        .title("Bengali Spell Checker API")
+        .title("Bangla Spell Checker API")
         .version(env!("CARGO_PKG_VERSION"))
         .description(Some(description(server)))
         .license(Some(

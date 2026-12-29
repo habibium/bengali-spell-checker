@@ -92,10 +92,10 @@ Language selection is the main trap on Android.
 
 ### User setup
 
-1. Install "Bengali Spell Checker" from Google Play.
+1. Install "Bangla Spell Checker" from Google Play.
 2. Open the app. The first screen explains that Android lets one spell checker work at a time and has a button to open the system setting.
 3. In Settings, go to **System > Keyboard > Spell checker**. This is the AOSP layout (**source**: Settings `keyboard_settings.xml`). Pixel's exact labels must be tested, and so must Samsung's, if Samsung shows the screen at all.
-4. Turn on **Use spell checker**. Under **Default spell checker**, choose **Bengali Spell Checker**.
+4. Turn on **Use spell checker**. Under **Default spell checker**, choose **Bangla Spell Checker**.
 5. Accept the warning: "This spell checker may be able to collect all the text you type, including personal data like passwords and credit card numbers…" (**source**: Settings `strings.xml`). The app's own screen should say beforehand that nothing leaves the phone.
 6. Tap **Language**. Choose **বাংলা** instead of **Use system language**, unless the phone's language is already Bengali.
 7. Type Bengali in any app. Misspelled words get a red underline, and tapping one shows up to five suggestions.
@@ -261,9 +261,9 @@ M to L.
 
 ### User setup
 
-1. Download `Bengali Spell Checker.dmg` and drag the app into Applications.
+1. Download `Bangla Spell Checker.dmg` and drag the app into Applications.
 2. Open it once, then log out and log back in.
-3. Open **System Settings > Keyboard > Text Input > Edit…**. In **Spelling**, choose **Bengali (Bengali Spell Checker)** or **Automatic by Language**. Whether "Automatic by Language" sends Bengali text to our server is untested.
+3. Open **System Settings > Keyboard > Text Input > Edit…**. In **Spelling**, choose **Bengali (Bangla Spell Checker)** or **Automatic by Language**. Whether "Automatic by Language" sends Bengali text to our server is untested.
 4. Bengali misspellings are underlined in Safari, Chrome, Mail, Notes and other apps.
 
 ### Technical approach
@@ -313,7 +313,7 @@ M. The code is small. The undocumented registration, and testing on several macO
 ### User setup (keyboard)
 
 1. Install the app from the App Store.
-2. Open **Settings > General > Keyboard > Keyboards > Add New Keyboard…**, and choose **Bengali Spell Checker**.
+2. Open **Settings > General > Keyboard > Keyboards > Add New Keyboard…**, and choose **Bangla Spell Checker**.
 3. In any app, tap the globe key to switch to it. Suggestions for the word being typed appear above the keys.
 
 ### Technical approach

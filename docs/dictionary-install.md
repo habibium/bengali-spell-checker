@@ -1,6 +1,6 @@
 # Install the Bengali dictionary in other programs
 
-Bengali Spell Checker's dictionary also comes in standard formats, so programs on your computer can check Bengali spelling. This page explains, for each system, what works and how to set it up.
+Bangla Spell Checker's dictionary also comes in standard formats, so programs on your computer can check Bengali spelling. This page explains, for each system, what works and how to set it up.
 
 Download the files from the latest release on the [releases page](https://github.com/habibium/bengali-spell-checker/releases/latest).
 
@@ -51,7 +51,7 @@ Words with a red wavy line are misspelled. Right-click one to see suggestions.
 Good to know:
 
 - Recent LibreOffice versions can include another, older Bengali dictionary. When two Bengali dictionaries are installed, LibreOffice accepts a word if either of them accepts it. Some mistakes that this dictionary catches may then not be marked. On Windows, the older dictionary can be removed by running the LibreOffice installer again, choosing **Modify**, and turning off **Optional Components > Dictionaries > Bengali**. On Linux, it is usually the `hunspell-bn` package.
-- To remove this dictionary, open **Tools > Extensions**, select **Bengali Spell Checker (bn_BD)** and click **Remove**.
+- To remove this dictionary, open **Tools > Extensions**, select **Bangla Spell Checker (bn_BD)** and click **Remove**.
 
 Sources: [Extension dialog](https://help.libreoffice.org/latest/en-US/text/shared/01/packagemanager.html), [choosing the text language](https://help.libreoffice.org/latest/en-US/text/shared/guide/language_select.html), [Tools > Language](https://help.libreoffice.org/latest/en-US/text/shared/01/06010500.html), [how LibreOffice combines dictionaries](https://github.com/LibreOffice/core/blob/master/lingucomponent/source/spellcheck/spell/sspellimp.cxx).
 
@@ -171,9 +171,9 @@ Sources: [Android spell checker framework](https://developer.android.com/develop
 
 Use them with programs that only accept a list of words. Many such programs limit the size of the list. In that case, use the first lines of `bn_BD-words-common.txt`. The lists do not contain every compound word that the full checker accepts, so a program that reads Hunspell files will do better with `bn_BD-hunspell.zip`.
 
-## Differences from the Bengali Spell Checker app
+## Differences from the Bangla Spell Checker app
 
-These files accept and reject the same words as Bengali Spell Checker's non-strict mode in almost every case. In our test on 39,994 random words from Bengali Wikipedia, the two disagreed on 8. Hunspell programs differ in a few ways:
+These files accept and reject the same words as Bangla Spell Checker's non-strict mode in almost every case. In our test on 39,994 random words from Bengali Wikipedia, the two disagreed on 8. Hunspell programs differ in a few ways:
 
 - Suggestions are not sorted by how common a word is, so the right correction is sometimes lower in the list.
 - There is no strict mode for flagging older spellings such as শ্রেণী. They are accepted, as in non-strict mode. Strict mode, the app's default, flags them.

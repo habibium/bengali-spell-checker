@@ -21,7 +21,7 @@
   },
   "en": {
     "intro": {
-      "title": "Bengali Spell Checker",
+      "title": "Bangla Spell Checker",
       "lines": ["Bengali spell checking on Facebook, Gmail, WhatsApp Web and every other site.", "Fully offline: your text never leaves your device."]
     },
     "typing": "Misspelled Bengali words get a red underline as you type",
@@ -34,7 +34,7 @@
       "lines": ["Your text is checked on your device.", "Nothing is sent anywhere, and no data is collected."]
     },
     "outro": {
-      "title": "Bengali Spell Checker",
+      "title": "Bangla Spell Checker",
       "lines": ["Free for Chrome, Edge and Firefox"],
       "url": "bnspell.habibium.com"
     }

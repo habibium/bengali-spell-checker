@@ -77,7 +77,7 @@ Supported editors:
 - VSCodium (Open VSX): Extensions view or `codium --install-extension habibium.bengali-spell-checker-vscode`
 - Antigravity (Open VSX): Extensions view, `antigravity --install-extension habibium.bengali-spell-checker-vscode`, or VSIX from Open VSX
 - Trae (Open VSX): Extensions view or `··· > Install from VSIX` with the `.vsix` from Open VSX
-- Kiro (Open VSX): Extensions view, search `Bengali Spell Checker`
+- Kiro (Open VSX): Extensions view, search `Bangla Spell Checker`
 
 Key settings:
 - `bengaliSpellChecker.enabled` (default `true`)

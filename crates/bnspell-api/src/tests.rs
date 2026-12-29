@@ -994,7 +994,7 @@ async fn the_openapi_document_lists_every_route_and_the_limits() {
     let spec = json_of(response).await;
 
     assert_eq!(spec["openapi"], json!("3.1.0"));
-    assert_eq!(spec["info"]["title"], json!("Bengali Spell Checker API"));
+    assert_eq!(spec["info"]["title"], json!("Bangla Spell Checker API"));
     assert_eq!(spec["info"]["version"], json!(env!("CARGO_PKG_VERSION")));
     assert_eq!(spec["info"]["license"]["identifier"], json!("GPL-3.0-only"));
     assert_eq!(
@@ -1085,7 +1085,7 @@ async fn docs_serve_the_pinned_scalar_page() {
     let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     let html = std::str::from_utf8(&bytes).unwrap();
     assert!(html.starts_with("<!doctype html>"));
-    assert!(html.contains("<title>Bengali Spell Checker API</title>"));
+    assert!(html.contains("<title>Bangla Spell Checker API</title>"));
     assert!(html.contains("@scalar/api-reference@1.87.0/"));
     assert!(html.contains("integrity=\"sha384-"));
     assert!(html.contains("url: \"openapi.json\""));

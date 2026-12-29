@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2
+
+- The English name is now Bangla Spell Checker. Your settings and dictionary stay as they are.
+- Finds words you spell by ear: বিসশবাসি now suggests বিশ্বাসী and বিশ্ববাসী, and গনতোনতরো suggests গণতন্ত্র.
+- Accepts ছাপ্পান্ন, যতিচিহ্ন, স্বরচিহ্ন, সমাসবদ্ধ, গরীয়সী, ছাদবাগান, আনইনস্টল and টেলিমেট্রি.
+- Flags যতিচিহ্ণ and মনিষী, which were accepted by mistake.
+
 ## 0.4.1
 
 - Better suggestions: পাএি now suggests পাত্রী (এ typed for ত্র), and খ্রিষ্টাব্দ and its family are the standard spelling.

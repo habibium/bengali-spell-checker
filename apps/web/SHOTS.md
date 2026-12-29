@@ -17,7 +17,7 @@ Editor shots in `src/assets/shots/{bn,en}/` are from the v2 editor. Refresh them
 | `src/assets/shots/bn/toolbar.png` | Top toolbar of Bengali editor highlighting `খুলুন`, `সেভ`, `কপি`, `মুছুন` | `390×300` (2x) | `bn` | light | Current |
 | `src/assets/shots/en/toolbar.png` | Top toolbar of English editor highlighting `Open`, `Save`, `Copy`, `Clear` | `390×300` (2x) | `en` | light | Current |
 | `src/assets/shots/any/vscode-extensions.png` | VS Code sidebar with Extensions icon highlighted | `1280×800` | `en` | dark/light | Current (valid) |
-| `src/assets/shots/any/vscode-install.png` | Extensions search showing `Bengali Spell Checker` by `habibium` and Install button | `1280×800` | `en` | dark/light | Current (valid) |
+| `src/assets/shots/any/vscode-install.png` | Extensions search showing `Bangla Spell Checker` by `habibium` and Install button | `1280×800` | `en` | dark/light | Current (valid) |
 | `src/assets/shots/any/vscode-trust.png` | Trust Publisher & Install confirmation dialog | `1280×800` | `en` | dark/light | Current (valid) |
 | `src/assets/shots/any/vscode-underline.png` | Markdown file in VS Code with misspelled Bengali underlined and status bar count | `1280×800` | `en` | dark/light | Current (valid) |
 | `src/assets/shots/any/vscode-fix.png` | Quick Fix menu open showing `Change to …` suggestions | `1280×800` | `en` | dark/light | Current (valid) |
