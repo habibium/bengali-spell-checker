@@ -90,6 +90,8 @@ test("visits, editor starts and install clicks are counted without what was type
   await page.goto("/browser-extension/?from=fb-page");
   await expect(page).toHaveURL(/browser-extension\/$/);
   await page.locator(".browser-card a").first().click();
+  // The browser still sends a beacon after the page is left, but Playwright no longer sees its answer.
+  await expect.poll(() => statuses).toHaveLength(2);
   await page.goto("/editor/?from=fb-page");
   await expect.poll(() => sent.map(({ event, path, target, from }) => [event, path, target, from]), { timeout: 60_000 }).toEqual([
     ["view", "/browser-extension/", "", "fb-page"],
@@ -101,7 +103,7 @@ test("visits, editor starts and install clicks are counted without what was type
   await page.keyboard.insertText("গোপন লেখা");
   await page.waitForTimeout(500);
   expect(sent).toHaveLength(4);
-  expect(statuses).toEqual([204, 204, 204, 204]);
+  await expect.poll(() => statuses).toEqual([204, 204, 204, 204]);
   expect(await context.cookies()).toEqual([]);
 });
 
