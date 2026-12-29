@@ -7,7 +7,7 @@ import { join, relative, sep } from "node:path";
 const root = join(import.meta.dirname, "..");
 const dist = join(root, "dist");
 // The films are too large to save on every visitor's device; the rest is never needed offline.
-const SKIPPED = /^\/(_headers|_redirects|sw\.js|og\.jpg|bn_BD\/(COPYING|Copyright|README.*)|robots\.txt|(bn\/)?404\.html|sitemap.*|llms.*|app-.*\.(png|jpg)|.*\.mp4)$/;
+const SKIPPED = /^\/(_headers|_redirects|sw\.js|og\.jpg|bn_BD\/(COPYING|Copyright|README.*)|robots\.txt|(bn\/)?404\.html|sitemap.*|llms.*|[0-9a-f]{32}\.txt|app-.*\.(png|jpg)|.*\.mp4)$/;
 
 const files: Record<string, string> = {};
 let bytes = 0;

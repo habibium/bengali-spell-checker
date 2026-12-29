@@ -1,0 +1,59 @@
+---
+import LiveEditor from "../components/LiveEditor.astro";
+import Site from "../layouts/Site.astro";
+import { BANGLISH_PATH, articles, href } from "../site/i18n.ts";
+import { webAppSchema } from "../site/schema.ts";
+
+const description =
+  "Free te online e bangla banan check korun. Lekha paste korun, vul banan e laal daag porbe, ek click e shuddho banan boshe jabe. Account lage na, internet chharao chole.";
+---
+
+<Site
+  lang="en"
+  page={null}
+  path={BANGLISH_PATH}
+  title="Bangla Banan Check Online: Free Banan Checker (বাংলা বানান চেক)"
+  description={description}
+  switchHref={href("bn", "home")}
+  schemas={[webAppSchema("bn", "home", description)]}
+>
+  <article class="wrap doc" lang="bn-Latn">
+    <h1>Bangla banan check korun online e</h1>
+    <p class="lead">
+      Niche bangla lekha paste korun ba likhun. Vul banan e laal daag porbe, shuddho banan e chap dilei thik hoye jabe. Eta free, ar apnar lekha kothao pathano hoy na.
+    </p>
+    <LiveEditor lang="en" />
+
+    <h2>Kivabe banan check korben</h2>
+    <ol>
+      <li>Boro lekha hole <a href={href("bn", "editor")}>puro editor</a> khulun.</li>
+      <li>Lekha paste korun, othoba .txt file khulun.</li>
+      <li>Laal daag deoya shobde click korun, tarpor shothik banan ta beche nin.</li>
+    </ol>
+
+    <h2>Bangla haraf e likhte hobe</h2>
+    <p>
+      Ei checker bangla haraf er banan dekhe, jemon <span lang="bn">দুর্ঘটনা</span> naki <span lang="bn">দূর্ঘটনা</span>. "Durghotona" likhe check kora jabe na. Avro, Ridmik ba Gboard diye bangla likhe ekhane paste korun.
+    </p>
+
+    <h2>Kon banan shuddho?</h2>
+    <p>Bangla Academy r promito banan ke shuddho dhora hoy. Beshi vul hoy emon koyekta banan:</p>
+    <ul>
+      <li>Muhurto: <strong lang="bn">মুহূর্ত</strong>, <span lang="bn">মুহুর্ত</span> noy</li>
+      <li>Puroshkar: <strong lang="bn">পুরস্কার</strong>, <span lang="bn">পুরষ্কার</span> noy</li>
+      <li>Durniti: <strong lang="bn">দুর্নীতি</strong>, <span lang="bn">দূর্নীতি</span> noy</li>
+      <li>Sreni: <strong lang="bn">শ্রেণি</strong>, <span lang="bn">শ্রেণী</span> ekhon ar noy</li>
+      <li>Kivabe: <strong lang="bn">কীভাবে</strong>, <span lang="bn">কিভাবে</span> noy</li>
+    </ul>
+    <p>
+      Puro talika <a href={articles.spellings.path}>shuddho banan er page e</a>, ar niyom gulo <a href={articles.rules.path}>bangla bananer niyom e</a> ache.
+    </p>
+
+    <h2>Mobile, Facebook ar Word e</h2>
+    <ul>
+      <li>Mobile e ei page browser ei chole, kichu install korte hoy na.</li>
+      <li>Computer e Facebook ba Gmail e likhar shomoy banan dhorte <a href={href("en", "extension")}>browser extension</a> install korun.</li>
+      <li>MS Word er file er jonno <a href={href("bn", "word")}>ei niyom gulo</a> dekhun.</li>
+    </ul>
+  </article>
+</Site>

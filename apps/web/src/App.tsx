@@ -371,10 +371,14 @@ export function App({ strings: t }: { strings: EditorStrings }) {
           </a>
           {" · "}
           {t.dictionaryCredit}
+          {" · "}
+          <button type="button" className="footer-link" popoverTarget="editor-about">
+            {t.about}
+          </button>
           {installWay === "button" ? (
             <>
               {" · "}
-              <button type="button" className="footer-install" onClick={() => void install()}>
+              <button type="button" className="footer-link" onClick={() => void install()}>
                 {t.installTitle}
               </button>
             </>

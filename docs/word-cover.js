@@ -11,7 +11,7 @@ for (const [k, v] of Object.entries(sizes)) document.body.style.setProperty(`--$
 
 // Word-form counts from apps/web/src/site/benchmark.ts.
 const rows = [
-  [7624, { bn: "বাংলা স্পেল চেকার", en: "Bengali Spell Checker" }, { bn: "৭৬ লাখ", en: "7.6M" }],
+  [7624, { bn: "বাংলা স্পেল চেকার", en: "Bangla Spell Checker" }, { bn: "৭৬ লাখ", en: "7.6M" }],
   [3741, { bn: "Firefox-এর অভিধান", en: "Firefox dictionary" }, { bn: "৩৭ লাখ", en: "3.7M" }],
   [3565, { bn: "LibreOffice", en: "LibreOffice" }, { bn: "৩৬ লাখ", en: "3.6M" }],
   [490, { bn: "অঙ্কুর", en: "Ankur" }, { bn: "৪.৯ লাখ", en: "490K" }],

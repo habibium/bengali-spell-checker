@@ -39,10 +39,23 @@ export const pages = {
   npm: "npm/",
   rust: "rust/",
   api: "http-api/",
+  word: "ms-word-bangla-spell-check/",
   privacy: "privacy/",
 } as const;
 
 export type PageKey = keyof typeof pages;
+
+/** Pages about spelling itself, in Bengali only. */
+export const articles = {
+  spellings: { path: "/bn/shuddho-banan/", icon: "lucide:list-checks", label: "শুদ্ধ বানানের তালিকা", text: "যেসব বানান সবচেয়ে বেশি ভুল হয়।" },
+  rules: { path: "/bn/bananer-niyom/", icon: "lucide:book-open", label: "বাংলা বানানের নিয়ম", text: "বাংলা একাডেমির ১০টি নিয়ম, উদাহরণসহ।" },
+  ki: { path: "/bn/ki-naki-kee/", icon: "lucide:circle-help", label: "কি নাকি কী", text: "কখন কোনটি লিখবেন।" },
+} as const;
+
+export type ArticleKey = keyof typeof articles;
+
+/** The home page for people who type Bengali in English letters. */
+export const BANGLISH_PATH = "/bangla-banan-check/";
 
 export const devPages: PageKey[] = ["cli", "npm", "rust", "api"];
 
@@ -64,7 +77,7 @@ export const ogLocale: Record<Lang, string> = { bn: "bn_BD", en: "en_US" };
 export const ui = {
   bn: {
     name: "বাংলা স্পেল চেকার",
-    otherName: "Bengali Spell Checker",
+    otherName: "Bangla Spell Checker",
     skip: "মূল কনটেন্টে যান",
     home: "হোম পেজ",
     cta: "এডিটর খুলুন",
@@ -102,11 +115,12 @@ export const ui = {
       npm: "npm প্যাকেজ",
       rust: "Rust ক্রেট",
       api: "HTTP API",
+      word: "MS Word-এ বানান চেক",
       privacy: "প্রাইভেসি পলিসি",
     } satisfies Record<PageKey, string>,
   },
   en: {
-    name: "Bengali Spell Checker",
+    name: "Bangla Spell Checker",
     otherName: "বাংলা স্পেল চেকার",
     skip: "Skip to content",
     home: "Home",
@@ -144,6 +158,7 @@ export const ui = {
       npm: "npm package",
       rust: "Rust crates",
       api: "HTTP API",
+      word: "Bangla in MS Word",
       privacy: "Privacy policy",
     } satisfies Record<PageKey, string>,
   },

@@ -119,6 +119,17 @@ jobs:
           fi
           echo "$WEB_URL is up, llms.txt is plain text and the film plays in parts."
 
+      # Bing, and the assistants that use its index, crawl a new address within minutes when told about it.
+      - name: Tell search engines about the pages
+        if: steps.build.outputs.run
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          key=$(basename apps/web/dist/[0-9a-f]*[0-9a-f].txt .txt)
+          grep -oP '<loc>\K[^<]+' apps/web/dist/sitemap-0.xml | jq -Rn --arg key "$key" --arg host "${WEB_URL#https://}" \
+            '{host: $host, key: $key, urlList: [inputs]}' |
+            curl -fsS --max-time 30 -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow
+
   api:
     if: >-
       (github.event_name == 'workflow_dispatch' && inputs.target != 'web') ||

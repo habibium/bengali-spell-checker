@@ -69,6 +69,7 @@ export interface EditorStrings {
   license: string;
   newTab: string;
   defaultFile: string;
+  about: string;
   worksOffline: string;
   installTitle: string;
   installHow: Record<InstallWay, string>;
@@ -85,7 +86,7 @@ export const bn: EditorStrings = {
   number: (value) => bnDigits.format(value),
   skip: "এডিটরে যান",
   name: "বাংলা স্পেল চেকার",
-  tagline: "Bengali Spell Checker",
+  tagline: "Bangla Spell Checker",
   taglineLang: "en",
   home: "হোম পেজে ফিরুন",
   homeHref: "/bn/",
@@ -148,6 +149,7 @@ export const bn: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (নতুন ট্যাবে খুলবে)",
   defaultFile: "bangla-lekha.txt",
+  about: "ব্যবহারের নিয়ম",
   worksOffline: "এডিটর এখন ইন্টারনেট ছাড়াও চলবে।",
   installTitle: "অ্যাপ হিসেবে ইনস্টল করুন",
   installHow: {
@@ -165,7 +167,7 @@ export const en: EditorStrings = {
   lang: "en",
   number: (value) => enDigits.format(value),
   skip: "Skip to text",
-  name: "Bengali Spell Checker",
+  name: "Bangla Spell Checker",
   tagline: "বাংলা স্পেল চেকার",
   taglineLang: "bn",
   home: "Back to home",
@@ -229,6 +231,7 @@ export const en: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (opens in a new tab)",
   defaultFile: "bangla-text.txt",
+  about: "How to use",
   worksOffline: "The editor now works without internet.",
   installTitle: "Install as an app",
   installHow: {
