@@ -85,10 +85,10 @@ const imageAlt =
     <slot />
     <script>
       import { countPage } from "../site/count.ts";
-      import { saveForOffline } from "../site/offline.ts";
+      import { saveAfterLoad } from "../site/offline.ts";
 
       countPage();
-      saveForOffline();
+      saveAfterLoad();
     </script>
   </body>
 </html>

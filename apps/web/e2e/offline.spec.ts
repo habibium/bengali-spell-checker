@@ -41,6 +41,16 @@ test("after one visit to the editor, every page opens complete with no connectio
   expect(failed).toEqual([]);
 });
 
+test("a file that fails to download is tried again", async ({ page, context }) => {
+  let failures = 0;
+  await context.route("**/bn_BD/bn_BD.names", (route) => (route.request().serviceWorker() && failures++ < 2 ? route.abort() : route.continue()));
+  await visitOnce(page, context, "/bn/guide/");
+  expect(failures).toBeGreaterThan(1);
+  const offline = await context.newPage();
+  await offline.goto("/bn/editor/");
+  await expect(offline.locator(".editor-shell")).toHaveAttribute("aria-busy", "false");
+});
+
 test("pictures are saved too, and the films are not", async ({ page }) => {
   await page.goto("/guide/");
   await expect

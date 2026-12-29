@@ -10,6 +10,7 @@ import { renderedScheme, subscribeScheme, toggleScheme, type Scheme } from "./th
 import { InstallRequest, useInstallWay } from "./editor/InstallRequest.tsx";
 import { install } from "./site/install.ts";
 import { countEditor } from "./site/count.ts";
+import { saveForOffline } from "./site/offline.ts";
 
 interface Notice {
   id: number;
@@ -59,7 +60,10 @@ export function App({ strings: t }: { strings: EditorStrings }) {
           else flagTimer.current = window.setTimeout(apply, 1200);
         },
         onStatus: (next, message) => {
-          if (next === "ready") countEditor();
+          if (next === "ready") {
+            countEditor();
+            void saveForOffline();
+          }
           statusRef.current = next;
           setStatus(next);
           setError(message ?? "");

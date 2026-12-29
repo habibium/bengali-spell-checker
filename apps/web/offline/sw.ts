@@ -6,6 +6,7 @@ declare const FILES: Record<string, string>;
 const CACHE = "site";
 const SLOW_MS = 3000;
 const LOADS_AT_ONCE = 6;
+const RETRY_AFTER_MS = [1000, 4000, 15000];
 
 const key = (path: string) => `${path}?v=${FILES[path]}`;
 const isPicture = (path: string) => /\.(webp|jpg)$/.test(path);
@@ -25,12 +26,24 @@ async function store(cache: Cache, path: string): Promise<void> {
   await cache.put(key(path), response);
 }
 
+/** One lost file would throw away the whole copy, and mobile connections drop often. */
+async function storeWithRetries(cache: Cache, path: string): Promise<void> {
+  for (const delay of RETRY_AFTER_MS) {
+    try {
+      return await store(cache, path);
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return store(cache, path);
+}
+
 async function storeAll(paths: string[], optional: boolean): Promise<void> {
   const cache = await caches.open(CACHE);
   const queue = [...paths];
   const load = async () => {
     for (let path = queue.shift(); path; path = queue.shift()) {
-      await store(cache, path).catch((error: unknown) => {
+      await storeWithRetries(cache, path).catch((error: unknown) => {
         if (!optional) throw error;
       });
     }

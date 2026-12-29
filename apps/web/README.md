@@ -73,7 +73,7 @@ pnpm --filter web exec wrangler deploy --env preview
 
 ## Offline
 
-The first visit to any page saves the whole site except the films: about 2.3 MB compressed for the pages, editor and dictionary, then 2 MB of pictures. `offline/sw.ts` is the service worker, and `scripts/build-sw.ts` adds the list of files and their hashes at the end of `build`. With Data Saver on, only the editor pages save it, without the pictures.
+The first visit saves the whole site except the films: about 2.3 MB compressed for the pages, editor and dictionary, then 2 MB of pictures. `offline/sw.ts` is the service worker, and `scripts/build-sw.ts` adds the list of files and their hashes at the end of `build`. The editor page starts saving once its dictionary has loaded. With Data Saver on, only the editor pages save it, without the pictures.
 
 Pages always come from the network when it answers within three seconds, so a deploy reaches everyone at once. A new build downloads only the files that changed and replaces the saved copy once every tab of the old one is closed. The dictionary's addresses carry their hash, so an engine never loads another build's dictionary.
 
