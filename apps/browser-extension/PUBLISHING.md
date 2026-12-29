@@ -90,7 +90,7 @@ The job uploads the zip, waits for processing, and submits it for review with au
 
 ### 3. First version
 
-No manual listing is needed. On the first tag after the secrets exist, `web-ext sign --channel listed` creates the listed add-on `bengali-spell-checker@habibium.com` with the metadata from `scripts/amo-metadata.mjs`: name, summary, description, category Language Support, license GPL-3.0-only and the homepage. Later tags send only the version fields, so edits made to the listing on AMO are kept. The workflow decides by asking AMO's public API for the add-on: 404 means it does not exist yet, and 401 means it exists but is still in review.
+No manual listing is needed. On the first tag after the secrets exist, `web-ext sign --channel listed` creates the listed add-on `bengali-spell-checker@habibium.com` with the metadata from `scripts/amo-metadata.mjs`: name, summary, description, category Language Support, license GPL-3.0-only and the homepage. Later tags send only the version fields. The name, summary, description and homepage are updated by the Firefox listing workflow whenever their files change on `main`, so edit them in the repository, not on AMO. The workflow decides by asking AMO's public API for the add-on: 404 means it does not exist yet, and 401 means it exists but is still in review.
 
 AMO has no Bengali listing locale, so the listing is in English and the description carries both languages. The add-on itself still shows Bengali text by default.
 

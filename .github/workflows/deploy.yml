@@ -126,6 +126,8 @@ jobs:
         run: |
           set -euo pipefail
           key=$(basename apps/web/dist/[0-9a-f]*[0-9a-f].txt .txt)
+          # New pages answer 404 in some places for up to a minute after a deploy.
+          sleep 90
           grep -oP '<loc>\K[^<]+' apps/web/dist/sitemap-0.xml | jq -Rn --arg key "$key" --arg host "${WEB_URL#https://}" \
             '{host: $host, key: $key, urlList: [inputs]}' |
             curl -fsS --max-time 30 -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow
