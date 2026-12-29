@@ -30,9 +30,8 @@ function setup() {
 test("a visit is stored without anything that identifies the visitor", async () => {
   const { points, send } = setup();
   assert.equal((await send(visit, { "CF-Connecting-IP": "203.0.113.9" })).status, 204);
-  assert.deepEqual(points, [
-    { indexes: ["view"], blobs: ["view", "/bn/", "", "facebook", "", "Facebook app", "Android", "phone"] },
-  ]);
+  assert.deepEqual(points.map((point) => point.blobs), [["view", "/bn/", "", "facebook", "", "Facebook app", "Android", "phone"]]);
+  assert.match(String(points[0]?.indexes), /^\d{1,2}$/);
 });
 
 test("unknown paths and install targets are not stored as sent", async () => {

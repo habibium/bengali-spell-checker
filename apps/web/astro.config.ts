@@ -1,4 +1,5 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -9,6 +10,14 @@ const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const checkerPackage = JSON.parse(
   readFileSync(new URL("../../packages/bengali-spell-checker/package.json", import.meta.url), "utf8"),
 ) as { version: string };
+
+const dictionary = new URL("./public/bn_BD/", import.meta.url);
+const dictionaryHashes = Object.fromEntries(
+  readdirSync(dictionary).map((name) => [
+    name,
+    createHash("sha256").update(readFileSync(new URL(name, dictionary))).digest("hex").slice(0, 8),
+  ]),
+);
 
 export default defineConfig({
   site: "https://bnspell.habibium.com",
@@ -51,6 +60,7 @@ export default defineConfig({
   vite: {
     define: {
       __CHECKER_VERSION__: JSON.stringify(checkerPackage.version),
+      __DICTIONARY_HASHES__: JSON.stringify(dictionaryHashes),
     },
     server: {
       fs: { allow: [repoRoot] },

@@ -1,0 +1,50 @@
+{
+  "id": "/bn/editor/",
+  "name": "বাংলা স্পেল চেকার",
+  "short_name": "স্পেল চেকার",
+  "description": "ফ্রি, অফলাইন এডিটরে বাংলা বানান চেক করুন। আপনার লেখা কোথাও যায় না।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "/bn/editor/?from=app",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "categories": [
+    "productivity",
+    "education",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/app-icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/app-bn-phone.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow"
+    },
+    {
+      "src": "/app-bn-computer.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide"
+    }
+  ]
+}

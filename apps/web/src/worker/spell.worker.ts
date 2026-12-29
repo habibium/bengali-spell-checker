@@ -51,16 +51,19 @@ async function handle(message: Inbound): Promise<void> {
   }
 }
 
+/** The hash keeps a new engine from loading an older dictionary out of a cache. */
+const file = (name: string) => `/bn_BD/${name}?v=${__DICTIONARY_HASHES__[name]}`;
+
 async function load(words: string[]): Promise<void> {
   const [aff, dic, wasm, freq, variants, removals, names, compounds] = await Promise.all([
-    requiredText("/bn_BD/bn_BD.aff"),
-    requiredText("/bn_BD/bn_BD.dic"),
-    requiredResponse("/bn_BD/bengali_spell_checker_wasm_bg.wasm"),
-    optionalText("/bn_BD/bn_BD.freq"),
-    optionalText("/bn_BD/bn_BD.variants"),
-    optionalText("/bn_BD/bn_BD.removals"),
-    optionalText("/bn_BD/bn_BD.names"),
-    optionalText("/bn_BD/bn_BD.compounds"),
+    requiredText(file("bn_BD.aff")),
+    requiredText(file("bn_BD.dic")),
+    requiredResponse(file("bengali_spell_checker_wasm_bg.wasm")),
+    optionalText(file("bn_BD.freq")),
+    optionalText(file("bn_BD.variants")),
+    optionalText(file("bn_BD.removals")),
+    optionalText(file("bn_BD.names")),
+    optionalText(file("bn_BD.compounds")),
   ]);
   checker = await createSpellChecker(
     { aff, dic, freq, variants, removals, names, compounds },

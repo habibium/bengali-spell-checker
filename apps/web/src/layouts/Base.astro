@@ -55,6 +55,7 @@ const imageAlt =
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href={`/app-${lang}.webmanifest`} />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0e0d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
@@ -84,8 +85,10 @@ const imageAlt =
     <slot />
     <script>
       import { countPage } from "../site/count.ts";
+      import { saveAfterLoad } from "../site/offline.ts";
 
       countPage();
+      saveAfterLoad();
     </script>
   </body>
 </html>

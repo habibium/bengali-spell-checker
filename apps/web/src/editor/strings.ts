@@ -1,4 +1,6 @@
 export type Lang = "bn" | "en";
+/** How a browser installs the app: from our button, or by hand from one of its menus. */
+export type InstallWay = "button" | "ios" | "mac" | "menu";
 
 export interface EditorStrings {
   lang: Lang;
@@ -67,6 +69,12 @@ export interface EditorStrings {
   license: string;
   newTab: string;
   defaultFile: string;
+  worksOffline: string;
+  installTitle: string;
+  installHow: Record<InstallWay, string>;
+  install: string;
+  installLater: string;
+  installGotIt: string;
 }
 
 const bnDigits = new Intl.NumberFormat("bn-BD", { useGrouping: true });
@@ -140,6 +148,17 @@ export const bn: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (নতুন ট্যাবে খুলবে)",
   defaultFile: "bangla-lekha.txt",
+  worksOffline: "এডিটর এখন ইন্টারনেট ছাড়াও চলবে।",
+  installTitle: "অ্যাপ হিসেবে ইনস্টল করুন",
+  installHow: {
+    button: "সহজে খুলতে অ্যাপ হিসেবে ইনস্টল করে রাখুন।",
+    ios: "অ্যাপ হিসেবে রাখতে শেয়ার বাটনে চাপুন, তারপর «Add to Home Screen» বেছে নিন।",
+    mac: "অ্যাপ হিসেবে রাখতে Safari-র File মেনু থেকে «Add to Dock» বেছে নিন।",
+    menu: "অ্যাপ হিসেবে রাখতে ব্রাউজারের মেনু থেকে হোম স্ক্রিনে যোগ করুন।",
+  },
+  install: "ইনস্টল করুন",
+  installLater: "এখন না",
+  installGotIt: "ঠিক আছে",
 };
 
 export const en: EditorStrings = {
@@ -210,6 +229,17 @@ export const en: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (opens in a new tab)",
   defaultFile: "bangla-text.txt",
+  worksOffline: "The editor now works without internet.",
+  installTitle: "Install as an app",
+  installHow: {
+    button: "Install it as an app to open it quickly.",
+    ios: "To keep it as an app, tap the Share button, then Add to Home Screen.",
+    mac: "To keep it as an app, open Safari's File menu and choose Add to Dock.",
+    menu: "To keep it as an app, open the browser menu and add it to your home screen.",
+  },
+  install: "Install",
+  installLater: "Not now",
+  installGotIt: "Got it",
 };
 
 export const editorStrings: Record<Lang, EditorStrings> = { bn, en };

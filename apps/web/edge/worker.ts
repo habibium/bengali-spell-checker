@@ -1,8 +1,8 @@
-import { INSTALL_HOSTS, type Counted, type CountEvent } from "../src/site/events.ts";
+import { APP_TARGET, INSTALL_HOSTS, type Counted, type CountEvent } from "../src/site/events.ts";
 import { pages } from "../src/site/i18n.ts";
 
 const EVENTS: readonly CountEvent[] = ["view", "editor", "install"];
-const TARGETS = Object.values(INSTALL_HOSTS);
+const TARGETS = [APP_TARGET, ...Object.values(INSTALL_HOSTS)];
 const PATHS = new Set(Object.values(pages).flatMap((slug) => [`/${slug}`, `/bn/${slug}`]));
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|facebookcatalog|python|curl|wget/i;
 const SITES = ["facebook", "messenger", "instagram", "whatsapp", "linkedin", "youtube", "reddit", "google", "bing"];
@@ -74,7 +74,8 @@ async function record(request: Request<unknown, IncomingRequestCfProperties>, en
   if (agent && !BOTS.test(agent)) {
     // scripts/visits.ts reads these by position.
     env.VISITS.writeDataPoint({
-      indexes: [counted.event],
+      // Cloudflare keeps only a sample when one index gets many events at once, so visits are spread over a hundred.
+      indexes: [String(Math.floor(Math.random() * 100))],
       blobs: [
         counted.event,
         PATHS.has(counted.path) ? counted.path : "other",

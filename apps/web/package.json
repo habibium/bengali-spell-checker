@@ -6,13 +6,14 @@
   "scripts": {
     "dictionary": "pnpm --filter bengali-spell-checker build:dictionary --out ../../apps/web/public/bn_BD && pnpm --filter bengali-spell-checker build:wasm && cp ../../packages/bengali-spell-checker/wasm/bengali_spell_checker_wasm_bg.wasm public/bn_BD/bengali_spell_checker_wasm_bg.wasm",
     "dev": "pnpm dictionary && astro dev",
-    "build": "pnpm dictionary && astro build && mv dist/bn/404/index.html dist/bn/404.html && rmdir dist/bn/404",
+    "build": "pnpm dictionary && astro build && mv dist/bn/404/index.html dist/bn/404.html && rmdir dist/bn/404 && node --experimental-strip-types scripts/build-sw.ts",
     "preview": "wrangler dev --port 4321",
     "visits": "node --experimental-strip-types scripts/visits.ts",
-    "typecheck": "tsc --noEmit && wrangler types edge/env.d.ts --include-runtime=false --check && tsc --noEmit -p edge",
+    "typecheck": "tsc --noEmit && wrangler types edge/env.d.ts --include-runtime=false --check && tsc --noEmit -p edge && tsc --noEmit -p offline",
     "test:unit": "node --experimental-strip-types --test src/spell/coverage.test.ts src/editor/wordcount.test.ts src/editor/marks.test.ts edge/worker.test.ts",
     "test:e2e": "playwright test",
-    "screenshots": "node --experimental-strip-types scripts/screenshots.ts"
+    "screenshots": "node --experimental-strip-types scripts/screenshots.ts",
+    "app-shots": "node --experimental-strip-types scripts/app-shots.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",

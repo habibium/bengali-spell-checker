@@ -8,8 +8,12 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: "http://127.0.0.1:4173",
-    ...devices["Desktop Chrome"],
   },
+  projects: [
+    { name: "chromium", use: devices["Desktop Chrome"] },
+    { name: "firefox", use: devices["Desktop Firefox"], testMatch: "server-gone.spec.ts" },
+    { name: "webkit", use: devices["Desktop Safari"], testMatch: "server-gone.spec.ts" },
+  ],
   webServer: {
     command: "pnpm exec wrangler dev --ip 127.0.0.1 --port 4173",
     url: "http://127.0.0.1:4173",

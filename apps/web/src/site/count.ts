@@ -8,7 +8,7 @@ try {
 } catch {}
 
 /** Counts something without cookies, stored ids or anything the visitor typed. */
-function count(event: CountEvent, target = ""): void {
+export function count(event: CountEvent, target = ""): void {
   if (navigator.webdriver) return;
   const body: Counted = { event, path: url.pathname, target, from, referrer };
   navigator.sendBeacon("/count", JSON.stringify(body));

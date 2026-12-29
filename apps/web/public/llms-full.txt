@@ -14,6 +14,7 @@ The core checker is written in Rust (`bengali-spell-checker` crate). It drives t
 
 ## Key verified facts
 
+- Offline web editor: One visit to the website saves the editor, dictionary and every page on the device, so https://bnspell.habibium.com/editor/ then opens without a connection. It can be installed as an app.
 - Offline and private: The web editor, browser extension, VS Code extension, CLI, npm package, and Rust crate run completely on the user's device. Text typed in the web editor or checked by the browser extension never leaves the browser. Privacy policy: https://bnspell.habibium.com/privacy/
 - Dictionary: more than 100,000 root entries built from Jacob Thomas's `bn_BD` Hunspell dictionary (GPL-2.0-or-later), plus more than 19,800 names of people, places, and organizations (hand-reviewed + Wikidata CC0), curated loanwords, compound word heads, and variant mappings.
 - Frequency-ranked suggestions: Suggestions are ordered using 99,978 word frequencies derived from Bengali Wikipedia (CC BY-SA 4.0).
