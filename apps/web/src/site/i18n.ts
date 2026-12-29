@@ -44,6 +44,19 @@ export const pages = {
 
 export type PageKey = keyof typeof pages;
 
+/** Pages about spelling itself, in Bengali only. */
+export const articles = {
+  spellings: { path: "/bn/shuddho-banan/", icon: "lucide:list-checks", label: "শুদ্ধ বানানের তালিকা", text: "যেসব বানান সবচেয়ে বেশি ভুল হয়।" },
+  rules: { path: "/bn/bananer-niyom/", icon: "lucide:book-open", label: "বাংলা বানানের নিয়ম", text: "বাংলা একাডেমির ১০টি নিয়ম, উদাহরণসহ।" },
+  ki: { path: "/bn/ki-naki-kee/", icon: "lucide:circle-help", label: "কি নাকি কী", text: "কখন কোনটি লিখবেন।" },
+  word: { path: "/bn/ms-word-bangla-spell-check/", icon: "lucide:file-text", label: "MS Word-এ বানান চেক", text: "Word-এর বাংলা লেখা যাচাইয়ের উপায়।" },
+} as const;
+
+export type ArticleKey = keyof typeof articles;
+
+/** The home page for people who type Bengali in English letters. */
+export const BANGLISH_PATH = "/bangla-banan-check/";
+
 export const devPages: PageKey[] = ["cli", "npm", "rust", "api"];
 
 export function href(lang: Lang, page: PageKey): string {

@@ -69,6 +69,7 @@ export interface EditorStrings {
   license: string;
   newTab: string;
   defaultFile: string;
+  about: string;
   worksOffline: string;
   installTitle: string;
   installHow: Record<InstallWay, string>;
@@ -148,6 +149,7 @@ export const bn: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (নতুন ট্যাবে খুলবে)",
   defaultFile: "bangla-lekha.txt",
+  about: "ব্যবহারের নিয়ম",
   worksOffline: "এডিটর এখন ইন্টারনেট ছাড়াও চলবে।",
   installTitle: "অ্যাপ হিসেবে ইনস্টল করুন",
   installHow: {
@@ -229,6 +231,7 @@ export const en: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (opens in a new tab)",
   defaultFile: "bangla-text.txt",
+  about: "How to use",
   worksOffline: "The editor now works without internet.",
   installTitle: "Install as an app",
   installHow: {

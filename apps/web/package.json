@@ -10,7 +10,7 @@
     "preview": "wrangler dev --port 4321",
     "visits": "node --experimental-strip-types scripts/visits.ts",
     "typecheck": "tsc --noEmit && wrangler types edge/env.d.ts --include-runtime=false --check && tsc --noEmit -p edge && tsc --noEmit -p offline",
-    "test:unit": "node --experimental-strip-types --test src/spell/coverage.test.ts src/editor/wordcount.test.ts src/editor/marks.test.ts edge/worker.test.ts",
+    "test:unit": "node --experimental-strip-types --test src/spell/coverage.test.ts src/editor/wordcount.test.ts src/editor/marks.test.ts edge/worker.test.ts src/site/spellings.test.ts",
     "test:e2e": "playwright test",
     "screenshots": "node --experimental-strip-types scripts/screenshots.ts",
     "app-shots": "node --experimental-strip-types scripts/app-shots.ts"

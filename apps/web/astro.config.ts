@@ -5,6 +5,7 @@ import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
 import icon from "astro-icon";
 import { defineConfig } from "astro/config";
+import { BANGLISH_PATH, articles } from "./src/site/i18n.ts";
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 const checkerPackage = JSON.parse(
@@ -45,12 +46,17 @@ export default defineConfig({
       filter: (page) => !page.includes("/404"),
       serialize(item) {
         const parsed = new URL(item.url);
-        const path = parsed.pathname.startsWith("/bn/") ? parsed.pathname.slice(3) : parsed.pathname;
+        const alone = Object.values(articles).some((article) => article.path === parsed.pathname);
+        if (alone) return item;
+        const banglish = new URL(BANGLISH_PATH, parsed.origin).href;
+        const own = parsed.pathname === BANGLISH_PATH ? "/" : parsed.pathname;
+        const path = own.startsWith("/bn/") ? own.slice(3) : own;
         const enUrl = new URL(path, parsed.origin).href;
         const bnUrl = new URL(`/bn${path}`, parsed.origin).href;
         item.links = [
           { lang: "en", url: enUrl },
           { lang: "bn", url: bnUrl },
+          ...(path === "/" ? [{ lang: "bn-Latn", url: banglish }] : []),
           { lang: "x-default", url: enUrl },
         ];
         return item;

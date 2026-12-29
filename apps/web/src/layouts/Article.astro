@@ -1,0 +1,60 @@
+---
+import { Icon } from "astro-icon/components";
+import LiveEditor from "../components/LiveEditor.astro";
+import { articles, href, ui, type ArticleKey } from "../site/i18n.ts";
+import { articleSchema } from "../site/schema.ts";
+import Site from "./Site.astro";
+
+interface Props {
+  article: ArticleKey;
+  title: string;
+  description: string;
+  heading: string;
+}
+
+const { article, title, description, heading } = Astro.props;
+const { path, label } = articles[article];
+const others = Object.entries(articles).filter(([key]) => key !== article);
+---
+
+<Site
+  lang="bn"
+  page={null}
+  path={path}
+  title={title}
+  description={description}
+  schemas={articleSchema(path, heading, description, label)}
+>
+  <article class="wrap doc">
+    <nav aria-label={ui.bn.breadcrumb}>
+      <ol class="breadcrumb">
+        <li><a href={href("bn", "home")}>{ui.bn.labels.home}</a></li>
+        <li class="breadcrumb-sep" aria-hidden="true">/</li>
+        <li aria-current="page">{label}</li>
+      </ol>
+    </nav>
+    <h1>{heading}</h1>
+    <slot />
+
+    <h2 id="check">নিজের লেখা যাচাই করুন</h2>
+    <p>
+      নিচের বক্সে লিখুন বা পেস্ট করুন। ভুল বানানে দাগ পড়বে, সঠিকটিতে চাপলেই বদলে যাবে। লেখা আপনার ডিভাইসেই থাকে।
+    </p>
+    <LiveEditor lang="bn" />
+
+    <h2>আরও পড়ুন</h2>
+    <ul class="devs">
+      {
+        others.map(([, other]) => (
+          <li>
+            <a href={other.path}>
+              <Icon name={other.icon} aria-hidden="true" />
+              <span class="devs-name">{other.label}</span>
+              <span class="devs-text">{other.text}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </article>
+</Site>

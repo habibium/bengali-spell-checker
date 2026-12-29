@@ -3,12 +3,14 @@ import "@fontsource/tiro-bangla/400.css";
 import "@fontsource-variable/anek-bangla/wght.css";
 import "../styles/tokens.css";
 import { asset } from "../site/asset.ts";
-import { SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
+import { BANGLISH_PATH, SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
 
 interface Props {
   lang: Lang;
   /** Null for pages without a counterpart URL, such as the 404 page. */
   page: PageKey | null;
+  /** Address of a page that exists in one language only. */
+  path?: string;
   title: string;
   description: string;
   htmlClass?: string;
@@ -17,8 +19,17 @@ interface Props {
   schemas?: Record<string, unknown>[];
 }
 
-const { lang, page, title, description, htmlClass, bodyClass, noindex = false, schemas = [] } = Astro.props;
-const canonical = page ? new URL(href(lang, page), SITE).href : null;
+const { lang, page, path, title, description, htmlClass, bodyClass, noindex = false, schemas = [] } = Astro.props;
+const address = page ? href(lang, page) : path;
+const canonical = address ? new URL(address, SITE).href : null;
+const translated = page ?? (path === BANGLISH_PATH ? "home" : null);
+const alternates = translated
+  ? [
+      ...langs.map((code) => [code, href(code, translated)] as const),
+      ...(translated === "home" ? [["bn-Latn", BANGLISH_PATH] as const] : []),
+      ["x-default", href("en", translated)] as const,
+    ]
+  : [];
 const image = new URL(asset("/og.jpg"), SITE).href;
 const imageAlt =
   lang === "bn"
@@ -44,14 +55,7 @@ const imageAlt =
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : null}
     {canonical ? <link rel="canonical" href={canonical} /> : null}
-    {
-      page
-        ? langs.map((code) => (
-            <link rel="alternate" hreflang={code} href={new URL(href(code, page), SITE).href} />
-          ))
-        : null
-    }
-    {page ? <link rel="alternate" hreflang="x-default" href={new URL(href("en", page), SITE).href} /> : null}
+    {alternates.map(([code, to]) => <link rel="alternate" hreflang={code} href={new URL(to, SITE).href} />)}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

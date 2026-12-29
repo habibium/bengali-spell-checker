@@ -24,7 +24,11 @@
 - [Browser Extension](https://bnspell.habibium.com/browser-extension/): Chrome, Edge and Firefox extension that underlines Bengali misspellings in text fields and rich editors on any website, offline.
 - [VS Code & Forks Extension](https://bnspell.habibium.com/vscode/): Install `habibium.bengali-spell-checker-vscode` in VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro.
 - [Dictionary Downloads](https://bnspell.habibium.com/dictionary/): `bn_BD.oxt` (LibreOffice), `bn_BD-hunspell.zip` (Linux, Firefox, Thunderbird), `bn_BD-words.zip` (plain word lists), plus OS compatibility notes.
-
+- [Commonly misspelled Bengali words](https://bnspell.habibium.com/bn/shuddho-banan/): Wrong and right spellings in pairs, grouped by rule, in Bengali.
+- [Bangla Academy spelling rules](https://bnspell.habibium.com/bn/bananer-niyom/): Ten rules with examples and their history, in Bengali.
+- [কি or কী](https://bnspell.habibium.com/bn/ki-naki-kee/): When to use each, in Bengali.
+- [Checking Bengali in Microsoft Word](https://bnspell.habibium.com/bn/ms-word-bangla-spell-check/): Three free ways, in Bengali.
+- [Bangla banan check](https://bnspell.habibium.com/bangla-banan-check/): The home page for people who read Bengali in Latin letters.
 - [Privacy Policy](https://bnspell.habibium.com/privacy/): What each tool sees and keeps. The extensions and editor send nothing; the HTTP API logs request addresses, not check text.
 
 ## Developer docs

@@ -115,7 +115,11 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
   expect(index).toContain("https://bnspell.habibium.com/sitemap-0.xml");
 
   const body = await (await request.get("/sitemap-0.xml")).text();
-  expect(body.match(/<loc>/g)).toHaveLength(22);
+  expect(body.match(/<loc>/g)).toHaveLength(27);
+  for (const path of ["/bn/shuddho-banan/", "/bn/bananer-niyom/", "/bn/ki-naki-kee/", "/bn/ms-word-bangla-spell-check/"]) {
+    expect(body).toMatch(new RegExp(`<loc>https://bnspell\\.habibium\\.com${path}</loc></url>`));
+  }
+  expect(body.match(/hreflang="bn-Latn"/g)).toHaveLength(3);
   expect(body).toContain("https://bnspell.habibium.com/bn/browser-extension/");
   expect(body).toContain("https://bnspell.habibium.com/privacy/");
   expect(body).toContain('hreflang="x-default" href="https://bnspell.habibium.com/editor/"');
@@ -130,6 +134,48 @@ test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async 
   expect(llmsFull.status()).toBe(200);
   expect(await llmsFull.text()).toContain("habibium.bengali-spell-checker-vscode");
   expect(await llmsFull.text()).toContain("https://bnspell.habibium.com/browser-extension/");
+});
+
+test("each language's editor page has its own text without JavaScript", async ({ request }) => {
+  const [en, bn] = await Promise.all(["/editor/", "/bn/editor/"].map(async (path) => (await request.get(path)).text()));
+  expect(en).toContain(">Online Bangla spelling check</h1>");
+  expect(bn).toContain(">অনলাইনে বাংলা বানান চেক ও সংশোধন</h1>");
+});
+
+test("the editor opens its instructions", async ({ page }) => {
+  await page.goto("/bn/editor/");
+  await page.getByRole("button", { name: "ব্যবহারের নিয়ম" }).click();
+  await expect(page.getByRole("heading", { name: "অনলাইনে বাংলা বানান চেক ও সংশোধন" })).toBeVisible();
+  await page.getByRole("button", { name: "বন্ধ করুন" }).click();
+  await expect(page.locator("#editor-about")).toBeHidden();
+});
+
+test("the spelling list finds a word by its wrong or right form", async ({ page }) => {
+  await page.goto("/bn/shuddho-banan/");
+  const rows = page.locator(".spellings tbody tr:visible");
+  expect(await rows.count()).toBeGreaterThan(150);
+  await page.getByLabel("শব্দ খুঁজুন").fill("মুহুর্ত");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.locator("ins")).toHaveText("মুহূর্ত");
+  await page.getByLabel("শব্দ খুঁজুন").fill("কম্পিউটার");
+  await expect(rows).toHaveCount(0);
+  await expect(page.getByText("এই তালিকায় শব্দটি নেই।")).toBeVisible();
+});
+
+test("the Banglish page belongs to the home page's languages, and articles stand alone", async ({ page }) => {
+  for (const path of ["/", "/bn/", "/bangla-banan-check/"]) {
+    await page.goto(path);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://bnspell.habibium.com${path}`);
+    expect(await page.locator("link[hreflang]").evaluateAll((links) => links.map((link) => [link.getAttribute("hreflang"), new URL((link as HTMLLinkElement).href).pathname]))).toEqual([
+      ["en", "/"],
+      ["bn", "/bn/"],
+      ["bn-Latn", "/bangla-banan-check/"],
+      ["x-default", "/"],
+    ]);
+  }
+  await page.goto("/bn/ki-naki-kee/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://bnspell.habibium.com/bn/ki-naki-kee/");
+  await expect(page.locator("link[hreflang]")).toHaveCount(0);
 });
 
 test("home page includes structured data JSON-LD", async ({ page }) => {

@@ -10,6 +10,8 @@ Astro builds every page to static HTML. The editor is a React island loaded with
 | --- | --- |
 | `src/pages/[...lang]/` | One file per page. `getStaticPaths` builds each in English at the root and in Bengali under `/bn/`. |
 | `src/pages/404.astro`, `src/pages/bn/404.astro` | Not-found pages. Cloudflare serves the nearest `404.html`, so `build` moves the Bengali one to `dist/bn/404.html`. |
+| `src/pages/bn/*.astro`, `src/layouts/Article.astro` | Pages about spelling, in Bengali only. `src/site/i18n.ts` lists them, and `spellings.test.ts` checks every word pair in `src/site/spellings.ts` against the engine. |
+| `src/pages/bangla-banan-check.astro` | The home page in Bengali written with Latin letters (`bn-Latn`). |
 | `astro.config.ts` | Site settings, including the sitemap (`/sitemap-index.xml`) with `hreflang` alternates. |
 | `wrangler.jsonc`, `public/_headers`, `public/_redirects` | Cloudflare hosting: routes, caching, security headers and redirects. |
 | `edge/worker.ts` | The only server code: `/count` and byte ranges for the films. |
