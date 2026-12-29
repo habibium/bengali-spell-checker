@@ -162,7 +162,7 @@ fn the_right_fix_comes_first_for_everyday_typos() {
 fn everyday_words_are_accepted() {
     let checker = SpellChecker::embedded().expect("embedded dictionary");
     for word in
-        "চায়ের চায়ে ঘিয়ের ঝিয়ের বৌয়ের ভাইয়েরা উনার উনাকে নানুর পেটব্যথা চিঁড়া কাঁপিয়ে শোয়ের ড্রয়ের একষট্টি ছাপ্পান্ন"
+        "চায়ের চায়ে ঘিয়ের ঝিয়ের বৌয়ের ভাইয়েরা উনার উনাকে নানুর পেটব্যথা চিঁড়া কাঁপিয়ে শোয়ের ড্রয়ের একষট্টি ছাপ্পান্ন যতিচিহ্ন স্বরচিহ্ন সমাসবদ্ধ গরীয়সী ছাদবাগান"
             .split(' ')
     {
         assert!(checker.correct(word), "{word}");
