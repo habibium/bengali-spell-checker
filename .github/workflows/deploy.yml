@@ -17,15 +17,111 @@ permissions:
   contents: read
   actions: read
 
-# A queued run replaces an older queued one; that is safe because every run diffs against the last recorded deploy.
+# A queued run replaces an older queued one; that is safe because every run deploys the tip of main.
 concurrency:
   group: deploy-production
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  web:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_dispatch' && inputs.target != 'api') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      WEB_URL: https://bnspell.habibium.com
+    steps:
+      - name: Find the tested build of main
+        id: build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice title=Website deploy skipped::Set the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets."
+            exit 0
+          fi
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&branch=main&status=success&per_page=1" \
+            --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run" ]; then
+            echo "::notice title=Website deploy deferred::CI has not passed on ${sha:0:12} yet. Its CI run triggers the next deploy."
+            exit 0
+          fi
+          {
+            echo "sha=$sha"
+            echo "run=$run"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v7
+        if: steps.build.outputs.run
+        with:
+          ref: ${{ steps.build.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        if: steps.build.outputs.run
+      - uses: actions/setup-node@v7
+        if: steps.build.outputs.run
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter web
+        if: steps.build.outputs.run
+      - uses: actions/download-artifact@v8
+        if: steps.build.outputs.run
+        with:
+          name: website
+          path: apps/web/dist
+          run-id: ${{ steps.build.outputs.run }}
+          github-token: ${{ github.token }}
+
+      - name: Deploy to Cloudflare
+        if: steps.build.outputs.run
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          SHA: ${{ steps.build.outputs.sha }}
+        run: |
+          pnpm --filter web exec wrangler deploy --env="" --tag "${SHA:0:12}"
+          echo "- web: deployed \`${SHA:0:12}\`" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Smoke-test the website
+        if: steps.build.outputs.run
+        run: |
+          set -euo pipefail
+          code=
+          for _ in $(seq 12); do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$WEB_URL/" || true)
+            [ "$code" = 200 ] && break
+            sleep 10
+          done
+          if [ "$code" != 200 ]; then
+            echo "::error::$WEB_URL/ answered $code, expected 200."
+            exit 1
+          fi
+          body="$RUNNER_TEMP/llms.txt"
+          type=$(curl -fsS --max-time 20 --retry 5 --retry-all-errors --retry-delay 5 \
+            -o "$body" -w '%{content_type}' "$WEB_URL/llms.txt")
+          if [[ $type != text/plain* ]] || grep -qiE '<(!doctype|html)' < <(head -c 2048 "$body"); then
+            echo "::error::$WEB_URL/llms.txt served $type; expected the plain-text file, not the HTML fallback."
+            exit 1
+          fi
+          part=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 -H 'Range: bytes=0-1' "$WEB_URL/launch-bn.mp4")
+          if [ "$part" != 206 ]; then
+            echo "::error::$WEB_URL/launch-bn.mp4 answered $part to a range request, expected 206. Safari cannot play it."
+            exit 1
+          fi
+          echo "$WEB_URL is up, llms.txt is plain text and the film plays in parts."
+
+  api:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.target != 'web') ||
       (github.event.workflow_run.conclusion == 'success' &&
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main' &&
@@ -33,7 +129,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      WEB_URL: https://bnspell.habibium.com
       API_URL: https://bnspell-api.habibium.com
     steps:
       - name: Check deploy configuration
@@ -43,11 +138,10 @@ jobs:
           DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
           TAILSCALE_OAUTH_CLIENT_ID: ${{ secrets.TAILSCALE_OAUTH_CLIENT_ID }}
           TAILSCALE_OAUTH_SECRET: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
-          DOKPLOY_WEB_APP_ID: ${{ vars.DOKPLOY_WEB_APP_ID }}
           DOKPLOY_API_APP_ID: ${{ vars.DOKPLOY_API_APP_ID }}
         run: |
           missing=()
-          for name in DOKPLOY_URL DOKPLOY_API_KEY TAILSCALE_OAUTH_CLIENT_ID TAILSCALE_OAUTH_SECRET DOKPLOY_WEB_APP_ID DOKPLOY_API_APP_ID; do
+          for name in DOKPLOY_URL DOKPLOY_API_KEY TAILSCALE_OAUTH_CLIENT_ID TAILSCALE_OAUTH_SECRET DOKPLOY_API_APP_ID; do
             [ -n "${!name}" ] || missing+=("$name")
           done
           if [ ${#missing[@]} -gt 0 ]; then
@@ -63,7 +157,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
-          INPUT_TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
           # Dokploy always builds the tip of main, so the tip is what gets deployed
@@ -73,7 +166,7 @@ jobs:
               echo "::error::Run this workflow from main: Dokploy builds main whatever ref is chosen."
               exit 1
             fi
-            mode=$INPUT_TARGET
+            mode=always
           else
             mode=changed
             if [ "$tip" != "$RUN_SHA" ]; then
@@ -109,14 +202,13 @@ jobs:
           oauth-secret: ${{ secrets.TAILSCALE_OAUTH_SECRET }}
           tags: tag:ci
 
-      - name: Deploy changed apps and wait for Dokploy
+      - name: Deploy the API and wait for Dokploy
         id: deploy
         if: steps.target.outputs.proceed == 'true'
         timeout-minutes: 50
         env:
           DOKPLOY_URL: ${{ secrets.DOKPLOY_URL }}
           DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
-          WEB_APP_ID: ${{ vars.DOKPLOY_WEB_APP_ID }}
           API_APP_ID: ${{ vars.DOKPLOY_API_APP_ID }}
           TARGET: ${{ steps.target.outputs.sha }}
           MODE: ${{ steps.target.outputs.mode }}
@@ -133,124 +225,68 @@ jobs:
             curl --fail-with-body -sS --connect-timeout 10 --max-time 60 --retry 3 --retry-connrefused \
               -X POST "$base_url/api/$1" -H "x-api-key: $DOKPLOY_API_KEY" -H "content-type: application/json" -d "$2"
           }
-          deployments() { dokploy_get deployment.all "applicationId=$1"; }
-
-          declare -A app_id=([web]=$WEB_APP_ID [api]=$API_APP_ID)
-          web_paths=(apps/web crates packages/bengali-spell-checker dictionaries pnpm-lock.yaml)
-          api_paths=(crates packages/bengali-spell-checker dictionaries Cargo.lock Cargo.toml)
+          deployments() { dokploy_get deployment.all "applicationId=$API_APP_ID" | jq -c 'if type == "array" then . else [] end'; }
 
           # Dokploy replaces a deployment's description with "Commit: <sha>" of what it built; the newest "done" one is the base.
           last_deployed() {
-            deployments "$1" | jq -r '
-              (if type == "array" then . else [] end)
-              | sort_by(.createdAt) | reverse
+            deployments | jq -r '
+              sort_by(.createdAt) | reverse
               | map(select(.status == "done") | (.description // "") | capture("Commit: (?<sha>[0-9a-f]{40})").sha)
               | first // empty'
           }
           needs_deploy() {
-            local app=$1 base=$2 files paths
-            if [ "$app" = web ]; then paths=("${web_paths[@]}"); else paths=("${api_paths[@]}"); fi
+            local base=$1 files
             if [ -z "$base" ]; then
-              echo "$app: no recorded deploy, deploying."
+              echo "No recorded deploy, deploying."
               return 0
             fi
             if ! git cat-file -e "$base^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$base" "$TARGET"; then
-              echo "$app: last deployed commit ${base:0:12} is not in main's history, deploying."
+              echo "The last deployed commit ${base:0:12} is not in main's history, deploying."
               return 0
             fi
-            files=$(git diff --name-only "$base" "$TARGET" -- "${paths[@]}")
+            files=$(git diff --name-only "$base" "$TARGET" -- crates packages/bengali-spell-checker dictionaries Cargo.lock Cargo.toml)
             if [ -z "$files" ]; then
-              echo "$app: nothing changed since ${base:0:12}."
               return 1
             fi
-            echo "$app: changed since ${base:0:12}:"
+            echo "Changed since ${base:0:12}:"
             head -n 40 <<< "$files" | sed 's/^/  /'
-            return 0
           }
 
-          case "$MODE" in
-            both) apps=(web api) ;;
-            web | api) apps=("$MODE") ;;
-            changed)
-              apps=()
-              for app in web api; do
-                base=$(last_deployed "${app_id[$app]}")
-                if needs_deploy "$app" "$base"; then apps+=("$app"); fi
-              done ;;
-            *) echo "::error::Unknown mode $MODE"; exit 1 ;;
-          esac
-          if [ ${#apps[@]} -eq 0 ]; then
-            echo "::notice title=Nothing to deploy::No web or API changes since the last deploy."
-            exit 0
+          if [ "$MODE" = changed ]; then
+            base=$(last_deployed)
+            if ! needs_deploy "$base"; then
+              echo "::notice title=API unchanged::Nothing changed since ${base:0:12}."
+              exit 0
+            fi
           fi
 
           # Dokploy overwrites a deploy's title and description, so a new deploy is the first row not seen before triggering.
-          declare -A seen
-          for app in "${apps[@]}"; do
-            seen[$app]=$(deployments "${app_id[$app]}" | jq -c '[(if type == "array" then . else [] end)[].deploymentId]')
-            echo "Triggering $app (${app_id[$app]})"
-            dokploy_post application.deploy "$(jq -nc --arg id "${app_id[$app]}" '{applicationId: $id}')" > /dev/null
-          done
+          seen=$(deployments | jq -c '[.[].deploymentId]')
+          dokploy_post application.deploy "$(jq -nc --arg id "$API_APP_ID" '{applicationId: $id}')" > /dev/null
 
           # application.deploy only queues the job; the deployment row appears once Dokploy starts it.
-          pending=("${apps[@]}")
-          failed=()
           deadline=$((SECONDS + 45 * 60))
-          while [ ${#pending[@]} -gt 0 ] && [ $SECONDS -lt $deadline ]; do
+          while [ $SECONDS -lt $deadline ]; do
             sleep 15
-            still=()
-            for app in "${pending[@]}"; do
-              row=$(deployments "${app_id[$app]}" | jq -c --argjson seen "${seen[$app]}" \
-                '(if type == "array" then . else [] end) | map(select(.deploymentId as $id | $seen | index($id) | not))
-                 | sort_by(.createdAt) | last // {}')
-              status=$(jq -r '.status // "queued"' <<< "$row")
-              case "$status" in
-                done)
-                  echo "$app: deployed."
-                  echo "$app=true" >> "$GITHUB_OUTPUT"
-                  echo "- $app: deployed \`${TARGET:0:12}\`" >> "$GITHUB_STEP_SUMMARY" ;;
-                error | cancelled)
-                  echo "::error title=$app deploy $status::$(jq -r '.errorMessage // "see the Dokploy deployment log"' <<< "$row")"
-                  echo "- $app: $status" >> "$GITHUB_STEP_SUMMARY"
-                  failed+=("$app") ;;
-                *)
-                  echo "$app: $status"
-                  still+=("$app") ;;
-              esac
-            done
-            pending=("${still[@]}")
+            row=$(deployments | jq -c --argjson seen "$seen" \
+              'map(select(.deploymentId as $id | $seen | index($id) | not)) | sort_by(.createdAt) | last // {}')
+            status=$(jq -r '.status // "queued"' <<< "$row")
+            echo "$status"
+            case "$status" in
+              done)
+                echo "api=true" >> "$GITHUB_OUTPUT"
+                echo "- api: deployed \`${TARGET:0:12}\`" >> "$GITHUB_STEP_SUMMARY"
+                exit 0 ;;
+              error | cancelled)
+                echo "::error title=API deploy $status::$(jq -r '.errorMessage // "see the Dokploy deployment log"' <<< "$row")"
+                exit 1 ;;
+            esac
           done
-          for app in "${pending[@]}"; do
-            echo "::error title=$app deploy timed out::Still not finished after 45 minutes."
-            failed+=("$app")
-          done
-          [ ${#failed[@]} -eq 0 ]
-
-      - name: Smoke-test the website
-        if: ${{ !cancelled() && steps.deploy.outputs.web == 'true' }}
-        run: |
-          set -euo pipefail
-          code=
-          for _ in $(seq 12); do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 20 "$WEB_URL/" || true)
-            [ "$code" = 200 ] && break
-            sleep 10
-          done
-          if [ "$code" != 200 ]; then
-            echo "::error::$WEB_URL/ answered $code, expected 200."
-            exit 1
-          fi
-          body="$RUNNER_TEMP/llms.txt"
-          type=$(curl -fsS --max-time 20 --retry 5 --retry-all-errors --retry-delay 5 \
-            -o "$body" -w '%{content_type}' "$WEB_URL/llms.txt")
-          if [[ $type != text/plain* ]] || grep -qiE '<(!doctype|html)' < <(head -c 2048 "$body"); then
-            echo "::error::$WEB_URL/llms.txt served $type; expected the plain-text file, not the HTML fallback."
-            exit 1
-          fi
-          echo "$WEB_URL is up and llms.txt is plain text."
+          echo "::error title=API deploy timed out::Still not finished after 45 minutes."
+          exit 1
 
       - name: Smoke-test the API
-        if: ${{ !cancelled() && steps.deploy.outputs.api == 'true' }}
+        if: steps.deploy.outputs.api == 'true'
         run: |
           set -euo pipefail
           for _ in $(seq 12); do
