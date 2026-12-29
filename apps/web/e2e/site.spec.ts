@@ -48,6 +48,61 @@ test("an unknown address is a real 404 page", async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.locator("h1")).toHaveText("Page not found");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex");
+
+  const bengali = await page.goto("/bn/no-such-page/");
+  expect(bengali?.status()).toBe(404);
+  await expect(page.locator("html")).toHaveAttribute("lang", "bn");
+});
+
+test("old /en/ addresses and missing slashes redirect", async ({ page }) => {
+  for (const [from, to] of [["/en", "/"], ["/en/", "/"], ["/en/guide/", "/guide/"], ["/bn/editor", "/bn/editor/"]]) {
+    await page.goto(from!);
+    expect(new URL(page.url()).pathname, from).toBe(to);
+  }
+});
+
+test("hosting settings reach the browser", async ({ request }) => {
+  const home = await request.get("/");
+  expect(home.headers()).toMatchObject({ "x-content-type-options": "nosniff", "x-frame-options": "SAMEORIGIN" });
+  const script = (await home.text()).match(/\/assets\/[^"]+\.js/)![0];
+  expect((await request.get(script)).headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+  expect((await request.get("/bn_BD/bn_BD.dic")).headers()["content-type"]).toBe("text/plain; charset=utf-8");
+  expect((await request.get("/bn_BD/bengali_spell_checker_wasm_bg.wasm")).headers()["content-type"]).toBe("application/wasm");
+  expect((await request.get("/_headers")).status()).toBe(404);
+
+  const part = await request.get("/launch-bn.mp4", { headers: { Range: "bytes=0-1" } });
+  expect(part.status()).toBe(206);
+  expect(part.headers()["content-range"]).toMatch(/^bytes 0-1\/\d+$/);
+});
+
+test("visits, editor starts and install clicks are counted without what was typed", async ({ page, context }) => {
+  await page.addInitScript(() => Object.defineProperty(navigator, "webdriver", { get: () => false }));
+  await context.route(/chromewebstore/, (route) => route.fulfill({ body: "store" }));
+  const sent: Record<string, string>[] = [];
+  const statuses: number[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/count")) sent.push(JSON.parse(request.postData()!));
+  });
+  page.on("response", (response) => {
+    if (response.url().endsWith("/count")) statuses.push(response.status());
+  });
+
+  await page.goto("/browser-extension/?from=fb-page");
+  await expect(page).toHaveURL(/browser-extension\/$/);
+  await page.locator(".browser-card a").first().click();
+  await page.goto("/editor/?from=fb-page");
+  await expect.poll(() => sent.map(({ event, path, target, from }) => [event, path, target, from]), { timeout: 60_000 }).toEqual([
+    ["view", "/browser-extension/", "", "fb-page"],
+    ["install", "/browser-extension/", "chrome", "fb-page"],
+    ["view", "/editor/", "", "fb-page"],
+    ["editor", "/editor/", "", "fb-page"],
+  ]);
+  await page.locator(".cm-content").click();
+  await page.keyboard.insertText("গোপন লেখা");
+  await page.waitForTimeout(500);
+  expect(sent).toHaveLength(4);
+  expect(statuses).toEqual([204, 204, 204, 204]);
+  expect(await context.cookies()).toEqual([]);
 });
 
 test("sitemap, robots.txt, and llms.txt are served with i18n alternates", async ({ request }) => {

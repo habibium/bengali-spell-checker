@@ -28,11 +28,11 @@ const description = bn
     <p class="lead">
       {
         bn
-          ? "বাংলা স্পেল চেকার একটা ওপেন সোর্স প্রজেক্ট। এখানে কোনো অ্যাকাউন্ট, বিজ্ঞাপন, অ্যানালিটিক্স বা কুকি নেই। নিচে প্রতিটা টুল আলাদা করে লেখা আছে।"
-          : "Bengali Spell Checker is an open-source project. It has no accounts, ads, analytics or cookies. Each tool is covered separately below."
+          ? "বাংলা স্পেল চেকার একটা ওপেন সোর্স প্রজেক্ট। এখানে কোনো অ্যাকাউন্ট, বিজ্ঞাপন, ট্র্যাকার বা কুকি নেই। ওয়েবসাইট শুধু গোনে কোন পেজ কতবার খোলা হয়েছে, কে খুলেছে তা জানে না। নিচে প্রতিটা টুল আলাদা করে লেখা আছে।"
+          : "Bengali Spell Checker is an open-source project. It has no accounts, ads, trackers or cookies. The website counts how often its pages are opened, without knowing who opened them. Each tool is covered separately below."
       }
     </p>
-    <p class="summary-bar">{bn ? "কার্যকর: ১৩ ডিসেম্বর ২০২৬" : "Effective 13 December 2026"}</p>
+    <p class="summary-bar">{bn ? "কার্যকর: ৩০ ডিসেম্বর ২০২৬" : "Effective 30 December 2026"}</p>
 
     <h2 id="browser-extension">{bn ? "ব্রাউজার এক্সটেনশন (Chrome, Edge, Firefox)" : "Browser extension (Chrome, Edge, Firefox)"}</h2>
     <ul>
@@ -85,15 +85,22 @@ const description = bn
       <li>
         {
           bn
-            ? "সাইটে কোনো অ্যানালিটিক্স, ট্র্যাকার, বিজ্ঞাপন বা কুকি নেই। ফন্টসহ সব ফাইল এই সাইট থেকেই আসে।"
-            : "The site has no analytics, trackers, ads or cookies. Every file, fonts included, is served from this site."
+            ? "সাইটে কোনো ট্র্যাকার, বিজ্ঞাপন বা কুকি নেই। ফন্টসহ সব ফাইল এই সাইট থেকেই আসে।"
+            : "The site has no trackers, ads or cookies. Every file, fonts included, is served from this site."
         }
       </li>
       <li>
         {
           bn
-            ? "সাইট আর API চলে আমাদের নিজের সার্ভারে, সামনে থাকে Cloudflare। অন্য যেকোনো ওয়েবসাইটের মতো সার্ভার, রিভার্স প্রক্সি আর Cloudflare প্রতিটা রিকোয়েস্টের সাধারণ তথ্য (IP ঠিকানা, সময়, কোন পেজ, ব্রাউজারের নাম) দেখে এবং লগে রাখতে পারে। এই লগ শুধু সাইট চালানো আর অপব্যবহার ঠেকানোর কাজে লাগে, কাউকে ট্র্যাক করতে বা প্রোফাইল বানাতে নয়, আর কারো সাথে শেয়ার করা হয় না।"
-            : "The site and the API run on our own server behind Cloudflare. Like any website, the server, its reverse proxy and Cloudflare see and may log standard request data: IP address, time, the address requested and the browser's user agent. These logs are used only to run the service and stop abuse, never to track or profile anyone, and are not shared."
+            ? "আমরা গুনি কোন পেজ কতবার খোলা হলো, এডিটর কতবার চালু হলো আর ইনস্টল লিংকে কতবার ক্লিক পড়ল। প্রতিটার সাথে থাকে সময়, দেশ, ব্রাউজার, অপারেটিং সিস্টেম আর ডিভাইসের ধরন, আর কোন সাইট বা লিংক থেকে আসা হয়েছে। IP ঠিকানা, কোনো আইডি বা আপনার লেখা এর সাথে থাকে না, তাই কোনো হিসাব থেকে আপনাকে চেনা যায় না। এই হিসাব Cloudflare-এ তিন মাস থাকে, তারপর মুছে যায়।"
+            : "We count page views, how often the editor starts and clicks on install links. Each count holds the time, country, browser, operating system and type of device, and the site or link the visit came from. It holds no IP address, no ID and nothing you type, so a count cannot be traced to you. Cloudflare keeps the counts for three months, then deletes them."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "সাইট চলে Cloudflare-এ, আর API চলে আমাদের নিজের সার্ভারে, সামনে থাকে Cloudflare। অন্য যেকোনো ওয়েবসাইটের মতো Cloudflare আর আমাদের সার্ভার প্রতিটা রিকোয়েস্টের সাধারণ তথ্য (IP ঠিকানা, সময়, কোন পেজ, ব্রাউজারের নাম) দেখে এবং লগে রাখতে পারে। এই লগ শুধু সাইট চালানো আর অপব্যবহার ঠেকানোর কাজে লাগে, কাউকে ট্র্যাক করতে বা প্রোফাইল বানাতে নয়, আর কারো সাথে শেয়ার করা হয় না।"
+            : "The site is hosted by Cloudflare, and the API runs on our own server behind Cloudflare. Like any website host, Cloudflare and our server see and may log standard request data: IP address, time, the address requested and the browser's user agent. These logs are used only to run the service and stop abuse, never to track or profile anyone, and are not shared."
         }
       </li>
     </ul>
