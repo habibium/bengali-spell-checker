@@ -114,9 +114,16 @@ The npm job skips with a message when neither `NPM_TOKEN` nor `NPM_TRUSTED_PUBLI
 
 ## Deploying the website and the API
 
-https://bnspell.habibium.com and https://bnspell-api.habibium.com are not deployed by the tag. `.github/workflows/deploy.yml` deploys them from `main` through Dokploy after CI passes on a push. It deploys only the app whose files changed since its last deploy, waits for Dokploy to finish, then checks that the site or `GET /health` answers. To deploy by hand, run the Deploy workflow from `main` and choose `web`, `api`, or `both`.
+Neither https://bnspell.habibium.com nor https://bnspell-api.habibium.com is deployed by the tag. `.github/workflows/deploy.yml` deploys them from `main` after CI passes on a push. To deploy by hand, run the Deploy workflow from `main` and choose `web`, `api`, or `both`. Each half skips with a notice when one of its settings is missing.
 
-Dokploy is reachable only inside a Tailscale network, which the workflow joins. It needs these Actions settings, and skips with a notice when any of them is missing:
+The website runs on Cloudflare Workers static assets. The workflow publishes the `website` artifact that CI built and tested, then checks that the site answers and that the film plays in parts, which Safari needs. To go back to an earlier version, run `pnpm --filter web exec wrangler rollback`.
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret | The account that holds habibium.com |
+| `CLOUDFLARE_API_TOKEN` | Secret | Token with Workers Scripts Edit on that account, and Workers Routes Edit and Zone Read on habibium.com |
+
+The API runs on Dokploy and is deployed only when its files changed since its last deploy. Dokploy is reachable only inside a Tailscale network, which the workflow joins.
 
 | Name | Kind |
 | --- | --- |
@@ -124,7 +131,6 @@ Dokploy is reachable only inside a Tailscale network, which the workflow joins. 
 | `DOKPLOY_API_KEY` | Secret |
 | `TAILSCALE_OAUTH_CLIENT_ID` | Secret |
 | `TAILSCALE_OAUTH_SECRET` | Secret |
-| `DOKPLOY_WEB_APP_ID` | Variable |
 | `DOKPLOY_API_APP_ID` | Variable |
 
 For your own API deployment, the Dockerfile path, port, and environment variables are in [crates/bnspell-api/README.md](crates/bnspell-api/README.md). The public instance at https://bnspell-api.habibium.com uses the values in [crates/bnspell-api/.env.example](crates/bnspell-api/.env.example); a private deployment sets `BNSPELL_TRUSTED_PROXY=true` and `BNSPELL_CORS_ORIGINS` to the site that will call the API.

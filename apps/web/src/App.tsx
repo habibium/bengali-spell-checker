@@ -7,6 +7,7 @@ import { Icon } from "./icons.tsx";
 import type { EditorStrings } from "./editor/strings.ts";
 import { loadDraft, loadStrict, saveStrict } from "./prefs.ts";
 import { renderedScheme, subscribeScheme, toggleScheme, type Scheme } from "./theme.ts";
+import { countEditor } from "./site/count.ts";
 
 interface Notice {
   id: number;
@@ -56,6 +57,7 @@ export function App({ strings: t }: { strings: EditorStrings }) {
           else flagTimer.current = window.setTimeout(apply, 1200);
         },
         onStatus: (next, message) => {
+          if (next === "ready") countEditor();
           statusRef.current = next;
           setStatus(next);
           setError(message ?? "");

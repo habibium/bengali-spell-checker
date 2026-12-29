@@ -82,5 +82,10 @@ const imageAlt =
   </head>
   <body class={bodyClass}>
     <slot />
+    <script>
+      import { countPage } from "../site/count.ts";
+
+      countPage();
+    </script>
   </body>
 </html>

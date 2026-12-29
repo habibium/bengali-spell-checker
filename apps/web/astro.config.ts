@@ -13,7 +13,7 @@ const checkerPackage = JSON.parse(
 export default defineConfig({
   site: "https://bnspell.habibium.com",
   trailingSlash: "always",
-  // nginx caches /assets/ as immutable, so every hashed file must land there.
+  // public/_headers caches /assets/ as immutable, so every hashed file must land there.
   build: { format: "directory", assets: "assets" },
   i18n: {
     defaultLocale: "en",
