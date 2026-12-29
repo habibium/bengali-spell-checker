@@ -5,6 +5,35 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.2] - 2026-12-29
+
+### Features
+- Suggest words that sound like the misspelling, and accept ছাপ্পান্ন ([55ad0ee](https://github.com/habibium/bengali-spell-checker/commit/55ad0ee060704504be6279801e811d86ab5c8ef7))
+- **web:** Record the Bengali film's voice in one take ([edf55d1](https://github.com/habibium/bengali-spell-checker/commit/edf55d196770bfd78860a320a7b39e8904efbdb4))
+- Find words when a silent ো is written out, such as বিশশোবাসি ([af9591f](https://github.com/habibium/bengali-spell-checker/commit/af9591f2c885a72ae07be6d517f2e25ec2d39862))
+- **web:** Host the website on Cloudflare and count visits ([34a7465](https://github.com/habibium/bengali-spell-checker/commit/34a7465e4b1f918e20e411793e0989a26242f98a))
+- **web:** Open the whole site offline and install the editor as an app ([108bdd3](https://github.com/habibium/bengali-spell-checker/commit/108bdd37d7ce0361a6e80735d63576b470159c25))
+- **web:** Pages for what people search, and real text on the editor pages ([b39cb29](https://github.com/habibium/bengali-spell-checker/commit/b39cb292b4ac001e5d90428f50bc777ae8f8a18e))
+- **web:** Call it Bangla Spell Checker, and explain MS Word in English too ([e6c283b](https://github.com/habibium/bengali-spell-checker/commit/e6c283bb864f3727155d5a048e77c78b964fe336))
+- **web:** Show the new name in the English film ([b094304](https://github.com/habibium/bengali-spell-checker/commit/b094304e17304f7ce61ad19ffa2e39bbe990b8a0))
+- Rename the extensions, API docs and dictionary packages to Bangla Spell Checker ([bea03d4](https://github.com/habibium/bengali-spell-checker/commit/bea03d46bc3a9e4fb5c1fc1ddc43d757fb57a9c4))
+
+### Bug fixes
+- **web:** Tell people to tap the right spelling in the suggestion menu ([2f11395](https://github.com/habibium/bengali-spell-checker/commit/2f11395b62bed3ebc635bae6c16485373ba97ef0))
+- **web:** Give the film, posters and link preview versioned URLs ([fe54450](https://github.com/habibium/bengali-spell-checker/commit/fe5445048354b6dcfebeb071b0f532453a0cb9b1))
+- **web:** Retry failed downloads and let the editor load before saving the site ([e058067](https://github.com/habibium/bengali-spell-checker/commit/e058067fbfef42c03d9775e6a2642b69f1d3d49f))
+- **web:** Count visits exactly when many arrive at once ([3ede035](https://github.com/habibium/bengali-spell-checker/commit/3ede035b266fbfeb5e23c832ddd18f06bc1bcd7c))
+- Accept যতিচিহ্ন and flag যতিচিহ্ণ, with a few more words our own pages needed ([2682d41](https://github.com/habibium/bengali-spell-checker/commit/2682d41488bb160eae1ac49a544c12ba8c0458c0))
+
+### Documentation
+- Refresh the accuracy figures ([60b7901](https://github.com/habibium/bengali-spell-checker/commit/60b790119d2d5e29b87161c99bbb0dd0be1bd3a5))
+
+### Build and CI
+- Test the website and deploy that build to Cloudflare ([d03d256](https://github.com/habibium/bengali-spell-checker/commit/d03d256f7b73818d5e39ae0ce5a7282bd59befd2))
+
+### Other
+- **web:** Wait for the counter's answers before leaving the page ([f104c59](https://github.com/habibium/bengali-spell-checker/commit/f104c5978774d488f57c4030437156524506cbe9))
+
 ## [0.4.1] - 2026-12-27
 
 ### Features
