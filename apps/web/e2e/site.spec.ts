@@ -223,6 +223,7 @@ for (const lang of ["bn", "en"] as const) {
     }
     await expect(page.locator("#browser-extension + ul")).toContainText(lang === "bn" ? "নেটওয়ার্ক রিকোয়েস্ট পাঠায় না" : "makes no network requests");
     await expect(page.locator("#browser-extension + ul")).toContainText("Limited Use");
+    await expect(page.locator("#website + ul")).toContainText("Umami");
   });
 }
 
