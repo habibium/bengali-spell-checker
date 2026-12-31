@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bangla Spell Checker</string>
+
+    <string name="service_summary">Shows a button above the keyboard when a Bengali word is misspelled</string>
+    <string name="service_description">Reads only the text field you are typing in and checks its Bengali spelling. When it finds a mistake, a red button appears above the keyboard. Nothing changes until you tap it. It never reads password fields.\n\nYour text is not stored and never leaves the phone. This app has no internet permission.</string>
+
+    <string name="intro">Your keyboard and your English spell checking stay as they are. A red button appears only when a Bengali word is misspelled. Tap it to fix the word.</string>
+    <string name="example">Example: the red button opens a list of misspelled words with their corrections.</string>
+
+    <string name="permission">Turn on the permission</string>
+    <string name="permission_why">The app needs the Accessibility permission to read what you type and fix the spelling. Your phone will show a strong warning, as it does for every app that asks for this.</string>
+    <string name="permission_reads">It reads only the field you are typing in, and never passwords.</string>
+    <string name="permission_keeps">It stores nothing and sends nothing. The app has no internet permission.</string>
+    <string name="permission_changes">It changes nothing until you tap.</string>
+    <string name="permission_find">In the settings list, find “Bangla Spell Checker” and turn it on. Some phones keep it under “Downloaded apps” or “Installed apps”.</string>
+    <string name="agree">I agree, open settings</string>
+
+    <string name="blocked">If your phone refuses</string>
+    <string name="blocked_why">Android first blocks this permission for apps that were downloaded directly. You need to do this once:</string>
+    <string name="blocked_steps">1. Try to turn it on with the button above. If your phone says “Restricted setting”, close that message.\n2. Open the app info with the button below.\n3. Tap the three dots at the top right, then “Allow restricted settings”.\n4. Come back here and turn it on again.</string>
+    <string name="open_app_info">Open app info</string>
+
+    <string name="ready">It’s on</string>
+    <string name="ready_help">Type Bengali in any app. The red button appears when a word is misspelled. You can drag it out of the way.</string>
+    <string name="try_it">Try it here</string>
+    <string name="turn_off">Turn off</string>
+    <string name="stops">Some phones close the app to save battery. If that happens, set this app to “Unrestricted” in your phone’s battery settings.</string>
+
+    <string name="strict">Strict mode</string>
+    <string name="strict_help">Also flags spellings that differ from the Bangla Academy standard, such as “আরো”.</string>
+
+    <string name="dictionary">My words</string>
+    <string name="no_words">If a correct word is flagged, tap the + next to it in the list. The word is kept here and won’t be flagged again.</string>
+    <string name="forget_word">Remove “%1$s”</string>
+
+    <string name="website">Website</string>
+    <string name="source">Source code</string>
+    <string name="version">Version %1$s, GPL-3.0 license</string>
+    <string name="cannot_open">That page could not be opened. Look for it in your phone’s settings.</string>
+
+    <plurals name="button_label">
+        <item quantity="one">See %1$s Bengali spelling</item>
+        <item quantity="other">See %1$s Bengali spellings</item>
+    </plurals>
+    <plurals name="mistakes">
+        <item quantity="one">%1$s word to check</item>
+        <item quantity="other">%1$s words to check</item>
+    </plurals>
+    <plurals name="fixed">
+        <item quantity="one">%1$s word fixed</item>
+        <item quantity="other">%1$s words fixed</item>
+    </plurals>
+    <string name="fix_all">Fix all</string>
+    <string name="close">Close</string>
+    <string name="undo">Undo</string>
+    <string name="keep_word">“%1$s” is correct, add it to my words</string>
+    <string name="fix_failed">The text could not be changed in this app</string>
+</resources>

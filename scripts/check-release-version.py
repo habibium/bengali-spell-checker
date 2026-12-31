@@ -54,6 +54,7 @@ PATH_DEPS = (
     "crates/bnspell-cli/Cargo.toml",
     "crates/bnspell-api/Cargo.toml",
     "crates/bengali-spell-checker-wasm/Cargo.toml",
+    "crates/bengali-spell-checker-android/Cargo.toml",
 )
 
 CHECKS = {
@@ -65,6 +66,7 @@ CHECKS = {
     "crates/bnspell-cli/Cargo.toml": cargo_version,
     "crates/bnspell-api/Cargo.toml": cargo_version,
     "crates/bengali-spell-checker-wasm/Cargo.toml": cargo_version,
+    "crates/bengali-spell-checker-android/Cargo.toml": cargo_version,
 }
 
 for path, read in CHECKS.items():

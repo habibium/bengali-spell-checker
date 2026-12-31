@@ -1,0 +1,17 @@
+[package]
+name = "bengali-spell-checker-android"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+description = "JNI bindings for the Bengali spell checker"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+bengali-spell-checker = { version = "0.4.0", path = "../bengali-spell-checker", features = ["embedded-dictionary"] }
+jni = "0.22.5"

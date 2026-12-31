@@ -1,0 +1,11 @@
+Bangla Spell Checker finds misspelled Bengali words while you type, in any app.
+
+You keep your keyboard, whether it is Gboard, Ridmik or another one, and your English spell checking stays as it is. When a Bengali word is misspelled, a small red button appears above the keyboard. Tap it to see the mistakes and their corrections, then fix one word or all of them.
+
+* Undo any fix with one tap
+* Keep your own words so they are not flagged again
+* Follow the Bangla Academy standard with strict mode, or turn it off
+* Drag the button wherever you like
+* Works offline, with light and dark themes, in Bengali and English
+
+Why it needs the Accessibility permission: Android gives an app no other way to read and fix text while you use a different keyboard. The app reads only the field you are typing in. It never reads passwords, stores nothing you type, and changes nothing until you tap. It has no internet permission, so your text cannot leave the phone.

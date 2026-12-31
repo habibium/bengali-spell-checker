@@ -10,3 +10,10 @@ license = "GPL-3.0-only"
 repository = "https://github.com/habibium/bengali-spell-checker"
 rust-version = "1.87"
 authors = ["habibium"]
+
+# The app ships one copy per CPU type. Unwinding stays on: the JNI layer turns a panic into a Java exception.
+[profile.android]
+inherits = "release"
+lto = true
+codegen-units = 1
+strip = true
