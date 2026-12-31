@@ -125,7 +125,11 @@ class Overlay(private val service: AccessibilityService, private val settings: S
             return hide()
         }
         replaced = view
-        next.doOnPreDraw { if (view === next) removeReplaced() }
+        next.doOnPreDraw {
+            if (view !== next) return@doOnPreDraw
+            removeReplaced()
+            learnBottom(next, params)
+        }
         view = next
         shown = what
         isUndo = false
@@ -151,19 +155,27 @@ class Overlay(private val service: AccessibilityService, private val settings: S
     /** The distance from the bottom of the window area to the keyboard's top. */
     private fun aboveKeyboard(): Int = (screenHeight() - keyboardTop).coerceAtLeast(0)
 
-    private fun screenHeight(): Int =
-        if (Build.VERSION.SDK_INT >= 30) {
-            windows.maximumWindowMetrics.bounds.height()
-        } else {
-            // The overlay's area ends above the navigation bar on these versions.
-            service.resources.displayMetrics.heightPixels + statusBarHeight()
-        }
-
-    @SuppressLint("InternalInsetResource", "DiscouragedApi")
-    private fun statusBarHeight(): Int {
-        val id = service.resources.getIdentifier("status_bar_height", "dimen", "android")
-        return if (id == 0) 0 else service.resources.getDimensionPixelSize(id)
+    private fun screenHeight(): Int {
+        if (Build.VERSION.SDK_INT >= 30) return windows.maximumWindowMetrics.bounds.height()
+        val height = service.resources.displayMetrics.heightPixels
+        return bottom?.takeIf { it.first == height }?.second ?: height
     }
+
+    /**
+     * Before Android 11 nothing says where the overlay's area ends, and phones with a notch differ.
+     * So look where the window landed, once per screen height, and move it if that was wrong.
+     */
+    private fun learnBottom(shown: View, params: LayoutParams) {
+        if (Build.VERSION.SDK_INT >= 30) return
+        val place = IntArray(2).also(shown::getLocationOnScreen)
+        val actual = place[1] + shown.height + params.y
+        if (actual == screenHeight()) return
+        bottom = service.resources.displayMetrics.heightPixels to actual
+        params.y = aboveKeyboard() + height
+        windows.updateViewLayout(shown, params)
+    }
+
+    private var bottom: Pair<Int, Int>? = null
 
     @SuppressLint("ClickableViewAccessibility")
     private fun makeDraggable(button: View, params: LayoutParams) {
