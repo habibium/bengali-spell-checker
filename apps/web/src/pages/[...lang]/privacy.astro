@@ -138,8 +138,15 @@ const description = bn
       <li>
         {
           bn
-            ? "রেট লিমিটের জন্য সার্ভার আপনার IP ঠিকানা (IPv6 হলে /64 অংশ) আর রিকোয়েস্টের সংখ্যা মেমরিতে রাখে, সর্বোচ্চ এক দিন। এটা ডিস্কে লেখা হয় না।"
-            : "For rate limiting, the server keeps your IP address (the /64 prefix for IPv6) and a request count in memory for at most one day. This is never written to disk."
+            ? "আলাদা একটা অ্যাক্সেস লগে একই তথ্যের সাথে আপনার IP ঠিকানা আর রিকোয়েস্টের সময়ও লেখা হয়। এই লগ দুই সপ্তাহের মধ্যে মুছে ফেলা হয়।"
+            : "A separate access log records the same details together with your IP address and the time of the request. Its entries are deleted within two weeks."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "রেট লিমিটের জন্য সার্ভার আপনার IP ঠিকানা (IPv6 হলে /64 অংশ) আর রিকোয়েস্টের সংখ্যা মেমরিতে রাখে, সর্বোচ্চ এক দিন।"
+            : "For rate limiting, the server keeps your IP address (the /64 prefix for IPv6) and a request count in memory for at most one day."
         }
       </li>
     </ul>

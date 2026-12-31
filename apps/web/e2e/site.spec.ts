@@ -224,6 +224,7 @@ for (const lang of ["bn", "en"] as const) {
     await expect(page.locator("#browser-extension + ul")).toContainText(lang === "bn" ? "নেটওয়ার্ক রিকোয়েস্ট পাঠায় না" : "makes no network requests");
     await expect(page.locator("#browser-extension + ul")).toContainText("Limited Use");
     await expect(page.locator("#website + ul")).toContainText("Umami");
+    await expect(page.locator("#http-api + ul")).toContainText(lang === "bn" ? "আপনার IP ঠিকানা আর রিকোয়েস্টের সময়" : "your IP address and the time");
   });
 }
 
