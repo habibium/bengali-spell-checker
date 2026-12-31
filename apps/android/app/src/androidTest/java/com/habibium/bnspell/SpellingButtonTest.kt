@@ -155,7 +155,17 @@ class SpellingButtonTest {
         openField(TEXT)
         waitForButton("২")
         shell("input keyevent HOME")
-        assertTrue(waitUntil { overlay { true } == null })
+        assertTrue(waitUntil(1500) { overlay { true } == null })
+    }
+
+    @Test
+    fun theUndoMessageGoesAwayWithTheKeyboard() {
+        openField(TEXT)
+        tap(waitForButton("২"))
+        tap(waitForText("সব ঠিক করুন"))
+        waitForText("ফিরিয়ে আনুন")
+        shell("input keyevent HOME")
+        assertTrue(waitUntil(1500) { overlay { true } == null })
     }
 
     @Test

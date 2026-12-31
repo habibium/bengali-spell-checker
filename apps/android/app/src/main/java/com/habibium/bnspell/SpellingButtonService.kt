@@ -56,7 +56,8 @@ class SpellingButtonService : AccessibilityService(), SharedPreferences.OnShared
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED && overlay.isShown) {
-            keyboardTop()?.let { overlay.keyboardTop = it }
+            val keyboard = keyboardTop()
+            if (keyboard == null) clear() else overlay.keyboardTop = keyboard
         }
         lookSoon()
     }
