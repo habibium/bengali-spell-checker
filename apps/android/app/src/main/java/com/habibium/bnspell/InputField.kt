@@ -26,6 +26,8 @@ class InputField(private val service: AccessibilityService, private val main: Ha
             }
         }
         val node = focused() ?: return null
+        // Without a connection, replaceAll is the only way to change the field.
+        if (mayBeRichWebText(node)) return null
         if (node.isPassword || (Build.VERSION.SDK_INT >= 26 && node.isShowingHintText)) return null
         val text = node.text?.toString() ?: return null
         return Content(text, 0, node.textSelectionEnd)
@@ -75,7 +77,9 @@ class InputField(private val service: AccessibilityService, private val main: Ha
     }
 
     private fun replaceAll(text: String, done: (Boolean) -> Unit) {
-        focused()?.performAction(
+        val node = focused()
+        if (node == null || mayBeRichWebText(node)) return done(false)
+        node.performAction(
             AccessibilityNodeInfo.ACTION_SET_TEXT,
             Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text) },
         )
@@ -115,8 +119,15 @@ class InputField(private val service: AccessibilityService, private val main: Ha
         ) = changed()
     }
 
-    private companion object {
-        const val MAX_CHARS = 50_000
-        const val SETTLE_MS = 70L
+    companion object {
+        /**
+         * An email reply or a post written in a web page. Replacing all its text would drop the formatting and quotes.
+         * A plain multi-line box looks the same from here, so it counts too.
+         */
+        fun mayBeRichWebText(node: AccessibilityNodeInfo): Boolean =
+            node.isMultiLine && generateSequence(node.parent) { it.parent }.any { it.className == "android.webkit.WebView" }
+
+        private const val MAX_CHARS = 50_000
+        private const val SETTLE_MS = 70L
     }
 }

@@ -67,11 +67,12 @@ Test tools built on UiAutomation, such as `uiautomator` and Appium, switch off e
 | `NativeChecker.kt` | The JNI functions. A Rust panic arrives here as a `RuntimeException`. |
 | `MainActivity.kt` | Setup steps, a field to try, strict mode and your own words |
 
-On Android 13 and later the service types through the same connection a keyboard uses, word by word, so bold text and links survive. Older versions only let it replace the field's whole text, which can lose formatting.
+On Android 13 and later the service types through the same connection a keyboard uses, word by word, so bold text and links survive. Older versions only let it replace the field's whole text, so there it stays away from multi-line boxes in web pages, which may hold formatting or quotes.
 
 ## Known limits
 
 - With the phone sideways, most keyboards leave no room above them, so the button stays hidden.
+- Before Android 13, multi-line boxes in web pages are not checked. Apps such as WhatsApp and Messenger are not web pages.
 - The button checks one field at a time: the one you are typing in.
 - Android's Advanced Protection does not allow the permission at all.
 

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
+import android.os.Build
 import android.os.Bundle
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
@@ -19,6 +20,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -60,6 +62,7 @@ class SpellingButtonTest {
     @Test
     fun fixesEverythingAndUndoesIt() {
         openField(TEXT)
+        assertFalse(InputField.mayBeRichWebText(field()!!))
         tap(waitForButton("২"))
         shot("panel")
         tap(waitForText("সব ঠিক করুন"))
@@ -159,6 +162,12 @@ class SpellingButtonTest {
         val html = """<meta name=viewport content="width=device-width"><div id=b contenteditable style="font-size:24px;padding:20px"><b>মুহুর্ত</b> ভূল <i>আর ব্যাথা</i></div><p id=o></p><script>addEventListener('input',()=>o.textContent=b.innerHTML)</script>"""
         host { putExtra("html", html) }
         focusField()
+        assertTrue(InputField.mayBeRichWebText(field()!!))
+        if (Build.VERSION.SDK_INT < 33) {
+            SystemClock.sleep(2500)
+            assertNull(overlay { true })
+            return
+        }
         tap(waitForButton("৩"))
         tap(waitForText("সব ঠিক করুন"))
         val wanted = "<b>মুহূর্ত</b> ভুল <i>আর ব্যথা</i>"
