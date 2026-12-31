@@ -123,6 +123,15 @@ class SpellingButtonTest {
     }
 
     @Test
+    fun theButtonSitsJustAboveTheKeyboard() {
+        openField(TEXT)
+        val button = settledBounds(waitForButton("২"))
+        val keyboard = Rect().also(ui.windows.first { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }::getBoundsInScreen)
+        val gap = (keyboard.top - button.bottom) / context.resources.displayMetrics.density
+        assertTrue("$button is $gap dp above $keyboard", gap in 70f..100f)
+    }
+
+    @Test
     fun theButtonGoesAwayWithTheKeyboard() {
         openField(TEXT)
         waitForButton("২")
