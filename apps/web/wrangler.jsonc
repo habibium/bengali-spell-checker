@@ -17,13 +17,13 @@
     // Everything else skips the Worker, so the site stays up when the free plan's daily Worker requests run out.
     "run_worker_first": ["/count", "/*.mp4"]
   },
-  "analytics_engine_datasets": [{ "binding": "VISITS", "dataset": "bnspell_visits" }],
+  "vars": { "UMAMI_WEBSITE": "a786d11d-ce80-4fd1-9127-b7d36280d68f" },
   "env": {
     "preview": {
       "name": "bnspell-web-preview",
       "workers_dev": true,
       "routes": [],
-      "analytics_engine_datasets": [{ "binding": "VISITS", "dataset": "bnspell_visits_preview" }]
+      "vars": { "UMAMI_WEBSITE": "" }
     }
   }
 }

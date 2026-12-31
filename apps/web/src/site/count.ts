@@ -7,10 +7,19 @@ try {
   referrer = new URL(document.referrer).hostname;
 } catch {}
 
-/** Counts something without cookies, stored ids or anything the visitor typed. */
+/** Counts something without cookies or anything the visitor typed. */
 export function count(event: CountEvent, target = ""): void {
   if (navigator.webdriver) return;
-  const body: Counted = { event, path: url.pathname, target, from, referrer };
+  const body: Counted = {
+    event,
+    path: url.pathname,
+    target,
+    from,
+    referrer,
+    title: document.title,
+    screen: `${screen.width}x${screen.height}`,
+    language: navigator.language,
+  };
   navigator.sendBeacon("/count", JSON.stringify(body));
 }
 
