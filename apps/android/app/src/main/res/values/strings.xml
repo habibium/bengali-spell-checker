@@ -1,48 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">বাংলা বানান যাচাই</string>
-    <string name="subtype_bn_bd">বাংলা (বাংলাদেশ)</string>
-    <string name="subtype_bn_in">বাংলা (ভারত)</string>
+    <string name="app_name">বাংলা স্পেল চেকার</string>
 
-    <string name="status_off">বানান যাচাই এখনো চালু হয়নি</string>
-    <string name="status_off_help">নিচের ধাপগুলো একবার শেষ করলেই ফোনের বিভিন্ন অ্যাপে বাংলা বানান যাচাই হবে।</string>
-    <string name="status_language">আর একটি ধাপ বাকি</string>
-    <string name="status_language_help">ফোনের ভাষা বাংলা নয়, তাই বানান যাচাইয়ের ভাষা আলাদা করে বেছে নিতে হবে। সেটিংসে “%1$s” থেকে “%2$s” বেছে নিন।</string>
-    <string name="status_ready">বানান যাচাই চালু আছে</string>
-    <string name="status_ready_help">যেকোনো অ্যাপে বাংলা লিখুন। ভুল বানানের নিচে দাগ পড়বে, আর শব্দটিতে চাপ দিলে সাজেশন আসবে। কিছু অ্যাপ ফোনের বানান যাচাই ব্যবহার করে না, সেখানে দাগ পড়বে না।</string>
+    <string name="service_summary">বাংলা বানান ভুল হলে কিবোর্ডের ওপরে একটা বোতাম দেখায়</string>
+    <string name="service_description">আপনি যে ঘরে লিখছেন, শুধু সেই লেখাটুকু পড়ে বাংলা বানান মিলিয়ে দেখে। ভুল পেলে কিবোর্ডের ওপরে একটা লাল বোতাম আসে। আপনি চাপ না দিলে কিছুই বদলায় না। পাসওয়ার্ডের ঘর পড়ে না।\n\nআপনার লেখা কোথাও জমা হয় না, ফোনের বাইরেও যায় না। এই অ্যাপের ইন্টারনেট ব্যবহারের অনুমতিই নেই।</string>
 
-    <string name="setup">যেভাবে চালু করবেন</string>
-    <string name="step_open">নিচের বোতামে চাপ দিয়ে ফোনের সেটিংস খুলুন।</string>
-    <string name="step_enable">“%1$s” বন্ধ থাকলে চালু করুন।</string>
-    <string name="step_choose">“%1$s”-এ চাপ দিয়ে “%2$s” বেছে নিন।</string>
-    <string name="step_warning">ফোন সতর্ক করবে যে এই অ্যাপ আপনার লেখা সংগ্রহ করতে পারে। অন্য যেকোনো বানান যাচাইয়ের অ্যাপ বেছে নিলেও এই সতর্কবার্তা আসে। এই অ্যাপের ইন্টারনেট ব্যবহারের অনুমতিই নেই, তাই আপনার লেখা ফোনের বাইরে যায় না। “%1$s” চাপুন।</string>
-    <string name="step_language">“%1$s”-এ চাপ দিয়ে “%2$s” বেছে নিন।</string>
-    <string name="step_number">%1$d.</string>
-    <string name="open_settings">সেটিংস খুলুন</string>
-    <string name="settings_search">ঠিক পেজটি না খুললে ফোনের সেটিংসে “%1$s” লিখে খুঁজুন। কিছু ফোনে এই সেটিংস থাকে না।</string>
-    <string name="settings_missing">বানান যাচাইয়ের সেটিংস সরাসরি খোলা গেল না। সেটিংসে “%1$s” লিখে খুঁজুন।</string>
-    <string name="one_checker">ফোনে একসঙ্গে একটিই বানান যাচাইয়ের অ্যাপ চলে। এটি বেছে নিলে ইংরেজি বানানে আর দাগ পড়বে না।</string>
+    <string name="intro">কিবোর্ড আর ইংরেজি বানান যাচাই যেমন আছে তেমনই থাকবে। বাংলা বানান ভুল হলে শুধু একটা লাল বোতাম আসবে। চাপ দিয়ে ঠিক করে নিন।</string>
+    <string name="example">উদাহরণ: লাল বোতামে চাপ দিলে ভুল বানান আর সঠিক বানানের তালিকা খোলে।</string>
 
-    <string name="try_it">লিখে দেখুন</string>
-    <string name="try_hint">এখানে বাংলা লিখুন</string>
-    <string name="try_help">দাগ দেওয়া শব্দে চাপ দিলে সাজেশন আসবে।</string>
-    <string name="try_help_off">বানান যাচাই চালু না করা পর্যন্ত এখানে দাগ পড়বে না।</string>
+    <string name="permission">অনুমতি চালু করুন</string>
+    <string name="permission_why">লেখা পড়তে আর বানান ঠিক করতে Accessibility অনুমতি লাগে। ফোন একটা কড়া সতর্কবার্তা দেখাবে, এই অনুমতি চাইলে সব অ্যাপের বেলায়ই দেখায়।</string>
+    <string name="permission_reads">যে ঘরে লিখছেন, শুধু সেই লেখা পড়ে। পাসওয়ার্ড পড়ে না।</string>
+    <string name="permission_keeps">লেখা কোথাও জমা রাখে না, ফোনের বাইরেও পাঠায় না। অ্যাপটির ইন্টারনেট ব্যবহারের অনুমতিই নেই।</string>
+    <string name="permission_changes">আপনি চাপ না দিলে কিছু বদলায় না।</string>
+    <string name="permission_find">সেটিংসের তালিকায় “বাংলা স্পেল চেকার” খুঁজে চালু করুন। কিছু ফোনে এটা “Downloaded apps” বা “Installed apps”-এর ভেতরে থাকে।</string>
+    <string name="agree">রাজি আছি, সেটিংস খুলুন</string>
+
+    <string name="blocked">ফোন চালু করতে না দিলে</string>
+    <string name="blocked_why">সরাসরি ডাউনলোড করে নেওয়া অ্যাপকে Android প্রথমে এই অনুমতি দিতে দেয় না। একবার এটুকু করলেই হবে:</string>
+    <string name="blocked_steps">১. ওপরের বোতাম দিয়ে একবার চালু করার চেষ্টা করুন। ফোন “Restricted setting” দেখালে সেটা বন্ধ করুন।\n২. নিচের বোতামে চাপ দিয়ে অ্যাপের তথ্য খুলুন।\n৩. ওপরে ডান দিকের তিন ডট থেকে “Allow restricted settings” চাপুন।\n৪. এই পেজে ফিরে আবার চালু করুন।</string>
+    <string name="open_app_info">অ্যাপের তথ্য খুলুন</string>
+
+    <string name="ready">চালু আছে</string>
+    <string name="ready_help">যেকোনো অ্যাপে বাংলা লিখুন। বানান ভুল হলে লাল বোতামটা আসবে। বোতামটা টেনে সরানো যায়।</string>
+    <string name="try_it">এখানে লিখে দেখুন</string>
+    <string name="turn_off">বন্ধ করুন</string>
+    <string name="stops">কিছু ফোন ব্যাটারি বাঁচাতে অ্যাপটা বন্ধ করে দেয়। তেমন হলে ফোনের ব্যাটারি সেটিংসে এই অ্যাপকে “Unrestricted” করে দিন।</string>
 
     <string name="strict">স্ট্রিক্ট মোড</string>
-    <string name="strict_help">চালু থাকলে বাংলা একাডেমির প্রমিত বানান থেকে আলাদা বানানেও দাগ পড়ে।</string>
+    <string name="strict_help">চালু থাকলে বাংলা একাডেমির প্রমিত বানান থেকে আলাদা বানানও ভুল দেখায়, যেমন “আরো”।</string>
 
-    <string name="dictionary">আমার অভিধান</string>
-    <string name="dictionary_help">ফোনের ব্যক্তিগত অভিধানে যোগ করা শব্দগুলোকে আর ভুল ধরা হবে না।</string>
-    <string name="open_dictionary">অভিধান খুলুন</string>
-    <string name="dictionary_missing">এই ফোনে ব্যক্তিগত অভিধান খোলা গেল না।</string>
+    <string name="dictionary">আমার শব্দ</string>
+    <string name="no_words">সঠিক শব্দকে ভুল দেখালে তালিকায় সেই শব্দের পাশের + চাপুন। শব্দটা এখানে জমা থাকবে, আর ভুল দেখাবে না।</string>
+    <string name="forget_word">“%1$s” মুছে ফেলুন</string>
 
-    <string name="privacy">আপনার লেখা এই ডিভাইসেই থাকে, কোথাও পাঠানো হয় না।</string>
     <string name="website">ওয়েবসাইট</string>
+    <string name="source">সোর্স কোড</string>
     <string name="version">সংস্করণ %1$s, GPL-3.0 লাইসেন্স</string>
+    <string name="cannot_open">পেজটা খোলা গেল না। ফোনের সেটিংস থেকে খুঁজে নিন।</string>
 
-    <!-- Labels of Android's own Settings app, quoted in the steps in the phone's language. -->
-    <string name="system_spell_checker">বানান পরীক্ষক</string>
-    <string name="system_use_spell_checker">বানান-পরীক্ষক ফিচার ব্যবহার করুন</string>
-    <string name="system_default_spell_checker">ডিফল্ট বানান পরিক্ষক</string>
-    <string name="system_language">ভাষা</string>
+    <plurals name="button_label">
+        <item quantity="one">%1$sটি বাংলা বানান দেখুন</item>
+        <item quantity="other">%1$sটি বাংলা বানান দেখুন</item>
+    </plurals>
+    <plurals name="mistakes">
+        <item quantity="one">%1$sটি বানান দেখুন</item>
+        <item quantity="other">%1$sটি বানান দেখুন</item>
+    </plurals>
+    <plurals name="fixed">
+        <item quantity="one">%1$sটি বানান ঠিক হয়েছে</item>
+        <item quantity="other">%1$sটি বানান ঠিক হয়েছে</item>
+    </plurals>
+    <string name="fix_all">সব ঠিক করুন</string>
+    <string name="close">বন্ধ করুন</string>
+    <string name="undo">ফিরিয়ে আনুন</string>
+    <string name="keep_word">“%1$s” সঠিক, আমার শব্দে রাখুন</string>
+    <string name="fix_failed">এই অ্যাপে লেখা বদলানো গেল না</string>
 </resources>

@@ -66,6 +66,8 @@ android {
     }
 
     packaging {
+        // Compressed, because people download the APK itself: a third of the size.
+        jniLibs.useLegacyPackaging = true
         resources.excludes += "/META-INF/*.version"
     }
 }

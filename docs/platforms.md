@@ -16,7 +16,7 @@ Anything marked **test** has not been tried on a real device.
 
 | Platform | Can we plug in as the system spell checker? | What it reaches | Effort |
 | --- | --- | --- | --- |
-| Android | Yes, as a `SpellCheckerService` app. The user has to pick it, and only one spell checker can be active. | EditText and TextView in most apps, Android WebView, Chrome for Android | M |
+| Android | Yes, as a `SpellCheckerService` app, but only one can be active, for all languages. [Our app](#android) uses an accessibility service instead. | EditText and TextView in most apps, Android WebView, Chrome for Android | M |
 | Windows | Yes, as a COM spell-check provider. Microsoft documents this and allows per-user installs. Adding a language Windows lacks has to be tested. | Chrome 87+ and Edge 83+ on Windows, and built-in Windows text controls. Not Electron, Firefox or Office. | M to L |
 | macOS | Yes, as an `NSSpellServer` app. The modern registration format is undocumented. | Cocoa text views, Safari and WKWebView, Chrome, and Electron apps. Not Firefox or Word. | M |
 | iOS | No. There is no API to provide a spell checker. A custom keyboard or an action extension is the only option. | Only our own keyboard's suggestion bar, or text that a host app hands to an action extension | L (keyboard), S to M (action) |
@@ -45,7 +45,19 @@ These facts come from this repository and decide how the engine is embedded ever
 
 ## Android
 
-The app is in [`apps/android`](../apps/android/README.md). Notes marked **tested** come from running it on an Android 17 emulator on 2026-12-22. It has not been tried on a real phone or in Chrome.
+The app is in [`apps/android`](../apps/android/README.md). It does **not** use the system spell checker described below. An accessibility service shows a button above the keyboard instead.
+
+Why, from tests on an Android 17 emulator with Gboard 18 on 2026-12-29 (**tested**):
+
+- Gboard is itself the system spell checker. Android runs one checker for all languages, so choosing ours switches off English, and another app cannot call Gboard's.
+- Gboard can import a word list, but a list only adds words. It cannot make Gboard reject a spelling it already accepts. On 150 misspellings from `eval/data/wiki-typos.tsv`, Gboard flagged 73 and our strict mode 140. On their corrections, Gboard flagged 7 and ours none.
+- The "Process text" item in the selection menu does not appear in Google Messages, because the app you type in has to declare it.
+- A second keyboard that only fixes spelling works, but people have to switch keyboards for every check.
+- An accessibility service can read the field and type into it while the user's own keyboard stays open. From Android 13, `FLAG_INPUT_METHOD_EDITOR` gives it the same connection a keyboard has. It also reaches Jetpack Compose fields, which never call a spell checker.
+
+The cost is a strong permission. Google Play accepts it only with a declaration and in-app consent. Android 13 and later first refuse it to apps that were downloaded directly, Play Protect may block their install, and Advanced Protection blocks the permission completely.
+
+The rest of this section is the original plan. Notes marked **tested** come from an Android 17 emulator on 2026-12-22.
 
 ### What is possible
 

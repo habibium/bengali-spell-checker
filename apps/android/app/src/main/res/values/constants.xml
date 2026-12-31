@@ -2,6 +2,8 @@
 <resources>
     <string name="english" translatable="false">English</string>
     <string name="bengali" translatable="false">বাংলা</string>
-    <!-- শুন্য is always a typo. আরো is flagged only in strict mode. -->
-    <string name="try_sample" translatable="false">ঘরটা একদম শুন্য। আরো একবার দেখো।</string>
+    <string name="example_wrong_1" translatable="false">বাংলাদেস</string>
+    <string name="example_right_1" translatable="false">বাংলাদেশ</string>
+    <string name="example_wrong_2" translatable="false">দূর্ঘটনা</string>
+    <string name="example_right_2" translatable="false">দুর্ঘটনা</string>
 </resources>

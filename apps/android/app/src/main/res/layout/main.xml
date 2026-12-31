@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Older Android ignores the accessibility attributes. -->
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/scroll"
     android:layout_width="match_parent"
@@ -12,108 +13,206 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="20dp"
-        android:paddingTop="8dp"
+        android:paddingTop="12dp"
         android:paddingBottom="32dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/language"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:minHeight="48dp" />
-
-        <TextView
-            android:id="@+id/title"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:text="@string/app_name"
-            android:textAppearance="?textAppearanceHeadlineMedium"
-            android:textColor="@color/ink" />
-
         <LinearLayout
-            android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:accessibilityLiveRegion="polite"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
             <TextView
-                android:id="@+id/status_title"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:accessibilityHeading="true"
-                android:textAppearance="?textAppearanceTitleMedium"
-                android:textColor="@color/ink" />
+                android:text="@string/app_name"
+                android:textAppearance="?textAppearanceHeadlineSmall"
+                android:textColor="@color/ink"
+                android:textStyle="bold" />
 
-            <TextView
-                android:id="@+id/status_help"
-                style="@style/Body"
-                android:layout_marginTop="4dp"
-                android:textAppearance="?textAppearanceBodyMedium" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/language"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/setup"
+            android:id="@+id/off"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
-                style="@style/Heading"
-                android:accessibilityHeading="true"
-                android:text="@string/setup" />
+                style="@style/Body"
+                android:text="@string/intro" />
 
             <LinearLayout
-                android:id="@+id/steps"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical" />
+                android:layout_marginTop="20dp"
+                android:background="@drawable/example_background"
+                android:contentDescription="@string/example"
+                android:focusable="true"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <com.habibium.bnspell.Untouchable
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="noHideDescendants"
+                    android:orientation="vertical">
+
+                    <include
+                        android:id="@+id/example"
+                        layout="@layout/panel" />
+
+                    <include
+                        android:id="@+id/example_button"
+                        layout="@layout/button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="end"
+                        android:layout_marginTop="10dp" />
+                </com.habibium.bnspell.Untouchable>
+            </LinearLayout>
+
+            <TextView
+                style="@style/Heading"
+                android:accessibilityHeading="true"
+                android:text="@string/permission" />
+
+            <TextView
+                style="@style/Body"
+                android:text="@string/permission_why" />
+
+            <TextView
+                style="@style/Point"
+                android:text="@string/permission_reads" />
+
+            <TextView
+                style="@style/Point"
+                android:text="@string/permission_keeps" />
+
+            <TextView
+                style="@style/Point"
+                android:text="@string/permission_changes" />
+
+            <TextView
+                style="@style/Body"
+                android:layout_marginTop="16dp"
+                android:text="@string/permission_find" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/open_accessibility"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:minHeight="56dp"
+                android:text="@string/agree"
+                android:textSize="17sp"
+                app:cornerRadius="16dp" />
+
+            <LinearLayout
+                android:id="@+id/blocked"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Heading"
+                    android:accessibilityHeading="true"
+                    android:text="@string/blocked" />
+
+                <TextView
+                    style="@style/Body"
+                    android:text="@string/blocked_why" />
+
+                <TextView
+                    android:id="@+id/blocked_steps"
+                    style="@style/Body"
+                    android:lineSpacingExtra="4dp"
+                    android:text="@string/blocked_steps" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/open_app_info"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:minHeight="56dp"
+                    android:text="@string/open_app_info"
+                    android:textSize="17sp"
+                    app:cornerRadius="16dp" />
+            </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open_settings"
+        <LinearLayout
+            android:id="@+id/on"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:minHeight="56dp"
-            android:text="@string/open_settings" />
+            android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/settings_search"
-            style="@style/Help" />
-
-        <TextView
-            style="@style/Help"
-            android:text="@string/one_checker" />
-
-        <TextView
-            style="@style/Heading"
-            android:accessibilityHeading="true"
-            android:text="@string/try_it" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/try_layout"
-            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:hint="@string/try_hint">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/try_text"
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="top"
-                android:imeOptions="flagNoExtractUi"
-                android:inputType="textMultiLine|textCapSentences"
-                android:minLines="3"
-                android:text="@string/try_sample"
-                android:textLocale="bn-BD" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="12dp"
+                android:background="@drawable/ready_background"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/ready"
+                    android:textAppearance="?textAppearanceTitleLarge"
+                    android:textColor="@color/ink"
+                    app:drawableStartCompat="@drawable/check"
+                    app:drawableTint="@color/accent" />
+
+                <TextView
+                    style="@style/Body"
+                    android:text="@string/ready_help" />
+            </LinearLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:hint="@string/try_it">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/try_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top"
+                    android:imeOptions="flagNoExtractUi"
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="3"
+                    android:textLocale="bn-BD"
+                    android:textSize="18sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Help"
+                android:text="@string/stops" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/turn_off"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="-12dp"
+                android:minHeight="48dp"
+                android:text="@string/turn_off" />
+        </LinearLayout>
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/strict"
@@ -136,34 +235,43 @@
             android:text="@string/dictionary" />
 
         <TextView
+            android:id="@+id/no_words"
             style="@style/Help"
-            android:text="@string/dictionary_help" />
+            android:text="@string/no_words" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/open_dictionary"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/words"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:minHeight="48dp"
-            android:text="@string/open_dictionary" />
+            android:layout_marginTop="8dp" />
 
-        <TextView
-            style="@style/Body"
-            android:layout_marginTop="32dp"
-            android:text="@string/privacy" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="-12dp"
+            android:layout_marginTop="24dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/website"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/website" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/source"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/source" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/version"
-            style="@style/Help" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/website"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="-12dp"
-            android:minHeight="48dp"
-            android:text="@string/website" />
+            style="@style/Help"
+            android:layout_marginTop="0dp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

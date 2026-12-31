@@ -9,6 +9,10 @@
         <item name="colorOnSurface">@color/ink</item>
         <item name="colorOnSurfaceVariant">@color/muted</item>
         <item name="colorSurfaceContainerHighest">@color/track</item>
+        <item name="colorError">@color/wrong</item>
+        <item name="colorOnError">@color/on_wrong</item>
+        <item name="colorSecondaryContainer">@color/accent_soft</item>
+        <item name="colorOnSecondaryContainer">@color/ink</item>
         <item name="colorOutline">@color/outline</item>
         <item name="colorOutlineVariant">@color/border</item>
         <item name="android:colorBackground">@color/background</item>
@@ -28,6 +32,14 @@
         <item name="android:layout_marginTop">8dp</item>
         <item name="android:textAppearance">?textAppearanceBodyLarge</item>
         <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="Point" parent="Body">
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="drawableStartCompat">@drawable/check</item>
+        <item name="drawableTint">@color/accent</item>
     </style>
 
     <style name="Help" parent="Body">

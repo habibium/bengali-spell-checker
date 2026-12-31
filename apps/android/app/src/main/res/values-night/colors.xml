@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#0F1312</color>
-    <color name="surface">#171D1B</color>
-    <color name="border">#2A3330</color>
+    <color name="background">#0B0E0D</color>
+    <color name="surface">#121615</color>
+    <color name="panel">#1A201E</color>
+    <color name="border">#333E39</color>
     <color name="ink">#F1F5F3</color>
-    <color name="muted">#9FB0A8</color>
+    <color name="muted">#94A39C</color>
     <color name="accent">#2EC885</color>
     <color name="on_accent">#051C11</color>
-    <color name="accent_soft">#10271D</color>
-    <color name="track">#3B4642</color>
+    <color name="accent_soft">#0F2A1E</color>
+    <color name="wrong">#F87171</color>
+    <color name="on_wrong">#2B0808</color>
+    <color name="track">#4B5751</color>
     <color name="outline">#7F9188</color>
 </resources>

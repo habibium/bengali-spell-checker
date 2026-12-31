@@ -23,16 +23,16 @@
         </activity>
 
         <service
-            android:name=".BengaliSpellCheckerService"
+            android:name=".SpellingButtonService"
             android:exported="true"
             android:label="@string/app_name"
-            android:permission="android.permission.BIND_TEXT_SERVICE">
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
             <intent-filter>
-                <action android:name="android.service.textservice.SpellCheckerService" />
+                <action android:name="android.accessibilityservice.AccessibilityService" />
             </intent-filter>
             <meta-data
-                android:name="android.view.textservice.scs"
-                android:resource="@xml/spellchecker" />
+                android:name="android.accessibilityservice"
+                android:resource="@xml/spelling_button" />
         </service>
     </application>
 </manifest>

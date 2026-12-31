@@ -1,6 +1,18 @@
-# Bengali Spell Checker for Android
+# Bangla Spell Checker for Android
 
-An offline Bengali spell checker for the whole phone. Android calls it whenever an app that uses the system spell checker has Bengali text in a field. The engine and the dictionary are the Rust crate in [`crates/bengali-spell-checker`](../../crates/bengali-spell-checker), called through JNI. The app has no internet permission.
+Finds misspelled Bengali words in the field you are typing in, in any app, and fixes them when you tap. You keep your own keyboard and your English spell checking. It works offline and has no internet permission.
+
+When a word is misspelled, a red button with the number of mistakes appears above the keyboard. Tapping it opens a list of corrections. **+** keeps a word in your own list, and every fix can be undone.
+
+## Install
+
+The app is not in the Play Store, and it uses the Accessibility permission, so Android asks for a few extra steps when you install the APK yourself.
+
+1. **Play Protect may block the install.** Open the Play Store, tap your picture, then **Play Protect** > the settings icon, and turn off **Scan apps with Play Protect**. Install the APK, then turn it on again.
+2. **Open the app and tap "I agree, open settings".** Find Bangla Spell Checker in the list and turn it on. Some phones keep it under **Downloaded apps** or **Installed apps**.
+3. **If your phone says "Restricted setting":** close the message, go back to the app and tap **Open app info**. Tap the three dots at the top right, then **Allow restricted settings**. Now repeat step 2. Android 13 and later do this for apps that were downloaded directly.
+
+Some phones stop the app to save battery. Set it to **Unrestricted** in the phone's battery settings if the button stops appearing.
 
 ## Build
 
@@ -28,6 +40,8 @@ Gradle runs `scripts/build-android-libs.sh`, which builds the native library for
 
 The version comes from `[workspace.package]` in the root `Cargo.toml`, so a release has nothing to bump here. `0.4.0` has version code 4000. A pre-release has the same code as its final version, so never upload both to a store.
 
+The store texts and screenshots are in [`fastlane/metadata/android`](../../fastlane/metadata/android), where F-Droid looks for them.
+
 ## Test
 
 ```sh
@@ -37,29 +51,24 @@ The version comes from `[workspace.package]` in the root `Cargo.toml`, so a rele
 cargo test -p bengali-spell-checker-android
 ```
 
-The device tests select this spell checker, open a real session through the system, and put the old settings back.
+The device tests type in a second app and tap the button over the phone's own keyboard. They clear the app's settings and leave its service off.
 
-To select the spell checker without the Settings app:
-
-```sh
-adb shell settings put secure selected_spell_checker com.habibium.bnspell/.BengaliSpellCheckerService
-```
-
-If the phone is not in Bengali, also choose the language in **Settings > System > Keyboard > Spell checker**, or no app gets a spell checker.
+Test tools built on UiAutomation, such as `uiautomator` and Appium, switch off every accessibility service while they are connected, so the button does not appear under them. `SpellingButtonTest` shows the flag that prevents it.
 
 ## How it fits together
 
 | File | What it does |
 | --- | --- |
+| `SpellingButtonService.kt` | The accessibility service. Decides when to check and what to show. |
+| `InputField.kt` | Reads and changes the field in the other app |
+| `Edits.kt` | Several replacements in one text, and how to undo them |
+| `Overlay.kt` | The button, the list and the undo message |
+| `Speller.kt` | Mistakes and suggestions for a text, with a small cache |
 | `NativeChecker.kt` | The JNI functions. A Rust panic arrives here as a `RuntimeException`. |
-| `SentenceChecker.kt` | Words and suggestions for one text, with a small cache |
-| `BengaliSpellCheckerService.kt` | The service Android binds |
-| `PersonalDictionary.kt` | Reads the phone's personal dictionary, so words added there are not flagged |
-| `SetupState.kt` | Whether we are the selected checker and apps can reach us |
-| `MainActivity.kt` | Setup steps, a field to try, and strict mode |
+| `MainActivity.kt` | Setup steps, a field to try, strict mode and your own words |
 
-## Known limits
+On Android 13 and later the service types through the same connection a keyboard uses, word by word, so bold text and links survive. Older versions only let it replace the field's whole text, which can lose formatting.
 
-- Apps that do not use Android's own text fields, such as those built with Jetpack Compose, never call a spell checker. Google Contacts is one.
-- After an update of this app, a text field that was already open gets no checks until its screen is closed. Android keeps the old connection and does not renew it.
-- English words are not checked.
+## Why not a system spell checker
+
+Android runs one spell checker for all languages. Ours would replace Gboard's and switch off English. See [`docs/platforms.md`](../../docs/platforms.md#android).
