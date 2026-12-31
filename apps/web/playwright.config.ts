@@ -15,7 +15,7 @@ export default defineConfig({
     { name: "webkit", use: devices["Desktop Safari"], testMatch: "server-gone.spec.ts" },
   ],
   webServer: {
-    command: "pnpm exec wrangler dev --ip 127.0.0.1 --port 4173",
+    command: "pnpm exec wrangler dev --env preview --ip 127.0.0.1 --port 4173",
     url: "http://127.0.0.1:4173",
     reuseExistingServer: false,
     timeout: 30_000,

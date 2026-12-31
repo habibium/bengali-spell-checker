@@ -1,92 +1,65 @@
 import { APP_TARGET, INSTALL_HOSTS, type Counted, type CountEvent } from "../src/site/events.ts";
 import { pages } from "../src/site/i18n.ts";
 
+const UMAMI = "https://stats.habibium.com/api/send";
 const EVENTS: readonly CountEvent[] = ["view", "editor", "install"];
 const TARGETS = [APP_TARGET, ...Object.values(INSTALL_HOSTS)];
 const PATHS = new Set(Object.values(pages).flatMap((slug) => [`/${slug}`, `/bn/${slug}`]));
+const TEXTS = ["path", "target", "from", "referrer", "title", "screen", "language"] as const;
 const BOTS = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|facebookcatalog|python|curl|wget/i;
-const SITES = ["facebook", "messenger", "instagram", "whatsapp", "linkedin", "youtube", "reddit", "google", "bing"];
-const ALIASES: Record<string, string> = { "t.co": "x", "x.com": "x", "twitter.com": "x", "lnkd.in": "linkedin", "fb.com": "facebook" };
-
-const first = (agent: string, names: [RegExp, string][]) => names.find(([pattern]) => pattern.test(agent))?.[1] ?? "other";
-
-export const browser = (agent: string) =>
-  first(agent, [
-    [/FBAN|FBAV|FB_IAB/, "Facebook app"],
-    [/Instagram/, "Instagram app"],
-    [/LinkedInApp/, "LinkedIn app"],
-    [/Edg(e|A|iOS)?\//, "Edge"],
-    [/OPR\/|Opera/, "Opera"],
-    [/SamsungBrowser/, "Samsung Internet"],
-    [/UCBrowser/, "UC Browser"],
-    [/Firefox|FxiOS/, "Firefox"],
-    [/Chrome|CriOS/, "Chrome"],
-    [/Safari/, "Safari"],
-  ]);
-
-export const system = (agent: string) =>
-  first(agent, [
-    [/Android/, "Android"],
-    [/iPhone|iPad|iPod/, "iOS"],
-    [/Windows/, "Windows"],
-    [/Mac OS X/, "macOS"],
-    [/CrOS/, "ChromeOS"],
-    [/Linux/, "Linux"],
-  ]);
-
-export const device = (agent: string) =>
-  first(agent, [
-    [/iPad|Android(?!.*Mobi)/, "tablet"],
-    [/Mobi/, "phone"],
-    [/./, "computer"],
-  ]);
-
-/** Where a visit came from: the link's ?from= tag, else a short name for the referring site. */
-export function source(from: string, referrer: string, host: string): string {
-  if (/^[a-z0-9-]{1,30}$/.test(from)) return from;
-  if (!referrer) return "direct";
-  if (referrer === host) return "this site";
-  const name = ALIASES[referrer] ?? SITES.find((site) => referrer.split(".").includes(site));
-  return name ?? (/^[a-z0-9.-]{1,80}$/.test(referrer) ? referrer : "other");
-}
 
 function parse(text: string): Counted | null {
   try {
-    const body: unknown = JSON.parse(text);
-    if (typeof body !== "object" || body === null) return null;
-    const { event, path, target, from, referrer } = body as Record<string, unknown>;
-    if (typeof path !== "string" || typeof target !== "string" || typeof from !== "string" || typeof referrer !== "string") return null;
-    const known = EVENTS.find((name) => name === event);
-    return known ? { event: known, path, target, from, referrer } : null;
+    const body = JSON.parse(text) as Counted | null;
+    if (!body || !EVENTS.includes(body.event) || TEXTS.some((name) => typeof body[name] !== "string")) return null;
+    return body;
   } catch {
     return null;
   }
 }
 
-async function record(request: Request<unknown, IncomingRequestCfProperties>, env: Env, host: string): Promise<Response> {
+/** Umami's form of a count. The link's ?from= tag becomes the campaign source. */
+export function toUmami(counted: Counted, website: string, hostname: string, ip: string | null) {
+  const path = PATHS.has(counted.path) ? counted.path : "/other";
+  const tagged = /^[a-z0-9-]{1,30}$/.test(counted.from);
+  const elsewhere = counted.referrer !== hostname && /^[a-z0-9.-]{1,80}$/.test(counted.referrer);
+  return {
+    type: "event",
+    payload: {
+      website,
+      hostname,
+      url: tagged ? `${path}?utm_source=${counted.from}` : path,
+      title: counted.title,
+      screen: counted.screen,
+      language: counted.language,
+      ...(elsewhere && { referrer: `https://${counted.referrer}/` }),
+      // Umami derives the day's visitor ID and the place from the address, and does not store it.
+      ...(ip && { ip }),
+      ...(counted.event !== "view" && { name: counted.event }),
+      ...(TARGETS.includes(counted.target) && { data: { target: counted.target } }),
+    },
+  };
+}
+
+async function record(request: Request, env: Env, context: ExecutionContext): Promise<Response> {
+  const { hostname, origin } = new URL(request.url);
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
-  if (request.headers.get("Origin") !== new URL(request.url).origin) return new Response(null, { status: 403 });
+  if (request.headers.get("Origin") !== origin) return new Response(null, { status: 403 });
   if (Number(request.headers.get("Content-Length") ?? Infinity) > 2048) return new Response(null, { status: 413 });
   const counted = parse(await request.text());
   if (!counted) return new Response(null, { status: 400 });
 
   const agent = request.headers.get("User-Agent") ?? "";
-  if (agent && !BOTS.test(agent)) {
-    // scripts/visits.ts reads these by position.
-    env.VISITS.writeDataPoint({
-      // Cloudflare keeps only a sample when one index gets many events at once, so visits are spread over a hundred.
-      indexes: [String(Math.floor(Math.random() * 100))],
-      blobs: [
-        counted.event,
-        PATHS.has(counted.path) ? counted.path : "other",
-        TARGETS.includes(counted.target) ? counted.target : "",
-        source(counted.from, counted.referrer, host),
-        request.cf?.country ?? "",
-        browser(agent),
-        system(agent),
-        device(agent),
-      ],
-    });
+  // The preview environment has no website ID, so tests and previews are not counted.
+  if (env.UMAMI_WEBSITE && agent && !BOTS.test(agent)) {
+    const count = toUmami(counted, env.UMAMI_WEBSITE, hostname, request.headers.get("CF-Connecting-IP"));
+    context.waitUntil(
+      fetch(UMAMI, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "User-Agent": agent },
+        body: JSON.stringify(count),
+      }),
+    );
   }
   return new Response(null, { status: 204 });
 }
@@ -119,9 +92,9 @@ async function film(request: Request, env: Env): Promise<Response> {
 }
 
 export default {
-  async fetch(request, env) {
-    const { pathname, hostname } = new URL(request.url);
-    if (pathname === "/count") return record(request, env, hostname);
+  async fetch(request, env, context) {
+    const { pathname } = new URL(request.url);
+    if (pathname === "/count") return record(request, env, context);
     if (pathname.endsWith(".mp4")) return film(request, env);
     return env.ASSETS.fetch(request);
   },

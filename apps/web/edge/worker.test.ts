@@ -1,21 +1,36 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import worker, { browser, device, source, system } from "./worker.ts";
+import { afterEach, mock, test } from "node:test";
+import worker from "./worker.ts";
 
 const SITE = "https://bnspell.habibium.com";
 const PHONE = "Mozilla/5.0 (Linux; Android 15; SM-A155F) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/143.0.0.0 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/540.0.0.0;]";
-const MAC = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/19.0 Safari/605.1.15";
-const visit = { event: "view", path: "/bn/", target: "", from: "", referrer: "l.facebook.com" };
+const visit = {
+  event: "view",
+  path: "/bn/",
+  target: "",
+  from: "",
+  referrer: "l.facebook.com",
+  title: "বাংলা স্পেল চেকার",
+  screen: "360x800",
+  language: "bn-BD",
+};
 const FILM = Uint8Array.from({ length: 1000 }, (_, index) => index % 251);
 
-function setup() {
-  const points: AnalyticsEngineDataPoint[] = [];
+function setup(website = "site-id") {
+  const sent: { agent: string | null; payload: Record<string, unknown> }[] = [];
+  mock.method(globalThis, "fetch", async (url: string, init: RequestInit) => {
+    assert.equal(url, "https://stats.habibium.com/api/send");
+    const { type, payload } = JSON.parse(init.body as string);
+    assert.equal(type, "event");
+    sent.push({ agent: new Headers(init.headers).get("User-Agent"), payload });
+    return new Response();
+  });
   const env = {
-    VISITS: { writeDataPoint: (point: AnalyticsEngineDataPoint) => void points.push(point) },
+    UMAMI_WEBSITE: website,
     ASSETS: { fetch: async () => new Response(FILM, { headers: { ETag: '"film"', "Content-Type": "video/mp4" } }) },
   } as unknown as Env;
   const run = async (path: string, init: RequestInit) =>
-    worker.fetch(new Request(SITE + path, init) as never, env, {} as ExecutionContext) as Promise<Response>;
+    worker.fetch(new Request(SITE + path, init) as never, env, { waitUntil() {} } as unknown as ExecutionContext) as Promise<Response>;
   const send = (body: unknown, headers: Record<string, string> = {}) => {
     const text = typeof body === "string" ? body : JSON.stringify(body);
     return run("/count", {
@@ -24,50 +39,61 @@ function setup() {
       headers: { Origin: SITE, "User-Agent": PHONE, "Content-Length": String(text.length), ...headers },
     });
   };
-  return { points, run, send };
+  return { sent, run, send };
 }
 
-test("a visit is stored without anything that identifies the visitor", async () => {
-  const { points, send } = setup();
-  assert.equal((await send(visit, { "CF-Connecting-IP": "203.0.113.9" })).status, 204);
-  assert.deepEqual(points.map((point) => point.blobs), [["view", "/bn/", "", "facebook", "", "Facebook app", "Android", "phone"]]);
-  assert.match(String(points[0]?.indexes), /^\d{1,2}$/);
+afterEach(() => mock.restoreAll());
+
+test("a visit is passed on with what the privacy page lists and nothing else", async () => {
+  const { sent, send } = setup();
+  assert.equal((await send({ ...visit, typed: "গোপন লেখা" }, { "CF-Connecting-IP": "203.0.113.9", Cookie: "a=b" })).status, 204);
+  assert.deepEqual(sent, [
+    {
+      agent: PHONE,
+      payload: {
+        website: "site-id",
+        hostname: "bnspell.habibium.com",
+        url: "/bn/",
+        title: visit.title,
+        screen: "360x800",
+        language: "bn-BD",
+        referrer: "https://l.facebook.com/",
+        ip: "203.0.113.9",
+      },
+    },
+  ]);
 });
 
-test("unknown paths and install targets are not stored as sent", async () => {
-  const { points, send } = setup();
+test("a link's tag becomes the source, and the site is not its own referrer", async () => {
+  const { sent, send } = setup();
+  await send({ ...visit, from: "fb-page", referrer: "bnspell.habibium.com" });
+  await send({ ...visit, from: "<script>", referrer: "" });
+  assert.deepEqual(sent.map(({ payload }) => [payload.url, payload.referrer]), [["/bn/?utm_source=fb-page", undefined], ["/bn/", undefined]]);
+});
+
+test("unknown paths and install targets are not passed on as sent", async () => {
+  const { sent, send } = setup();
   await send({ ...visit, event: "install", path: "/a private note/", target: "elsewhere" });
   await send({ ...visit, event: "install", target: "chrome" });
-  assert.deepEqual(points.map((point) => point.blobs?.slice(0, 3)), [["install", "other", ""], ["install", "/bn/", "chrome"]]);
+  assert.deepEqual(sent.map(({ payload }) => [payload.name, payload.url, payload.data]), [["install", "/other", undefined], ["install", "/bn/", { target: "chrome" }]]);
 });
 
-test("bots, other sites and malformed bodies are not counted", async () => {
-  const { points, run, send } = setup();
+test("bots, other sites, malformed bodies and previews are not counted", async () => {
+  const { sent, run, send } = setup();
   assert.equal((await send(visit, { "User-Agent": "Googlebot/2.1" })).status, 204);
   assert.equal((await send(visit, { Origin: "https://example.com" })).status, 403);
   assert.equal((await send("{")).status, 400);
+  assert.equal((await send("null")).status, 400);
   assert.equal((await send({ ...visit, event: "typed" })).status, 400);
+  assert.equal((await send({ ...visit, title: 1 })).status, 400);
   assert.equal((await send({ ...visit, from: "a".repeat(3000) })).status, 413);
   assert.equal((await run("/count", {})).status, 405);
-  assert.deepEqual(points, []);
-});
+  assert.deepEqual(sent, []);
+  mock.restoreAll();
 
-test("the source is the link's tag, then the referring site", () => {
-  const host = "bnspell.habibium.com";
-  assert.equal(source("fb-page", "l.facebook.com", host), "fb-page");
-  assert.equal(source("<script>", "", host), "direct");
-  assert.equal(source("", host, host), "this site");
-  assert.equal(source("", "lm.facebook.com", host), "facebook");
-  assert.equal(source("", "com.linkedin.android", host), "linkedin");
-  assert.equal(source("", "t.co", host), "x");
-  assert.equal(source("", "www.google.com.bd", host), "google");
-  assert.equal(source("", "prothomalo.com", host), "prothomalo.com");
-});
-
-test("browser, system and device come from the user agent", () => {
-  assert.deepEqual([browser(MAC), system(MAC), device(MAC)], ["Safari", "macOS", "computer"]);
-  const edge = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0";
-  assert.deepEqual([browser(edge), system(edge), device(edge)], ["Edge", "Windows", "computer"]);
+  const preview = setup("");
+  assert.equal((await preview.send(visit)).status, 204);
+  assert.deepEqual(preview.sent, []);
 });
 
 test("the film is served in the parts a player asks for", async () => {

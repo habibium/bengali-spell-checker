@@ -7,6 +7,9 @@ export interface Counted {
   from: string;
   /** Hostname only, never the full address. */
   referrer: string;
+  title: string;
+  screen: string;
+  language: string;
 }
 
 /** The editor installed as an app from the browser. */

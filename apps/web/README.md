@@ -85,15 +85,11 @@ The editor can be installed as an app. `public/app-*.webmanifest` describe it, `
 
 ## Visit counts
 
-`src/site/count.ts` reports page views, editor starts and install link clicks to `/count`. The Worker adds the country and the kind of browser, system and device, and stores that in Workers Analytics Engine for three months. No cookie, ID, IP address or typed text is stored; the privacy page says so, and changes here must keep it true.
+`src/site/count.ts` reports page views, editor starts and install link clicks to `/count`. The Worker checks them and passes them on to the self-hosted Umami at `stats.habibium.com`, so the browser contacts only this site. Umami sets no cookie, does not store the IP address, and makes a new visitor ID every day; a job on the server deletes counts after 12 months. The privacy page says all this, and changes here must keep it true.
 
-A visit's source is the `from` tag in its link, or the referring site when there is none. Tag links you post, such as `https://bnspell.habibium.com/bn/?from=facebook-page`. Tags are lowercase letters, digits and hyphens.
+The `from` tag in a link shows up in Umami as the UTM source. Tag links you post, such as `https://bnspell.habibium.com/bn/?from=facebook-page`. Tags are lowercase letters, digits and hyphens.
 
-```bash
-CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=... pnpm --filter web visits --days=7
-```
-
-The token needs Account Analytics Read. `--preview` reads the preview deployment's counts.
+The preview environment, which `pnpm --filter web preview` and the browser tests use too, counts nothing.
 
 ## Docker
 
