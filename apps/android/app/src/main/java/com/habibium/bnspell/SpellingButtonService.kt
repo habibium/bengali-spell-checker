@@ -157,7 +157,7 @@ class SpellingButtonService : AccessibilityService(), SharedPreferences.OnShared
                 reopen(after)
             } else {
                 content = after
-                overlay.showUndo(fixes.size) { change(after, edits.undo(from.text)) { recheck() } }
+                overlay.showUndo(fixes.size, field.top()) { change(after, edits.undo(from.text)) { recheck() } }
                 main.postDelayed(forgetUndo, UNDO_MS)
             }
         }

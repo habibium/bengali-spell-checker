@@ -2,6 +2,7 @@ package com.habibium.bnspell
 
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.InputMethod
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -80,6 +81,9 @@ class InputField(private val service: AccessibilityService, private val main: Ha
         )
         main.postDelayed({ done(read()?.text == text) }, SETTLE_MS * 2)
     }
+
+    /** The top edge of the field on the screen. */
+    fun top(): Int? = focused()?.let { Rect().also(it::getBoundsInScreen).top }
 
     private fun focused(): AccessibilityNodeInfo? =
         service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT)?.takeIf { it.isEditable }

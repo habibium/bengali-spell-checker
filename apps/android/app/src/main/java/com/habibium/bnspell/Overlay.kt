@@ -14,6 +14,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.isVisible
 import com.google.android.material.chip.Chip
 import com.habibium.bnspell.databinding.ButtonBinding
@@ -31,6 +32,8 @@ import kotlin.math.abs
 class Overlay(private val service: AccessibilityService, private val settings: Settings) {
     private val windows = service.getSystemService(WindowManager::class.java)
     private var view: View? = null
+    /** Stays on screen until [view] has its first frame, or nothing would show in between. */
+    private var replaced: View? = null
     private var shown: Any? = null
 
     /** From the keyboard's top to the view, in pixels. */
@@ -52,8 +55,14 @@ class Overlay(private val service: AccessibilityService, private val settings: S
     fun hide() {
         view?.let(windows::removeViewImmediate)
         view = null
+        removeReplaced()
         shown = null
         isUndo = false
+    }
+
+    private fun removeReplaced() {
+        replaced?.let(windows::removeViewImmediate)
+        replaced = null
     }
 
     fun showButton(count: Int, onTap: () -> Unit) {
@@ -87,12 +96,15 @@ class Overlay(private val service: AccessibilityService, private val settings: S
         put(panel.root, params(width, 8).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }, rows)
     }
 
-    fun showUndo(count: Int, onUndo: () -> Unit) {
+    /** Above the field if there is room, so the corrected text stays visible. */
+    fun showUndo(count: Int, fieldTop: Int?, onUndo: () -> Unit) {
         val context = themed()
         val pill = UndoBinding.inflate(LayoutInflater.from(context))
         pill.message.text = context.resources.getQuantityString(R.plurals.fixed, count, count.inDigitsOf(settings.language))
         pill.undo.setOnClickListener { onUndo() }
-        put(pill.root, params(WRAP_CONTENT, 12).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }, pill)
+        val clear = fieldTop?.takeIf { it > dp(MIN_ABOVE_FIELD_DP) }?.let { keyboardTop - it }?.coerceAtLeast(0) ?: 0
+        val above = (clear / service.resources.displayMetrics.density).toInt() + 12
+        put(pill.root, params(WRAP_CONTENT, above).apply { gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL }, pill)
         isUndo = true
     }
 
@@ -105,12 +117,18 @@ class Overlay(private val service: AccessibilityService, private val settings: S
     }
 
     private fun put(next: View, params: LayoutParams, what: Any) {
-        hide()
-        next.alpha = 0f
-        windows.addView(next, params)
-        next.animate().alpha(1f).setDuration(FADE_MS)
+        removeReplaced()
+        try {
+            windows.addView(next, params)
+        } catch (_: WindowManager.BadTokenException) {
+            // The user just switched the service off.
+            return hide()
+        }
+        replaced = view
+        next.doOnPreDraw { if (view === next) removeReplaced() }
         view = next
         shown = what
+        isUndo = false
     }
 
     private fun themed(): Context = ContextThemeWrapper(service.inLanguage(settings.language), R.style.Theme_Bnspell)
@@ -194,7 +212,7 @@ class Overlay(private val service: AccessibilityService, private val settings: S
     companion object {
         /** The panel's title, buttons and margins, plus the status bar. */
         private const val PANEL_CHROME_DP = 190
-        private const val FADE_MS = 120L
+        private const val MIN_ABOVE_FIELD_DP = 130
 
         fun fillPanel(
             panel: PanelBinding,

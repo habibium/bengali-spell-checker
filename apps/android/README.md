@@ -69,6 +69,12 @@ Test tools built on UiAutomation, such as `uiautomator` and Appium, switch off e
 
 On Android 13 and later the service types through the same connection a keyboard uses, word by word, so bold text and links survive. Older versions only let it replace the field's whole text, which can lose formatting.
 
+## Known limits
+
+- With the phone sideways, most keyboards leave no room above them, so the button stays hidden.
+- The button checks one field at a time: the one you are typing in.
+- Android's Advanced Protection does not allow the permission at all.
+
 ## Why not a system spell checker
 
 Android runs one spell checker for all languages. Ours would replace Gboard's and switch off English. See [`docs/platforms.md`](../../docs/platforms.md#android).

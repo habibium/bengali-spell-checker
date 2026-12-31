@@ -128,6 +128,30 @@ class SpellingButtonTest {
     }
 
     @Test
+    fun survivesBeingSwitchedOffWhileFixing() {
+        openField(TEXT)
+        tap(waitForButton("২"))
+        tap(waitForText("সব ঠিক করুন"))
+        shell("settings delete secure $SERVICES")
+        SystemClock.sleep(1500)
+        assertNull(overlay { true })
+    }
+
+    @Test
+    fun neverCoversTheKeysOfASidewaysPhone() {
+        shell("settings put system accelerometer_rotation 0")
+        shell("settings put system user_rotation 1")
+        try {
+            openField(TEXT)
+            assertTrue("did not turn", waitUntil { ui.rootInActiveWindow?.let { Rect().also(it::getBoundsInScreen) }?.run { width() > height() } == true })
+            SystemClock.sleep(2000)
+            assertNull(overlay { true })
+        } finally {
+            shell("settings put system user_rotation 0")
+        }
+    }
+
+    @Test
     fun webFieldsKeepTheirFormatting() {
         val html = """<meta name=viewport content="width=device-width"><div id=b contenteditable style="font-size:24px;padding:20px"><b>মুহুর্ত</b> ভূল <i>আর ব্যাথা</i></div><p id=o></p><script>addEventListener('input',()=>o.textContent=b.innerHTML)</script>"""
         host { putExtra("html", html) }
@@ -165,7 +189,7 @@ class SpellingButtonTest {
         wait(10_000) { field()?.takeIf { it.packageName == packageName } }.orFail("no field")
         // A tap while the window is still opening gets lost.
         val shown = (1..4).any {
-            tap(field()!!)
+            field()?.let(::tap)
             waitUntil(2000) { ui.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } }
         }
         assertTrue("no keyboard", shown)
