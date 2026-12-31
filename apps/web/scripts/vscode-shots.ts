@@ -50,7 +50,7 @@ try {
   await extensions.click();
   const search = page.locator(".extensions-viewlet .monaco-editor textarea, .extensions-viewlet .inputarea").first();
   await search.waitFor();
-  await page.keyboard.type("Bengali Spell Checker");
+  await page.keyboard.type("Bangla Spell Checker");
   const item = page.locator(".extensions-viewlet .monaco-list-row").filter({ hasText: "habibium" }).first();
   await item.waitFor({ timeout: 60_000 });
   const install = item.getByRole("button", { name: /^Install/ }).first();

@@ -1,15 +1,15 @@
-<img src="docs/banner.jpg" alt="Bengali Spell Checker (বাংলা বানান যাচাই): an editor underlines the misspelled শুন্য and suggests শূন্য">
+<img src="docs/banner.jpg" alt="Bangla Spell Checker (বাংলা স্পেল চেকার): an editor underlines the misspelled শুন্য and suggests শূন্য">
 
 # bengali-spell-checker
 
 [![CI](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml/badge.svg)](https://github.com/habibium/bengali-spell-checker/actions/workflows/ci.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-bengali-spell-checker is an offline spell checker for Bengali as written in Bangladesh and West Bengal. Bangla Academy spelling is the standard. The project is in beta. The Rust library drives the `bnspell` command and the HTTP API, and it is compiled to WebAssembly for the npm package, the VS Code extension, and the web demo.
+bengali-spell-checker is a free, open-source, offline spell checker for Bengali as written in Bangladesh and West Bengal. It uses a dictionary and word-formation rules, not AI, and [checks 10,000 words in about 0.1 seconds](BENCHMARKS.md#speed-in-a-browser). Bangla Academy spelling is the standard. The Rust library drives the `bnspell` command and the HTTP API, and it is compiled to WebAssembly for the npm package, the VS Code extension, the browser extension, and the web editor.
 
 ## Demo
 
-Try it in the browser at https://bnspell.habibium.com (nothing you type leaves your browser).
+Try the web editor at https://bnspell.habibium.com/editor/ (nothing you type leaves your browser). The website, https://bnspell.habibium.com, is in English, with Bengali pages under [/bn/](https://bnspell.habibium.com/bn/), and has a guide for each tool.
 
 ![The web editor with two misspellings underlined and the suggestions for one of them open](docs/screenshot.png)
 
@@ -21,17 +21,31 @@ The checker normalizes text to NFC before lookup. It folds ত + hasant + ZWJ, a
 
 ## Install and usage
 
-Version 0.1.0 was released on 2026-12-06 to npm, crates.io, the Visual Studio Marketplace, Open VSX, and the GitHub Container Registry. Prebuilt `bnspell` binaries are attached to each [GitHub release](https://github.com/habibium/bengali-spell-checker/releases).
+| To use it in | Get it from |
+| --- | --- |
+| JavaScript | [npm](https://www.npmjs.com/package/bengali-spell-checker) |
+| Rust | [crates.io](https://crates.io/crates/bengali-spell-checker) |
+| A terminal | `cargo install bnspell-cli`, or a binary from [GitHub Releases](https://github.com/habibium/bengali-spell-checker/releases/latest) |
+| Any language, over HTTP | The [public API](https://bnspell-api.habibium.com/docs), or your own copy of `ghcr.io/habibium/bnspell-api` |
+| VS Code and compatible editors | [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=habibium.bengali-spell-checker-vscode) or [Open VSX](https://open-vsx.org/extension/habibium/bengali-spell-checker-vscode) |
+| Chrome, Edge and Firefox | [Chrome Web Store](https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale), [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/bengali-spell-checker/) |
+| LibreOffice, Hunspell and other programs | Dictionary files from [GitHub Releases](https://github.com/habibium/bengali-spell-checker/releases/latest); see [Dictionary for other software](#dictionary-for-other-software) |
 
-From a clone, build the dictionary before you use the JavaScript package or run its tests. The build writes `packages/bengali-spell-checker/dictionary` and refreshes the copy in `crates/bengali-spell-checker/dictionary` that the Rust binaries embed. Commit that copy when it changes; CI fails when it does not match the build.
+Each release updates all of these under one version number. [CHANGELOG.md](CHANGELOG.md) lists what changed.
+
+From a clone, run `pnpm install`, then build the dictionary before you use the JavaScript package or run its tests. The build writes `packages/bengali-spell-checker/dictionary` and refreshes the copy in `crates/bengali-spell-checker/dictionary` that the Rust binaries embed. Commit that copy when it changes; CI fails when it does not match the build.
 
 ```sh
 pnpm --filter bengali-spell-checker build:dictionary
 ```
 
+Among its output is a line like this:
+
 ```
-dictionary: 87640 entries -> 100907 (7525 duplicates merged, 475 rejected, 766 unknown flags dropped)
+dictionary: 87640 entries -> 102023 (7526 duplicates merged, 484 rejected, 764 unknown flags dropped)
 ```
+
+The JavaScript package also needs its WebAssembly file: `pnpm --filter bengali-spell-checker build:wasm`. [CONTRIBUTING.md](CONTRIBUTING.md#setup) lists the tools that needs.
 
 Node.js 20.11 or newer is required for the JavaScript package. This repository uses pnpm 10.
 
@@ -100,7 +114,7 @@ checker.set_strict(false); // strict mode is the default
 
 `suggest` returns nothing when the word is already accepted or when `limit` is 0.
 
-From 0.1.1, the `embedded-dictionary` feature compiles the built dictionary into the library (about 6 MB) and adds `SpellChecker::embedded()`, which loads it with every table:
+The `embedded-dictionary` feature compiles the built dictionary into the library (about 6 MB) and adds `SpellChecker::embedded()`, which loads it with every table:
 
 ```sh
 cargo add bengali-spell-checker --features embedded-dictionary
@@ -112,7 +126,7 @@ let checker = bengali_spell_checker::SpellChecker::embedded()?;
 
 ### Command line
 
-`cargo install bnspell-cli` installs the `bnspell` binary, and each GitHub release has prebuilt archives for Linux, macOS, and Windows. From a clone, `cargo run -p bnspell-cli --` takes the same arguments after `--`. From 0.1.1 the binary embeds the dictionary, so it works from any directory with no setup. `--dict DIR` or `BNSPELL_DICT` points it at another directory of `bn_BD.aff`, `bn_BD.dic`, and the optional tables. In 0.1.0, which has no embedded dictionary, pass `--dict` with the npm package's `dictionary/` folder or a repository build.
+`cargo install bnspell-cli` installs the `bnspell` binary, and each GitHub release has prebuilt archives for Linux, macOS, and Windows. From a clone, `cargo run -p bnspell-cli --` takes the same arguments after `--`. The binary embeds the dictionary, so it works from any directory with no setup. `--dict DIR` or `BNSPELL_DICT` points it at another directory of `bn_BD.aff`, `bn_BD.dic`, and the optional tables.
 
 `check` reads a file, or stdin when the file is omitted or `-`. The columns are the word, byte start, byte end, UTF-16 start, UTF-16 end, then up to five suggestions.
 
@@ -179,7 +193,7 @@ docker build -f crates/bnspell-api/Dockerfile -t bnspell-api .
 docker run --rm -p 8787:8787 bnspell-api
 ```
 
-`GET /docs` is the API reference and `GET /openapi.json` the OpenAPI 3.1 document. `GET /api/health` returns `{"ready":true}`.
+`GET /docs` is the API reference and `GET /openapi.json` the OpenAPI 3.1 document. `GET /health` and `GET /api/health` return `{"ready":true}`.
 
 `POST /api/check` takes JSON. `text` is a string of at most 100000 UTF-16 code units by default. `suggestions` is an optional boolean and defaults to true. `strict` is an optional boolean and defaults to true; `false` accepts widely used variants. `limit` is an optional integer from 1 to 20 and defaults to 5. Offsets in the response are UTF-16.
 
@@ -216,20 +230,22 @@ To install a local build from this repository:
 ```sh
 pnpm --filter bengali-spell-checker-vscode build
 pnpm --filter bengali-spell-checker-vscode package
-code --install-extension apps/vscode/bengali-spell-checker-vscode-0.1.0.vsix
+code --install-extension apps/vscode/bengali-spell-checker-vscode-*.vsix
 ```
 
-`package` runs `vsce package` in `apps/vscode`. Checking is offline. Strict mode is the setting `bengaliSpellChecker.strict`, on by default. See [apps/vscode/README.md](apps/vscode/README.md).
+`package` runs `vsce package` in `apps/vscode` and puts the version in the file name. Checking is offline. Strict mode is the setting `bengaliSpellChecker.strict`, on by default. See [apps/vscode/README.md](apps/vscode/README.md).
 
 ### Browser extension
 
-The extension for Chrome, Edge and Firefox checks Bengali in text boxes and rich editors on every website, fully offline. It is not in the browser stores yet. To build it and load it unpacked:
+The extension for Chrome, Edge and Firefox checks Bengali in text boxes and rich editors on every website, fully offline. Install it from the [Chrome Web Store](https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale), [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn) or [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/bengali-spell-checker/). The browser keeps it up to date.
+
+To build it from a clone:
 
 ```sh
 pnpm --filter browser-extension build
 ```
 
-Then load `apps/browser-extension/dist/chrome` from `chrome://extensions` (developer mode), or `apps/browser-extension/dist/firefox/manifest.json` from `about:debugging`. See [apps/browser-extension/README.md](apps/browser-extension/README.md) for permissions and supported editors.
+In Chrome or Edge, open `chrome://extensions` (or `edge://extensions`), turn on Developer mode, click "Load unpacked" and choose `apps/browser-extension/dist/chrome`. In Firefox, open `about:debugging#/runtime/this-firefox`, click "Load Temporary Add-on" and choose `apps/browser-extension/dist/firefox/manifest.json`. See [apps/browser-extension/README.md](apps/browser-extension/README.md) for permissions and supported editors.
 
 ### Dictionary for other software
 
@@ -254,28 +270,44 @@ The Hunspell files are a translation of the engine. They take compounds, removal
 
 ## Accuracy
 
-Numbers below are from 2026-12-03, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 415 Wikipedia pairs are spelling fixes from articles, counted once each.
+Numbers below are from 2026-12-27, copied from [BENCHMARKS.md](BENCHMARKS.md). The 604 complex-words pairs were generated and then corrected by hand, and some dictionary fixes were found from that list. The 410 Wikipedia pairs are spelling fixes from articles, counted once each.
 
 complex-words, 604 pairs:
 
 | Metric | Non-strict | Strict |
 | --- | --- | --- |
 | Correct spelling accepted | 100.0% | 100.0% |
-| Misspelling caught | 90.1% | 97.2% |
-| Right fix is the first suggestion | 75.3% | 82.1% |
-| Right fix in the top 5 | 83.1% | 90.4% |
+| Misspelling caught | 91.1% | 98.2% |
+| Right fix is the first suggestion | 82.5% | 89.4% |
+| Right fix in the top 5 | 87.1% | 94.2% |
 | False positives on formal text (294 words) | 0.0% (0) | 0.0% (0) |
 | False positives on informal text (127 words) | 0.0% (0) | 0.0% (0) |
+| False positives on science text (10,603 words) | 4.6% (490) | 4.7% (498) |
 
-Wikipedia typos, 415 pairs:
+Wikipedia typos, 410 pairs:
 
 | Metric | Non-strict | Strict |
 | --- | --- | --- |
-| Misspelling caught | 75.9% | 90.6% |
-| Right fix is the first suggestion | 70.4% | 84.3% |
-| Right fix in the top 5 | 72.8% | 87.5% |
+| Misspelling caught | 78.3% | 93.4% |
+| Right fix is the first suggestion | 74.4% | 89.3% |
+| Right fix in the top 5 | 76.8% | 92.0% |
 
-BENCHMARKS.md also compares other Bengali checkers on the same data: Hunspell with the Jacob Thomas and LibreOffice bn_BD dictionaries, the Ankur dictionary, Aspell, BNLP, bhashabid, and cspell. bnspell has the fewest false positives (none in either sample) and the highest share of right first suggestions. In non-strict mode it catches fewer of the real Wikipedia typos than Hunspell (75.9% against 88.9%), because it accepts widely used variant spellings; strict mode, the default, catches 90.6%.
+The science text comes from Bengali Wikipedia articles, with misspellings corrected. The words flagged there are mostly technical terms that are not in the dictionary.
+
+[BENCHMARKS.md](BENCHMARKS.md#engine-comparison) also compares seven other Bengali checkers on the same words. On 198 real typos that had not been used to improve it, measured on 2026-12-26, the right fix came first this often:
+
+| Checker | Right fix first |
+| --- | --- |
+| Bangla Spell Checker | 85.4% |
+| LibreOffice's dictionary | 68.2% |
+| Firefox's dictionary add-on | 63.6% |
+| bhashabid | 48.5% |
+| GNU Aspell | 30.3% |
+| Ankur's dictionary | 26.8% |
+| cspell | 18.7% |
+| BNLP | 6.6% |
+
+The dictionary accepts 7.6 million word forms, against 3.6 million in LibreOffice's and 3.7 million in the Firefox add-on's. With strict mode turned off, it catches fewer of the 410 Wikipedia typos than Hunspell (78.3% against 89.3%), because it then accepts widely used variant spellings.
 
 The checker does not detect real-word errors. In `সে তার বইটা পরে পড়ে। তাঁর কথা পরে বলব।` it accepts `তার` and `তাঁর`, and `পরে` and `পড়ে`. A name or an abbreviation that is not in the dictionary is flagged. Names and dotted abbreviations that are listed are accepted.
 
@@ -287,7 +319,7 @@ The base dictionary is the Bengali (Bangladesh) spellchecking dictionary by Jaco
 
 The built dictionary is embedded in the `bnspell` and `bnspell-api` binaries. Its license files (`COPYING`, `Copyright`, `README-bn_BD.txt`) ship in `dictionary/` of the npm package and of the `bengali-spell-checker` crate, and in `licenses/bn_BD/` of each `bnspell` release archive, next to the project's `LICENSE`. The exported dictionary files (`bn_BD-hunspell.zip`, `bn_BD.oxt`, `bn_BD-words.zip`) carry the same files plus a `NOTICE.txt` that lists every source and its license.
 
-Word frequencies in [word-frequency.tsv](packages/bengali-spell-checker/data/word-frequency.tsv) are derived from Bengali Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), using the dumps at https://dumps.wikimedia.org/bnwiki/. The built dictionary ships them as `bn_BD.freq`. [wiki-standard.txt](packages/bengali-spell-checker/data/wiki-standard.txt) lists standard spellings found from those frequencies and then reviewed. The typo set [wiki-typos.tsv](packages/bengali-spell-checker/eval/data/wiki-typos.tsv) is derived from Bengali Wikipedia revision history and is also CC BY-SA 4.0.
+Word frequencies in [word-frequency.tsv](packages/bengali-spell-checker/data/word-frequency.tsv) are derived from Bengali Wikipedia ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), using the dumps at https://dumps.wikimedia.org/bnwiki/. The built dictionary ships them as `bn_BD.freq`. [wiki-standard.txt](packages/bengali-spell-checker/data/wiki-standard.txt) lists standard spellings found from those frequencies and then reviewed. The typo set [wiki-typos.tsv](packages/bengali-spell-checker/eval/data/wiki-typos.tsv) is derived from Bengali Wikipedia revision history and is also CC BY-SA 4.0. The evaluation lists [wiktionary-proper-nouns.txt](packages/bengali-spell-checker/eval/data/wiktionary-proper-nouns.txt) and [wiktionary-english-loanwords.txt](packages/bengali-spell-checker/eval/data/wiktionary-english-loanwords.txt) are page titles from the English Wiktionary (CC BY-SA 4.0).
 
 The name list [names.txt](packages/bengali-spell-checker/data/names.txt) has two parts. Lines above `# From Wikidata labels (CC0), filtered by Wikipedia frequency` are hand-reviewed. Lines below that marker are labels from [Wikidata](https://www.wikidata.org/), which are [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
 
@@ -318,5 +350,6 @@ GitHub issue forms, in [`.github/ISSUE_TEMPLATE`](.github/ISSUE_TEMPLATE):
 | `packages/bengali-spell-checker` | npm package, word lists, and dictionary build |
 | `dictionaries` | Upstream bn_BD Hunspell dictionary |
 | `tools` | Scripts that rebuild Wikipedia frequencies, the typo set, and Wikidata names |
-| `docs` | Design notes |
-| `.github` | CI workflow and issue forms |
+| `scripts` | Release scripts |
+| `docs` | Dictionary install guide and design notes |
+| `.github` | CI, release and deploy workflows, and issue forms |

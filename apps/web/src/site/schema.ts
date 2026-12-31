@@ -1,4 +1,6 @@
-import { REPO, SITE, href, ui, type Lang, type PageKey } from "./i18n.ts";
+import { BROWSER_STORES, MARKETPLACE, REPO, SITE, href, ui, type Lang, type PageKey } from "./i18n.ts";
+
+const formerName = "বাংলা বানান যাচাই";
 
 export interface FaqEntry {
   question: string;
@@ -14,11 +16,11 @@ export function organizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Bengali Spell Checker",
-    alternateName: "বাংলা বানান যাচাই",
+    name: "Bangla Spell Checker",
+    alternateName: ["Bengali Spell Checker", "বাংলা স্পেল চেকার", formerName],
     url: SITE,
     logo: new URL("/icon.png", SITE).href,
-    sameAs: [REPO],
+    sameAs: [REPO, "https://www.facebook.com/banglaspellchecker", ...Object.values(BROWSER_STORES), MARKETPLACE],
   };
 }
 
@@ -26,8 +28,8 @@ export function websiteSchema(lang: Lang) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: lang === "bn" ? "বাংলা বানান যাচাই" : "Bengali Spell Checker",
-    alternateName: lang === "bn" ? "Bengali Spell Checker" : "বাংলা বানান যাচাই",
+    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bangla Spell Checker",
+    alternateName: [lang === "bn" ? "Bangla Spell Checker" : "বাংলা স্পেল চেকার", "Bengali Spell Checker", formerName],
     url: new URL(href(lang, "home"), SITE).href,
     inLanguage: lang === "bn" ? "bn-BD" : "en",
   };
@@ -37,8 +39,8 @@ export function webAppSchema(lang: Lang, page: PageKey, description: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: lang === "bn" ? "বাংলা বানান যাচাই" : "Bengali Spell Checker",
-    alternateName: lang === "bn" ? "Bangla Spell Checker" : "বাংলা বানান যাচাই",
+    name: lang === "bn" ? "বাংলা স্পেল চেকার" : "Bangla Spell Checker",
+    alternateName: [lang === "bn" ? "Bangla Spell Checker" : "বাংলা স্পেল চেকার", "Bengali Spell Checker", "বাংলা বানান চেকার", formerName],
     url: new URL(href(lang, page), SITE).href,
     description,
     applicationCategory: "UtilitiesApplication",
@@ -100,6 +102,31 @@ export function faqSchema(entries: FaqEntry[]) {
       },
     })),
   };
+}
+
+export function articleSchema(path: string, headline: string, description: string, name: string) {
+  const url = new URL(path, SITE).href;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline,
+      description,
+      url,
+      inLanguage: "bn-BD",
+      image: new URL("/og.jpg", SITE).href,
+      author: { "@type": "Person", name: "Habibur Rahman", url: "https://github.com/habibium" },
+      publisher: { "@type": "Organization", name: "Bangla Spell Checker", url: SITE },
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: ui.bn.labels.home, item: new URL(href("bn", "home"), SITE).href },
+        { "@type": "ListItem", position: 2, name, item: url },
+      ],
+    },
+  ];
 }
 
 export function breadcrumbSchema(lang: Lang, page: PageKey) {

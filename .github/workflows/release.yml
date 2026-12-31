@@ -441,11 +441,13 @@ jobs:
           unzip -q "${dist}/bnspell-firefox.zip" -d "${dist}/firefox"
           guid="$(jq -r '.browser_specific_settings.gecko.id' "${dist}/firefox/manifest.json")"
           # The full listing goes with the first version only; later uploads send just the version fields.
-          if curl -fsS -o /dev/null "https://addons.mozilla.org/api/v5/addons/addon/${guid}/"; then
-            node scripts/amo-metadata.mjs --update > "${RUNNER_TEMP}/amo-metadata.json"
-          else
-            node scripts/amo-metadata.mjs > "${RUNNER_TEMP}/amo-metadata.json"
-          fi
+          # AMO answers 401 for an add-on that exists but is not public yet, and 404 for one that does not exist.
+          status="$(curl -sS --retry 3 -o /dev/null -w '%{http_code}' "https://addons.mozilla.org/api/v5/addons/addon/${guid}/")"
+          case "${status}" in
+            200|401|403) node scripts/amo-metadata.mjs --update > "${RUNNER_TEMP}/amo-metadata.json" ;;
+            404) node scripts/amo-metadata.mjs > "${RUNNER_TEMP}/amo-metadata.json" ;;
+            *) echo "::error title=Firefox Add-ons::AMO answered ${status} when asked for ${guid}"; exit 1 ;;
+          esac
           # Listed versions can wait hours for signing, so do not block the job on approval.
           pnpm exec web-ext sign \
             --channel listed \

@@ -1,20 +1,16 @@
 ---
-import "@fontsource/inter/latin-400.css";
-import "@fontsource/inter/latin-500.css";
-import "@fontsource/inter/latin-600.css";
-import "@fontsource/inter/latin-700.css";
-import "@fontsource/noto-sans-bengali/400.css";
-import "@fontsource/noto-sans-bengali/500.css";
-import "@fontsource/noto-sans-bengali/600.css";
-import "@fontsource/hind-siliguri/600.css";
-import "@fontsource/hind-siliguri/700.css";
+import "@fontsource/tiro-bangla/400.css";
+import "@fontsource-variable/anek-bangla/wght.css";
 import "../styles/tokens.css";
-import { SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
+import { asset } from "../site/asset.ts";
+import { BANGLISH_PATH, SITE, href, langs, ogLocale, other, type Lang, type PageKey } from "../site/i18n.ts";
 
 interface Props {
   lang: Lang;
   /** Null for pages without a counterpart URL, such as the 404 page. */
   page: PageKey | null;
+  /** Address of a page that exists in one language only. */
+  path?: string;
   title: string;
   description: string;
   htmlClass?: string;
@@ -23,13 +19,22 @@ interface Props {
   schemas?: Record<string, unknown>[];
 }
 
-const { lang, page, title, description, htmlClass, bodyClass, noindex = false, schemas = [] } = Astro.props;
-const canonical = page ? new URL(href(lang, page), SITE).href : null;
-const image = new URL("/og.jpg", SITE).href;
+const { lang, page, path, title, description, htmlClass, bodyClass, noindex = false, schemas = [] } = Astro.props;
+const address = page ? href(lang, page) : path;
+const canonical = address ? new URL(address, SITE).href : null;
+const translated = page ?? (path === BANGLISH_PATH ? "home" : null);
+const alternates = translated
+  ? [
+      ...langs.map((code) => [code, href(code, translated)] as const),
+      ...(translated === "home" ? [["bn-Latn", BANGLISH_PATH] as const] : []),
+      ["x-default", href("en", translated)] as const,
+    ]
+  : [];
+const image = new URL(asset("/og.jpg"), SITE).href;
 const imageAlt =
   lang === "bn"
-    ? "বাংলা বানান যাচাই: এডিটরে ভুল বানান শুন্য-এর নিচে লাল দাগ এবং সঠিক বানান শূন্য"
-    : "Bengali Spell Checker: the editor underlines the misspelled শুন্য and suggests শূন্য";
+    ? "বাংলা স্পেল চেকার ৭৬ লাখ শব্দরূপ চেনে, Firefox-এর অভিধান ৩৭ লাখ, LibreOffice ৩৬ লাখ, পেছনে সারি সারি বাংলা শব্দ"
+    : "Bangla Spell Checker knows 7.6 million word forms, the Firefox dictionary 3.7 million and LibreOffice 3.6 million, over rows of Bengali words";
 ---
 
 <!doctype html>
@@ -50,21 +55,15 @@ const imageAlt =
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : null}
     {canonical ? <link rel="canonical" href={canonical} /> : null}
-    {
-      page
-        ? langs.map((code) => (
-            <link rel="alternate" hreflang={code} href={new URL(href(code, page), SITE).href} />
-          ))
-        : null
-    }
-    {page ? <link rel="alternate" hreflang="x-default" href={new URL(href("bn", page), SITE).href} /> : null}
+    {alternates.map(([code, to]) => <link rel="alternate" hreflang={code} href={new URL(to, SITE).href} />)}
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/icon.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href={`/app-${lang}.webmanifest`} />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b0e0d" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={lang === "bn" ? "বাংলা বানান যাচাই" : "Bengali Spell Checker"} />
+    <meta property="og:site_name" content={lang === "bn" ? "বাংলা স্পেল চেকার" : "Bangla Spell Checker"} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical ? <meta property="og:url" content={canonical} /> : null}
@@ -88,5 +87,12 @@ const imageAlt =
   </head>
   <body class={bodyClass}>
     <slot />
+    <script>
+      import { countPage } from "../site/count.ts";
+      import { saveAfterLoad } from "../site/offline.ts";
+
+      countPage();
+      saveAfterLoad();
+    </script>
   </body>
 </html>

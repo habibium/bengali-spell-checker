@@ -3,7 +3,7 @@ import "../../styles/editor.css";
 import EditorIsland from "../../EditorIsland.tsx";
 import Base from "../../layouts/Base.astro";
 import { editorStrings } from "../../editor/strings.ts";
-import { href, langPaths, type Lang } from "../../site/i18n.ts";
+import { articles, href, langPaths, ui, type Lang } from "../../site/i18n.ts";
 import { webAppSchema } from "../../site/schema.ts";
 
 export const getStaticPaths = langPaths;
@@ -12,18 +12,64 @@ const { lang } = Astro.props as { lang: Lang };
 const t = editorStrings[lang];
 const copy = {
   bn: {
-    title: "অনলাইন বাংলা বানান চেকার এডিটর | বাংলা বানান যাচাই",
+    title: "অনলাইনে বাংলা বানান চেক ও সংশোধন করার ফ্রি এডিটর",
     description:
       "সরাসরি ব্রাউজারে বাংলা বানান চেক করুন। লেখা লিখুন বা পেস্ট করুন, ভুল বানানের নিচে লাল দাগ পড়বে এবং ক্লিক করে ঠিক করুন। পুরোপুরি অফলাইন।",
     loading: "এডিটর লোড হচ্ছে…",
     noscript: "এডিটর চালাতে ব্রাউজারে JavaScript চালু থাকতে হবে।",
+    close: "বন্ধ করুন",
+    h1: "অনলাইনে বাংলা বানান চেক ও সংশোধন",
+    intro: "এখানে বাংলা লেখা পেস্ট করলে বা টাইপ করলে ভুল বানানের নিচে দাগ পড়ে। শব্দটিতে ক্লিক করলে শুদ্ধ বানান দেখায়, সেটিতে চাপলেই বসে যায়।",
+    sections: [
+      {
+        title: "কীভাবে ব্যবহার করবেন",
+        items: [
+          "লেখা পেস্ট করুন, টাইপ করুন, অথবা «খুলুন» চেপে .txt ফাইল আনুন।",
+          "লাল দাগ মানে শব্দটি অভিধানে নেই। বিন্দু বিন্দু দাগ মানে বাংলা একাডেমির প্রমিত বানান অন্যটি।",
+          "শব্দে ক্লিক করে সঠিক বানান বেছে নিন। নাম বা বিশেষ শব্দ হলে «অভিধানে যোগ করুন» চাপুন।",
+          "পরের ভুলে যেতে F8 চাপুন। শেষ হলে লেখা কপি বা সেভ করুন।",
+        ],
+      },
+      {
+        title: "জেনে রাখুন",
+        items: [
+          "ফ্রি, অ্যাকাউন্ট লাগে না, লেখার দৈর্ঘ্যেরও সীমা নেই।",
+          "লেখা আপনার ডিভাইসেই থাকে, কোনো সার্ভারে যায় না। একবার খুললে ইন্টারনেট ছাড়াও চলে।",
+          "শুধু বানান দেখে, ব্যাকরণ নয়। «পরে» আর «পড়ে»-এর মতো সঠিক শব্দ ভুল জায়গায় বসলে ধরা পড়ে না।",
+        ],
+      },
+    ],
+    links: "আরও দেখুন:",
   },
   en: {
-    title: "Online Bengali Spell Checker Editor | Bengali Spell Checker",
+    title: "Online Bangla Spelling Check: Free Editor, No Sign-up",
     description:
       "Type or paste Bangla text in the offline browser editor. Misspelled words are underlined and fixed in one click. Nothing leaves your device.",
     loading: "Loading editor…",
     noscript: "The editor needs JavaScript to load the dictionary in your browser.",
+    close: "Close",
+    h1: "Online Bangla spelling check",
+    intro: "Paste or type Bengali text and every misspelling gets an underline. Click the word to see the right spelling, then click that to put it in.",
+    sections: [
+      {
+        title: "How to use it",
+        items: [
+          "Paste text, type, or press Open to load a .txt file.",
+          "A red wave means the word is not in the dictionary. A dotted line means Bangla Academy prefers another spelling.",
+          "Click a word to pick the right spelling. For names and special terms, choose Add to dictionary.",
+          "Press F8 to jump to the next mistake, then copy or save your text.",
+        ],
+      },
+      {
+        title: "Good to know",
+        items: [
+          "It is free, needs no account and has no length limit.",
+          "Your text stays on your device and never goes to a server. After one visit it also works without internet.",
+          "It checks spelling, not grammar. A real word in the wrong place, such as পরে for পড়ে, is not caught.",
+        ],
+      },
+    ],
+    links: "See also:",
   },
 }[lang];
 
@@ -47,5 +93,33 @@ const schemas = [webAppSchema(lang, "editor", copy.description)];
       <p role="status">{copy.loading}</p>
     </div>
   </EditorIsland>
+  <script>
+    import { watchInstall } from "../../site/install.ts";
+
+    watchInstall();
+  </script>
+  <section id="editor-about" class="about" popover aria-labelledby="about-title">
+    <h1 id="about-title">{copy.h1}</h1>
+    <p>{copy.intro}</p>
+    {
+      copy.sections.map((section) => (
+        <Fragment>
+          <h2>{section.title}</h2>
+          <ul>
+            {section.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </Fragment>
+      ))
+    }
+    <p>
+      {copy.links}{" "}
+      <a href={href(lang, "guide")}>{ui[lang].labels.guide}</a>,{" "}
+      {lang === "bn" ? <><a href={articles.spellings.path}>{articles.spellings.label}</a>,{" "}<a href={articles.rules.path}>{articles.rules.label}</a>,{" "}</> : null}
+      <a href={href(lang, "extension")}>{ui[lang].labels.extension}</a>
+    </p>
+    <button type="button" class="tool" popovertarget="editor-about" popovertargetaction="hide">{copy.close}</button>
+  </section>
   <noscript><p class="editor-fallback">{copy.noscript}</p></noscript>
 </Base>

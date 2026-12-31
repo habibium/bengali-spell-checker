@@ -7,7 +7,8 @@ use thiserror::Error;
 
 use crate::normalize::normalize;
 use crate::suggest::{
-    Accepted, is_name, parse_frequencies, parse_names, parse_standard_lines, parse_variants, rank,
+    Accepted, has_stacked_vowel_signs, is_name, parse_frequencies, parse_names,
+    parse_standard_lines, parse_variants, rank,
 };
 use crate::tokenize::{Token, tokenize};
 
@@ -228,6 +229,10 @@ impl SpellChecker {
         }
         if self.added.contains(word) {
             return true;
+        }
+        // Typos in the source dictionary (গোা) and suffixes on foreign stems (ভিেস) build these.
+        if has_stacked_vowel_signs(word) {
+            return false;
         }
         if strict && self.strict_standard(word).is_some() {
             return false;
@@ -634,9 +639,8 @@ mod tests {
     }
 
     #[test]
-    fn a_one_edit_name_stays_ahead_of_a_distant_common_word() {
+    fn a_common_word_that_sounds_the_same_ranks_before_a_one_edit_name() {
         let aff = "SET UTF-8\nFLAG UTF-8\n";
-        // সিব → শিব is one স/শ edit. শীব is that edit plus ি/ী.
         let dic = "2\nশিব\nশীব\n";
         let checker = SpellChecker::new(aff, dic)
             .expect("dictionary")
@@ -644,7 +648,7 @@ mod tests {
             .with_names("শিব\n");
         assert_eq!(
             checker.suggest("সিব", 2),
-            vec!["শিব".to_string(), "শীব".to_string()]
+            vec!["শীব".to_string(), "শিব".to_string()]
         );
     }
 

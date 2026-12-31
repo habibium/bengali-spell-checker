@@ -1,4 +1,5 @@
-// Usage: pnpm exec tsx packages/bengali-spell-checker/eval/compare/run.ts [--only id,id]
+// Usage: pnpm exec tsx packages/bengali-spell-checker/eval/compare/run.ts [--only=id,id] [--lists]
+// --lists rescores only the word lists and keeps the other numbers of the previous run.
 import { spawn, type ChildProcess } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFile, mkdir, readFile, readdir, rename, rm, writeFile } from "node:fs/promises";
@@ -45,16 +46,24 @@ interface PairScore {
   suggestP95Ms: number;
 }
 
+interface ListScore {
+  words: number;
+  accepted: number;
+}
+
 interface Column {
   id: string;
   label: string;
   detail: string;
   complex: PairScore;
   wiki: PairScore;
+  wikiHeldOut?: PairScore;
   formalWords: number;
   formalFp: number;
   informalWords: number;
   informalFp: number;
+  properNouns?: ListScore;
+  loanwords?: ListScore;
 }
 
 interface Adapter {
@@ -69,8 +78,11 @@ interface Adapter {
 interface Inputs {
   complex: [string, string][];
   wiki: [string, string][];
+  wikiHeldOut: [string, string][];
   formal: string[];
   informal: string[];
+  properNouns: string[];
+  loanwords: string[];
   collapsedComplex: number;
   collapsedWiki: number;
 }
@@ -307,6 +319,9 @@ function uniquePairs(pairs: [string, string][]): { pairs: [string, string][]; co
   return { pairs: normalized, collapsed };
 }
 
+// The same split as eval/run.ts: dictionary fixes are chosen from the other half.
+const isHeldOut = ([wrong, right]: [string, string]) => (createHash("sha256").update(`${wrong}\t${right}`).digest()[0] ?? 0) % 2 === 1;
+
 async function loadInputs(): Promise<Inputs> {
   const complex: [string, string][] = [];
   for (const line of await readLines(join(packageDir, "complex-words.txt"))) {
@@ -328,6 +343,8 @@ async function loadInputs(): Promise<Inputs> {
     const lines = (await readLines(path)).filter((line) => line.trim() && !line.startsWith("#"));
     return tokenize(lines.join("\n")).map((token) => normalize(token.word));
   };
+  const wordList = async (name: string) =>
+    (await readLines(join(packageDir, "eval/data", name))).filter((line) => line && !line.startsWith("#")).map(normalize);
   const complexPairs = uniquePairs(complex);
   const wikiPairs = uniquePairs(wiki);
   const formal = await prose(join(packageDir, "eval/data/correct-text.txt"));
@@ -338,8 +355,11 @@ async function loadInputs(): Promise<Inputs> {
   return {
     complex: complexPairs.pairs,
     wiki: wikiPairs.pairs,
+    wikiHeldOut: uniquePairs(wiki.filter(isHeldOut)).pairs,
     formal,
     informal,
+    properNouns: await wordList("wiktionary-proper-nouns.txt"),
+    loanwords: await wordList("wiktionary-english-loanwords.txt"),
     collapsedComplex: complexPairs.collapsed,
     collapsedWiki: wikiPairs.collapsed,
   };
@@ -391,24 +411,35 @@ async function falsePositives(adapter: Adapter, words: string[]): Promise<number
   return flagged;
 }
 
-async function score(adapter: Adapter, inputs: Inputs): Promise<Column> {
+async function scoreList(adapter: Adapter, words: string[]): Promise<ListScore> {
+  return { words: words.length, accepted: words.length - (await falsePositives(adapter, words)) };
+}
+
+async function score(adapter: Adapter, inputs: Inputs, previous?: Column): Promise<Column> {
   console.error(`score ${adapter.label}`);
   await adapter.correct("বাংলা");
+  const properNouns = await scoreList(adapter, inputs.properNouns);
+  const loanwords = await scoreList(adapter, inputs.loanwords);
+  if (previous) return { ...previous, properNouns, loanwords };
   await adapter.suggest("বাংলা");
   const formalFp = await falsePositives(adapter, inputs.formal);
   const informalFp = await falsePositives(adapter, inputs.informal);
   const complex = await scorePairs(adapter, inputs.complex, `${adapter.id} complex`);
   const wiki = await scorePairs(adapter, inputs.wiki, `${adapter.id} wiki`);
+  const wikiHeldOut = await scorePairs(adapter, inputs.wikiHeldOut, `${adapter.id} wiki held-out`);
   return {
     id: adapter.id,
     label: adapter.label,
     detail: adapter.detail,
     complex,
     wiki,
+    wikiHeldOut,
     formalWords: inputs.formal.length,
     formalFp,
     informalWords: inputs.informal.length,
     informalFp,
+    properNouns,
+    loanwords,
   };
 }
 
@@ -614,6 +645,7 @@ async function hunspellAdapter(id: EngineId, label: string, aff: string, dic: st
 }
 
 const pct = (count: number, total: number) => (total === 0 ? "n/a" : `${((count / total) * 100).toFixed(1)}%`);
+const listPct = (score?: ListScore) => (score ? pct(score.accepted, score.words) : "n/a");
 const ms = (score: PairScore) => (score.suggestSamples === 0 ? "n/a" : `${score.suggestMedianMs.toFixed(0)} / ${score.suggestP95Ms.toFixed(0)} ms`);
 
 function table(title: string, columns: Column[], rows: [string, (column: Column) => string][]): string {
@@ -636,6 +668,13 @@ function render(columns: Column[], inputs: Inputs, notes: string[]): string {
     ["Suggest samples", (column) => String(column.complex.suggestSamples)],
     ["Suggest, median / p95", (column) => ms(column.complex)],
   ];
+  const heldOut = (key: "caught" | "top1" | "top5"): ((column: Column) => string) => (column) =>
+    column.wikiHeldOut ? pct(column.wikiHeldOut[key], column.wikiHeldOut.pairs) : "n/a";
+  const heldOutRows: [string, (column: Column) => string][] = [
+    ["Misspelling caught", heldOut("caught")],
+    ["Right fix is the first suggestion", heldOut("top1")],
+    ["Right fix in the top 5", heldOut("top5")],
+  ];
   const wikiRows: [string, (column: Column) => string][] = [
     [`Correct spelling accepted (${inputs.wiki.length} pairs)`, (column) => pct(column.wiki.correctAccepted, column.wiki.pairs)],
     ["Misspelling caught", (column) => pct(column.wiki.caught, column.wiki.pairs)],
@@ -646,6 +685,10 @@ function render(columns: Column[], inputs: Inputs, notes: string[]): string {
     ["Suggest samples", (column) => String(column.wiki.suggestSamples)],
     ["Suggest, median / p95", (column) => ms(column.wiki)],
   ];
+  const listRows: [string, (column: Column) => string][] = [
+    [`Proper nouns accepted (${inputs.properNouns.length} words)`, (column) => listPct(column.properNouns)],
+    [`English loanwords accepted (${inputs.loanwords.length} words)`, (column) => listPct(column.loanwords)],
+  ];
   const details = columns.map((column) => `- ${column.label}: ${column.detail}`);
   return [
     `Node ${process.version}, ${new Date().toISOString().slice(0, 10)}`,
@@ -653,6 +696,10 @@ function render(columns: Column[], inputs: Inputs, notes: string[]): string {
     table(`Complex words, ${inputs.complex.length} pairs`, columns, complexRows),
     "",
     table(`Wikipedia typos, ${inputs.wiki.length} pairs`, columns, wikiRows),
+    "",
+    table(`Wikipedia typos, held-out half (${inputs.wikiHeldOut.length} pairs)`, columns, heldOutRows),
+    "",
+    table("Wiktionary word lists", columns, listRows),
     "",
     ...details,
     "",
@@ -674,7 +721,8 @@ async function previousResults(): Promise<{ columns: Column[]; notes: string[] }
 }
 
 async function main(): Promise<void> {
-  const only = parseOnly(process.argv.slice(2));
+  const listsOnly = process.argv.includes("--lists");
+  const only = parseOnly(process.argv.slice(2).filter((arg) => arg !== "--lists"));
   await mkdir(cacheDir, { recursive: true });
   const inputs = await loadInputs();
   const previous = await previousResults();
@@ -694,7 +742,9 @@ async function main(): Promise<void> {
   };
   const record = async (adapter: Adapter) => {
     try {
-      columns.push(await score(adapter, inputs));
+      const old = listsOnly ? previous.columns.find((column) => column.id === adapter.id) : undefined;
+      if (listsOnly && !old) throw new Error(`--lists needs a previous full run of ${adapter.id}`);
+      columns.push(await score(adapter, inputs, old));
     } finally {
       await adapter.close();
       const snapshot = combined();

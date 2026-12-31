@@ -15,8 +15,8 @@ const bn = lang === "bn";
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
 const title = bn
-  ? "VS Code, Cursor ও অন্যান্য এডিটরের জন্য বাংলা বানান এক্সটেনশন | বাংলা বানান যাচাই"
-  : "VS Code, Cursor & Open VSX Extension | Bengali Spell Checker";
+  ? "VS Code, Cursor ও অন্যান্য এডিটরের জন্য বাংলা বানান এক্সটেনশন | বাংলা স্পেল চেকার"
+  : "VS Code, Cursor & Open VSX Extension | Bangla Spell Checker";
 const description = bn
   ? "VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae এবং Kiro-তে অফলাইন বাংলা বানান চেক করুন। Visual Studio Marketplace ও Open VSX থেকে ইনস্টলের গাইড।"
   : "Offline Bengali spell checking for VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro. Available on VS Code Marketplace and Open VSX.";
@@ -43,8 +43,8 @@ const editors: ForkEditor[] = [
     name: "Cursor",
     icon: "simple-icons:cursor",
     registry: "Open VSX",
-    methodBn: "Extensions প্যানেলে Bengali Spell Checker লিখে সার্চ করুন, অথবা টার্মিনাল কমান্ড চালান।",
-    methodEn: "Search Bengali Spell Checker in Extensions, or install via CLI.",
+    methodBn: "Extensions প্যানেলে Bangla Spell Checker লিখে সার্চ করুন, অথবা টার্মিনাল কমান্ড চালান।",
+    methodEn: "Search Bangla Spell Checker in Extensions, or install via CLI.",
     cli: `cursor --install-extension ${EXTENSION_ID}`,
   },
   {
@@ -82,15 +82,15 @@ const editors: ForkEditor[] = [
     name: "Kiro",
     icon: "lucide:code",
     registry: "Open VSX",
-    methodBn: "Kiro ডিফল্টভাবে Open VSX ব্যবহার করে। Extensions প্যানেলে Bengali Spell Checker সার্চ করে ইনস্টল করুন।",
-    methodEn: "Kiro uses Open VSX by default. Open Extensions and search for Bengali Spell Checker.",
+    methodBn: "Kiro ডিফল্টভাবে Open VSX ব্যবহার করে। Extensions প্যানেলে Bangla Spell Checker সার্চ করে ইনস্টল করুন।",
+    methodEn: "Kiro uses Open VSX by default. Open Extensions and search for Bangla Spell Checker.",
   },
 ];
 
 const schemas = [
   breadcrumbSchema(lang, "vscode"),
   softwareAppSchema({
-    name: "Bengali Spell Checker for VS Code",
+    name: "Bangla Spell Checker for VS Code",
     description,
     url: new URL(href(lang, "vscode"), SITE).href,
     category: "DeveloperApplication",
@@ -138,7 +138,7 @@ const schemas = [
     <p>
       {
         bn
-          ? "VS Code ব্যবহার করে Microsoft-এর Marketplace, আর Cursor, Windsurf, VSCodium, Trae, Kiro ও Antigravity ব্যবহার করে Open VSX। আমাদের এক্সটেনশন দুটোতেই আছে, তাই যেকোনো এডিটরের Extensions প্যানেলে Bengali Spell Checker লিখে সার্চ করলেই পাবেন।"
+          ? "VS Code ব্যবহার করে Microsoft-এর Marketplace, আর Cursor, Windsurf, VSCodium, Trae, Kiro ও Antigravity ব্যবহার করে Open VSX। আমাদের এক্সটেনশন দুটোতেই আছে, তাই যেকোনো এডিটরের Extensions প্যানেলে Bangla Spell Checker লিখে সার্চ করলেই পাবেন।"
           : "VS Code pulls from the Visual Studio Marketplace, while forks such as Cursor, Windsurf, VSCodium, Antigravity, Trae, and Kiro pull from Open VSX. Because the extension is published to both, you can install it directly from Extensions in any of them."
       }
     </p>
@@ -206,13 +206,13 @@ const schemas = [
         lang={lang}
         title={bn ? "সার্চ করে Install ক্লিক করুন" : "Search and click Install"}
         shot="vscode-install"
-        alt={bn ? "সার্চ বক্সে Bengali Spell Checker এবং habibium-এর এক্সটেনশনের Install বাটন" : "Bengali Spell Checker by habibium in the Extensions search results with the Install button"}
+        alt={bn ? "সার্চ বক্সে Bangla Spell Checker এবং habibium-এর এক্সটেনশনের Install বাটন" : "Bangla Spell Checker by habibium in the Extensions search results with the Install button"}
       >
         <p>
           {
             bn
-              ? "সার্চ বক্সে লিখুন Bengali Spell Checker। habibium-এর এক্সটেনশনটি এলে Install বাটনে ক্লিক করুন।"
-              : "Type Bengali Spell Checker in the search box. Find the extension published by habibium and click Install."
+              ? "সার্চ বক্সে লিখুন Bangla Spell Checker। habibium-এর এক্সটেনশনটি এলে Install বাটনে ক্লিক করুন।"
+              : "Type Bangla Spell Checker in the search box. Find the extension published by habibium and click Install."
           }
         </p>
       </Step>
@@ -296,8 +296,8 @@ const schemas = [
     <p>
       {
         bn
-          ? "Ctrl+, (Mac-এ ⌘,) চেপে Settings খুলে Bengali Spell Checker সার্চ করুন:"
-          : "Open Settings with Ctrl+, (⌘, on macOS) and search for Bengali Spell Checker:"
+          ? "Ctrl+, (Mac-এ ⌘,) চেপে Settings খুলে Bangla Spell Checker সার্চ করুন:"
+          : "Open Settings with Ctrl+, (⌘, on macOS) and search for Bangla Spell Checker:"
       }
     </p>
     <ul>
@@ -319,7 +319,7 @@ const schemas = [
       </li>
       <li>
         <code>bengaliSpellChecker.enabled</code>:{" "}
-        {bn ? "এক্সটেনশন চালু বা বন্ধ রাখুন। Command Palette-এ Bengali Spell Checker: Toggle দিয়েও বদলাতে পারবেন।" : "Turn checking on or off. Also available in the Command Palette as Bengali Spell Checker: Toggle."}
+        {bn ? "এক্সটেনশন চালু বা বন্ধ রাখুন। Command Palette-এ Bangla Spell Checker: Toggle দিয়েও বদলাতে পারবেন।" : "Turn checking on or off. Also available in the Command Palette as Bangla Spell Checker: Toggle."}
       </li>
     </ul>
   </article>

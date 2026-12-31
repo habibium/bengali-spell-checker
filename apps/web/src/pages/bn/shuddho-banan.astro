@@ -1,0 +1,101 @@
+---
+import Article from "../../layouts/Article.astro";
+import { articles } from "../../site/i18n.ts";
+import { spellingGroups } from "../../site/spellings.ts";
+
+const digits = new Intl.NumberFormat("bn-BD");
+const total = digits.format(spellingGroups.reduce((sum, group) => sum + group.words.length, 0));
+---
+
+<Article
+  article="spellings"
+  title={`শুদ্ধ বানান কোনটি? বহুল ভুল হওয়া ${total}টি বাংলা বানান`}
+  description="মুহূর্ত নাকি মুহুর্ত, দুর্ঘটনা নাকি দূর্ঘটনা, পুরস্কার নাকি পুরষ্কার? যেসব বাংলা বানান সবচেয়ে বেশি ভুল হয়, সেগুলোর শুদ্ধ রূপ আর মনে রাখার নিয়ম এক জায়গায়।"
+  heading="শুদ্ধ বানান কোনটি?"
+>
+  <p class="lead">
+    যেসব বাংলা বানান সবচেয়ে বেশি ভুল হয়, তার {total}টি এখানে আছে, শুদ্ধ রূপ আর কারণসহ। শব্দটি নিচে লিখে খুঁজুন।
+  </p>
+
+  <div class="find" role="search">
+    <label for="find">শব্দ খুঁজুন</label>
+    <input id="find" type="search" lang="bn" autocomplete="off" spellcheck="false" placeholder="যেমন: মুহূর্ত" />
+    <p role="status" data-none hidden>
+      এই তালিকায় শব্দটি নেই। <a href="#check">নিচের বক্সে লিখে যাচাই করুন।</a>
+    </p>
+  </div>
+
+  <nav class="jump" aria-label="কোন ধরনের ভুল">
+    <ul>
+      {spellingGroups.map((group) => <li><a href={`#${group.id}`}>{group.title}</a></li>)}
+    </ul>
+  </nav>
+
+  {
+    spellingGroups.map((group) => (
+      <section class="spellings" aria-labelledby={group.id} data-group>
+        <h2 id={group.id}>{group.title}</h2>
+        <p>{group.rule}</p>
+        <table lang="bn">
+          <thead>
+            <tr>
+              <th scope="col">ভুল</th>
+              <th scope="col">শুদ্ধ</th>
+            </tr>
+          </thead>
+          <tbody>
+            {group.words.map(([wrong, right]) => (
+              <tr id={right}>
+                <td>
+                  <del>{wrong}</del>
+                </td>
+                <td>
+                  <ins>{right}</ins>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    ))
+  }
+
+  <h2>যেগুলো দুটোই শুদ্ধ, কিন্তু অর্থ আলাদা</h2>
+  <p>এই শব্দগুলো কোনো বানান চেকার ধরতে পারে না, কারণ দুটো বানানই অভিধানে আছে। বাক্যের অর্থ দেখে নিজে মিলিয়ে নিন।</p>
+  <ul>
+    <li><strong>পড়া</strong> মানে পাঠ করা বা পড়ে যাওয়া, <strong>পরা</strong> মানে পোশাক গায়ে দেওয়া।</li>
+    <li><strong>তাঁর</strong> লেখা হয় সম্মানিত কারো বেলায়, <strong>তার</strong> সবার বেলায়।</li>
+    <li><strong>লক্ষ্য</strong> মানে উদ্দেশ্য, <strong>লক্ষ</strong> মানে একশ হাজার বা খেয়াল করা।</li>
+    <li><strong>স্বাক্ষর</strong> মানে সই, <strong>সাক্ষর</strong> মানে যিনি লিখতে-পড়তে জানেন।</li>
+    <li><strong>কী</strong> আর <strong>কি</strong>-র তফাত <a href={articles.ki.path}>আলাদা পাতায়</a> আছে।</li>
+  </ul>
+
+  <h2>তালিকাটা কীভাবে তৈরি</h2>
+  <p>
+    বানানগুলো বাংলা একাডেমির <a href={articles.rules.path}>প্রমিত বাংলা বানানের নিয়ম</a> মেনে বাছাই করা। প্রতিটি জোড়া আমাদের বানান চেকার দিয়ে পরীক্ষা করা হয়েছে: শুদ্ধটি অভিধানে আছে, ভুলটিতে দাগ পড়ে।
+  </p>
+</Article>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>("#find")!;
+  const none = document.querySelector<HTMLElement>("[data-none]")!;
+  const groups = [...document.querySelectorAll<HTMLElement>("[data-group]")].map((element) => ({
+    element,
+    rows: [...element.querySelectorAll("tbody tr")].map((row) => ({ row: row as HTMLElement, text: row.textContent!.normalize("NFC") })),
+  }));
+
+  input.addEventListener("input", () => {
+    const wanted = input.value.trim().normalize("NFC");
+    let found = false;
+    for (const { element, rows } of groups) {
+      let any = false;
+      for (const { row, text } of rows) {
+        row.hidden = !text.includes(wanted);
+        any ||= !row.hidden;
+      }
+      element.hidden = !any;
+      found ||= any;
+    }
+    none.hidden = found;
+  });
+</script>

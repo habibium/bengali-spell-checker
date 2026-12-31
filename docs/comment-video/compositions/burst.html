@@ -1,0 +1,42 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Anek Bangla",sans-serif;word-spacing:.06em;color:#0b0f0d}
+.w{display:inline-block;white-space:pre}
+.fx{display:inline-grid;position:relative;vertical-align:baseline}
+.fx>b{grid-area:1/1;font-weight:inherit;white-space:nowrap}
+.fx>.ok{color:#0a8a4f}
+.fx>i{position:absolute;left:0;right:0;bottom:-.02em;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7q7-10 14 0t14 0' fill='none' stroke='%23e0241f' stroke-width='4.5'/%3E%3C/svg%3E") 0 0/28px 14px repeat-x}
+.bw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bw .cap{position:absolute;top:430px;font-size:112px;font-weight:700}
+.bw .word{font-family:Kalpurush;line-height:1.5;white-space:nowrap;word-spacing:0}
+</style>
+<div id="root" data-composition-id="burst" data-width="1080" data-height="1920">
+<div class="clip bw" id="bw-1" data-start="0.0" data-duration="0.4667" data-track-index="1" style="background:#8d1030;color:#fff"><p class="cap">নাম চেনে</p><p class="word" id="bw-t1" style="font-size:388px">মকবুল</p></div>
+<div class="clip bw" id="bw-2" data-start="0.4667" data-duration="0.4667" data-track-index="1" style="background:#0b4da6;color:#fff"><p class="cap">নাম চেনে</p><p class="word" id="bw-t2" style="font-size:361px">নুসরাত</p></div>
+<div class="clip bw" id="bw-3" data-start="0.9333" data-duration="0.4667" data-track-index="1" style="background:#101512;color:#fff"><p class="cap">নাম চেনে</p><p class="word" id="bw-t3" style="font-size:342px">কাঁটাবন</p></div>
+<div class="clip bw" id="bw-4" data-start="1.4" data-duration="0.4667" data-track-index="1" style="background:#e8590c;color:#fff"><p class="cap">নাম চেনে</p><p class="word" id="bw-t4" style="font-size:271px">নোয়াখালী</p></div>
+<div class="clip bw" id="bw-5" data-start="1.8667" data-duration="0.4667" data-track-index="1" style="background:#0a6b41;color:#fff"><p class="cap">ইংরেজিও চেনে</p><p class="word" id="bw-t5" style="font-size:380px">ইনবক্স</p></div>
+<div class="clip bw" id="bw-6" data-start="2.3333" data-duration="0.4667" data-track-index="1" style="background:#f0a800;color:#101512"><p class="cap">ইংরেজিও চেনে</p><p class="word" id="bw-t6" style="font-size:342px">স্ক্রিনশট</p></div>
+<div class="clip bw" id="bw-7" data-start="2.8" data-duration="0.4667" data-track-index="1" style="background:#d61a55;color:#fff"><p class="cap">ইংরেজিও চেনে</p><p class="word" id="bw-t7" style="font-size:257px">ইনস্টাগ্রাম</p></div>
+<div class="clip bw" id="bw-8" data-start="3.2667" data-duration="0.4667" data-track-index="1" style="background:#5b2bb5;color:#fff"><p class="cap">ইংরেজিও চেনে</p><p class="word" id="bw-t8" style="font-size:349px">স্ট্যাটাস</p></div>
+
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const words=(s,at)=>tl.fromTo(s+" .w",{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)",duration:.2,ease:"power3.out",stagger:.06},at/30);
+const pop=(s,at,o="0% 0%")=>tl.fromTo(s,{opacity:0,scale:.7,y:50,transformOrigin:o},{opacity:1,scale:1,y:0,duration:.32,ease:"back.out(1.7)"},at/30);
+const wave=(id,at)=>tl.fromTo(`#${id}>i`,{clipPath:"inset(-4px 100% -4px 0)"},{clipPath:"inset(-4px 0% -4px 0)",duration:.2,ease:"power2.out"},at/30);
+const fix=(id,at)=>{const t=at/30;tl.to(`#${id}>.bad`,{opacity:0,duration:.04},t);tl.to(`#${id}>i`,{opacity:0,duration:.04},t);tl.fromTo(`#${id}>.ok`,{opacity:0,y:26,scale:.9},{opacity:1,y:0,scale:1,duration:.28,ease:"back.out(2.4)"},t);};
+const press=(c,at)=>{tl.to(c,{scale:.8,duration:.05,transformOrigin:"0 0"},at/30-.05).to(c,{scale:1,duration:.12,ease:"power2.out"},at/30);};
+const move=(c,x,y,at,d)=>tl.to(c,{x,y,duration:d/30,ease:"power3.inOut"},(at-d)/30);
+for(let n=0;n<8;n++)tl.fromTo("#bw-t"+(n+1),{scale:n%2?.8:1.2},{scale:1,duration:.22,ease:"expo.out"},n*14/30);
+window.__timelines["burst"]=tl;
+})();
+</script>
+</template>

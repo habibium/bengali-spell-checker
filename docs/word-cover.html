@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Every cover comes from this page: node docs/word-cover.mjs -->
+<meta charset="utf-8">
+<title>Word cover</title>
+<style>
+@font-face { font-family: Tiro; src: url(launch-video/assets/fonts/tiro-bangla-latin-400-normal.woff2); }
+@font-face { font-family: Tiro; src: url(launch-video/assets/fonts/tiro-bangla-bengali-400-normal.woff2); unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: Anek; src: url(launch-video/assets/fonts/anek-bangla-latin-wght-normal.woff2); font-weight: 100 800; }
+@font-face { font-family: Anek; src: url(launch-video/assets/fonts/anek-bangla-bengali-wght-normal.woff2); font-weight: 100 800; unicode-range: U+0951-0952, U+0964-0965, U+0980-09FE, U+200C-200D, U+25CC; }
+@font-face { font-family: Kalpurush; src: url(launch-video/assets/fonts/Kalpurush.woff2); }
+* { box-sizing: border-box; margin: 0; }
+body { position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #0a5c39; color: #fff; font-family: Anek; -webkit-font-smoothing: antialiased; }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; }
+main { position: absolute; left: var(--x); right: var(--x); top: 50%; transform: translateY(-50%); }
+header { display: flex; align-items: center; gap: .45em; font-size: var(--brand); font-weight: 600; }
+header img { width: 1.7em; height: 1.7em; padding: .12em; border-radius: 24%; background: #fff; }
+header span:last-child { margin-inline-start: auto; font-weight: 500; color: #c9f5de; }
+h1 { font: 400 var(--h1)/1.15 Tiro; letter-spacing: -.02em; margin: var(--gap) 0; white-space: nowrap; }
+.row { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); align-items: center; font-size: var(--row); color: #c9f5de; font-weight: 500; }
+.row div { display: flex; align-items: center; gap: .6em; }
+.words { flex: none; width: calc((100% - var(--value)) * var(--share)); overflow: hidden; white-space: nowrap; border-right: 3px solid; font: 400 1.18em/1.62 Kalpurush; }
+.row b { font-weight: 600; white-space: nowrap; }
+.row.us { color: #fff; font-weight: 700; }
+.us .words { font-size: 2.1em; line-height: 1.5; }
+.us b { font-size: 1.5em; font-weight: 700; }
+</style>
+<canvas id="field"></canvas>
+<main><header><img src="icon.png" alt=""><span id="name"></span><span>bnspell.habibium.com</span></header><h1></h1><section></section></main>
+<script src="word-cover.js"></script>

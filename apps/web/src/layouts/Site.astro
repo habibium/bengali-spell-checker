@@ -2,11 +2,12 @@
 import "../styles/site.css";
 import { Icon } from "astro-icon/components";
 import Base from "./Base.astro";
-import { REPO, devPages, href, other, ui, type Lang, type PageKey } from "../site/i18n.ts";
+import { BANGLISH_PATH, REPO, articles, devPages, href, other, ui, type Lang, type PageKey } from "../site/i18n.ts";
 
 interface Props {
   lang: Lang;
   page: PageKey | null;
+  path?: string;
   title: string;
   description: string;
   noindex?: boolean;
@@ -14,12 +15,12 @@ interface Props {
   schemas?: Record<string, unknown>[];
 }
 
-const { lang, page, title, description, noindex, switchHref, schemas } = Astro.props;
+const { lang, page, path, title, description, noindex, switchHref, schemas } = Astro.props;
 const t = ui[lang];
 const alt = other(lang);
 const switchTo = page ? href(alt, page) : (switchHref ?? href(alt, "home"));
 const external = { target: "_blank", rel: "noopener noreferrer" };
-const useLinks: PageKey[] = ["editor", "guide", "extension", "vscode", "dictionary"];
+const useLinks: PageKey[] = ["editor", "guide", "extension", "word", "vscode", "dictionary"];
 const primaryLinks = ["guide", "extension", "vscode", "dictionary"] as const satisfies PageKey[];
 const isDevPage = page !== null && devPages.includes(page);
 
@@ -34,6 +35,7 @@ const devMeta: Record<(typeof devPages)[number], { icon: string; bn: string; en:
 <Base
   lang={lang}
   page={page}
+  path={path}
   title={title}
   description={description}
   noindex={noindex}
@@ -161,7 +163,7 @@ const devMeta: Record<(typeof devPages)[number], { icon: string; bn: string; en:
           <p>
             {
               lang === "bn"
-                ? "অফলাইন ও ওপেন সোর্স বাংলা বানান যাচাই। আপনার লেখা আপনার ডিভাইসেই থাকে।"
+                ? "অফলাইন ও ওপেন সোর্স বাংলা স্পেল চেকার। আপনার লেখা আপনার ডিভাইসেই থাকে।"
                 : "Offline, open-source Bengali spell checker. Your text stays on your device."
             }
           </p>
@@ -171,8 +173,26 @@ const devMeta: Record<(typeof devPages)[number], { icon: string; bn: string; en:
           <h2 id="footer-use">{t.footerUse}</h2>
           <ul>
             {useLinks.map((key) => <li><a href={href(lang, key)}>{t.labels[key]}</a></li>)}
+            {lang === "en" ? <li><a href={BANGLISH_PATH} hreflang="bn-Latn" lang="bn-Latn">Bangla banan check</a></li> : null}
           </ul>
         </nav>
+
+        {
+          lang === "bn" ? (
+            <nav aria-labelledby="footer-learn">
+              <h2 id="footer-learn">বানান শিখুন</h2>
+              <ul>
+                {Object.values(articles).map((article) => (
+                  <li>
+                    <a href={article.path} aria-current={path === article.path ? "page" : undefined}>
+                      {article.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null
+        }
 
         <nav aria-labelledby="footer-dev">
           <h2 id="footer-dev">{t.footerDev}</h2>

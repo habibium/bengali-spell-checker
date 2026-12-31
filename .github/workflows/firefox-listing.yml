@@ -1,0 +1,37 @@
+name: Firefox listing
+
+# AMO keeps the listing apart from the versions, so a release alone does not change its name or description.
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/browser-extension/public/_locales/*/messages.json
+      - apps/browser-extension/store/listing.*.md
+      - apps/browser-extension/scripts/amo-listing.mjs
+      - apps/browser-extension/scripts/amo-metadata.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+      AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Update the listing
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::notice title=Firefox listing skipped::Set the AMO_JWT_ISSUER and AMO_JWT_SECRET secrets."
+            exit 0
+          fi
+          node apps/browser-extension/scripts/amo-listing.mjs

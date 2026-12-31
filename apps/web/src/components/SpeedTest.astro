@@ -1,0 +1,78 @@
+---
+import type { Lang } from "../site/i18n.ts";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const copy = {
+  bn: {
+    title: ["ইন্টারনেট লাগে না।", "এআই লাগে না।", "সময়ও লাগে না।"],
+    text: "১০,০০০ শব্দ যাচাই হয় এক সেকেন্ডের দশ ভাগের এক ভাগে, আপনার ডিভাইসেই।",
+    button: "এই ডিভাইসে মেপে দেখুন",
+    running: "মাপা হচ্ছে…",
+    result: "১০,০০০ শব্দ, {ms} মিলিসেকেন্ডে। কোনো লেখা কোথাও যায়নি।",
+    failed: "মাপা গেল না। আবার চেষ্টা করুন।",
+  },
+  en: {
+    title: ["No internet.", "No AI.", "No waiting."],
+    text: "It checks 10,000 words in a tenth of a second, right on your device.",
+    button: "Time it on this device",
+    running: "Timing…",
+    result: "10,000 words in {ms} ms. None of them left your device.",
+    failed: "That didn't work. Try again.",
+  },
+}[lang];
+---
+
+<section class="speed" aria-labelledby="speed-title">
+  <div class="page">
+    <h2 id="speed-title" class="display">{copy.title.map((line) => <span>{line} </span>)}</h2>
+    <p>{copy.text}</p>
+    <div class="speed-test" data-speed data-running={copy.running} data-result={copy.result} data-failed={copy.failed}>
+      <button type="button" class="button speed-button">{copy.button}</button>
+      <output data-speed-out></output>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { SpellClient } from "../spell/client.ts";
+
+  const WORDS = 10_000;
+  const root = document.querySelector<HTMLElement>("[data-speed]");
+  const button = root?.querySelector("button");
+  const out = root?.querySelector<HTMLOutputElement>("[data-speed-out]");
+  if (root && button && out) {
+    let client: SpellClient | null = null;
+    let text = "";
+    const number = new Intl.NumberFormat(document.documentElement.lang === "bn" ? "bn-BD" : "en-US");
+
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      out.textContent = root.dataset.running ?? "";
+      try {
+        if (!client || !text) {
+          client = new SpellClient([]);
+          await client.ready;
+          // The most frequent words of Bengali Wikipedia, each one different.
+          const response = await fetch("/bn_BD/bn_BD.freq");
+          if (!response.ok) throw new Error("No word list");
+          const lines = (await response.text()).split("\n", WORDS);
+          text = lines.map((line) => line.split("\t")[0]).join(" ");
+        }
+        const start = performance.now();
+        await client.check(text, true);
+        const ms = Math.max(1, Math.round(performance.now() - start));
+        out.textContent = (root.dataset.result ?? "").replace("{ms}", number.format(ms));
+      } catch {
+        client?.dispose();
+        client = null;
+        out.textContent = root.dataset.failed ?? "";
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+</script>

@@ -1,4 +1,6 @@
 export type Lang = "bn" | "en";
+/** How a browser installs the app: from our button, or by hand from one of its menus. */
+export type InstallWay = "button" | "ios" | "mac" | "menu";
 
 export interface EditorStrings {
   lang: Lang;
@@ -59,6 +61,7 @@ export interface EditorStrings {
   variantNote: string;
   lookingUp: string;
   noSuggestions: string;
+  pick: string;
   suggestionsFor: (word: string) => string;
   ignore: string;
   addWord: string;
@@ -66,6 +69,13 @@ export interface EditorStrings {
   license: string;
   newTab: string;
   defaultFile: string;
+  about: string;
+  worksOffline: string;
+  installTitle: string;
+  installHow: Record<InstallWay, string>;
+  install: string;
+  installLater: string;
+  installGotIt: string;
 }
 
 const bnDigits = new Intl.NumberFormat("bn-BD", { useGrouping: true });
@@ -75,13 +85,13 @@ export const bn: EditorStrings = {
   lang: "bn",
   number: (value) => bnDigits.format(value),
   skip: "এডিটরে যান",
-  name: "বাংলা বানান যাচাই",
-  tagline: "Bengali Spell Checker",
+  name: "বাংলা স্পেল চেকার",
+  tagline: "Bangla Spell Checker",
   taglineLang: "en",
   home: "হোম পেজে ফিরুন",
-  homeHref: "/",
+  homeHref: "/bn/",
   switchLabel: "English",
-  switchHref: "/en/editor/",
+  switchHref: "/editor/",
   toolsLabel: "এডিটর টুল",
   open: "খুলুন",
   openTitle: "ডিভাইস থেকে .txt ফাইল খুলুন",
@@ -131,6 +141,7 @@ export const bn: EditorStrings = {
   variantNote: "বাংলা একাডেমির প্রমিত বানান অন্যটি।",
   lookingUp: "সাজেশন খোঁজা হচ্ছে…",
   noSuggestions: "কোনো সাজেশন নেই",
+  pick: "ঠিক বানানটিতে চাপুন",
   suggestionsFor: (word) => `${word}-এর সাজেশন`,
   ignore: "এড়িয়ে যান",
   addWord: "অভিধানে যোগ করুন",
@@ -138,19 +149,31 @@ export const bn: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (নতুন ট্যাবে খুলবে)",
   defaultFile: "bangla-lekha.txt",
+  about: "ব্যবহারের নিয়ম",
+  worksOffline: "এডিটর এখন ইন্টারনেট ছাড়াও চলবে।",
+  installTitle: "অ্যাপ হিসেবে ইনস্টল করুন",
+  installHow: {
+    button: "সহজে খুলতে অ্যাপ হিসেবে ইনস্টল করে রাখুন।",
+    ios: "অ্যাপ হিসেবে রাখতে শেয়ার বাটনে চাপুন, তারপর «Add to Home Screen» বেছে নিন।",
+    mac: "অ্যাপ হিসেবে রাখতে Safari-র File মেনু থেকে «Add to Dock» বেছে নিন।",
+    menu: "অ্যাপ হিসেবে রাখতে ব্রাউজারের মেনু থেকে হোম স্ক্রিনে যোগ করুন।",
+  },
+  install: "ইনস্টল করুন",
+  installLater: "এখন না",
+  installGotIt: "ঠিক আছে",
 };
 
 export const en: EditorStrings = {
   lang: "en",
   number: (value) => enDigits.format(value),
   skip: "Skip to text",
-  name: "Bengali Spell Checker",
-  tagline: "বাংলা বানান যাচাই",
+  name: "Bangla Spell Checker",
+  tagline: "বাংলা স্পেল চেকার",
   taglineLang: "bn",
   home: "Back to home",
-  homeHref: "/en/",
+  homeHref: "/",
   switchLabel: "বাংলা",
-  switchHref: "/editor/",
+  switchHref: "/bn/editor/",
   toolsLabel: "Editor actions",
   open: "Open",
   openTitle: "Open a .txt file",
@@ -200,6 +223,7 @@ export const en: EditorStrings = {
   variantNote: "Bangla Academy prefers another spelling.",
   lookingUp: "Looking up suggestions…",
   noSuggestions: "No suggestions",
+  pick: "Tap the right spelling",
   suggestionsFor: (word) => `Suggestions for ${word}`,
   ignore: "Ignore",
   addWord: "Add to dictionary",
@@ -207,6 +231,18 @@ export const en: EditorStrings = {
   license: "GPL-3.0",
   newTab: " (opens in a new tab)",
   defaultFile: "bangla-text.txt",
+  about: "How to use",
+  worksOffline: "The editor now works without internet.",
+  installTitle: "Install as an app",
+  installHow: {
+    button: "Install it as an app to open it quickly.",
+    ios: "To keep it as an app, tap the Share button, then Add to Home Screen.",
+    mac: "To keep it as an app, open Safari's File menu and choose Add to Dock.",
+    menu: "To keep it as an app, open the browser menu and add it to your home screen.",
+  },
+  install: "Install",
+  installLater: "Not now",
+  installGotIt: "Got it",
 };
 
 export const editorStrings: Record<Lang, EditorStrings> = { bn, en };

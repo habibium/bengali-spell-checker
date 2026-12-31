@@ -1,59 +1,67 @@
-# Bengali Spell Checker (বাংলা বানান যাচাই) - Full Reference
+# Bangla Spell Checker (বাংলা স্পেল চেকার) - Full Reference
 
 Website: https://bnspell.habibium.com
-English site: https://bnspell.habibium.com/en/
+Bengali site: https://bnspell.habibium.com/bn/
 Repository: https://github.com/habibium/bengali-spell-checker
 License: GPL-3.0-only
 Public HTTP API: https://bnspell-api.habibium.com (interactive docs at https://bnspell-api.habibium.com/docs)
 
 ## What it is
 
-Bengali Spell Checker (বাংলা বানান যাচাই) is a free, open-source, offline spell checker for Bengali (Bangla) as written in Bangladesh and West Bengal. Bangla Academy spelling is the standard.
+Bangla Spell Checker (বাংলা স্পেল চেকার) is a free, open-source, offline spell checker for Bengali (Bangla) as written in Bangladesh and West Bengal. Bangla Academy spelling is the standard.
 
 The core checker is written in Rust (`bengali-spell-checker` crate). It drives the `bnspell` CLI and `bnspell-api` HTTP server directly, and compiles to WebAssembly for the npm package, the VS Code extension, the browser extension, and the browser editor.
 
 ## Key verified facts
 
-- Offline and private: The web editor, browser extension, VS Code extension, CLI, npm package, and Rust crate run completely on the user's device. Text typed in the web editor or checked by the browser extension never leaves the browser. Privacy policy: https://bnspell.habibium.com/en/privacy/
-- Dictionary: 100,907 root entries built from Jacob Thomas's `bn_BD` Hunspell dictionary (GPL-2.0-or-later), plus 19,815 names of people, places, and organizations (hand-reviewed + Wikidata CC0), 466 curated loanwords, 53 compound word heads, and 264 variant mappings.
+- Offline web editor: One visit to the website saves the editor, dictionary and every page on the device, so https://bnspell.habibium.com/editor/ then opens without a connection. It can be installed as an app.
+- Offline and private: The web editor, browser extension, VS Code extension, CLI, npm package, and Rust crate run completely on the user's device. Text typed in the web editor or checked by the browser extension never leaves the browser. Privacy policy: https://bnspell.habibium.com/privacy/
+- Dictionary: more than 100,000 root entries built from Jacob Thomas's `bn_BD` Hunspell dictionary (GPL-2.0-or-later), plus more than 19,800 names of people, places, and organizations (hand-reviewed + Wikidata CC0), curated loanwords, compound word heads, and variant mappings.
 - Frequency-ranked suggestions: Suggestions are ordered using 99,978 word frequencies derived from Bengali Wikipedia (CC BY-SA 4.0).
 - Strict vs. non-strict mode: Strict mode is the default everywhere. It flags widely used variants such as `জানুয়ারী` and suggests the Bangla Academy form (`জানুয়ারি`, including inflected forms such as `জানুয়ারীতে` -> `জানুয়ারিতে`). Non-strict mode accepts Bangla Academy spellings and those variants. Opt out with `--no-strict` (CLI), `strict: false` (npm, HTTP API), `set_strict(false)` (Rust), `bengaliSpellChecker.strict: false` (VS Code), or the Strict switch in the web editor and browser extension.
 - Unicode normalization: Normalizes text to NFC before lookup, folds `ত + hasant + ZWJ` and non-conjunct word-final `ত্` to `ৎ`, preserves `ড়`/`ঢ়`/`য়`, and removes invisible joiners (ZWJ, ZWNJ, zero-width space, BOM).
 - Known limitation: Like any dictionary spell checker, it does not catch real-word errors where a correctly spelled word is used in the wrong context (for example, `পরে` vs `পড়ে` or `তার` vs `তাঁর`).
 
-## Benchmarks (from BENCHMARKS.md, 2026-12-03)
+## Benchmarks (from BENCHMARKS.md, 2026-12-27)
 
 Complex-words set (604 pairs):
 - Correct spelling accepted: 100.0% (non-strict), 100.0% (strict)
-- Misspelling caught: 90.1% (non-strict), 97.2% (strict)
-- Right fix is first suggestion: 75.3% (non-strict), 82.1% (strict)
-- Right fix in top 5: 83.1% (non-strict), 90.4% (strict)
+- Misspelling caught: 91.1% (non-strict), 98.2% (strict)
+- Right fix is first suggestion: 82.5% (non-strict), 89.4% (strict)
+- Right fix in top 5: 87.1% (non-strict), 94.2% (strict)
 - False positives on formal text (294 words): 0.0%
 - False positives on informal text (127 words): 0.0%
+- False positives on science text (10,603 words): 4.6% (non-strict), 4.7% (strict)
 
-Wikipedia typos set (415 pairs):
-- Misspelling caught: 75.9% (non-strict), 90.6% (strict)
-- Right fix is first suggestion: 70.4% (non-strict), 84.3% (strict)
-- Right fix in top 5: 72.8% (non-strict), 87.5% (strict)
+Wikipedia typos set (410 pairs):
+- Misspelling caught: 78.3% (non-strict), 93.4% (strict)
+- Right fix is first suggestion: 74.4% (non-strict), 89.3% (strict)
+- Right fix in top 5: 76.8% (non-strict), 92.0% (strict)
+
+Compared with seven other Bengali checkers (198 real typos not used to improve this dictionary, 2026-12-26), right fix as the first suggestion: 85.4% here, LibreOffice dictionary 68.2%, Firefox dictionary add-on 63.6%, bhashabid 48.5%, GNU Aspell 30.3%, Ankur 26.8%, cspell 18.7%, BNLP 6.6%.
+
+Word forms accepted: 7.6 million here, 3.7 million in the Firefox add-on, 3.6 million in LibreOffice, 490,000 in Ankur, 111,000 in GNU Aspell.
+
+Wiktionary lists never used to build this dictionary: 88% of 1,234 proper nouns and 87% of 519 English loanwords accepted (strict).
 
 ## Web Editor
 
-- Bengali URL: https://bnspell.habibium.com/editor/
-- English URL: https://bnspell.habibium.com/en/editor/
+- Bengali URL: https://bnspell.habibium.com/bn/editor/
+- English URL: https://bnspell.habibium.com/editor/
 - Runs CodeMirror 6 with spell checking in a Web Worker.
 - Handles very large pastes (tested at 2,000,000+ characters without blocking typing).
 - Features: red wavy underlines for misspellings, amber dotted underlines for variants in strict mode (on by default), one-click replacement with single-step undo, Ignore, Add to user dictionary (saved in browser storage), Open `.txt`, Save `.txt`, Copy, Clear (with undo), keyboard navigation (`F8`, `Shift+F8`, `Ctrl+.` / `⌘.`, `Esc`), light and dark themes.
 
 ## Browser Extension (Chrome, Edge, Firefox)
 
-- Bengali URL: https://bnspell.habibium.com/browser-extension/
-- English URL: https://bnspell.habibium.com/en/browser-extension/
+- Bengali URL: https://bnspell.habibium.com/bn/browser-extension/
+- English URL: https://bnspell.habibium.com/browser-extension/
 - Manifest V3. Chrome 116+, Edge 116+, Firefox 140+ (Firefox for Android 142+).
 - Underlines Bengali misspellings in textareas, text and search inputs, contenteditable and rich editors (Lexical as used by Facebook and WhatsApp Web, ProseMirror/Tiptap, Quill, Wikipedia's editors, iframe editors such as CKEditor and TinyMCE).
 - Click, right-click, or `Ctrl+.` / `⌘.` opens suggestions; replacements go through the page's editor so undo works. Ignore on page, add to a personal dictionary, strict mode on by default (orange underline for non-Academy variants), per-site on/off switch, mistake count on the toolbar badge, Bengali or English interface.
 - Privacy: the WebAssembly engine and dictionary ship inside the extension; it makes no network requests and collects no data. Firefox manifest declares `data_collection_permissions: none`.
 - Not supported: Google Docs/Sheets/Slides (canvas rendering), password/email/URL/number fields, fields with `spellcheck="false"`.
-- Downloads: `bnspell-chrome.zip` (Chrome and Edge, load unpacked) and `bnspell-firefox.zip` on the latest GitHub release. Store listings on the Chrome Web Store, Firefox Add-ons and Edge Add-ons follow once their reviews pass.
+- Install: Chrome Web Store https://chromewebstore.google.com/detail/nnpoakadoihmnpnnnomhncmoojahdale, Edge Add-ons https://microsoftedge.microsoft.com/addons/detail/mhfggockoillndmcnlleeemchpbedgnn, Firefox Add-ons https://addons.mozilla.org/firefox/addon/bengali-spell-checker/. The same builds are on the latest GitHub release as `bnspell-chrome.zip` and `bnspell-firefox.zip`.
 
 ## VS Code and VS Code Forks
 
@@ -69,7 +77,7 @@ Supported editors:
 - VSCodium (Open VSX): Extensions view or `codium --install-extension habibium.bengali-spell-checker-vscode`
 - Antigravity (Open VSX): Extensions view, `antigravity --install-extension habibium.bengali-spell-checker-vscode`, or VSIX from Open VSX
 - Trae (Open VSX): Extensions view or `··· > Install from VSIX` with the `.vsix` from Open VSX
-- Kiro (Open VSX): Extensions view, search `Bengali Spell Checker`
+- Kiro (Open VSX): Extensions view, search `Bangla Spell Checker`
 
 Key settings:
 - `bengaliSpellChecker.enabled` (default `true`)
@@ -84,7 +92,7 @@ Key settings:
 Downloads from latest GitHub release (`https://github.com/habibium/bengali-spell-checker/releases/latest/download/<file>`):
 - `bn_BD.oxt`: LibreOffice extension (Windows, macOS, Linux; LibreOffice 7.0+, tested on 26.8).
 - `bn_BD-hunspell.zip`: `bn_BD.aff` and `bn_BD.dic` for Linux (Enchant/Hunspell), Firefox, and Thunderbird.
-- `bn_BD-words.zip`: Plain UTF-8 word lists (`bn_BD-words-common.txt` ~100,000 common Wikipedia words; `bn_BD-words.txt` ~7.5 million accepted forms).
+- `bn_BD-words.zip`: Plain UTF-8 word lists (`bn_BD-words-common.txt` ~100,000 common Wikipedia words; `bn_BD-words.txt` ~7.6 million accepted forms).
 
 Honest platform compatibility:
 - LibreOffice (Windows, macOS, Linux): Supported via `bn_BD.oxt`.

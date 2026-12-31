@@ -1,0 +1,45 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Anek Bangla",sans-serif;word-spacing:.06em;color:#0b0f0d}
+.w{display:inline-block;white-space:pre}
+.fx{display:inline-grid;position:relative;vertical-align:baseline}
+.fx>b{grid-area:1/1;font-weight:inherit;white-space:nowrap}
+.fx>.ok{color:#0a8a4f}
+.fx>i{position:absolute;left:0;right:0;bottom:-.02em;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7q7-10 14 0t14 0' fill='none' stroke='%23e0241f' stroke-width='4.5'/%3E%3C/svg%3E") 0 0/28px 14px repeat-x}
+#root{background:#fff}.ln{position:absolute;left:0;width:1080px;height:16px;background:#101512}
+.hg{position:absolute;top:776px;width:300px;transform-origin:150px 0}
+.hg>i{display:block;width:7px;height:110px;margin:0 auto;background:#101512;transform-origin:50% 0}
+.hg>svg{display:block;width:300px;height:300px}
+.hd{position:absolute;left:60px;bottom:1180px;width:990px;font:400 128px/1.25 "Tiro Bangla";letter-spacing:-.02em}
+.sh{position:absolute;top:776px;width:240px;text-align:center;transform-origin:120px 0}
+.sh i{display:block;width:7px;height:100px;margin:0 auto;background:#101512}
+.sh img{display:block;width:190px;height:190px;margin:0 auto}
+.sh b{display:block;margin-top:26px;font-size:46px;font-weight:600}
+#br-free{position:absolute;left:60px;bottom:1190px;font:400 220px/1.1 "Tiro Bangla";color:#0a6b41;white-space:nowrap}
+#br-soon{position:absolute;left:60px;top:1270px;font-size:50px;font-weight:600;color:#4a5550;display:flex;align-items:center;gap:22px}
+#br-soon img{width:64px;height:64px;object-fit:contain}
+</style>
+<div id="root" data-composition-id="browsers" data-width="1080" data-height="1920">
+<div class="ln" style="top:760px"></div><p class="hd" id="br-h"><span class="w">ব্রাউজারে</span> <span class="w">এখনই</span> <span class="w">পাবেন</span></p><p id="br-free"><span class="w">একদম</span> <span class="w">ফ্রি</span></p><div class="sh" id="br-0" style="left:40px"><i></i><img src="assets/icons/chrome.svg" alt=""><b>Chrome</b></div><div class="sh" id="br-1" style="left:293px"><i></i><img src="assets/icons/edge.svg" alt=""><b>Edge</b></div><div class="sh" id="br-2" style="left:546px"><i></i><img src="assets/icons/firefox.svg" alt=""><b>Firefox</b></div><div class="sh" id="br-3" style="left:799px"><i></i><img src="assets/icons/vscode.svg" alt=""><b>VS Code</b></div><p id="br-soon"><img src="assets/icons/docs.svg" alt=""><img src="assets/icons/android.svg" alt=""><span>Google Docs ও Android শিগগিরই</span></p>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const words=(s,at)=>tl.fromTo(s+" .w",{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)",duration:.2,ease:"power3.out",stagger:.06},at/30);
+const pop=(s,at,o="0% 0%")=>tl.fromTo(s,{opacity:0,scale:.7,y:50,transformOrigin:o},{opacity:1,scale:1,y:0,duration:.32,ease:"back.out(1.7)"},at/30);
+const wave=(id,at)=>tl.fromTo(`#${id}>i`,{clipPath:"inset(-4px 100% -4px 0)"},{clipPath:"inset(-4px 0% -4px 0)",duration:.2,ease:"power2.out"},at/30);
+const fix=(id,at)=>{const t=at/30;tl.to(`#${id}>.bad`,{opacity:0,duration:.04},t);tl.to(`#${id}>i`,{opacity:0,duration:.04},t);tl.fromTo(`#${id}>.ok`,{opacity:0,y:26,scale:.9},{opacity:1,y:0,scale:1,duration:.28,ease:"back.out(2.4)"},t);};
+const press=(c,at)=>{tl.to(c,{scale:.8,duration:.05,transformOrigin:"0 0"},at/30-.05).to(c,{scale:1,duration:.12,ease:"power2.out"},at/30);};
+const move=(c,x,y,at,d)=>tl.to(c,{x,y,duration:d/30,ease:"power3.inOut"},(at-d)/30);
+words("#br-h",4);for(let n=0;n<4;n++){tl.fromTo("#br-"+n,{opacity:0},{opacity:1,duration:.04},(8+n*5)/30);tl.fromTo("#br-"+n,{rotation:n%2?-24:24,scaleY:.6},{rotation:0,scaleY:1,duration:1.1,ease:"elastic.out(1,.42)"},(8+n*5)/30);}
+tl.to("#br-h",{opacity:0,filter:"blur(8px)",duration:.12},56/30);words("#br-free",62);
+tl.fromTo("#br-soon",{opacity:0},{opacity:1,duration:.25},40/30);
+window.__timelines["browsers"]=tl;
+})();
+</script>
+</template>

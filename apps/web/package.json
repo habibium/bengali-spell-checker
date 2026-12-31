@@ -6,12 +6,14 @@
   "scripts": {
     "dictionary": "pnpm --filter bengali-spell-checker build:dictionary --out ../../apps/web/public/bn_BD && pnpm --filter bengali-spell-checker build:wasm && cp ../../packages/bengali-spell-checker/wasm/bengali_spell_checker_wasm_bg.wasm public/bn_BD/bengali_spell_checker_wasm_bg.wasm",
     "dev": "pnpm dictionary && astro dev",
-    "build": "pnpm dictionary && astro build",
-    "preview": "astro preview",
-    "typecheck": "tsc --noEmit",
-    "test:unit": "node --experimental-strip-types --test src/spell/coverage.test.ts src/editor/wordcount.test.ts src/editor/marks.test.ts",
+    "build": "pnpm dictionary && astro build && mv dist/bn/404/index.html dist/bn/404.html && rmdir dist/bn/404 && node --experimental-strip-types scripts/build-sw.ts",
+    "preview": "wrangler dev --port 4321",
+    "visits": "node --experimental-strip-types scripts/visits.ts",
+    "typecheck": "tsc --noEmit && wrangler types edge/env.d.ts --include-runtime=false --check && tsc --noEmit -p edge && tsc --noEmit -p offline",
+    "test:unit": "node --experimental-strip-types --test src/spell/coverage.test.ts src/editor/wordcount.test.ts src/editor/marks.test.ts edge/worker.test.ts src/site/spellings.test.ts",
     "test:e2e": "playwright test",
-    "screenshots": "node --experimental-strip-types scripts/screenshots.ts"
+    "screenshots": "node --experimental-strip-types scripts/screenshots.ts",
+    "app-shots": "node --experimental-strip-types scripts/app-shots.ts"
   },
   "dependencies": {
     "@astrojs/react": "7.1.9",
@@ -19,9 +21,8 @@
     "@codemirror/commands": "6.11.2",
     "@codemirror/state": "6.7.6",
     "@codemirror/view": "6.44.2",
-    "@fontsource/hind-siliguri": "5.3.1",
-    "@fontsource/inter": "^5.3.1",
-    "@fontsource/noto-sans-bengali": "5.3.0",
+    "@fontsource-variable/anek-bangla": "6.0.0",
+    "@fontsource/tiro-bangla": "6.0.0",
     "@iconify-json/logos": "^1.2.21",
     "@iconify-json/lucide": "^1.2.165",
     "@iconify-json/simple-icons": "^1.2.106",
@@ -33,10 +34,12 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "5.20261225.1",
     "@playwright/test": "1.65.2",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "wrangler": "4.177.0"
   }
 }

@@ -1,0 +1,43 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Anek Bangla",sans-serif;word-spacing:.06em;color:#0b0f0d}
+.w{display:inline-block;white-space:pre}
+.fx{display:inline-grid;position:relative;vertical-align:baseline}
+.fx>b{grid-area:1/1;font-weight:inherit;white-space:nowrap}
+.fx>.ok{color:#0a8a4f}
+.fx>i{position:absolute;left:0;right:0;bottom:-.02em;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7q7-10 14 0t14 0' fill='none' stroke='%23e0241f' stroke-width='4.5'/%3E%3C/svg%3E") 0 0/28px 14px repeat-x}
+#root{background:#fff}.ln{position:absolute;left:0;width:1080px;height:16px;background:#101512}
+.hg{position:absolute;top:776px;width:300px;transform-origin:150px 0}
+.hg>i{display:block;width:7px;height:110px;margin:0 auto;background:#101512;transform-origin:50% 0}
+.hg>svg{display:block;width:300px;height:300px}
+.hd{position:absolute;left:60px;bottom:1180px;width:990px;font:400 128px/1.25 "Tiro Bangla";letter-spacing:-.02em}
+</style>
+<div id="root" data-composition-id="device" data-width="1080" data-height="1920">
+<div class="ln" style="top:760px"></div>
+<p class="hd" id="dv-h1" style="color:#0a6b41"><span class="w">সব</span> <span class="w">লেখা</span> <span class="w">আপনার</span> <span class="w">ডিভাইসেই</span></p><p class="hd" id="dv-h2"><span class="w">ইন্টারনেট</span> <span class="w">লাগে</span> <span class="w">না</span></p><p class="hd" id="dv-h3"><span class="w">এআই-ও</span> <span class="w">লাগে</span> <span class="w">না</span></p>
+<div class="hg" id="dv-wifi" style="left:40px"><i id="dv-wifi-th"></i><svg id="dv-wifi-ic" viewBox="0 0 24 24" fill="none" stroke="#101512" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin-top:-54px"><path d="M12 20h.01M2 8.82a15 15 0 0 1 20 0M5 12.86a10 10 0 0 1 14 0M8.5 16.43a5 5 0 0 1 7 0"/></svg></div><div class="hg" id="dv-ai" style="left:390px"><i id="dv-ai-th"></i><svg id="dv-ai-ic" viewBox="0 0 24 24" fill="none" stroke="#101512" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin-top:-24px"><path d="M11.02 2.81a1 1 0 0 1 1.96 0l1.05 5.56a2 2 0 0 0 1.6 1.6l5.56 1.05a1 1 0 0 1 0 1.96l-5.56 1.05a2 2 0 0 0-1.6 1.6l-1.05 5.56a1 1 0 0 1-1.96 0l-1.05-5.56a2 2 0 0 0-1.6-1.6l-5.56-1.05a1 1 0 0 1 0-1.96l5.56-1.05a2 2 0 0 0 1.6-1.6zM20 2v4M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg></div><div class="hg" id="dv-dev" style="left:740px"><i id="dv-dev-th"></i><svg id="dv-dev-ic" viewBox="0 0 24 24" fill="none" stroke="#0a6b41" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="margin-top:-56px"><path d="M18 5a2 2 0 0 1 2 2v8.5l1.98 3.1A1 1 0 0 1 21.1 20H2.9a1 1 0 0 1-.86-1.4L4 15.5V7a2 2 0 0 1 2-2zM4 16h16"/></svg></div>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const words=(s,at)=>tl.fromTo(s+" .w",{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)",duration:.2,ease:"power3.out",stagger:.06},at/30);
+const pop=(s,at,o="0% 0%")=>tl.fromTo(s,{opacity:0,scale:.7,y:50,transformOrigin:o},{opacity:1,scale:1,y:0,duration:.32,ease:"back.out(1.7)"},at/30);
+const wave=(id,at)=>tl.fromTo(`#${id}>i`,{clipPath:"inset(-4px 100% -4px 0)"},{clipPath:"inset(-4px 0% -4px 0)",duration:.2,ease:"power2.out"},at/30);
+const fix=(id,at)=>{const t=at/30;tl.to(`#${id}>.bad`,{opacity:0,duration:.04},t);tl.to(`#${id}>i`,{opacity:0,duration:.04},t);tl.fromTo(`#${id}>.ok`,{opacity:0,y:26,scale:.9},{opacity:1,y:0,scale:1,duration:.28,ease:"back.out(2.4)"},t);};
+const press=(c,at)=>{tl.to(c,{scale:.8,duration:.05,transformOrigin:"0 0"},at/30-.05).to(c,{scale:1,duration:.12,ease:"power2.out"},at/30);};
+const move=(c,x,y,at,d)=>tl.to(c,{x,y,duration:d/30,ease:"power3.inOut"},(at-d)/30);
+[["wifi",2],["ai",5],["dev",8]].forEach(([n,f],k)=>tl.fromTo("#dv-"+n,{rotation:k%2?22:-22},{rotation:0,duration:1.3,ease:"elastic.out(1,.4)"},f/30));
+const out=(s,f)=>tl.to(s,{opacity:0,filter:"blur(8px)",duration:.12},f/30);
+const cut=(n,f,d)=>{tl.to(`#dv-${n}-th`,{scaleY:.28,duration:.3,ease:"back.out(3)"},f/30);tl.to(`#dv-${n}-ic`,{y:1200,rotation:d,duration:.65,ease:"power2.in",transformOrigin:"50% 50%"},f/30);};
+words("#dv-h1",6);tl.fromTo("#dv-dev-ic",{scale:1,transformOrigin:"50% 0"},{scale:1.14,duration:.5,ease:"back.out(2)"},24/30);out("#dv-h1",70);
+words("#dv-h2",74);cut("wifi",84,-50);out("#dv-h2",104);
+words("#dv-h3",108);cut("ai",120,60);
+window.__timelines["device"]=tl;
+})();
+</script>
+</template>

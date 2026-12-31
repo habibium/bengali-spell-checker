@@ -1,0 +1,33 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+
+/*.png
+  Cache-Control: public, max-age=86400
+
+/*.jpg
+  Cache-Control: public, max-age=86400
+
+/*.ico
+  Cache-Control: public, max-age=86400
+
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
+/assets/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Cloudflare compresses by content type, and these extensions have none of their own.
+/bn_BD/*
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+
+/bn_BD/*.wasm
+  ! Content-Type
+  Content-Type: application/wasm
+
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex

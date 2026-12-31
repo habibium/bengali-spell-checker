@@ -1,0 +1,109 @@
+<template>
+<style>
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-latin-400-normal.woff2")}
+@font-face{font-family:"Tiro Bangla";src:url("assets/fonts/tiro-bangla-bengali-400-normal.woff2");unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-latin-wght-normal.woff2");font-weight:100 800}
+@font-face{font-family:"Anek Bangla";src:url("assets/fonts/anek-bangla-bengali-wght-normal.woff2");font-weight:100 800;unicode-range:U+0951-0952,U+0964-0965,U+0980-09FE,U+200C-200D,U+25CC}
+@font-face{font-family:"Kalpurush";src:url("assets/fonts/Kalpurush.woff2")}
+#root{position:absolute;inset:0;overflow:hidden;font-family:"Anek Bangla",sans-serif;word-spacing:.06em;color:#0b0f0d}
+.w{display:inline-block;white-space:pre}
+.fx{display:inline-grid;position:relative;vertical-align:baseline}
+.fx>b{grid-area:1/1;font-weight:inherit;white-space:nowrap}
+.fx>.ok{color:#0a8a4f}
+.fx>i{position:absolute;left:0;right:0;bottom:-.02em;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14'%3E%3Cpath d='M0 7q7-10 14 0t14 0' fill='none' stroke='%23e0241f' stroke-width='4.5'/%3E%3C/svg%3E") 0 0/28px 14px repeat-x}
+.av{flex:none;border-radius:50%;overflow:hidden}
+.c{display:flex;gap:20px;align-items:flex-start}
+.c .bub{background:#eef0f3;border-radius:38px;padding:18px 34px 20px}
+.c .bub b.n{display:block;font-weight:700;font-size:42px;line-height:1.3}
+.c .bub p{font-size:68px;line-height:1.35;font-weight:450;white-space:nowrap}
+.c small{display:block;margin:6px 0 0 34px;font-size:34px;color:#5b6470;font-weight:600}
+.cur{position:absolute;left:0;top:0;width:92px;z-index:50}
+#root{background:#e9ebee}
+#gr-page{position:absolute;left:0;top:0;width:1080px;height:3000px}
+#gr-head{position:absolute;inset:0 0 auto;background:#fff;height:1010px}
+#gr-bar{height:130px;display:flex;align-items:center;gap:28px;padding:0 44px;font-size:42px;font-weight:600}
+#gr-bar span{flex:1;height:76px;border-radius:38px;background:#eef0f3;color:#6a7480;padding:12px 38px;font-weight:450;font-size:38px}
+#gr-cover{display:block;width:1080px;height:430px}
+#gr-name{font-size:66px;font-weight:750;line-height:1.15;padding:34px 44px 0;letter-spacing:-.01em}
+#gr-meta{font-size:40px;color:#5b6470;padding:12px 44px 0;font-weight:500}
+#gr-meta b{display:block;color:#0b0f0d;font-weight:700;font-size:46px;margin-top:6px}
+.card{position:absolute;left:0;width:1080px;background:#fff}
+#gr-post{top:1034px;padding:34px 44px 0}
+.who{display:flex;gap:24px;align-items:center}
+.who b{font-size:46px;font-weight:700;display:block;line-height:1.2}
+.who span{font-size:34px;color:#5b6470}
+.txt{font-size:80px;line-height:1.38;font-weight:500;padding:22px 0 26px;letter-spacing:-.005em}
+.acts{display:flex;justify-content:space-between;align-items:center;border-top:2px solid #dfe3e8;padding:18px 6px;font-size:38px;color:#5b6470;font-weight:600}
+#gr-re{display:grid;color:#0b0f0d}
+#gr-e1,#gr-e2{grid-area:1/1}
+#gr-list{position:absolute;left:0;top:1548px;width:1080px;height:1700px;background:#fff}
+#gr-list .c{position:absolute;left:44px;margin-top:34px}
+#gr-shade{position:absolute;inset:0;background:#0b0f0dcc}
+#gr-modal{position:absolute;left:36px;top:460px;width:1008px;background:#fff;border-radius:36px;padding:0 44px 44px;box-shadow:0 60px 140px rgb(0 0 0/.4)}
+#gr-modal h2{font-size:52px;text-align:center;border-bottom:2px solid #dfe3e8;padding:30px 0;margin:0 -44px 34px;font-weight:750}
+#gr-modal .txt{font-size:92px;padding:34px 0 64px}
+#gr-btn{background:#0866ff;color:#fff;text-align:center;font-size:50px;font-weight:700;border-radius:20px;padding:20px}
+.menu{position:absolute;z-index:20;background:#fff;border-radius:26px;box-shadow:0 0 0 2px #d5dadf,0 40px 90px rgb(0 0 0/.35);padding:14px;width:430px}
+.menu p{font-size:60px;padding:10px 28px;border-radius:16px;font-weight:600;line-height:1.35}
+.menu p:first-child{background:#e6f6ed}
+.menu hr{border:0;border-top:2px solid #dfe3e8;margin:10px 14px}
+.menu small{display:block;font-size:36px;color:#5b6470;padding:6px 28px}
+#gr-rw{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff}
+#gr-rw svg{width:300px}
+</style>
+<div id="root" data-composition-id="group" data-width="1080" data-height="1920">
+<div id="gr-page">
+<div id="gr-head"><div id="gr-bar">‹ <span>এই গ্রুপে খুঁজুন</span></div><svg id="gr-cover" viewBox="0 0 1080 430" preserveAspectRatio="xMidYMid slice"><rect width="1080" height="430" fill="#8c0f2f"/><path d="M0 0h60v430h-60z" fill="#7a0b27"/><path d="M120 0h60v430h-60z" fill="#7a0b27"/><path d="M240 0h60v430h-60z" fill="#7a0b27"/><path d="M360 0h60v430h-60z" fill="#7a0b27"/><path d="M480 0h60v430h-60z" fill="#7a0b27"/><path d="M600 0h60v430h-60z" fill="#7a0b27"/><path d="M720 0h60v430h-60z" fill="#7a0b27"/><path d="M840 0h60v430h-60z" fill="#7a0b27"/><path d="M960 0h60v430h-60z" fill="#7a0b27"/><circle cx="0" cy="100" r="21" fill="#ff8a00"/><circle cx="38" cy="120" r="21" fill="#ffb300"/><circle cx="76" cy="134" r="21" fill="#f45b00"/><circle cx="114" cy="143" r="21" fill="#ff8a00"/><circle cx="152" cy="146" r="21" fill="#ffb300"/><circle cx="190" cy="143" r="21" fill="#f45b00"/><circle cx="228" cy="134" r="21" fill="#ff8a00"/><circle cx="266" cy="120" r="21" fill="#ffb300"/><circle cx="304" cy="100" r="21" fill="#f45b00"/><circle cx="342" cy="120" r="21" fill="#ff8a00"/><circle cx="380" cy="134" r="21" fill="#ffb300"/><circle cx="418" cy="143" r="21" fill="#f45b00"/><circle cx="456" cy="146" r="21" fill="#ff8a00"/><circle cx="494" cy="143" r="21" fill="#ffb300"/><circle cx="532" cy="134" r="21" fill="#f45b00"/><circle cx="570" cy="120" r="21" fill="#ff8a00"/><circle cx="608" cy="100" r="21" fill="#ffb300"/><circle cx="646" cy="120" r="21" fill="#f45b00"/><circle cx="684" cy="134" r="21" fill="#ff8a00"/><circle cx="722" cy="143" r="21" fill="#ffb300"/><circle cx="760" cy="146" r="21" fill="#f45b00"/><circle cx="798" cy="143" r="21" fill="#ff8a00"/><circle cx="836" cy="134" r="21" fill="#ffb300"/><circle cx="874" cy="120" r="21" fill="#f45b00"/><circle cx="912" cy="100" r="21" fill="#ff8a00"/><circle cx="950" cy="120" r="21" fill="#ffb300"/><circle cx="988" cy="134" r="21" fill="#f45b00"/><circle cx="1026" cy="143" r="21" fill="#ff8a00"/><circle cx="1064" cy="146" r="21" fill="#ffb300"/><circle cx="1102" cy="143" r="21" fill="#f45b00"/><circle cx="40" cy="34" r="8" fill="#ffe27a"/><circle cx="102" cy="54" r="8" fill="#fff"/><circle cx="164" cy="34" r="8" fill="#ffe27a"/><circle cx="226" cy="54" r="8" fill="#fff"/><circle cx="288" cy="34" r="8" fill="#ffe27a"/><circle cx="350" cy="54" r="8" fill="#fff"/><circle cx="412" cy="34" r="8" fill="#ffe27a"/><circle cx="474" cy="54" r="8" fill="#fff"/><circle cx="536" cy="34" r="8" fill="#ffe27a"/><circle cx="598" cy="54" r="8" fill="#fff"/><circle cx="660" cy="34" r="8" fill="#ffe27a"/><circle cx="722" cy="54" r="8" fill="#fff"/><circle cx="784" cy="34" r="8" fill="#ffe27a"/><circle cx="846" cy="54" r="8" fill="#fff"/><circle cx="908" cy="34" r="8" fill="#ffe27a"/><circle cx="970" cy="54" r="8" fill="#fff"/><circle cx="1032" cy="34" r="8" fill="#ffe27a"/><g transform="translate(320 150)"><path d="M10 0h150l14 170H-4z" fill="#d4a017"/><path d="M26 16h118l8 130H18z" fill="#b3123a"/><path d="M-14 170h198v44H-14z" fill="#d4a017"/><path d="M0 214h24v60H0zM146 214h24v60h-24z" fill="#a87d10"/><circle cx="85" cy="-8" r="24" fill="#d4a017"/></g><g transform="translate(590 150)"><path d="M10 0h150l14 170H-4z" fill="#d4a017"/><path d="M26 16h118l8 130H18z" fill="#b3123a"/><path d="M-14 170h198v44H-14z" fill="#d4a017"/><path d="M0 214h24v60H0zM146 214h24v60h-24z" fill="#a87d10"/><circle cx="85" cy="-8" r="24" fill="#d4a017"/></g><rect y="400" width="1080" height="30" fill="#4d0718"/></svg><p id="gr-name">শেষ ভরসা ম্যারেজ মিডিয়া (Official)</p><p id="gr-meta">প্রাইভেট গ্রুপ · ৪ লাখ সদস্য<b>সফল বিয়ে: ১টি (অ্যাডমিনের)</b></p></div>
+<div class="card" id="gr-post"><div class="who"><svg class="av" style="width:124px;height:124px;background:#ff5d8f" viewBox="0 0 100 100"><circle cx="50" cy="104" r="42" fill="#f4e04d"/><path d="M34 76h32v16H34z" fill="#b5764a"/><ellipse cx="50" cy="52" rx="23" ry="28" fill="#c98a5a"/><path d="M24 50c-4-34 16-40 30-37 18-6 27 14 21 37-4-14-9-20-14-22-12 6-26 4-31 1-3 6-5 12-6 21z" fill="#17120f"/><path d="M29 46h18v9q-9 8-18 0zM53 46h18v9q-9 8-18 0zM46 48h8" fill="#101010" stroke="#101010" stroke-width="2.5"/><path d="M33 49l8 0" stroke="#7fd3ff" stroke-width="2.5"/><path d="M41 68q10 7 19-1" stroke="#5e2f1a" stroke-width="3" fill="none"/><path d="M16 22c-5-7 6-12 7-3 2-9 13-3 7 4l-7 7zM78 18c-4-6 5-10 6-3 2-7 11-2 6 4l-6 6z" fill="#fff"/></svg><p><b>ড্রিম বয় মকবুল</b><span>এইমাত্র · গ্রুপের সবাই</span></p></div>
+<p class="txt"><span class="fx" id="gr-p1"><b class="bad"><span id="gr-zoom">পাএি</span></b><b class="ok">পাত্রী</b><i></i></span> চাই। লম্বা, ভদ্র, রান্না জানা, <span class="fx" id="gr-p2"><b class="bad">উচ্চশিক্ষীত।</b><b class="ok">উচ্চশিক্ষিত।</b><i></i></span></p>
+<div class="acts"><span id="gr-re"><span id="gr-e1">😂😂 <b id="gr-n">৩</b></span><span id="gr-e2">❤️👍 <b>১২</b></span></span><span>কমেন্ট</span><span>শেয়ার</span></div></div>
+<div id="gr-list">
+<div class="c" id="gr-c1" style="top:0"><svg class="av" style="width:112px;height:112px;background:#2f4b7c" viewBox="0 0 100 100"><circle cx="50" cy="106" r="42" fill="#e9eef5"/><path d="M50 74l-7 10 7 24 7-24z" fill="#b3261e"/><ellipse cx="50" cy="50" rx="22" ry="27" fill="#b77b4e"/><path d="M27 46c0-28 46-28 46 0-5-9-9-12-23-12s-18 3-23 12z" fill="#8f8f8f"/><circle cx="40" cy="50" r="9" fill="#ffffff44" stroke="#1b1b1b" stroke-width="3"/><circle cx="60" cy="50" r="9" fill="#ffffff44" stroke="#1b1b1b" stroke-width="3"/><path d="M49 50h2M42 68q8-5 16 0" stroke="#1b1b1b" stroke-width="3" fill="none"/></svg><div><div class="bub"><b class="n">শফিক স্যার</b><p>আপনার বানানে ভূল আছে।</p></div><small>লাইক &nbsp; রিপ্লাই</small></div></div>
+<div class="c" id="gr-c2" style="top:240px;left:100px"><svg class="av" style="width:92px;height:92px;background:#13a38b" viewBox="0 0 100 100"><circle cx="50" cy="108" r="42" fill="#f07f3c"/><path d="M20 92C14 40 30 14 50 14s36 26 30 78z" fill="#1c1412"/><ellipse cx="50" cy="52" rx="20" ry="25" fill="#d79a6b"/><path d="M30 46c4-16 12-20 22-22 10 4 16 10 18 22-10-3-14-8-17-14-4 8-12 12-23 14z" fill="#1c1412"/><circle cx="42" cy="53" r="2.6"/><circle cx="58" cy="53" r="2.6"/><path d="M43 64q7 6 14 0" stroke="#7a2e22" stroke-width="3" fill="none"/></svg><div><div class="bub"><b class="n">তাসনিম জাহান</b><p>আপনার ভূল বানান ভুল।</p></div><small>লাইক &nbsp; রিপ্লাই</small></div></div>
+<div class="c" id="gr-c3" style="top:480px"><svg class="av" style="width:112px;height:112px;background:#8e44ad" viewBox="0 0 100 100"><circle cx="50" cy="106" r="44" fill="#f6b93b"/><path d="M18 96C16 34 34 14 50 14s34 20 32 82z" fill="#d63384"/><ellipse cx="50" cy="54" rx="19" ry="24" fill="#c68a5c"/><circle cx="42" cy="54" r="2.6"/><circle cx="58" cy="54" r="2.6"/><path d="M43 67h14" stroke="#7a2e22" stroke-width="3"/></svg><div><div class="bub"><b class="n">কুলসুম আপা</b><p>প্রাইস প্লিজ।</p></div><small>লাইক &nbsp; রিপ্লাই</small></div></div>
+<div class="c" id="gr-c4" style="top:720px;left:100px"><svg class="av" style="width:92px;height:92px;background:#111" viewBox="0 0 100 100"><path d="M38 22c2 8 22 8 24 0l8 4-5 20 13 38H22l13-38-5-20z" fill="#ff4f9a"/><path d="M36 48h28" stroke="#fff" stroke-width="3"/><text x="50" y="97" font-size="11" text-anchor="middle" fill="#fff" font-family="Anek Bangla">FASHION</text></svg><div><div class="bub"><b class="n">রেজওয়ানা ফ্যাশন হাউস</b><p>ইনবক্সে আসুন আপু।</p></div><small>লাইক &nbsp; রিপ্লাই</small></div></div>
+<div class="c" id="gr-c5" style="top:0"><svg class="av" style="width:112px;height:112px;background:#c0392b" viewBox="0 0 100 100"><circle cx="50" cy="106" r="43" fill="#fff"/><ellipse cx="50" cy="52" rx="22" ry="26" fill="#a86f45"/><path d="M28 40c2-22 42-22 44 0z" fill="#fff"/><path d="M33 66c6 26 28 26 34 0-8 7-26 7-34 0z" fill="#e8e8e8"/><circle cx="42" cy="51" r="2.6"/><circle cx="58" cy="51" r="2.6"/><path d="M40 61q10-6 20 0" stroke="#ddd" stroke-width="5" fill="none"/></svg><div><div class="bub"><b class="n">ঘটক আজিজ ভাই</b><p>বায়োডাটা দিন।</p></div><small>লাইক &nbsp; রিপ্লাই</small></div></div>
+</div></div>
+<div id="gr-shade"></div>
+<div id="gr-rw"><svg viewBox="0 0 100 60" fill="#fff"><path d="M48 4v52L6 30zM94 4v52L52 30z"/></svg></div>
+<div id="gr-modal"><h2>পোস্ট তৈরি করুন</h2><div class="who"><svg class="av" style="width:124px;height:124px;background:#ff5d8f" viewBox="0 0 100 100"><circle cx="50" cy="104" r="42" fill="#f4e04d"/><path d="M34 76h32v16H34z" fill="#b5764a"/><ellipse cx="50" cy="52" rx="23" ry="28" fill="#c98a5a"/><path d="M24 50c-4-34 16-40 30-37 18-6 27 14 21 37-4-14-9-20-14-22-12 6-26 4-31 1-3 6-5 12-6 21z" fill="#17120f"/><path d="M29 46h18v9q-9 8-18 0zM53 46h18v9q-9 8-18 0zM46 48h8" fill="#101010" stroke="#101010" stroke-width="2.5"/><path d="M33 49l8 0" stroke="#7fd3ff" stroke-width="2.5"/><path d="M41 68q10 7 19-1" stroke="#5e2f1a" stroke-width="3" fill="none"/><path d="M16 22c-5-7 6-12 7-3 2-9 13-3 7 4l-7 7zM78 18c-4-6 5-10 6-3 2-7 11-2 6 4l-6 6z" fill="#fff"/></svg><p><b>ড্রিম বয় মকবুল</b><span>শেষ ভরসা ম্যারেজ মিডিয়া</span></p></div>
+<p class="txt"><span class="fx" id="gr-m1"><b class="bad">পাএি</b><b class="ok">পাত্রী</b><i></i></span> চাই। লম্বা, ভদ্র, রান্না জানা, <span class="fx" id="gr-m2"><b class="bad">উচ্চশিক্ষীত।</b><b class="ok">উচ্চশিক্ষিত।</b><i></i></span></p><div id="gr-btn">পোস্ট করুন</div></div>
+<div class="menu" data-layout-ignore id="gr-menu1" style="left:80px;top:930px"><p>পাত্রী</p><p>পাখি</p><hr><small>এড়িয়ে যান</small><small>অভিধানে যোগ করুন</small></div>
+<div class="menu" data-layout-ignore id="gr-menu2" style="left:80px;top:1184px;width:520px"><p>উচ্চশিক্ষিত</p><hr><small>এড়িয়ে যান</small><small>অভিধানে যোগ করুন</small></div>
+<svg class="cur" id="gr-cur" viewBox="0 0 24 24"><path d="M4 2l15.5 11.2-6.9 1.1 4 7.3-3 1.6-3.9-7.4L4 20.6z" fill="#0b0f0d" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+</div>
+<script>
+(()=>{
+const tl=gsap.timeline({paused:true});
+const words=(s,at)=>tl.fromTo(s+" .w",{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0px)",duration:.2,ease:"power3.out",stagger:.06},at/30);
+const pop=(s,at,o="0% 0%")=>tl.fromTo(s,{opacity:0,scale:.7,y:50,transformOrigin:o},{opacity:1,scale:1,y:0,duration:.32,ease:"back.out(1.7)"},at/30);
+const wave=(id,at)=>tl.fromTo(`#${id}>i`,{clipPath:"inset(-4px 100% -4px 0)"},{clipPath:"inset(-4px 0% -4px 0)",duration:.2,ease:"power2.out"},at/30);
+const fix=(id,at)=>{const t=at/30;tl.to(`#${id}>.bad`,{opacity:0,duration:.04},t);tl.to(`#${id}>i`,{opacity:0,duration:.04},t);tl.fromTo(`#${id}>.ok`,{opacity:0,y:26,scale:.9},{opacity:1,y:0,scale:1,duration:.28,ease:"back.out(2.4)"},t);};
+const press=(c,at)=>{tl.to(c,{scale:.8,duration:.05,transformOrigin:"0 0"},at/30-.05).to(c,{scale:1,duration:.12,ease:"power2.out"},at/30);};
+const move=(c,x,y,at,d)=>tl.to(c,{x,y,duration:d/30,ease:"power3.inOut"},(at-d)/30);
+const P="#gr-page",O={transformOrigin:"0 0"};
+tl.set("#gr-shade,#gr-modal,#gr-menu1,#gr-menu2,#gr-rw,#gr-e2,#gr-c1,#gr-c2,#gr-c3,#gr-c4,#gr-c5,#gr-page .fx>i,#gr-page .ok,#gr-modal .ok",{opacity:0},0);
+tl.fromTo("#gr-post",{y:90},{y:0,duration:.5,ease:"power4.out"},0);
+tl.fromTo("#gr-cur",{x:1200,y:1700},{x:1200,y:1700,duration:.01},0);
+tl.fromTo(P,{x:0,y:0,scale:1,...O},{y:-560,duration:.6,ease:"power3.inOut"},58/30);
+tl.to(P,{scale:3.6,x:-90,y:-3420,duration:.42,ease:"power4.inOut"},86/30);
+tl.to(P,{scale:1,x:0,y:-1030,duration:.4,ease:"power4.inOut"},130/30);
+pop("#gr-c1",144);pop("#gr-c2",178);pop("#gr-c3",208);pop("#gr-c4",226);
+const n={v:3},bn=x=>String(Math.round(x)).replace(/\d/g,d=>"০১২৩৪৫৬৭৮৯"[d]);
+tl.to(n,{v:847,duration:3.6,ease:"power2.in",onUpdate:()=>{document.getElementById("gr-n").textContent=bn(n.v)}},150/30);
+["#gr-c4","#gr-c3","#gr-c2","#gr-c1"].forEach((s,k)=>tl.to(s,{opacity:0,scale:.6,y:70,duration:.1,ease:"power2.in"},(268+k*3)/30));
+tl.to("#gr-rw",{opacity:1,duration:.06},266/30).fromTo("#gr-rw svg",{x:120},{x:-120,duration:.55,ease:"none"},266/30).to("#gr-rw",{opacity:0,duration:.08},282/30);
+tl.to("#gr-shade",{opacity:1,duration:.12},264/30);
+tl.fromTo("#gr-modal",{opacity:0,y:500},{opacity:1,y:0,duration:.4,ease:"power4.out"},280/30);
+wave("gr-m1",318);wave("gr-m2",338);
+tl.set("#gr-cur",{x:1100,y:1500},340/30);move("#gr-cur",250,990,392,34);
+pop("#gr-menu1",374);press("#gr-cur",396);fix("gr-m1",396);tl.to("#gr-menu1",{opacity:0,duration:.06},397/30);
+pop("#gr-menu2",400);move("#gr-cur",330,1250,412,14);press("#gr-cur",413);fix("gr-m2",413);tl.to("#gr-menu2",{opacity:0,duration:.06},414/30);
+move("#gr-cur",560,1290,432,14);press("#gr-cur",434);tl.to("#gr-btn",{scale:.96,duration:.05},433/30).to("#gr-btn",{scale:1,duration:.1},435/30);
+tl.set("#gr-page .bad",{opacity:0},430/30);tl.set("#gr-page .ok",{opacity:1,color:"#0b0f0d"},430/30);tl.set("#gr-e1",{opacity:0},430/30);tl.set("#gr-e2",{opacity:1},430/30);
+tl.to("#gr-modal",{y:-1700,duration:.3,ease:"power3.in"},437/30);tl.to("#gr-shade",{opacity:0,duration:.2},440/30);tl.to("#gr-cur",{x:1200,y:1500,duration:.3,ease:"power2.in"},440/30);
+pop("#gr-c5",450);
+window.__timelines["group"]=tl;
+})();
+</script>
+</template>
