@@ -139,15 +139,18 @@ class SpellingButtonTest {
 
     @Test
     fun neverCoversTheKeysOfASidewaysPhone() {
-        shell("settings put system accelerometer_rotation 0")
-        shell("settings put system user_rotation 1")
+        host { putExtra("text", TEXT) }
+        wait(10_000) { field()?.takeIf { it.text?.toString() == TEXT } }.orFail("no field")
         try {
-            openField(TEXT)
-            assertTrue("did not turn", waitUntil { ui.rootInActiveWindow?.let { Rect().also(it::getBoundsInScreen) }?.run { width() > height() } == true })
+            // The home screen does not turn, so the other app has to be open first.
+            ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
+            assertTrue("did not turn", waitUntil { ui.takeScreenshot()?.run { width > height } == true })
+            focusField()
             SystemClock.sleep(2000)
             assertNull(overlay { true })
         } finally {
-            shell("settings put system user_rotation 0")
+            ui.setRotation(UiAutomation.ROTATION_FREEZE_0)
+            ui.setRotation(UiAutomation.ROTATION_UNFREEZE)
         }
     }
 
