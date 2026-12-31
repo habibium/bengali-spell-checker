@@ -24,6 +24,8 @@ class SpellingButtonService : AccessibilityService(), SharedPreferences.OnShared
 
     private var content: InputField.Content? = null
     private var mistakes: List<Mistake> = emptyList()
+    private var keyboardAt: Int? = null
+    private var keyboardSince = 0L
     private var typedAt = 0L
     private var request = 0
     private var open = false
@@ -52,7 +54,12 @@ class SpellingButtonService : AccessibilityService(), SharedPreferences.OnShared
 
     override fun onInterrupt() = Unit
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent) = lookSoon()
+    override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED && overlay.isShown) {
+            keyboardTop()?.let { overlay.keyboardTop = it }
+        }
+        lookSoon()
+    }
 
     @RequiresApi(33)
     override fun onCreateInputMethod() = InputField.Listener(this, ::lookSoon)
@@ -85,6 +92,8 @@ class SpellingButtonService : AccessibilityService(), SharedPreferences.OnShared
     private fun look() {
         if (changing) return
         val keyboard = keyboardTop()
+        val settling = if (overlay.isShown) 0 else settling(keyboard)
+        if (settling > 0) return lookSoon(settling)
         val now = if (keyboard == null) null else field.read()
         if (now == null) return clear()
         val before = content
@@ -103,6 +112,21 @@ class SpellingButtonService : AccessibilityService(), SharedPreferences.OnShared
             // Suggestions take far longer than checking. Have them ready before the button is tapped.
             for (mistake in found.take(MAX_ROWS)) if (mine == request) Speller.suggest(mistake.word, strict)
         }
+    }
+
+    /**
+     * How long to wait before trusting where the keyboard is. A button shown too early jumps away from under a finger.
+     * Gboard first opens as a thin strip at the bottom. With a real keyboard attached, it stays one.
+     */
+    private fun settling(keyboard: Int?): Long {
+        val now = SystemClock.uptimeMillis()
+        if (keyboard != keyboardAt) {
+            keyboardAt = keyboard
+            keyboardSince = now
+        }
+        if (keyboard == null) return 0
+        val strip = overlay.heightFrom(keyboard) < resources.displayMetrics.density * STRIP_DP
+        return keyboardSince + (if (strip) STRIP_MS else STEADY_MS) - now
     }
 
     private fun clear() {
@@ -209,6 +233,9 @@ class SpellingButtonService : AccessibilityService(), SharedPreferences.OnShared
     private companion object {
         const val TAG = "BanglaSpellChecker"
         const val QUIET_MS = 300L
+        const val STEADY_MS = 200L
+        const val STRIP_MS = 1500L
+        const val STRIP_DP = 140
         const val PAUSE_MS = 1500L
         const val UNDO_MS = 5000L
         const val FAILED_MS = 3000L

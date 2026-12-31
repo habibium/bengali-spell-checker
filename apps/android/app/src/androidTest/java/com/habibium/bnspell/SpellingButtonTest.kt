@@ -132,6 +132,25 @@ class SpellingButtonTest {
     }
 
     @Test
+    fun theButtonDoesNotJump() {
+        repeat(4) {
+            openField(TEXT)
+            val button = waitForButton("২")
+            val places = mutableSetOf<Rect>()
+            repeat(20) {
+                button.refresh()
+                places += Rect().also(button::getBoundsInScreen)
+                SystemClock.sleep(50)
+            }
+            // The keyboard may still grow by a few pixels. More than that could move the button from under a finger.
+            val moved = (places.maxOf { it.top } - places.minOf { it.top }) / context.resources.displayMetrics.density
+            assertTrue("moved $moved dp", moved < 8)
+            shell("input keyevent HOME")
+            SystemClock.sleep(1000)
+        }
+    }
+
+    @Test
     fun theButtonGoesAwayWithTheKeyboard() {
         openField(TEXT)
         waitForButton("২")

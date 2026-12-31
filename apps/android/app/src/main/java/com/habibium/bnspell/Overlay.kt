@@ -52,6 +52,8 @@ class Overlay(private val service: AccessibilityService, private val settings: S
     var isUndo = false
         private set
 
+    val isShown get() = view != null
+
     fun hide() {
         view?.let(windows::removeViewImmediate)
         view = null
@@ -153,7 +155,9 @@ class Overlay(private val service: AccessibilityService, private val settings: S
     private fun highest() = screenHeight() - dp(120)
 
     /** The distance from the bottom of the window area to the keyboard's top. */
-    private fun aboveKeyboard(): Int = (screenHeight() - keyboardTop).coerceAtLeast(0)
+    private fun aboveKeyboard(): Int = heightFrom(keyboardTop)
+
+    fun heightFrom(top: Int): Int = (screenHeight() - top).coerceAtLeast(0)
 
     private fun screenHeight(): Int {
         if (Build.VERSION.SDK_INT >= 30) return windows.maximumWindowMetrics.bounds.height()
