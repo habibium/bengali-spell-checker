@@ -29,7 +29,7 @@
 - [কি or কী](https://bnspell.habibium.com/bn/ki-naki-kee/): When to use each, in Bengali.
 - [Bangla spell check in Microsoft Word](https://bnspell.habibium.com/ms-word-bangla-spell-check/): Three free ways, in English and [Bengali](https://bnspell.habibium.com/bn/ms-word-bangla-spell-check/).
 - [Bangla banan check](https://bnspell.habibium.com/bangla-banan-check/): The home page for people who read Bengali in Latin letters.
-- [Privacy Policy](https://bnspell.habibium.com/privacy/): What each tool sees and keeps. The extensions and editor send nothing; the HTTP API logs request addresses, not check text.
+- [Privacy Policy](https://bnspell.habibium.com/privacy/): What each tool sees and keeps. The extensions and editor send nothing; the HTTP API logs IP and request addresses, not check text.
 
 ## Developer docs
 
