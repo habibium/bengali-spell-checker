@@ -28,11 +28,11 @@ const description = bn
     <p class="lead">
       {
         bn
-          ? "বাংলা স্পেল চেকার একটা ওপেন সোর্স প্রজেক্ট। এখানে কোনো অ্যাকাউন্ট, বিজ্ঞাপন, ট্র্যাকার বা কুকি নেই। ওয়েবসাইট শুধু গোনে কোন পেজ কতবার খোলা হয়েছে, কে খুলেছে তা জানে না। নিচে প্রতিটা টুল আলাদা করে লেখা আছে।"
-          : "Bangla Spell Checker is an open-source project. It has no accounts, ads, trackers or cookies. The website counts how often its pages are opened, without knowing who opened them. Each tool is covered separately below."
+          ? "বাংলা স্পেল চেকার একটা ওপেন সোর্স প্রজেক্ট। এখানে কোনো অ্যাকাউন্ট, বিজ্ঞাপন বা কুকি নেই। ওয়েবসাইটে কত ভিজিট হয় তা আমরা গুনি Umami দিয়ে। এটা একটা ওপেন সোর্স অ্যানালিটিক্স টুল, চলে আমাদের নিজের সার্ভারে। নিচে প্রতিটা টুল আলাদা করে লেখা আছে।"
+          : "Bangla Spell Checker is an open-source project. It has no accounts, ads or cookies. The website counts visits with Umami, an open-source analytics tool that runs on our own server. Each tool is covered separately below."
       }
     </p>
-    <p class="summary-bar">{bn ? "কার্যকর: ৩০ ডিসেম্বর ২০২৬" : "Effective 30 December 2026"}</p>
+    <p class="summary-bar">{bn ? "কার্যকর: ১ জানুয়ারি ২০২৭" : "Effective 1 January 2027"}</p>
 
     <h2 id="browser-extension">{bn ? "ব্রাউজার এক্সটেনশন (Chrome, Edge, Firefox)" : "Browser extension (Chrome, Edge, Firefox)"}</h2>
     <ul>
@@ -85,15 +85,29 @@ const description = bn
       <li>
         {
           bn
-            ? "সাইটে কোনো ট্র্যাকার, বিজ্ঞাপন বা কুকি নেই। ফন্টসহ সব ফাইল এই সাইট থেকেই আসে।"
-            : "The site has no trackers, ads or cookies. Every file, fonts included, is served from this site."
+            ? "সাইটে কোনো বিজ্ঞাপন বা কুকি নেই। ফন্টসহ সব ফাইল এই সাইট থেকেই আসে।"
+            : "The site has no ads or cookies. Every file, fonts included, is served from this site."
         }
       </li>
       <li>
         {
           bn
-            ? "আমরা গুনি কোন পেজ কতবার খোলা হলো, এডিটর কতবার চালু হলো, ইনস্টল লিংকে কতবার ক্লিক পড়ল আর এডিটর কতবার অ্যাপ হিসেবে ইনস্টল হলো। প্রতিটার সাথে থাকে সময়, দেশ, ব্রাউজার, অপারেটিং সিস্টেম আর ডিভাইসের ধরন, আর কোন সাইট বা লিংক থেকে আসা হয়েছে। IP ঠিকানা, কোনো আইডি বা আপনার লেখা এর সাথে থাকে না, তাই কোনো হিসাব থেকে আপনাকে চেনা যায় না। এই হিসাব Cloudflare-এ তিন মাস থাকে, তারপর মুছে যায়।"
-            : "We count page views, how often the editor starts, clicks on install links and installs of the editor as an app. Each count holds the time, country, browser, operating system and type of device, and the site or link the visit came from. It holds no IP address, no ID and nothing you type, so a count cannot be traced to you. Cloudflare keeps the counts for three months, then deletes them."
+            ? "আমাদের সার্ভারের Umami দিয়ে আমরা গুনি কোন পেজ কতবার খোলা হলো, এডিটর কতবার চালু হলো, ইনস্টল লিংকে কতবার ক্লিক পড়ল আর এডিটর কতবার অ্যাপ হিসেবে ইনস্টল হলো। প্রতিটার সাথে থাকে সময়, পেজের ঠিকানা ও শিরোনাম, কোন পেজ বা লিংক থেকে আসা হয়েছে, ব্রাউজার ও তার ভাষা, অপারেটিং সিস্টেম, ডিভাইসের ধরন, স্ক্রিনের মাপ, আর IP ঠিকানা থেকে অনুমান করা দেশ, অঞ্চল ও শহর।"
+            : "With Umami on our server, we count page views, how often the editor starts, clicks on install links and installs of the editor as an app. Each count holds the time, the page's address and title, the page or link the visit came from, the browser and its language, the operating system, the type of device, the screen size, and the country, region and city estimated from your IP address."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "একই দিনে একজনের খোলা পেজগুলো একসাথে গুনতে Umami আপনার IP ঠিকানা আর ব্রাউজারের তথ্য থেকে একটা আইডি বানায়। আইডিটা প্রতিদিন বদলায়, তাই এক দিনের ভিজিটের সাথে আরেক দিনের ভিজিট মেলানো হয় না। হিসাবের সাথে IP ঠিকানা রাখা হয় না, আর এডিটরে আপনি যা লেখেন তা কখনো পাঠানো হয় না।"
+            : "To group the pages one visitor opens on the same day, Umami makes an ID from your IP address and browser details. The ID changes every day, so visits on different days are not linked. The IP address is not stored with the counts, and what you type in the editor is never sent."
+        }
+      </li>
+      <li>
+        {
+          bn
+            ? "এই হিসাব শুধু সাইটটা কীভাবে ব্যবহার হচ্ছে তা বুঝতে কাজে লাগে। এটা বিক্রি বা শেয়ার করা হয় না, আর ১২ মাস পর মুছে ফেলা হয়।"
+            : "We use the counts only to understand how the site is used. They are not sold or shared, and are deleted after 12 months."
         }
       </li>
       <li>
