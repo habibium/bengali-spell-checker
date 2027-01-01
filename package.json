@@ -10,7 +10,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "dev": "pnpm -r dev",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --workspace-concurrency=1 test",
     "build:extension": "pnpm --filter browser-extension build",
     "test:extension": "pnpm --filter browser-extension test",
     "eval": "pnpm --filter bengali-spell-checker eval",

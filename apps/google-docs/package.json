@@ -1,0 +1,25 @@
+{
+  "name": "google-docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bengali spell checker sidebar for Google Docs",
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/build.mjs && pnpm test:unit && pnpm test:e2e",
+    "test:unit": "node --experimental-strip-types --test test/*.test.ts",
+    "test:e2e": "playwright test",
+    "measure": "node scripts/build.mjs && playwright test --project=chromium e2e/measure.spec.ts",
+    "shots": "node scripts/build.mjs && SHOTS=1 playwright test --project=chromium e2e/shots.spec.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/google-apps-script": "2.0.19",
+    "@types/node": "26.6.11",
+    "bengali-spell-checker": "workspace:*",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}
