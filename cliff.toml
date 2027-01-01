@@ -58,6 +58,8 @@ commit_parsers = [
   { message = "^(chore|build|ci): bump ", skip = true },
   { field = "merge_commit", pattern = "true", skip = true },
   { message = "^Merge ", skip = true },
+  # The Android app is not released yet. Remove this line for its first release.
+  { message = "^\\w+\\(android\\)", skip = true },
   { message = "^feat", group = "Features" },
   { message = "^fix", group = "Bug fixes" },
   { message = "^perf", group = "Performance" },

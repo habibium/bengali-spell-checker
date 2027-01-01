@@ -513,8 +513,8 @@ test("built dictionary flags the fixed misspellings in both modes", async () => 
   const checker = await createSpellChecker({ aff, dic, variants, names, removals });
   // Junk entries and over-general rules in the source dictionary.
   const misspelled = ["জাপানী", "পার্টী", "উসমানী", "পর্য্যন্ত", "বিষদ", "কম্পানির", "গনিত", "আরোও", "কর্ণেল"];
-  const standard = ["জাপানি", "জ্ঞানী", "দেয়াল", "দেয়ালে", "দেয়ালের", "অনুবাদক", "বিদআত", "খ্রিষ্টান"];
-  const variant = ["খ্রিস্টান", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো"];
+  const standard = ["জাপানি", "জ্ঞানী", "দেয়াল", "দেয়ালে", "দেয়ালের", "অনুবাদক", "বিদআত", "খ্রিষ্টান", "পরিবর্তী", "ইউজ"];
+  const variant = ["খ্রিস্টান", "উদঘাটন", "চক্রবর্ত্তী", "রপ্তানী", "আরো", "পরিবর্তীতে"];
   for (const strict of [false, true]) {
     checker.setStrict(strict);
     for (const word of misspelled) assert.equal(checker.correct(word), false, `${word}, strict ${strict}`);
@@ -522,4 +522,5 @@ test("built dictionary flags the fixed misspellings in both modes", async () => 
     for (const word of variant) assert.equal(checker.correct(word), !strict, `${word}, strict ${strict}`);
   }
   assert.equal(checker.suggest("দেয়ালের", 3).length, 0);
+  assert.equal(checker.suggest("পরিবর্তীতে", 3)[0], "পরবর্তীকালে");
 });

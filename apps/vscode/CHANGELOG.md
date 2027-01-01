@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3
+
+- Flags পরিবর্তীতে, often typed for পরবর্তীতে, and suggests পরবর্তীকালে. পরিবর্তী on its own is still a word.
+- Accepts ইউজ.
+
 ## 0.4.2
 
 - The English name is now Bangla Spell Checker. Your settings and dictionary stay as they are.
