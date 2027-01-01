@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.3] - 2027-01-01
+
+### Features
+- **web:** Count visits with Umami instead of Analytics Engine ([2eab45c](https://github.com/habibium/bengali-spell-checker/commit/2eab45cfeba11751646baba9354b48d8c013fae8))
+
+### Bug fixes
+- Keep the Firefox listing in step with the repository ([776954a](https://github.com/habibium/bengali-spell-checker/commit/776954aef5a3743a9e90e78288720d79bb913637))
+- Flag পরিবর্তীতে typed for পরবর্তীতে, and accept ইউজ ([f6849f7](https://github.com/habibium/bengali-spell-checker/commit/f6849f7ac8a50f095fb24b2f1a78ae06e033a835))
+
+### Documentation
+- **platforms:** Record what the Android app showed ([ce5e7e1](https://github.com/habibium/bengali-spell-checker/commit/ce5e7e150fc358fb37f4957964040f79eef885eb))
+- **privacy:** Describe visit counts made with Umami ([f174960](https://github.com/habibium/bengali-spell-checker/commit/f174960d7667f9d40ba699a1e87518e00db24774))
+- **privacy:** Say that the API's access log holds IP addresses ([b56f813](https://github.com/habibium/bengali-spell-checker/commit/b56f8134fd55a5700edb8f2eb8695b676630fc08))
+
 ## [0.4.2] - 2026-12-29
 
 ### Features

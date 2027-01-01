@@ -1,6 +1,6 @@
 {
   "name": "bengali-spell-checker",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "Offline Bengali (Bangla) spell checker with a normalized Hunspell dictionary",
   "type": "module",
   "author": "habibium",

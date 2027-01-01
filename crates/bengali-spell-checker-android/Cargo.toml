@@ -13,5 +13,5 @@ description = "JNI bindings for the Bengali spell checker"
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-bengali-spell-checker = { version = "0.4.0", path = "../bengali-spell-checker", features = ["embedded-dictionary"] }
+bengali-spell-checker = { version = "0.4.3", path = "../bengali-spell-checker", features = ["embedded-dictionary"] }
 jni = "0.22.5"
