@@ -15,8 +15,8 @@ const bn = lang === "bn";
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
 const title = bn
-  ? "bengali-spell-checker npm প্যাকেজ (Node.js ও ব্রাউজার) | বাংলা স্পেল চেকার"
-  : "bengali-spell-checker npm Package (Node.js & Browser) | Bangla Spell Checker";
+  ? "bengali-spell-checker npm প্যাকেজ: Node.js ও ব্রাউজার"
+  : "bengali-spell-checker: npm Package for Node.js & Browsers";
 const description = bn
   ? "JavaScript ও TypeScript-এ বাংলা বানান চেক করুন। WebAssembly-চালিত bengali-spell-checker npm প্যাকেজের ইনস্টল ও API ডকুমেন্টেশন।"
   : "Check Bengali spelling in Node.js and browsers with the bengali-spell-checker WebAssembly npm package. Includes TypeScript types and full dictionary.";
@@ -36,6 +36,24 @@ const nodeOutput = `true
 [ { word: 'বাংলাদেস', start: 10, end: 18 } ]
 [ 'জানুয়ারি' ]
 true`;
+
+const withSuggestions = `const text = "ঢাকা শহরে বাংলাদেস।";
+
+const mistakes = checker.check(text).map(({ word, start, end }) => ({
+  word,
+  start,
+  end,
+  suggestions: checker.suggest(word, 3),
+}));`;
+
+const withSuggestionsOutput = `[
+  {
+    word: 'বাংলাদেস',
+    start: 10,
+    end: 18,
+    suggestions: [ 'বাংলাদেশ', 'বাংলাদের' ]
+  }
+]`;
 
 const browser = `import { loadSpellChecker } from "bengali-spell-checker";
 
@@ -102,6 +120,31 @@ const schemas = [
       <li><code>setStrict(boolean)</code>: {bn ? "বাংলা একাডেমির স্ট্রিক্ট মোড চালু বা বন্ধ করে। এটি ডিফল্টভাবে চালু থাকে।" : "enables or disables Bangla Academy strict mode, which is on by default."}</li>
       <li><code>add(word)</code>, <code>remove(word)</code>: {bn ? "চলমান চেকারে শব্দ যোগ বা বাদ দেয়।" : "adds or removes a word in the active checker instance."}</li>
     </ul>
+
+    {
+      bn ? (
+        <>
+          <h2>ভুল শব্দের সাথে সাজেশন দেখানো</h2>
+          <p>
+            check() শুধু ভুল শব্দ আর তার অবস্থান দেয়। ফর্ম বা এডিটরে সাজেশনও দেখাতে চাইলে প্রতিটি ভুল শব্দের জন্য suggest() কল করুন:
+          </p>
+          <Code lang={lang} code={withSuggestions} />
+          <p>mistakes-এর মান:</p>
+          <Code lang={lang} code={withSuggestionsOutput} output />
+          <p>
+            start আর end হলো JavaScript স্ট্রিংয়ের ইনডেক্স। তাই text.slice(start, end) দিলে ঠিক ওই শব্দটিই পাবেন, যুক্তবর্ণ বা কার-চিহ্ন আলাদা করে গুনতে হবে না।
+          </p>
+          <p>
+            একাধিক ভুল একসাথে ঠিক করলে শেষের ভুলটি থেকে শুরু করুন। শুরু থেকে বদলালে লেখার দৈর্ঘ্য পাল্টে যায়, তখন পরের ইনডেক্সগুলো আর মেলে না।
+          </p>
+
+          <h2>নাম বা নিজের শব্দ যোগ করা</h2>
+          <p>
+            প্রতিষ্ঠানের নাম বা বিশেষ পরিভাষা অভিধানে না থাকলে ভুল হিসেবে ধরা পড়তে পারে। add() দিয়ে শব্দটি যোগ করলে ওই চেকার আর সেটিকে ভুল ধরবে না। শব্দগুলো শুধু মেমোরিতে থাকে। তাই নিজের তালিকাটি আলাদা করে রাখুন, আর অ্যাপ চালু হওয়ার সময় আবার যোগ করে দিন।
+          </p>
+        </>
+      ) : null
+    }
 
     <h2>{bn ? "ব্রাউজারে ব্যবহার" : "Browser usage"}</h2>
     <p>

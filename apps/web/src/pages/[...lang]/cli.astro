@@ -17,6 +17,16 @@ const asset = (target: string, ext = "tar.gz") => `bnspell-${target}.${ext}`;
 const download = (name: string) => `curl -LO ${RELEASES}/${name}`;
 const sample = "ঢাকা শহরে বাংলাদেস।";
 
+const folderCheck = `status=0
+for file in lekha/*.txt; do
+  misses=$(bnspell check "$file") || exit 1
+  if [ -n "$misses" ]; then
+    printf '%s\\n%s\\n' "$file" "$misses"
+    status=1
+  fi
+done
+exit $status`;
+
 const title = bn
   ? "কমান্ড লাইন টুল (bnspell CLI) | বাংলা স্পেল চেকার"
   : "Command Line Tool (bnspell CLI) | Bangla Spell Checker";
@@ -158,7 +168,7 @@ const schemas = [
       {
         bn
           ? "প্রতিটি ভুল এক লাইনে ট্যাব-সেপারেটেড কলামে আসে: শব্দ, বাইট শুরু/শেষ, UTF-16 শুরু/শেষ এবং সর্বোচ্চ ৫টি সাজেশন।"
-          : "Prints one tab-separated line per misspelling: word, byte start/end, UTF-16 start/end, and up to five suggestions."
+          : "Prints one tab-separated line per misspelling: word, byte start/end, UTF-16 start/end, and up to five suggestions. The exit code is 0 even when there are misspellings, so a script should test whether the output is empty."
       }
     </p>
     <Code lang={lang} code={"বাংলাদেস\t26\t50\t10\t18\tবাংলাদেশ\tবাংলাদের"} output />
@@ -191,5 +201,37 @@ const schemas = [
       }
     </p>
     <Code lang={lang} code="bnspell check --dict /path/to/dictionary notes.txt" />
+
+    {
+      bn ? (
+        <>
+          <h2>একসাথে অনেক ফাইল চেক করা</h2>
+          <p>
+            check কমান্ড একবারে একটি ফাইলই নেয়। পুরো ফোল্ডারের হিসাব একসাথে পেতে corpus কমান্ড চালান। এটি ফোল্ডারের সব .txt ফাইল পড়ে:
+          </p>
+          <Code lang={lang} code="bnspell corpus lekha --out report.tsv" />
+          <p>
+            টার্মিনালে মোট ফাইল, বাংলা শব্দ আর ভুলের সংখ্যা দেখাবে। report.tsv ফাইলে থাকবে প্রতিটি ভুল শব্দ কতবার আর কয়টি ফাইলে এসেছে, তার সাজেশন, আর লেখার যে অংশে শব্দটি পাওয়া গেছে। বেশি হওয়া ভুলগুলো ওপরে থাকে, তাই কোনগুলো আগে ঠিক করবেন তা সহজেই বোঝা যায়।
+          </p>
+
+          <h2>স্ক্রিপ্ট বা CI-তে ভুল ধরা</h2>
+          <p>
+            ভুল বানান পেলেও bnspell-এর এক্সিট কোড ০ থাকে। ফাইল খুঁজে না পেলে বা ফাইলটি UTF-8 না হলে তবেই ১ আসে। তাই ভুল থাকলে স্ক্রিপ্ট থামাতে চাইলে আউটপুট খালি কি না, সেটি দেখতে হবে:
+          </p>
+          <Code lang={lang} code={folderCheck} />
+          <p>
+            GitHub Actions বা অন্য কোনো CI-তে এটি চালালে একটি ফাইলেও ভুল থাকলে কাজটি ব্যর্থ দেখাবে, আর লগে ফাইলের নাম ও ভুল শব্দগুলো পাবেন।
+          </p>
+
+          <h2>কোনো ভুল না দেখালে</h2>
+          <p>
+            ইউনিকোড লেখায় আউটপুট খালি থাকা মানে কোনো ভুল পাওয়া যায়নি। কিন্তু লেখাটি বিজয়ের পুরোনো (ANSI) ফরম্যাটে হলে কম্পিউটারের কাছে সেগুলো ইংরেজি অক্ষর। তখন bnspell কোনো বাংলা শব্দই পায় না, তাই কিছু দেখায়ও না। আগে লেখাটি ইউনিকোডে বদলে নিন।
+          </p>
+          <p>
+            Word বা PDF ফাইলও সরাসরি চেক করা যায় না, কারণ bnspell শুধু টেক্সট ফাইল পড়ে। Word ফাইলের জন্য <a href={href(lang, "word")}>MS Word-এ বাংলা বানান চেক করার উপায়গুলো</a> দেখুন।
+          </p>
+        </>
+      ) : null
+    }
   </article>
 </Site>
