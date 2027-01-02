@@ -54,6 +54,19 @@ const rules = [
     examples: "করি না, যাব না, করিনি, যাইনি",
   },
 ];
+// Each pair follows from the rule with that number above.
+const changes: [before: string, now: string, rule: number][] = [
+  ["শ্রেণী", "শ্রেণি", 2],
+  ["পদবী", "পদবি", 2],
+  ["কর্ম্ম", "কর্ম", 3],
+  ["অহঙ্কার", "অহংকার", 4],
+  ["সঙ্গীত", "সংগীত", 4],
+  ["মূলতঃ", "মূলত", 5],
+  ["গাড়ী", "গাড়ি", 6],
+  ["সরকারী", "সরকারি", 6],
+  ["রাণী", "রানি", 7],
+  ["ষ্টেশন", "স্টেশন", 8],
+];
 const digits = new Intl.NumberFormat("bn-BD");
 ---
 
@@ -81,6 +94,18 @@ const digits = new Intl.NumberFormat("bn-BD");
       ))
     }
   </ol>
+
+  <h2>আগের বানান আর এখনকার বানান</h2>
+  <p>পুরোনো বই বা সাইনবোর্ডে এখনো আগের বানানগুলো চোখে পড়ে। কোন নিয়মে কোনটি বদলেছে, এক নজরে দেখে নিন।</p>
+  <ul>
+    {
+      changes.map(([before, now, rule]) => (
+        <li>
+          আগে {before}, এখন <strong>{now}</strong> ({digits.format(rule)} নম্বর নিয়ম)
+        </li>
+      ))
+    }
+  </ul>
 
   <h2>পরীক্ষায় ৫টি নিয়ম লিখতে বললে</h2>
   <p>
