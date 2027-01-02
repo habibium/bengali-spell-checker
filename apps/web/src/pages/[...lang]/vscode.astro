@@ -15,7 +15,7 @@ const bn = lang === "bn";
 const external = { target: "_blank", rel: "noopener noreferrer" };
 
 const title = bn
-  ? "VS Code, Cursor ও অন্যান্য এডিটরের জন্য বাংলা বানান এক্সটেনশন | বাংলা স্পেল চেকার"
+  ? "VS Code ও Cursor-এর জন্য বাংলা বানান চেক এক্সটেনশন"
   : "VS Code, Cursor & Open VSX Extension | Bangla Spell Checker";
 const description = bn
   ? "VS Code, Cursor, Windsurf, VSCodium, Antigravity, Trae এবং Kiro-তে অফলাইন বাংলা বানান চেক করুন। Visual Studio Marketplace ও Open VSX থেকে ইনস্টলের গাইড।"
@@ -322,5 +322,33 @@ const schemas = [
         {bn ? "এক্সটেনশন চালু বা বন্ধ রাখুন। Command Palette-এ Bangla Spell Checker: Toggle দিয়েও বদলাতে পারবেন।" : "Turn checking on or off. Also available in the Command Palette as Bangla Spell Checker: Toggle."}
       </li>
     </ul>
+
+    {
+      bn ? (
+        <>
+          <h2>দাগ না দেখা গেলে কী করবেন</h2>
+          <ul>
+            <li>
+              <strong>ফাইলের ধরন দেখুন।</strong> JavaScript বা JSON-এর মতো কোডের ফাইল ডিফল্টভাবে চেক হয় না। settings.json-এ ধরনটি যোগ করে নিন:
+              <Code lang={lang} code={'"bengaliSpellChecker.languages": ["plaintext", "markdown", "json"]'} />
+            </li>
+            <li>
+              <strong>চেকিং বন্ধ আছে কি না দেখুন।</strong> Command Palette (Ctrl+Shift+P) খুলে Bangla Spell Checker: Toggle চালালে আবার চালু হবে।
+            </li>
+            <li>
+              <strong>লেখাটি ইউনিকোডে আছে কি না দেখুন।</strong> বিজয়ের পুরোনো (ANSI) ফরম্যাটের লেখা কম্পিউটারের কাছে ইংরেজি অক্ষর, তাই তাতে কোনো বাংলা শব্দ পাওয়া যায় না।
+            </li>
+          </ul>
+
+          <h2>বই, থিসিস বা দলগত লেখার কাজে</h2>
+          <p>
+            উপন্যাসের চরিত্রের নাম বা গবেষণার পরিভাষায় বারবার দাগ পড়লে «Ignore in this workspace» দিন। শব্দটি শুধু ওই প্রজেক্টের সেটিংসে জমা হয়, অন্য লেখায় তার প্রভাব পড়ে না। প্রজেক্টের .vscode ফোল্ডারটি দলের সবার সাথে শেয়ার করলে তাদের এডিটরেও শব্দগুলো ঠিক ধরা হবে।
+          </p>
+          <p>
+            যেসব শব্দ আপনার সব লেখাতেই আসে, যেমন নিজের নাম, সেগুলোর জন্য «Add to user dictionary» ব্যবহার করুন।
+          </p>
+        </>
+      ) : null
+    }
   </article>
 </Site>
